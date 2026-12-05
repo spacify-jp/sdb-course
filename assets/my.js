@@ -436,8 +436,76 @@ function pageSettings(){
   if (location.hash === "#account") setTimeout(() => { const a = $("#account"); if (a) a.scrollIntoView(); }, 0);
 }
 
+
+// ---- 会員プラン（申し込み・契約の確認）
+// 特商法の表示と利用規約が整うまでは、申し込みのボタンを出さない（?preview=1 のときだけ出す。動作の確認用）
+const SALES_OPEN = false;
+function pagePlan(){
+  const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
+  const open = SALES_OPEN || qs.get("preview") === "1";
+  const back = location.origin + location.pathname + (open && !SALES_OPEN ? "?preview=1" : "");
+  const yen = n => n.toLocaleString("ja-JP") + "円";
+  const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
+  const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
+    <tr><th>料金</th><td>月額プラン ${yen(560)}／月、年額プラン ${yen(4000)}／年（どちらも税込）</td></tr>
+    <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごと（年額は1年ごと）に、同じ日に自動で更新・お支払いとなります</td></tr>
+    <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
+    <tr><th>使い始め</th><td>お支払いが済むと、すぐに第3〜11章と模擬試験が使えるようになります</td></tr>
+    <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
+    <tr><th>無料の範囲</th><td>第1〜2章と10問力試しは、会員でなくても使えます</td></tr>
+    </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
+  const cards = `<div class="plan-cards">
+    <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(560)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${open ? '<button type="button" class="btn gold" data-plan="monthly">月額で申し込む</button>' : ""}</div>
+    <div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(4000)}<small>／年（税込）</small></p><p>月あたり約333円。試験まで続けて学ぶ方に</p>${open ? '<button type="button" class="btn gold" data-plan="yearly">年額で申し込む</button>' : ""}</div></div>
+    ${open ? "" : '<p class="soon-note" style="margin-top:14px">会員プランのお申し込みは、まもなく始まります。それまでは第1〜2章と10問力試しを無料でお使いください。</p>'}`;
+  const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
+
+  async function call(fn, body){
+    const sb = await A.client();
+    const {data, error} = await sb.functions.invoke(fn, {body});
+    if (error) { let m = ""; try { m = (await error.context.json()).error; } catch(e) {} throw new Error(m || error.message); }
+    return data;
+  }
+
+  async function render(){
+    if (!A || !A.user) {
+      box.innerHTML = `<section class="panel"><h2>会員プラン</h2><p style="margin:-4px 0 14px">第3〜11章と模擬試験は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + (open && !SALES_OPEN ? "?preview=1" : ""))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
+      return;
+    }
+    box.innerHTML = `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
+    let row = null;
+    try { const sb = await A.client(); const r = await sb.from("subscriptions").select("status,plan,current_period_end").maybeSingle(); row = r.data; } catch(e) {}
+    const live = row && ["active", "trialing", "past_due"].includes(row.status);
+    if (live) {
+      box.innerHTML = `<section class="panel"><h2>会員プラン</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
+        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section>` + terms;
+      $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
+        try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };
+      return;
+    }
+    const ended = row && row.status === "canceled" ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
+    box.innerHTML = `<section class="panel"><h2>会員プラン</h2>${ended}<p style="margin:-4px 0 4px">第3〜11章と模擬試験が使えるようになります。ログイン中：<b>${esc(A.user.email)}</b></p><p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    $$("[data-plan]").forEach(b => b.onclick = async () => {
+      $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
+      try { const d = await call("stripe-checkout", {plan: b.dataset.plan, back}); location.href = d.url; }
+      catch(e) { say(e.message === "already" ? "すでに会員です。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
+    });
+  }
+
+  // お支払いのあと：Stripe からの知らせが届くまで、少し待って読み直す
+  if (qs.get("done") === "1") {
+    let n = 0; const tick = async () => { await render(); if (!$("#pl-portal") && ++n < 8) { say("お支払いを確かめています。少しお待ちください…"); setTimeout(tick, 2500); } };
+    (A ? A.ready : Promise.resolve()).then(tick);
+  } else {
+    (A ? A.ready : Promise.resolve()).then(render);
+    if (qs.get("cancel") === "1") setTimeout(() => say("お申し込みは完了していません。"), 1200);
+  }
+  if (A) A.onChange(() => render());
+}
+
 ({top:pageTop, flow:pageFlow, course:pageCourse, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
-  sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings}[PAGE] || (() => {}))();
+  sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings, plan:pagePlan}[PAGE] || (() => {}))();
 // スマホでメニューを開いたあと、リンクを押したら閉じる
 $$(".m-side a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("side-open")));
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("side-open"); });

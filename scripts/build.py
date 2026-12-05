@@ -156,6 +156,7 @@ SIDE = [
     [("my/summary/", "chart", "学習レポート", ""), ("my/review/", "review", "問題復習", "hot"), ("my/search/", "search", "用語検索", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
+    [("my/plan/", "user", "会員プラン", "")],
 ]
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
@@ -742,6 +743,7 @@ def build_member():
     member_page("my/challenge/index.html", "challenge", "チャレンジ", '<div id="h-body"></div>')
     member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
     member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
+    member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
 <p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。会員登録は要りません。記録はこのブラウザの中にだけ残ります。</p>

@@ -547,3 +547,19 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .login-box #lg-msg{min-height:1.4em;font-size:13.5px;margin:12px 0 0}
 .login-box .lg-fine{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.8}
 .linkish{background:none;border:0;padding:0;font:inherit;color:var(--main);text-decoration:underline;cursor:pointer}
+
+/* ---- 会員プラン */
+.plan-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.plan-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:20px 20px 18px;display:flex;flex-direction:column;gap:6px}
+.plan-card.best{border:2px solid var(--gold)}
+.plan-card h3{margin:0;font-size:16px}
+.plan-card p{margin:0;font-size:13.5px;color:var(--muted)}
+.plan-card .plan-price{font-size:26px;font-weight:700;color:var(--ink)}
+.plan-card .plan-price small{font-size:13px;font-weight:400;color:var(--muted)}
+.plan-card .btn{margin-top:10px;justify-content:center}
+.plan-tag{position:absolute;top:-11px;right:14px;background:var(--gold);color:#1a2433;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.plan-terms{width:100%;border-collapse:collapse;font-size:13.5px}
+.plan-terms th,.plan-terms td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;line-height:1.7}
+.plan-terms th{width:8.5em;white-space:nowrap;color:var(--muted);font-weight:700}
+.plan-fine{font-size:12.5px;margin:12px 0 0}
+@media (max-width:640px){.plan-cards{grid-template-columns:1fr}.plan-terms th{width:auto;white-space:normal}}

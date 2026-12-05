@@ -538,7 +538,7 @@ def build_public(o, arts, vids):
 <section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
 <ol class="steps-h" style="grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px">{subj}</ol>
 <p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
-<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2><p class="sub">いま公開しているのは検定の対策講座です。資格の講座は準備中です。</p>
+<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2><p class="sub">いま公開しているのは検定の対策講座です。資格の講座は、打ち上げの準備中です。</p>
 {course_cards(r)}</div></section>
 <section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
@@ -668,10 +668,10 @@ def course_cards(r):
     return f"""<div class="courses">
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
 <div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>無料・会員登録なし</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
-<div class="course-card is-soon"><div class="cc-top"><span class="soon">COMING SOON</span><small>資格講座</small><b>衛星データマーケッター<br>講座</b></div>
-<div class="cc-body"><p>衛星データの解析結果を読み、業務に入れる提案ができるようになるための講座です。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">準備中</span></div></div></div>
-<div class="course-card is-soon"><div class="cc-top"><span class="soon">COMING SOON</span><small>資格講座</small><b>衛星データ解析エンジニア<br>講座</b></div>
-<div class="cc-body"><p>衛星データの解析の流れと、AIに解析を頼むときの誤りの見つけ方を学ぶ講座です。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">準備中</span></div></div></div>
+<div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データマーケッター<br>講座</b></div>
+<div class="cc-body"><p>衛星データの解析結果を読み、業務に入れる提案ができるようになるための講座です。</p><p class="soon-note">いま、打ち上げの準備をしています。軌道に乗ったら、お知らせでご案内します。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">まだ軌道に乗っていません</span></div></div></div>
+<div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データ解析エンジニア<br>講座</b></div>
+<div class="cc-body"><p>衛星データの解析の流れと、AIに解析を頼むときの誤りの見つけ方を学ぶ講座です。</p><p class="soon-note">いま、打ち上げの準備をしています。軌道に乗ったら、お知らせでご案内します。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">まだ軌道に乗っていません</span></div></div></div>
 </div>"""
 
 
@@ -936,7 +936,22 @@ def main():
     build_member()
     build_learn()
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
-    write("404.html", head("ページが見つかりません", "", "/sdb-course/") + f'<body class="pub"><div class="narrow" style="padding:80px 20px"><h1>ページが見つかりません</h1><p>アドレスが変わったか、削除された可能性があります。</p><p><a class="btn" href="/sdb-course/">トップへ</a></p></div></body></html>')
+    # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
+    B = "/sdb-course/"
+    cloud = ('<svg viewBox="0 -50 520 270" width="420" aria-hidden="true" class="nf-cloud">'
+             '<path d="M120 170h300a60 60 0 0 0 0-120 80 80 0 0 0-150-20 70 70 0 0 0-130 40 50 50 0 0 0-20 100z" fill="#eef3f8" stroke="#c9d6e3" stroke-width="2"/>'
+             '<path d="M60 190h200a40 40 0 0 0 0-80 55 55 0 0 0-100-12 46 46 0 0 0-90 30 32 32 0 0 0-10 62z" fill="#f7f9fb" stroke="#c9d6e3" stroke-width="2"/>'
+             '<circle cx="470" cy="30" r="6" fill="#e0a21b"/><ellipse cx="300" cy="40" rx="230" ry="34" fill="none" stroke="#12314f" stroke-opacity=".15" stroke-dasharray="2 7" transform="rotate(-6 300 40)"/></svg>')
+    write("404.html", head("ページが雲に隠れています", "", B) + f"""<body class="brand">
+<main class="nf"><div class="in">
+  {cloud}
+  <p class="b-eyebrow">404 NOT FOUND</p>
+  <h1>このページは、<br>雲に隠れて見えません。</h1>
+  <p class="nf-lead">光学衛星は、雲の下を写せません。<br>自分で電波を出すSARなら、見えたかもしれません。</p>
+  <p class="nf-sub">アドレスが変わったか、なくなったページのようです。</p>
+  <nav class="nf-links" aria-label="ほかのページへ"><a class="btn" href="{B}">トップへ戻る</a><a class="btn line" href="{B}learn/#ch05/sar">SARのしくみを学ぶ（第5章）</a></nav>
+</div></main>
+</body></html>""")
     print(f"できました：記事 {len(arts)} 本（ニュース {sum(a['kind'] == 'news' for a in arts)}・事例 {sum(a['kind'] == 'cases' for a in arts)}・レポート {sum(a['kind'] == 'reports' for a in arts)}）、動画 {len(vids)} 本")
 
 

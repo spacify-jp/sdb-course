@@ -57,6 +57,7 @@ ICONS = {
     "trophy": '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/>',
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
     "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/>',
 }
 
 
@@ -111,10 +112,12 @@ BRAND_COPY = "衛星データという贅沢を。"
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 
 
-def pub_page(path, title, desc, body, active="", extra_head=""):
+def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts=()):
     r = rel(path)
+    attrs = f' data-page="{page}" data-root="{r}"' if page else ""
+    js = "".join(f'<script src="{r}{x}"></script>\n' for x in scripts)
     nav = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == active else ""}>{t}</a>' for u, t in PUB_NAV)
-    write(path, head(title, desc, r, extra_head) + f"""<body class="pub">
+    write(path, head(title, desc, r, extra_head) + f"""<body class="pub"{attrs}>
 <header class="pub-head"><div class="in">
   <a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
@@ -124,7 +127,7 @@ def pub_page(path, title, desc, body, active="", extra_head=""):
 {body}
 </main>
 {pub_foot(r)}
-</body></html>
+{js}</body></html>
 """)
 
 
@@ -167,7 +170,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=()):
     if tabs:
         ctabs = (f'<div class="course-tabs"><div class="ct-name"><i>{ico("book")}</i>{COURSE_NAME}</div><nav aria-label="講座の中の案内">'
                  + "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == me else ""}>{t}</a>' for u, t in COURSE_TABS) + "</nav></div>")
-    js = "".join(f'<script src="{r}{s}"></script>\n' for s in ("assets/store.js", "assets/outline.js", "assets/notices.js", "assets/articles.js", *scripts, "assets/my.js"))
+    js = "".join(f'<script src="{r}{s}"></script>\n' for s in ("assets/store.js", "assets/sync.js", "assets/outline.js", "assets/notices.js", "assets/articles.js", *scripts, "assets/my.js"))
     write(path, head(title, f"{COURSE_NAME}の学習ページ。{title}。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member" data-page="{page_id}" data-root="{r}">
 <header class="m-head"><div class="in">
   <button class="m-burger" type="button" aria-label="メニューを開く" onclick="document.body.classList.add('side-open')">{ico('menu')}</button>
@@ -178,13 +181,14 @@ def member_page(path, page_id, title, body, tabs=False, scripts=()):
     <a href="{r}my/guide/">{ico('help')}<span>ガイド</span></a>
     <a href="{r}my/search/">{ico('search')}<span>用語検索</span></a>
     <a href="{r}">{ico('globe')}<span>サイトのトップ</span></a>
+    <a href="{r}login/" data-acct>{ico('user')}<span>ログイン</span></a>
   </nav>
 </div></header>
 <div class="m-band"><div class="in">{COURSE_NAME}<span>非公式</span></div></div>
 <div class="m-scrim" onclick="document.body.classList.remove('side-open')"></div>
 <div class="m-body">
   <aside class="m-side" aria-label="学習のメニュー"><nav>{side}</nav>
-    <p class="side-note">学習の記録は、このブラウザの中にだけ保存されます。</p></aside>
+    <p class="side-note">学習の記録は、このブラウザの中に保存されます。ログインすると、ほかの端末でも続きから学べます。</p></aside>
   <div class="m-main">{ctabs}
 {body}
   </div>
@@ -630,27 +634,30 @@ def build_public(o, arts, vids):
 
     # プライバシーポリシー
     path = "privacy/index.html"; r = rel(path)
-    body = pagehead("プライバシーポリシー", "このサイトは、会員登録・ログイン・決済のない無料公開です。", ((r, "トップ"),), "Privacy") + f"""
+    body = pagehead("プライバシーポリシー", "学習の記録とメールアドレスの扱い、外部への送信について。", ((r, "トップ"),), "Privacy") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
 <h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。運営者の住所などは、ご請求があれば遅滞なくお知らせします。</p>
 <h2>2. 取得する情報</h2>
 <table><thead><tr><th>情報</th><th>どこに残るか</th></tr></thead><tbody>
-<tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>お使いのブラウザの中（localStorage）だけ</b>に保存されます。運営者には送られず、運営者は見ることができません。</td></tr>
+<tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>ログインしていないとき</b>：お使いのブラウザの中（localStorage）だけに保存されます。運営者には送られません。<br><b>ログインしているとき</b>：ほかの端末でも続きから学べるように、下の「外部送信について」の Supabase にも保存されます。</td></tr>
+<tr><td>メールアドレス（ログインした場合）</td><td>ログインのメールを送るためと、会員を見分けるために、Supabase に保存されます。</td></tr>
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
-<p>アクセス解析ツール・広告タグ・Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
-<h2>3. 利用の目的</h2><ul><li>お問い合わせへの回答</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
+<p>パスワードは使わないため、お預かりしていません。アクセス解析ツール・広告タグ・Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
+<h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせへの回答</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
 <h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
 <h2 id="external">5. 外部送信について</h2>
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るときと、ログインしている間に学習したとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Google LLC（Gmail）</td></tr><tr><th>送られるとき</th><td>ログインのメールを送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
-<h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ブラウザの設定から、このサイトのデータを削除しても消えます。</p>
+<h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
-<h2>8. 改定</h2><p>会員登録や有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日</p>
+<h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）</p>
 </div></div>"""
-    pub_page(path, "プライバシーポリシー", "学習の記録の扱いと、外部送信について。", body)
+    pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
 
 def feat_pic(n):
@@ -777,6 +784,7 @@ def build_learn():
     <button class="tocbtn" id="tocbtn" type="button" aria-controls="nav" aria-expanded="false" hidden><span class="burger" aria-hidden="true"></span>目次</button>
     <div class="crumb" id="crumb"></div>
     <div class="streak" id="streak" aria-label="連続学習日数"></div>
+    <a class="acct" href="{r}login/" data-acct>ログイン</a>
   </div>
   <div class="prog" id="prog" aria-label="進み具合" hidden>
     <ol class="segs" id="segs"></ol>
@@ -791,6 +799,7 @@ def build_learn():
 </div>
 <footer class="foot" id="foot"></footer>
 <script src="{r}assets/store.js"></script>
+<script src="{r}assets/sync.js"></script>
 <script src="{r}course/course.js"></script>
 <script src="{r}course/glossary.js"></script>
 <script src="focus.js"></script>
@@ -902,6 +911,16 @@ def build_brand_pages(notices):
 
 
 
+def build_login():
+    """ログインの画面（メールのリンクか6桁の番号でログインする）。"""
+    path = "login/index.html"; r = rel(path)
+    body = pagehead("ログイン", "メールアドレスだけでログインできます。ほかの端末でも、学習の続きから始められます。", ((r, "トップ"),), "Login") + \
+        '<div class="narrow" style="padding-top:30px;padding-bottom:70px"><section class="panel login-box" id="login" aria-live="polite"><p>読み込んでいます…</p></section>' + \
+        '<noscript><p>ログインには JavaScript を有効にしてください。</p></noscript></div>'
+    pub_page(path, "ログイン", "Satellite to Decision の学習ページへのログイン。", body,
+             extra_head='<meta name="robots" content="noindex">\n', page="login", scripts=("assets/store.js", "assets/sync.js", "assets/login.js"))
+
+
 def main():
     global VARS
     if OUT.exists():
@@ -935,6 +954,7 @@ def main():
     build_brand_pages(notices)
     build_member()
     build_learn()
+    build_login()
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = "/sdb-course/"

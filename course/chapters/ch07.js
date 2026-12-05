@@ -9,7 +9,7 @@ SDB.registerChapter({
   title: "社会への価値と活用の事例",
   skill: "衛星データが食料、防災、インフラ、環境などの社会課題にどう役立てられているかを、実際の事例と限界を合わせて説明できる",
   storageKey: "sdb-prep-ch07-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {},
 

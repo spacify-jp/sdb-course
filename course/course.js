@@ -10,8 +10,7 @@ window.COURSE = {
     operator: "Satellite to Decision",
     officialUrl: "https://sdba-kentei.studio.site/",
     contact: "../contact/",
-    policyDate: "2026年12月6日",
-    supervisor: ""
+    policyDate: "2026年12月6日"
   },
   subjects: [
     { no: 1, title: "歴史と今のトレンド", goal: "宇宙開発がどう進んできたかを、自分の言葉で説明できる" },

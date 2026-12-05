@@ -8,7 +8,7 @@ SDB.registerChapter({
   title: "宇宙開発の歴史と今のトレンド",
   skill: "宇宙開発が国の事業から民間のビジネスへ広がってきた流れをつかみ、衛星データの供給がどう支えられているかを説明できる",
   storageKey: "sdb-prep-ch01-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {},
 

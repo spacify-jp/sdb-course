@@ -12,7 +12,7 @@ SDB.registerChapter({
   title: "衛星データプラットフォームと調達",
   skill: "衛星データを探す窓口を使い分け、買い方、範囲、利用条件を決めて注文できる",
   storageKey: "sdb-prep-ch11-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "route": "assets/fig/ch11/route.svg",

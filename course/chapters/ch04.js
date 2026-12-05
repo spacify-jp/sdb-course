@@ -8,7 +8,7 @@ SDB.registerChapter({
   title: "リモートセンシングとセンサの原理",
   skill: "センサの種類から、見えるものと見えないものを言える",
   storageKey: "sdb-prep-ch04-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "spectrum": "assets/fig/ch04/spectrum.svg",

@@ -9,7 +9,7 @@ SDB.registerChapter({
   title: "宇宙産業の構造と市場",
   skill: "宇宙ビジネスの流れと業界の役割分担、市場の大きさの数字の読み方、国や自治体の支援制度を、出どころを確かめながら説明できる",
   storageKey: "sdb-prep-ch08-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "valuechain": "assets/fig/ch08/valuechain.svg"

@@ -10,7 +10,7 @@ SDB.registerChapter({
   title: "宇宙と衛星データの法律",
   skill: "宇宙の国際条約と日本の宇宙の法律の役割を区別し、衛星画像の事業でどんな許可や認定がかかわるかを説明できる",
   storageKey: "sdb-prep-ch10-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "treaties": "assets/fig/ch10/treaties.svg"

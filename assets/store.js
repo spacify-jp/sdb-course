@@ -1,0 +1,37 @@
+// 学習の記録の読み書きを、ここ1か所にまとめる。
+// 今はこのブラウザの localStorage に保存する（運営者には送られない）。
+// あとでログインと保存の外部サービス（Supabase、Firebase など）を入れるときは、
+// このファイルの get / set / remove / keys だけを差し替える。画面の側は変えなくてよい。
+(function(){
+  const mem = {};   // localStorage が使えないとき（プライベートモードなど）の控え
+  const ok = (() => { try { const k = "__s2d"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; } catch(e) { return false; } })();
+  const store = {
+    // 値を読む。無ければ d を返す
+    get(k, d){
+      try { const v = ok ? localStorage.getItem(k) : mem[k]; const p = v == null ? null : JSON.parse(v); return p == null ? d : p; }
+      catch(e) { return d; }
+    },
+    // 値を書く
+    set(k, v){
+      const s = JSON.stringify(v);
+      try { if (ok) localStorage.setItem(k, s); else mem[k] = s; } catch(e) { mem[k] = s; }
+      store._emit(k);
+    },
+    remove(k){ try { if (ok) localStorage.removeItem(k); delete mem[k]; } catch(e) {} store._emit(k); },
+    // 名前が prefix で始まるキーの一覧
+    keys(prefix){
+      let ks = [];
+      try { ks = ok ? Object.keys(localStorage) : Object.keys(mem); } catch(e) { ks = Object.keys(mem); }
+      return ks.filter(k => !prefix || k.startsWith(prefix));
+    },
+    // prefix で始まる記録をすべて消す
+    clear(prefix){ store.keys(prefix).forEach(k => store.remove(k)); },
+    // 記録をまとめて書き出す・読み込む（端末を移るとき用）
+    exportAll(){ const o = {}; store.keys("sdb-").forEach(k => { o[k] = store.get(k, null); }); return {app:"sdb-course", at:new Date().toISOString(), data:o}; },
+    importAll(dump){ if (!dump || dump.app !== "sdb-course" || !dump.data) throw new Error("形式が違います"); Object.entries(dump.data).forEach(([k, v]) => { if (k.startsWith("sdb-")) store.set(k, v); }); },
+    _subs: [],
+    onChange(fn){ store._subs.push(fn); },
+    _emit(k){ store._subs.forEach(fn => { try { fn(k); } catch(e) {} }); }
+  };
+  window.S2D = Object.assign(window.S2D || {}, {store});
+})();

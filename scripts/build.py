@@ -1,0 +1,840 @@
+"""サイトを _site/ に作る。
+
+    python scripts/build.py                 # content/eisei-kouza を記事の取り込み元にする
+    CONTENT_DIR=../eisei-kouza python scripts/build.py
+
+作るもの
+- 公開側：トップ、講座一覧、講座紹介、試験情報、特集記事（ニュース・活用事例・市場レポート）、動画、お問い合わせ、このサイトについて、プライバシーポリシー
+- 学習側：マイページ、学習フロー、コース、学習レポート、問題復習、用語検索、マイノート、メモ、チャレンジ、お知らせ、操作ガイド、記録と設定
+- 学習画面：learn/（講座の本体。貼り付けられた集中デザイン版をもとにしたもの）
+
+特集記事と動画は、旧サイトのリポジトリ（spacify-jp/eisei-kouza）の毎朝の自動タスクが作ったものを取り込む。
+"""
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+from datetime import date
+from pathlib import Path
+
+import markdown
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "_site"
+CONTENT = Path(os.environ.get("CONTENT_DIR", ROOT / "content" / "eisei-kouza")).resolve()
+OLD_SITE = "https://spacify-jp.github.io/eisei-kouza/"
+SITE_NAME = "Satellite to Decision"
+COURSE_NAME = "サテライトデータビジネス検定 対策講座"
+FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdnVnZ8Zyy489Uv9cZFXWKydWljGHd-dhqgPjqQtlrSQVCxIg"
+OFFICIAL = "https://sdba-kentei.studio.site/"
+esc = lambda s: html.escape(str(s), quote=True)
+
+# ---------------------------------------------------------------- アイコン（線で描く。24×24）
+ICONS = {
+    "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    "flow": '<rect x="4" y="3" width="7" height="5" rx="1"/><rect x="13" y="16" width="7" height="5" rx="1"/><path d="M7.5 8v4h9v4"/>',
+    "book": '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    "chart": '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
+    "review": '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/>',
+    "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+    "note": '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
+    "sticky": '<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/>',
+    "flag": '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
+    "bell": '<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+    "help": '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/>',
+    "list": '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    "quiz": '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    "gear": '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    "exam": '<rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 3h6v3H9zM8.5 11h7M8.5 15h5"/>',
+    "play": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+    "news": '<rect x="3" y="5" width="18" height="15" rx="1.5"/><path d="M7 9h6M7 13h10M7 16h10M15 9h2"/>',
+    "chev": '<path d="M6 9l6 6 6-6"/>',
+    "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "trophy": '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+}
+
+
+def ico(name, cls="ico"):
+    return f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
+
+
+LOGO = ('<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#12314f"/>'
+        '<ellipse cx="20" cy="20" rx="14" ry="6.2" fill="none" stroke="#59a5e0" stroke-width="1.6" transform="rotate(-24 20 20)"/>'
+        '<circle cx="20" cy="20" r="5.2" fill="#fff"/><circle cx="32.2" cy="14.4" r="2.8" fill="#e0a21b"/></svg>')
+
+# 帯の飾り：軌道の線と、そこを回る小さな衛星
+ORBIT = ('<svg class="orbit" viewBox="0 0 600 600" aria-hidden="true" fill="none">'
+         '<g stroke="#59a5e0" stroke-opacity=".55">'
+         '<ellipse cx="300" cy="300" rx="280" ry="120" transform="rotate(-18 300 300)" stroke-dasharray="2 7"/>'
+         '<ellipse cx="300" cy="300" rx="210" ry="88" transform="rotate(-18 300 300)"/>'
+         '<ellipse cx="300" cy="300" rx="140" ry="58" transform="rotate(-18 300 300)" stroke-dasharray="1 5"/></g>'
+         '<circle cx="300" cy="300" r="36" fill="#1f5f99" fill-opacity=".35"/>'
+         '<circle cx="522" cy="226" r="6" fill="#e0a21b"/><circle cx="118" cy="352" r="3.5" fill="#fff" fill-opacity=".7"/>'
+         '<circle cx="410" cy="240" r="2.5" fill="#fff" fill-opacity=".6"/></svg>')
+
+
+def rel(path):
+    """出力するファイルの場所から、サイトのいちばん上までの相対パス。"""
+    depth = len(Path(path).parts) - 1
+    return "../" * depth if depth else "./"
+
+
+def write(path, text):
+    p = OUT / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def head(title, desc, r, extra=""):
+    t = f"{title}｜{SITE_NAME}" if title else f"{COURSE_NAME}（非公式）｜{SITE_NAME}"
+    return f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(t)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="icon" href="{r}assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{r}assets/site.css">
+{extra}</head>
+"""
+
+
+# ---------------------------------------------------------------- 公開側の枠
+PUB_NAV = [("courses/", "講座一覧"), ("exam/", "試験情報"), ("articles/", "特集記事"), ("videos/", "動画"), ("contact/", "お問い合わせ")]
+
+
+def pub_page(path, title, desc, body, active="", extra_head=""):
+    r = rel(path)
+    nav = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == active else ""}>{t}</a>' for u, t in PUB_NAV)
+    write(path, head(title, desc, r, extra_head) + f"""<body class="pub">
+<header class="pub-head"><div class="in">
+  <a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>衛星データを、判断に。</small></span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
+  <nav class="pub-nav" aria-label="サイトの案内">{nav}<a class="btn gold" href="{r}my/">学習ページへ</a></nav>
+</div></header>
+<main>
+{body}
+</main>
+{pub_foot(r)}
+</body></html>
+""")
+
+
+def pub_foot(r):
+    return f"""<footer class="pub-foot"><div class="in">
+  <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>衛星データを、判断に。</small></span></a>
+    <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
+  <div><h4>講座</h4><ul><li><a href="{r}courses/">講座一覧</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>読む・見る</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
+  <div><h4>このサイト</h4><ul><li><a href="{r}about/">このサイトについて</a></li><li><a href="{r}privacy/">プライバシーポリシー</a></li><li><a href="{r}contact/">お問い合わせ</a></li><li><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a></li></ul></div>
+  <p class="fine">運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
+</div></footer>"""
+
+
+def pagehead(title, lead="", crumbs=(), eyebrow=""):
+    cr = ""
+    if crumbs:
+        cr = '<div class="crumbs">' + '<span>›</span>'.join(f'<a href="{u}">{esc(t)}</a>' if u else esc(t) for u, t in crumbs) + "</div>"
+    return f"""<div class="pagehead">{ORBIT}<div class="wrap">{cr}
+  {f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''}<h1>{esc(title)}</h1>{f'<p>{lead}</p>' if lead else ''}</div></div>"""
+
+
+# ---------------------------------------------------------------- 学習側の枠
+SIDE = [
+    [("my/", "home", "講座トップ", ""), ("my/flow/", "flow", "学習フロー", ""), ("my/course/", "book", "コース", "")],
+    [("my/summary/", "chart", "学習レポート", ""), ("my/review/", "review", "問題復習", "hot"), ("my/search/", "search", "用語検索", "")],
+    [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
+    [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
+]
+COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
+
+
+def member_page(path, page_id, title, body, tabs=False, scripts=()):
+    r = rel(path)
+    me = str(Path(path).parent).replace("\\", "/") + "/"
+    side = "".join('<div class="grp">' + "".join(
+        f'<a href="{r}{u}"{" aria-current=\"page\"" if u == me else ""}>{ico(i)}<span>{t}</span>{"<span class=\"hot\">人気</span>" if b == "hot" else ""}</a>'
+        for u, i, t, b in g) + "</div>" for g in SIDE)
+    ctabs = ""
+    if tabs:
+        ctabs = (f'<div class="course-tabs"><div class="ct-name"><i>{ico("book")}</i>{COURSE_NAME}</div><nav aria-label="講座の中の案内">'
+                 + "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == me else ""}>{t}</a>' for u, t in COURSE_TABS) + "</nav></div>")
+    js = "".join(f'<script src="{r}{s}"></script>\n' for s in ("assets/store.js", "assets/outline.js", "assets/notices.js", "assets/articles.js", *scripts, "assets/my.js"))
+    write(path, head(title, f"{COURSE_NAME}の学習ページ。{title}。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member" data-page="{page_id}" data-root="{r}">
+<header class="m-head"><div class="in">
+  <button class="m-burger" type="button" aria-label="メニューを開く" onclick="document.body.classList.add('side-open')">{ico('menu')}</button>
+  <a class="logo" href="{r}my/">{LOGO}<span><b>{SITE_NAME}</b><small>学習ページ</small></span></a>
+  <nav class="m-tools" aria-label="ツール">
+    <a href="{r}courses/">{ico('list')}<span>講座一覧</span></a>
+    <a href="{r}exam/">{ico('exam')}<span>試験情報</span></a>
+    <a href="{r}my/guide/">{ico('help')}<span>ガイド</span></a>
+    <a href="{r}my/search/">{ico('search')}<span>用語検索</span></a>
+    <a href="{r}">{ico('globe')}<span>サイトのトップ</span></a>
+  </nav>
+</div></header>
+<div class="m-band"><div class="in">{COURSE_NAME}<span>非公式</span></div></div>
+<div class="m-scrim" onclick="document.body.classList.remove('side-open')"></div>
+<div class="m-body">
+  <aside class="m-side" aria-label="学習のメニュー"><nav>{side}</nav>
+    <p class="side-note">学習の記録は、このブラウザの中にだけ保存されます。</p></aside>
+  <div class="m-main">{ctabs}
+{body}
+  </div>
+</div>
+<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}contact/">お問い合わせ</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
+{js}</body></html>
+""")
+
+
+# ---------------------------------------------------------------- 講座のデータ（目次）
+def build_outline():
+    out = subprocess.run(["node", str(ROOT / "scripts" / "outline.mjs")], capture_output=True, text=True, check=True).stdout
+    write("assets/outline.js", out)
+    return json.loads(out[out.index("window.OUTLINE = ") + 17:].rstrip().rstrip(";"))
+
+
+# ---------------------------------------------------------------- 記事の取り込み
+VARS = {}
+
+
+def var(key):
+    v = VARS
+    for k in key.split("."):
+        v = v.get(k, {}) if isinstance(v, dict) else {}
+    return str(v) if v not in ({}, None) else ""
+
+
+CITE = re.compile(r"(?<![\]\w])\[(\d{1,2})\](?![(:])")
+BARE_URL = re.compile(r"(?<![<(\[\"'=])(https?://[^\s<>）」』\)]+)")
+MD = markdown.Markdown(extensions=["tables", "md_in_html", "sane_lists"])
+
+
+def md_html(text):
+    MD.reset()
+    h = MD.convert(text)
+    h = CITE.sub(r'<sup class="cite">[\1]</sup>', h)
+    # 表は横にはみ出すとき、表だけをすべらせる
+    h = h.replace("<table>", '<div class="scroll-x"><table>').replace("</table>", "</table></div>")
+    return h
+
+
+def plain(s):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>|\*\*|\[\d+\]|!\[[^\]]*\]\([^)]*\)", "", s)).strip()
+
+
+def clean_lines(lines, case_slugs, base_dir=""):
+    """note・旧サイト用の原稿を、新しいサイトに載せる形に直す。要確認の節は編集用のメモなので載せない。"""
+    out, skip = [], False
+    for l in lines:
+        if l.startswith("# ") or re.match(r"^（(note|サイト)", l) or "（リンクを入れる）" in l:
+            continue
+        if l.startswith("## "):
+            skip = l[3:].strip().startswith("要確認")
+        if skip:
+            continue
+        l = re.sub(r"\{\{<\s*var\s+([\w.]+)\s*>\}\}", lambda m: var(m.group(1)), l)
+        l = re.sub(r"\[([^\]]+)\]（サイト内のページ）", r"\1", l)
+
+        def link(m):
+            text, target = m.group(1), m.group(2)
+            if target.startswith(("http", "#", "mailto")):
+                return m.group(0)
+            if target.endswith(".qmd") or ".qmd#" in target:
+                path = (Path(base_dir) / target.split("#")[0]).as_posix()
+                path = re.sub(r"(^|/)[^/]+/\.\./", r"\1", path)
+                slug = Path(path).stem
+                if (path.startswith("casebook/") or "/" not in path) and slug in case_slugs:
+                    return f"[{text}](../{slug}/)"
+                return f"[{text}]({OLD_SITE}{path[:-4]}.html)"
+            return m.group(0)
+        l = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)", link, l)
+        l = BARE_URL.sub(r"<\1>", l)
+        out.append(l)
+    return out
+
+
+def copy(src, dst):
+    if src.exists():
+        d = OUT / dst
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, d)
+        return True
+    return False
+
+
+def videos_index():
+    """旧サイトの video/<名前>/youtube.json（投稿済みの記録）から、動画の一覧を作る。"""
+    vids = []
+    for f in sorted((CONTENT / "video").glob("*/youtube.json")):
+        try:
+            y = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if y.get("privacy") not in (None, "public") or not y.get("id"):
+            continue
+        name = f.parent.name
+        sc = {}
+        try:
+            sc = yaml.safe_load((f.parent / "script.yaml").read_text(encoding="utf-8")) or {}
+        except Exception:
+            pass
+        series = sc.get("series", "")
+        kind = {"LEARN": "講義", "CASEBOOK": "活用事例", "MARKET": "市場レポート", "CODEX": "解析"}.get(series, "そのほか")
+        thumb = None
+        if copy(f.parent / "thumbnail.png", f"videos/img/{name}.png"):
+            thumb = f"videos/img/{name}.png"
+        vids.append({"name": name, "id": y["id"], "url": y.get("url") or f"https://youtu.be/{y['id']}",
+                     "title": y.get("title") or sc.get("title", name), "kind": kind,
+                     "lang": "en" if name.endswith("-en") else "ja", "thumb": thumb})
+    return vids
+
+
+def collect_articles(case_vids):
+    arts = []
+    note = CONTENT / "note"
+    casebook = CONTENT / "casebook"
+    case_slugs = {p.stem for p in casebook.glob("*.qmd") if p.stem != "index"}
+
+    # ニュース（時事解説）：note/<日付>-<話題>/article.md
+    for folder in sorted(note.glob("20??-??-??-*")):
+        src = folder / "article.md"
+        if not src.exists():
+            continue
+        lines = src.read_text(encoding="utf-8").splitlines()
+        title = next((l[2:].strip() for l in lines if l.startswith("# ")), folder.name)
+        dst = f"articles/news/{folder.name}/"
+        body = []
+        for l in clean_lines(lines, case_slugs, "note"):
+            fig = re.fullmatch(r"（ここに (fig-\d+)\.png）", l.strip())
+            if fig:
+                n = fig.group(1)
+                for ext in ("svg", "png"):
+                    if copy(folder / f"{n}.{ext}", dst + f"{n}.{ext}"):
+                        body += ["", f'<figure><img src="{n}.{ext}" alt="図" loading="lazy"></figure>', ""]
+                        break
+                continue
+            body.append(l)
+        thumb = dst + "thumb.png" if copy(folder / "thumbnail.png", dst + "thumb.png") else None
+        text = "\n".join(body).strip()
+        first = next((x for x in body if x.strip() and not x.startswith(("#", "<", "-", "|", "（"))), "")
+        arts.append({"kind": "news", "label": "ニュース", "slug": folder.name, "url": dst, "title": title,
+                     "date": folder.name[:10], "desc": plain(first)[:120], "thumb": thumb, "md": text, "tags": []})
+
+    # 活用事例：casebook/<slug>.qmd（図は figures/usecase-<slug>/）
+    for p in sorted(casebook.glob("*.qmd")):
+        if p.stem == "index":
+            continue
+        raw = p.read_text(encoding="utf-8")
+        m = re.match(r"^---\n(.*?)\n---\n", raw, re.S)
+        fm = yaml.safe_load(m.group(1)) if m else {}
+        bodytxt = raw[m.end():] if m else raw
+        slug = p.stem
+        dst = f"articles/cases/{slug}/"
+        lines = []
+        for l in clean_lines(bodytxt.splitlines(), case_slugs, "casebook"):
+            im = re.match(r'^!\[([^\]]*)\]\(([^)]+)\)(\{[^}]*\})?\s*$', l.strip())
+            if im:
+                alt, src = im.group(1), im.group(2)
+                fsrc = (p.parent / src).resolve()
+                if copy(fsrc, dst + fsrc.name):
+                    lines += ["", f'<figure><img src="{fsrc.name}" alt="{esc(alt)}" loading="lazy"><figcaption>{esc(alt)}</figcaption></figure>', ""]
+                continue
+            cm = re.match(r"^:::+\s*\{?\.?(callout[\w-]*)?.*$", l.strip())
+            if l.strip().startswith(":::"):
+                lines.append('<div class="callout" markdown="1">' if len(l.strip()) > 3 else "</div>")
+                lines.append("")
+                continue
+            l = re.sub(r"\{[#.][^}]*\}", "", l)
+            lines.append(l)
+        folder = note / f"usecase-{slug}"
+        thumb = dst + "thumb.png" if copy(folder / "thumbnail.png", dst + "thumb.png") else None
+        cats = fm.get("categories") or []
+        arts.append({"kind": "cases", "label": "活用事例", "slug": slug, "url": dst, "title": fm.get("title", slug),
+                     "sub": fm.get("subtitle", ""), "date": str(fm.get("date", "")), "desc": plain(str(fm.get("description", "")))[:120],
+                     "thumb": thumb, "md": "\n".join(lines).strip(), "tags": [c for c in cats[:1]], "video": case_vids.get(slug)})
+
+    # 市場レポート：note/report-<テーマ>-<切り口>/full.md（前半だけ。後半は旧サイトの有料版）
+    for folder in sorted(note.glob("report-*")):
+        src = folder / "full.md"
+        if not src.exists():
+            continue
+        lines = src.read_text(encoding="utf-8").splitlines()
+        title = next((l[2:].strip() for l in lines if l.startswith("# ")), folder.name)
+        out, pay = [], False
+        for l in clean_lines(lines, case_slugs, "note"):
+            if l.startswith("## ") and "有料" in l:
+                out += ['<div class="paybox" markdown="1">', "", f"<b>{esc(l[3:].strip())}</b>", ""]
+                pay = True
+                continue
+            if pay and l.startswith("## "):
+                out += ["", "</div>", ""]
+                pay = False
+            out.append(l)
+        if pay:
+            out += ["", "</div>"]
+        text = "\n".join(out).strip()
+        link = re.search(r"landscape/([\w-]+)/([\w-]+)\.html", text)
+        d = ""
+        if link:
+            q = CONTENT / "landscape" / link.group(1) / f"{link.group(2)}.qmd"
+            if q.exists():
+                mm = re.search(r"^date:\s*(\S+)", q.read_text(encoding="utf-8"), re.M)
+                d = mm.group(1) if mm else ""
+        dst = f"articles/reports/{folder.name[7:]}/"
+        thumb = dst + "thumb.png" if copy(folder / "thumbnail.png", dst + "thumb.png") else None
+        first = next((x for x in out if x.strip() and not x.startswith(("#", "<", "-", "|", "（"))), "")
+        arts.append({"kind": "reports", "label": "市場レポート", "slug": folder.name[7:], "url": dst, "title": title, "date": d,
+                     "desc": plain(first)[:120], "thumb": thumb, "md": text, "tags": []})
+    arts.sort(key=lambda a: a["date"], reverse=True)
+    return arts
+
+
+KINDS = [("news", "ニュース", "発表を、発注する側の目で読む解説", ""),
+         ("cases", "活用事例", "衛星データを業務で使った事例を、限界と費用まで", "green"),
+         ("reports", "市場レポート", "分野ごとの市場と事例の整理（前半を公開）", "gold")]
+
+
+def acard(a, r):
+    tag = {"news": "", "cases": "green", "reports": "gold"}[a["kind"]]
+    img = f'<img src="{r}{a["thumb"]}" alt="" loading="lazy">' if a.get("thumb") else ""
+    extra = "".join(f'<span class="tag line">{esc(t)}</span>' for t in a.get("tags", []))
+    return (f'<a class="acard" href="{r}{a["url"]}"><div class="thumb">{img}</div><div class="ab">'
+            f'<div class="meta"><span class="tag {tag}">{a["label"]}</span>{extra}<span>{esc(a["date"])}</span></div>'
+            f'<b>{esc(a["title"])}</b><p>{esc(a["desc"])}</p></div></a>')
+
+
+def build_articles(arts, vids):
+    by = {k: [a for a in arts if a["kind"] == k] for k, *_ in KINDS}
+    # 記事のページ
+    for a in arts:
+        path = a["url"] + "index.html"
+        r = rel(path)
+        kl = dict((k, t) for k, t, *_ in KINDS)[a["kind"]]
+        vid = ""
+        if a.get("video"):
+            v = a["video"]
+            vid = f'<div class="aside-box"><h3>{ico("play")} 動画でも見られます</h3><p style="margin:0"><a href="{esc(v["url"])}" target="_blank" rel="noopener">{esc(v["title"])}</a>（YouTube）</p></div>'
+        hero = f'<div class="hero-img"><img src="thumb.png" alt=""></div>' if a.get("thumb") else ""
+        sub = f'<p style="color:var(--muted);margin:-2px 0 16px">{esc(a["sub"])}</p>' if a.get("sub") else ""
+        tag = {"news": "", "cases": "green", "reports": "gold"}[a["kind"]]
+        related = [x for x in by[a["kind"]] if x is not a][:3]
+        body = f"""<div class="narrow article">
+<div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">特集記事</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
+<h1>{esc(a['title'])}</h1>{sub}
+<div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
+{hero}{vid}
+<div class="prose">{md_html(a['md'])}</div>
+<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。11章と模擬試験2回を無料で公開しています。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
+</div>
+<section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">同じ種類の新しい記事</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
+        pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
+    # 一覧
+    def list_page(kind):
+        path = "articles/index.html" if kind is None else f"articles/{kind}/index.html"
+        r = rel(path)
+        tabs = f'<a href="{r}articles/"{" aria-current=\"page\"" if kind is None else ""}>すべて<span class="n">{len(arts)}</span></a>' + "".join(
+            f'<a href="{r}articles/{k}/"{" aria-current=\"page\"" if kind == k else ""}>{t}<span class="n">{len(by[k])}</span></a>' for k, t, *_ in KINDS)
+        if kind is None:
+            secs = "".join(f"""<div style="margin:0 0 40px"><div class="row between" style="margin-bottom:14px"><h2 style="font-size:20px;margin:0">{t}</h2><span style="color:var(--muted);font-size:13px">{d}</span><a style="margin-left:auto;font-size:14px" href="{r}articles/{k}/">{t}をすべて見る →</a></div>
+<div class="cards">{''.join(acard(a, r) for a in by[k][:6])}</div></div>""" for k, t, d, _ in KINDS if by[k])
+            title, lead = "特集記事", "衛星データにかかわるニュースの解説、活用事例、市場レポート。毎朝更新しています。"
+        else:
+            t, d = [(t, d) for k, t, d, _ in KINDS if k == kind][0]
+            secs = f'<div class="cards">{"".join(acard(a, r) for a in by[kind])}</div>'
+            title, lead = t, d
+        body = pagehead(title, lead, ((r, "トップ"), (f"{r}articles/" if kind else "", "特集記事")) if kind else ((r, "トップ"),), "Features") + \
+            f'<div class="wrap" style="padding-top:26px;padding-bottom:60px"><nav class="tabs" aria-label="記事の種類">{tabs}</nav>{secs}</div>'
+        pub_page(path, title, lead, body, "articles/")
+    list_page(None)
+    for k, *_ in KINDS:
+        list_page(k)
+    # マイページの「お役立ち情報」用に、新しい記事を少しだけ
+    latest = [{"t": a["title"], "u": a["url"], "d": a["date"], "k": a["label"], "img": a.get("thumb")} for a in arts[:8]]
+    write("assets/articles.js", "// 自動で作る（scripts/build.py）\nwindow.ARTICLES = " + json.dumps(latest, ensure_ascii=False) + ";\n")
+
+
+def build_videos(vids):
+    path = "videos/index.html"
+    r = rel(path)
+    kinds = ["講義", "活用事例", "市場レポート", "解析"]
+    order = {k: i for i, k in enumerate(kinds)}
+    ja = sorted([v for v in vids if v["lang"] == "ja"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
+    en = sorted([v for v in vids if v["lang"] == "en"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
+
+    def vcard(v):
+        img = f'<img src="{r}{v["thumb"]}" alt="" loading="lazy">' if v.get("thumb") else ""
+        return (f'<a class="vcard" data-k="{v["kind"]}" data-l="{v["lang"]}" href="{esc(v["url"])}" target="_blank" rel="noopener"><div class="vt">{img}</div>'
+                f'<div class="vb"><span><span class="tag {"gold" if v["kind"] == "市場レポート" else "green" if v["kind"] == "活用事例" else ""}">{v["kind"]}</span>'
+                f'{" <span class=\"tag gray\">English</span>" if v["lang"] == "en" else ""}</span><b>{esc(v["title"])}</b></div></a>')
+    tabs = '<button type="button" aria-selected="true" data-f="all">すべて<span class="n">' + str(len(vids)) + "</span></button>" + "".join(
+        f'<button type="button" aria-selected="false" data-f="{k}">{k}<span class="n">{sum(1 for v in ja if v["kind"] == k)}</span></button>' for k in kinds if any(v["kind"] == k for v in ja)) + \
+        f'<button type="button" aria-selected="false" data-f="en">English<span class="n">{len(en)}</span></button>'
+    body = pagehead("動画", "講義と活用事例を、5〜10分の動画で。YouTube で見られます（リンクを押すと YouTube が開きます）。", ((r, "トップ"),), "Videos") + f"""
+<div class="wrap" style="padding-top:26px;padding-bottom:60px"><nav class="tabs" id="vtabs" aria-label="動画の種類">{tabs}</nav>
+<div class="vgrid" id="vgrid">{''.join(vcard(v) for v in ja + en)}</div></div>
+<script>
+document.querySelectorAll('#vtabs button').forEach(b => b.onclick = () => {{
+  document.querySelectorAll('#vtabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  const f = b.dataset.f;
+  document.querySelectorAll('#vgrid .vcard').forEach(c => c.hidden = !(f === 'all' || (f === 'en' ? c.dataset.l === 'en' : c.dataset.k === f && c.dataset.l === 'ja')));
+}});
+</script>"""
+    pub_page(path, "動画", "衛星データの講義と活用事例の動画の一覧。", body, "videos/")
+
+
+# ---------------------------------------------------------------- 公開側の固定ページ
+def counts(o):
+    chs = [c for c in o["chapters"] if c.get("steps")]
+    checks = sum(s["checks"] for c in chs for s in c["steps"])
+    tests = sum(c["testCount"] for c in chs)
+    mocks = sum(m["count"] for c in o["chapters"] for m in c.get("mocks", []))
+    steps = sum(1 for c in chs for s in c["steps"] if s["kind"] != "test")
+    minutes = sum(s["min"] for c in chs for s in c["steps"])
+    return {"chapters": len(chs), "questions": checks + tests + mocks, "checks": checks, "tests": tests, "mocks": mocks,
+            "steps": steps, "hours": round(minutes / 60), "glossary": len(o["glossary"])}
+
+
+def hero_card():
+    segs = "".join(f'<i class="{c}"></i>' for c in ["d", "d", "d", "c", "", "", "", "", "", "t"])
+    return f"""<div class="hero-card" aria-hidden="true">
+  <div class="hc-bar"><span>第5章 衛星データの種類と特性</span><b>連続 4日</b></div>
+  <div class="hc-segs">{segs}</div>
+  <div class="hc-body"><div class="hc-step">STEP 4 / 10　理解チェック</div>
+  <div class="hc-q">梅雨の時期に、浸水の範囲を翌朝までに把握したい。最初に検討する衛星データは？</div>
+  <div class="hc-ch"><span class="k">A</span>分解能の細かい光学衛星の画像</div>
+  <div class="hc-ch ok"><span class="k">B</span>SAR衛星の画像</div>
+  <div class="hc-fb"><b>正解です</b>　SARは自分で電波を出すので、雲や夜に左右されにくい。</div></div>
+</div>"""
+
+
+def build_public(o, arts, vids):
+    n = counts(o)
+    # トップ
+    r = "./"
+    latest = "".join(acard(a, r) for a in arts[:6])
+    subj = "".join(f'<li><b>科目{s["no"]}　{esc(s["title"])}</b><span>{esc(s["goal"])}</span></li>' for s in o["subjects"])
+    body = f"""<section class="hero">{ORBIT}<div class="wrap">
+  <div><p class="eyebrow">サテライトデータビジネス検定 対策講座（非公式）</p>
+    <h1>衛星データの基礎を、<br><em>11章</em>で判断に使える力に。</h1>
+    <p class="lead">検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。全章、無料で公開しています。</p>
+    <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
+    <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
+  {hero_card()}
+</div></section>
+<section class="sec"><div class="wrap"><p class="eyebrow">Features</p><h2>続けられるように、1ステップを短く</h2><p class="sub">1ステップは読む目安5分前後。答えるとすぐに解説が出て、間違えた問題はあとで出し直せます。</p>
+<div class="feat">
+ <div><div class="pic">{feat_pic(1)}</div><span class="no">01</span><h3>読む・解く・試すの順に進む</h3><p>短い本文のあとに理解チェック。章の最後に本番と同じ4択の章末テストがあります。</p></div>
+ <div><div class="pic">{feat_pic(2)}</div><span class="no">02</span><h3>間違えた問題を出し直す</h3><p>問題復習で、間違えたままの問題だけを集めて解き直せます。章や問題数も選べます。</p></div>
+ <div><div class="pic">{feat_pic(3)}</div><span class="no">03</span><h3>学習の記録が残る</h3><p>連続日数、章ごとの進み具合、テストの結果を学習レポートで見られます。</p></div>
+</div></div></section>
+<section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
+<ol class="steps-h" style="grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px">{subj}</ol>
+<p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
+<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2><p class="sub">いま公開しているのは検定の対策講座です。資格の講座は準備中です。</p>
+{course_cards(r)}</div></section>
+<section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
+<div class="cards">{latest}</div></div></section>
+<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
+<details><summary>検定の公式の講座ですか？</summary><p>いいえ。Satellite to Decision が独自に作っている、非公式の受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、合格を保証するものでもありません。</p></details>
+<details><summary>お金はかかりますか？</summary><p>いまは全章を無料で公開しています。会員登録も要りません。</p></details>
+<details><summary>学習の記録はどこに残りますか？</summary><p>お使いのブラウザの中だけに保存され、運営者には送られません。別の端末に移るときは「記録と設定」から書き出して読み込めます。</p></details>
+<details><summary>試験の日程や申し込み方法は？</summary><p>最新の情報は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。<a href="exam/">試験情報</a>にも、この講座から見た要点をまとめています。</p></details>
+</div></div></section>"""
+    pub_page("index.html", "", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。衛星データの活用事例と市場の解説も。", body)
+
+    # 講座一覧
+    path = "courses/index.html"; r = rel(path)
+    body = pagehead("講座一覧", "衛星データをビジネスで使うための講座です。", ((r, "トップ"),), "Courses") + \
+        f'<div class="wrap" style="padding-top:30px;padding-bottom:60px">{course_cards(r)}</div>'
+    pub_page(path, "講座一覧", "Satellite to Decision の講座の一覧。", body, "courses/")
+
+    # 講座紹介（検定対策講座）
+    path = "courses/sdb/index.html"; r = rel(path)
+    rows = []
+    for s in o["subjects"]:
+        chs = [c for c in o["chapters"] if c.get("subject") == s["no"]]
+        rows.append(f'<h3 style="margin:28px 0 10px;font-size:16px"><span class="tag">科目{s["no"]}</span>　{esc(s["title"])}</h3>')
+        for c in chs:
+            st = c.get("steps", [])
+            mins = sum(x["min"] for x in st)
+            rows.append(f"""<details class="panel" style="margin-bottom:8px"><summary style="cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:220px">第{c['no']}章　{esc(c['title'])}</b>
+<span style="font-size:12.5px;color:var(--muted)">{len([x for x in st if x['kind'] != 'test'])}ステップ・章末テスト{c.get('testCount', 0)}問・約{mins}分</span>{ico('chev')}</summary>
+<ol style="margin:10px 0 4px;font-size:14px">{''.join(f'<li>{esc(x)}</li>' for x in c['sections'])}</ol>
+<p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
+    mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
+    body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ非公式の対策講座です。全章を無料で公開しています。",
+                    ((r, "トップ"), (f"{r}courses/", "講座一覧")), "Course") + f"""
+<div class="wrap" style="padding-top:30px;padding-bottom:60px">
+<div class="m-cols" style="grid-template-columns:minmax(0,1fr) 320px">
+<div>
+<div class="panel" style="border-left:4px solid var(--gold)"><b>非公式の講座です。</b> Satellite to Decision が独自に作っている受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、公式の教材ではありません。合格を保証するものでもありません。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</div>
+<h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
+<ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
+<h2 style="font-size:20px;margin:34px 0 0">章の一覧</h2>
+{''.join(rows)}
+<h3 style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
+{''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
+</div>
+<div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>無料（会員登録なし）</dd></dl>
+<p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}my/">無料で学習を始める</a></p>
+<p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p></div></div>
+</div></div>"""
+    pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の非公式の対策講座。11章、問題、模擬試験2回の内容。", body, "courses/")
+
+    # 試験情報
+    path = "exam/index.html"; r = rel(path)
+    subj_rows = "".join(f'<tr><th>科目{s["no"]}</th><td>{esc(s["title"])}</td><td>{esc(s["goal"])}</td><td>{"・".join(f"第{c["no"]}章" for c in o["chapters"] if c.get("subject") == s["no"])}</td></tr>' for s in o["subjects"])
+    body = pagehead("試験情報", "サテライトデータビジネス検定について、この講座から見た要点です。", ((r, "トップ"),), "Exam") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは非公式の講座が、学ぶ順番を考えるためにまとめたものです。</p></div>
+<h2>シラバスの6科目と、この講座の章</h2>
+<p>検定のシラバス（2026年1月20日版）は、6つの科目に分かれています。この講座は科目の順に11章で学びます。</p>
+<div class="scroll-x"><table><thead><tr><th>科目</th><th>名前</th><th>この講座での目標</th><th>章</th></tr></thead><tbody>{subj_rows}</tbody></table></div>
+<h2>この講座での準備の仕方</h2>
+<ul><li>章末テストと模擬試験は、4択で作っています。模擬試験は1回50問・60分（1問あたり約72秒）です。</li>
+<li>合格ラインは公開されていないため、この講座では<b>章ごとに正答率7割</b>を目安にしています。</li>
+<li>問題はすべてこの講座のために作ったもので、検定の過去問や本試験の問題は使っていません。</li></ul>
+<h2>公式の情報</h2>
+<ul><li><a href="{OFFICIAL}" target="_blank" rel="noopener">サテライトデータビジネス検定 公式サイト</a></li></ul>
+</div><p style="margin-top:28px"><a class="btn gold" href="{r}my/">学習を始める</a></p></div>"""
+    pub_page(path, "試験情報", "サテライトデータビジネス検定のシラバスの6科目と、この講座の章の対応。", body, "exam/")
+
+    # お問い合わせ
+    path = "contact/index.html"; r = rel(path)
+    body = pagehead("お問い合わせ", "ご相談、ご質問、講座や記事の誤りのご指摘を受け付けます。", ((r, "トップ"),), "Contact") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{contact_form(r)}</div>'
+    pub_page(path, "お問い合わせ", "Satellite to Decision へのお問い合わせ。", body, "contact/")
+
+    # このサイトについて
+    path = "about/index.html"; r = rel(path)
+    body = pagehead("このサイトについて", "非公式の講座であること、合格を保証しないこと、情報の時点について。", ((r, "トップ"),), "About") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<h2>非公式であること</h2><p>{COURSE_NAME}は、{SITE_NAME} が独自に作っています。サテライトデータビジネス検定を運営するサテライトデータビジネス委員会とは関係がなく、運営団体の公式教材・公認教材ではありません。運営団体から許諾や監修を受けたものでもありません。検定の名称は、この講座がどの試験の対策かを示すためにだけ使っています。</p>
+<h2>合格を保証しません</h2><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
+<h2>情報の時点</h2><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
+<h2>問題について</h2><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
+<h2>特集記事と動画</h2><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>
+<h2>内容の誤りを見つけたら</h2><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
+<h2>この講座の利用について</h2><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
+</div></div>"""
+    pub_page(path, "このサイトについて", "非公式の講座であることと、利用上の注意。", body)
+
+    # プライバシーポリシー
+    path = "privacy/index.html"; r = rel(path)
+    body = pagehead("プライバシーポリシー", "このサイトは、会員登録・ログイン・決済のない無料公開です。", ((r, "トップ"),), "Privacy") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。運営者の住所などは、ご請求があれば遅滞なくお知らせします。</p>
+<h2>2. 取得する情報</h2>
+<table><thead><tr><th>情報</th><th>どこに残るか</th></tr></thead><tbody>
+<tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>お使いのブラウザの中（localStorage）だけ</b>に保存されます。運営者には送られず、運営者は見ることができません。</td></tr>
+<tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
+<tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
+</tbody></table>
+<p>アクセス解析ツール・広告タグ・Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
+<h2>3. 利用の目的</h2><ul><li>お問い合わせへの回答</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
+<h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
+<h2 id="external">5. 外部送信について</h2>
+<table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
+<p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
+<h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ブラウザの設定から、このサイトのデータを削除しても消えます。</p>
+<h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
+<h2>8. 改定</h2><p>会員登録や有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日</p>
+</div></div>"""
+    pub_page(path, "プライバシーポリシー", "学習の記録の扱いと、外部送信について。", body)
+
+
+def feat_pic(n):
+    if n == 1:
+        segs = "".join(f'<rect x="{20 + i * 25}" y="34" width="21" height="7" rx="3.5" fill="{c}"/>' for i, c in enumerate(["#59a5e0"] * 4 + ["#12314f"] + ["#d6dfe9"] * 4 + ["#e0a21b"]))
+        return f'<svg viewBox="0 0 290 110" width="100%" height="110">{segs}<rect x="20" y="58" width="250" height="34" rx="8" fill="#fff" stroke="#dfe5ec"/><rect x="32" y="70" width="12" height="12" rx="3" fill="#1a7f52"/><rect x="54" y="72" width="140" height="8" rx="4" fill="#d6dfe9"/></svg>'
+    if n == 2:
+        cards = "".join(f'<g transform="translate({40 + i * 18} {16 + i * 10})"><rect width="160" height="62" rx="8" fill="#fff" stroke="#dfe5ec"/><rect x="12" y="14" width="90" height="7" rx="3.5" fill="#d6dfe9"/><rect x="12" y="30" width="120" height="7" rx="3.5" fill="#eef1f5"/><circle cx="140" cy="44" r="8" fill="{c}"/></g>' for i, c in enumerate(["#b4432f", "#b4432f", "#1a7f52"]))
+        return f'<svg viewBox="0 0 290 110" width="100%" height="110">{cards}</svg>'
+    bars = "".join(f'<rect x="{40 + i * 30}" y="{90 - h}" width="16" height="{h}" rx="3" fill="{"#1f5f99" if h > 8 else "#d6dfe9"}"/>' for i, h in enumerate([30, 52, 4, 44, 66, 38, 58]))
+    return f'<svg viewBox="0 0 290 110" width="100%" height="110"><line x1="30" y1="90" x2="260" y2="90" stroke="#dfe5ec"/>{bars}<circle cx="252" cy="26" r="14" fill="#e0a21b"/><text x="252" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#2b1d00">4</text></svg>'
+
+
+def course_cards(r):
+    return f"""<div class="courses">
+<a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
+<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>無料・会員登録なし</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
+<div class="course-card is-soon"><div class="cc-top"><span class="soon">COMING SOON</span><small>資格講座</small><b>衛星データマーケッター<br>講座</b></div>
+<div class="cc-body"><p>衛星データの解析結果を読み、業務に入れる提案ができるようになるための講座です。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">準備中</span></div></div></div>
+<div class="course-card is-soon"><div class="cc-top"><span class="soon">COMING SOON</span><small>資格講座</small><b>衛星データ解析エンジニア<br>講座</b></div>
+<div class="cc-body"><p>衛星データの解析の流れと、AIに解析を頼むときの誤りの見つけ方を学ぶ講座です。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">準備中</span></div></div></div>
+</div>"""
+
+
+def contact_form(r):
+    return f"""<p>下のフォームからお送りください。内容を確かめて、ご入力のメールアドレスにお返事します。お返事まで数日いただくことがあります。</p>
+<form class="form" id="cf" novalidate>
+  <div class="f" data-need="1"><label for="c-name">お名前<span class="req">必須</span></label><input type="text" id="c-name" autocomplete="name" maxlength="100"><p class="err">お名前を入れてください。</p></div>
+  <div class="f"><label for="c-org">会社名・団体名<span class="opt">任意</span></label><input type="text" id="c-org" autocomplete="organization" maxlength="150"></div>
+  <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
+  <div class="f"><label for="c-tel">電話番号<span class="opt">任意</span></label><input type="tel" id="c-tel" autocomplete="tel" maxlength="30"></div>
+  <div class="f"><label for="c-kind">お問い合わせの種類</label><select id="c-kind">
+    <option>検定の対策講座について</option><option>講座の内容の誤りのご指摘</option><option>会社や部署での利用、研修</option><option>資格の講座（準備中）について</option><option>特集記事・動画について</option><option>取材、講演、掲載</option><option selected>その他</option></select></div>
+  <div class="f" data-need="1"><label for="c-body">お問い合わせの内容<span class="req">必須</span></label><textarea id="c-body" maxlength="4000"></textarea><p class="help">講座の誤りのご指摘は、章とステップの番号を添えていただけると助かります。</p><p class="err">内容を入れてください。</p></div>
+  <div class="hp" aria-hidden="true"><label for="c-web">この欄は空のままにしてください</label><input type="text" id="c-web" tabindex="-1" autocomplete="off"></div>
+  <div class="f agree" data-need="agree"><input type="checkbox" id="c-agree"><label for="c-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
+  <button class="btn" type="submit" id="c-send">送信する</button>
+  <p class="err" id="c-fail" role="alert" style="margin-top:10px">送信できませんでした。通信の状態を確かめて、もう一度お試しください。うまくいかない場合は<a href="{FORM}/viewform" target="_blank" rel="noopener">こちらのフォーム</a>からお送りください。</p>
+</form>
+<div class="done-box" id="c-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">送信しました</h2><p>お問い合わせありがとうございます。内容を確かめて、ご入力のメールアドレスにお返事します。数日たってもお返事がない場合は、迷惑メールのフォルダもご確認ください。</p><p style="margin-bottom:0"><a href="{r}">トップページに戻る</a></p></div>
+<noscript><p>このフォームは JavaScript を使います。使えない場合は<a href="{FORM}/viewform">こちらのフォーム</a>からお送りください。</p></noscript>
+<script>
+(function(){{
+  // 送り先は Google フォーム。回答は Google フォームに溜まり、フォームの設定でメール通知を有効にすると持ち主のアドレスに届く。
+  var POST = "{FORM}/formResponse";
+  var F = {{name:"entry.2005620554", email:"entry.1045781291", tel:"entry.1166974658", body:"entry.839337160"}};
+  var form = document.getElementById("cf"), $ = function(id){{ return document.getElementById(id); }};
+  function check(){{ var good = true; form.querySelectorAll(".f[data-need]").forEach(function(box){{ var need = box.getAttribute("data-need"), el = box.querySelector("input,textarea");
+    var v = el.type === "checkbox" ? el.checked : el.value.trim(); var ok = need === "email" ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) : !!v;
+    box.classList.toggle("bad", !ok); if (!ok && good) {{ el.focus(); good = false; }} }}); return good; }}
+  form.addEventListener("submit", function(ev){{ ev.preventDefault(); $("c-fail").style.display = "none"; if ($("c-web").value) return; if (!check()) return;
+    var org = $("c-org").value.trim(), body = "【種類】" + $("c-kind").value + "\\n" + (org ? "【会社・団体】" + org + "\\n" : "") + "【送信元】" + location.href + "\\n\\n" + $("c-body").value.trim();
+    var d = new URLSearchParams(); d.append(F.name, $("c-name").value.trim()); d.append(F.email, $("c-email").value.trim()); d.append(F.tel, $("c-tel").value.trim()); d.append(F.body, body);
+    var b = $("c-send"); b.disabled = true; b.textContent = "送信しています…";
+    fetch(POST, {{method:"POST", mode:"no-cors", body:d}}).then(function(){{ form.style.display = "none"; var x = $("c-done"); x.style.display = "block"; x.focus(); }})
+      .catch(function(){{ $("c-fail").style.display = "block"; b.disabled = false; b.textContent = "送信する"; }}); }});
+  form.querySelectorAll("input,textarea").forEach(function(el){{ el.addEventListener("input", function(){{ var x = el.closest(".f"); if (x) x.classList.remove("bad"); }}); }});
+}})();
+</script>"""
+
+
+# ---------------------------------------------------------------- 学習側のページ（中身は assets/my.js が描く）
+def build_member():
+    member_page("my/index.html", "top", "マイページ", """<div class="m-cols"><div>
+<section class="panel" id="d-notice"></section>
+<section id="d-resume"></section>
+<section class="panel" id="d-week"></section>
+<section class="panel" id="d-chal"></section>
+</div><div>
+<section class="panel"><h2>学習ツール</h2><div class="tiles" id="d-tools"></div></section>
+<section class="panel" id="d-exam"></section>
+<section class="panel" id="d-articles"></section>
+</div></div>""", tabs=True)
+    member_page("my/flow/index.html", "flow", "学習フロー", """<section class="panel" id="f-plan"></section>
+<section class="panel"><div class="panel-h"><span>学習フロー</span><span style="font-size:12.5px;color:var(--muted);font-weight:400">上から順に進めると、講座全体を一周できます</span></div><div id="f-list"></div></section>""", tabs=True)
+    member_page("my/course/index.html", "course", "コース", '<div id="c-body"></div>', tabs=True)
+    member_page("my/summary/index.html", "summary", "学習レポート", '<div id="s-body"></div>')
+    member_page("my/review/index.html", "review", "問題復習", '<div id="r-body"></div>')
+    member_page("my/search/index.html", "search", "用語検索", '<section class="panel"><h2>用語検索</h2><div id="q-body"></div></section>')
+    member_page("my/note/index.html", "note", "マイノート", '<div id="n-body"></div>')
+    member_page("my/sticky/index.html", "sticky", "メモ", '<div id="k-body"></div>')
+    member_page("my/challenge/index.html", "challenge", "チャレンジ", '<div id="h-body"></div>')
+    member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
+    member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
+    member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
+<h2>この学習ページでできること</h2>
+<p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。会員登録は要りません。記録はこのブラウザの中にだけ残ります。</p>
+<h2>学習フロー：順に進める</h2>
+<p>10問力試し → 第1章〜第11章 → 模擬試験2回 の順に並んでいます。次にやるところに印が付きます。受験日を入れると、残りの日数と、1日あたりに進めるステップ数の目安が出ます。</p>
+<h2>コース：読むだけ・解くだけを選ぶ</h2>
+<p>「テキスト」は本文を読む章の一覧、「問題集」は章末テストだけを解く一覧、「模擬試験」は本番形式の2回分です。</p>
+<h2>学習画面の使い方</h2>
+<ul><li>上の帯の細い線が、章のステップです。押すとそのステップに移ります。</li><li>「目次」で、章のステップの一覧が開きます。</li><li>選択肢は 1〜4（または A〜D）のキーでも選べます。→ キーで次へ、← キーで前へ進みます。</li><li>章末テストは1問ごとに正誤と解説が出て、「次の問題 →」で進みます。間違えた問題は「間違えた問題だけ」で解き直せます。</li></ul>
+<h2>問題復習：間違えた問題を出し直す</h2>
+<p>理解チェックと章末テストで間違えた問題を集めて、出し直します。「間違えたまま」「一度でも間違えた」「まだ解いていない」「すべて」から選び、章と問題数を決めて始めます。気になる問題には「あとで見直す」の印を付けられます。</p>
+<h2>学習レポート</h2>
+<p>連続日数、終えたステップの数、解いた問題の数、章ごとの進み具合と章末テストの結果、模擬試験の結果を見られます。学習時間は測っていないため、終えたステップの「読む目安」の合計を学習量の目安として出しています。</p>
+<h2>用語検索・マイノート・メモ</h2>
+<p>用語検索は、用語集と本文のステップの見出しから探します。マイノートは章ごとにまとめる長めの書き込み、メモは付せんのような短い書き込みです。</p>
+<h2>チャレンジ</h2>
+<p>「3日続けて学ぶ」「章末テストで7割」などの小さな目標です。達成すると印が付きます。</p>
+<h2>記録を別の端末に移す・消す</h2>
+<p>「記録と設定」で、学習の記録をファイルに書き出し、別の端末で読み込めます。記録を消すこともできます。</p>
+</section>""")
+
+
+def build_learn():
+    """学習画面（講座の本体）。貼り付けられた集中デザイン版の画面の作りをそのまま使う。"""
+    path = "learn/index.html"
+    r = rel(path)
+    write(path, f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{COURSE_NAME}（非公式）｜{SITE_NAME}</title>
+<meta name="description" content="サテライトデータビジネス検定の非公式の対策講座。1ステップずつ読んで、解いて、確かめる学習画面。">
+<link rel="icon" href="{r}assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-root="{r}">
+<header class="bar">
+  <div class="bar-in">
+    <button class="tocbtn" id="tocbtn" type="button" aria-controls="nav" aria-expanded="false" hidden><span class="burger" aria-hidden="true"></span>目次</button>
+    <div class="crumb" id="crumb"></div>
+    <div class="streak" id="streak" aria-label="連続学習日数"></div>
+  </div>
+  <div class="prog" id="prog" aria-label="進み具合" hidden>
+    <ol class="segs" id="segs"></ol>
+    <div class="pmeta"><span class="pct" id="pct">0%</span><span id="left"></span></div>
+    <div class="fill" id="fill" hidden></div>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="wrap">
+  <nav class="steps" id="nav" aria-label="ステップ"></nav>
+  <main><div class="card" id="view"></div></main>
+</div>
+<footer class="foot" id="foot"></footer>
+<script src="{r}assets/store.js"></script>
+<script src="{r}course/course.js"></script>
+<script src="{r}course/glossary.js"></script>
+<script src="focus.js"></script>
+<script src="{r}course/figdata.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
+""")
+
+
+def main():
+    global VARS
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    for d in ("assets", "course", "learn"):
+        shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
+    (OUT / "assets" / "icon.svg").write_text(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'), encoding="utf-8")
+    notices = json.loads((ROOT / "data" / "notices.json").read_text(encoding="utf-8"))
+    o = build_outline()
+
+    arts, vids = [], []
+    if CONTENT.exists():
+        vf = CONTENT / "_variables.yml"
+        VARS = yaml.safe_load(vf.read_text(encoding="utf-8")) if vf.exists() else {}
+        vids = videos_index()
+        case_vids = {v["name"][8:]: v for v in vids if v["name"].startswith("usecase-") and v["lang"] == "ja"}
+        arts = collect_articles(case_vids)
+        build_articles(arts, vids)
+        build_videos(vids)
+        # 新しい記事を、お知らせにも少しだけ出す
+        for a in arts[:3]:
+            notices.append({"date": a["date"], "kind": "新着記事", "title": a["title"], "url": a["url"]})
+    else:
+        print("記事の取り込み元がありません：", CONTENT)
+        write("assets/articles.js", "window.ARTICLES = [];\n")
+    notices.sort(key=lambda x: x["date"], reverse=True)
+    write("assets/notices.js", "// 自動で作る（scripts/build.py、data/notices.json）\nwindow.NOTICES = " + json.dumps(notices, ensure_ascii=False) + ";\n")
+    build_public(o, arts, vids)
+    build_member()
+    build_learn()
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    write("404.html", head("ページが見つかりません", "", "/sdb-course/") + f'<body class="pub"><div class="narrow" style="padding:80px 20px"><h1>ページが見つかりません</h1><p>アドレスが変わったか、削除された可能性があります。</p><p><a class="btn" href="/sdb-course/">トップへ</a></p></div></body></html>')
+    print(f"できました：記事 {len(arts)} 本（ニュース {sum(a['kind'] == 'news' for a in arts)}・事例 {sum(a['kind'] == 'cases' for a in arts)}・レポート {sum(a['kind'] == 'reports' for a in arts)}）、動画 {len(vids)} 本")
+
+
+if __name__ == "__main__":
+    main()

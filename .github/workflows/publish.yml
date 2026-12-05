@@ -1,0 +1,65 @@
+# サイトを作り直して GitHub Pages に公開する。
+# 特集記事と動画は、旧サイトのリポジトリ（spacify-jp/eisei-kouza）の毎朝の自動タスクが作ったものを取り込む。
+# そのため、main への変更のほかに、3時間ごとにも作り直す（旧サイトに記事が増えると、次の回で載る）。
+name: publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 記事の取り込み元（旧サイトのリポジトリ）
+        uses: actions/checkout@v4
+        with:
+          repository: spacify-jp/eisei-kouza
+          path: content/eisei-kouza
+
+      - name: 日本語フォントを入れる（旧サイトの図を作るため）
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml markdown
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 旧サイトの図を作る（記事の図）
+        working-directory: content/eisei-kouza
+        run: python scripts/figures.py
+
+      - name: サイトを作る
+        run: python scripts/build.py
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

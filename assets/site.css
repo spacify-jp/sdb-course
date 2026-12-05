@@ -524,3 +524,15 @@ body.brand{background:#fff;font-size:16px;line-height:2}
   .b-company{padding:28px}
   .b-rows b{flex-basis:100%}
 }
+
+/* 準備中の講座と、迷子のページ */
+.soon-note{font-size:13px!important;color:var(--muted);border-left:2px dotted #b9c8d8;padding-left:10px}
+.nf{min-height:100vh;display:flex;align-items:center;padding:60px 0}
+.nf .in{max-width:760px}
+.nf-cloud{display:block;max-width:100%;height:auto;margin:0 0 28px}
+.nf h1{margin:0 0 20px;font-size:clamp(26px,4vw,40px);line-height:1.4;color:var(--band)}
+.nf-lead{margin:0 0 14px;font-size:18px;line-height:2;color:#2c3a48}
+.nf-sub{margin:0 0 28px;color:var(--muted);font-size:14px}
+.nf-links{display:flex;flex-wrap:wrap;gap:12px}
+.brand .nf-links .btn{color:#fff;text-decoration:none}
+.brand .nf-links .btn.line{color:var(--main)}

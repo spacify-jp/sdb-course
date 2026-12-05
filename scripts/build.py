@@ -107,7 +107,8 @@ def head(title, desc, r, extra=""):
 
 
 # ---------------------------------------------------------------- 公開側の枠
-PUB_NAV = [("courses/", "講座一覧"), ("exam/", "試験情報"), ("articles/", "特集記事"), ("videos/", "動画"), ("contact/", "お問い合わせ")]
+BRAND_COPY = "衛星データという贅沢を。"
+PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 
 
 def pub_page(path, title, desc, body, active="", extra_head=""):
@@ -115,7 +116,7 @@ def pub_page(path, title, desc, body, active="", extra_head=""):
     nav = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == active else ""}>{t}</a>' for u, t in PUB_NAV)
     write(path, head(title, desc, r, extra_head) + f"""<body class="pub">
 <header class="pub-head"><div class="in">
-  <a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>衛星データを、判断に。</small></span></a>
+  <a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
   <nav class="pub-nav" aria-label="サイトの案内">{nav}<a class="btn gold" href="{r}my/">学習ページへ</a></nav>
 </div></header>
@@ -129,12 +130,12 @@ def pub_page(path, title, desc, body, active="", extra_head=""):
 
 def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
-  <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>衛星データを、判断に。</small></span></a>
+  <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
-  <div><h4>講座</h4><ul><li><a href="{r}courses/">講座一覧</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
-  <div><h4>読む・見る</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
-  <div><h4>このサイト</h4><ul><li><a href="{r}about/">このサイトについて</a></li><li><a href="{r}privacy/">プライバシーポリシー</a></li><li><a href="{r}contact/">お問い合わせ</a></li><li><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a></li></ul></div>
-  <p class="fine">運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
+  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
+  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
+  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
 
 
@@ -547,13 +548,9 @@ def build_public(o, arts, vids):
 <details><summary>学習の記録はどこに残りますか？</summary><p>お使いのブラウザの中だけに保存され、運営者には送られません。別の端末に移るときは「記録と設定」から書き出して読み込めます。</p></details>
 <details><summary>試験の日程や申し込み方法は？</summary><p>最新の情報は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。<a href="exam/">試験情報</a>にも、この講座から見た要点をまとめています。</p></details>
 </div></div></section>"""
-    pub_page("index.html", "", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。衛星データの活用事例と市場の解説も。", body)
-
-    # 講座一覧
-    path = "courses/index.html"; r = rel(path)
-    body = pagehead("講座一覧", "衛星データをビジネスで使うための講座です。", ((r, "トップ"),), "Courses") + \
-        f'<div class="wrap" style="padding-top:30px;padding-bottom:60px">{course_cards(r)}</div>'
-    pub_page(path, "講座一覧", "Satellite to Decision の講座の一覧。", body, "courses/")
+    # 学ぶ（講座の入口）。もとはトップページだった内容
+    body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
+    pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。", body, "courses/")
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -570,7 +567,7 @@ def build_public(o, arts, vids):
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
     body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ非公式の対策講座です。全章を無料で公開しています。",
-                    ((r, "トップ"), (f"{r}courses/", "講座一覧")), "Course") + f"""
+                    ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course") + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols" style="grid-template-columns:minmax(0,1fr) 320px">
 <div>
@@ -615,17 +612,21 @@ def build_public(o, arts, vids):
 
     # このサイトについて
     path = "about/index.html"; r = rel(path)
-    body = pagehead("このサイトについて", "非公式の講座であること、合格を保証しないこと、情報の時点について。", ((r, "トップ"),), "About") + f"""
+    body = pagehead("私たちについて", "衛星データを、自分で判断に使える人を増やすために。", ((r, "トップ"),), "About") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<h2>非公式であること</h2><p>{COURSE_NAME}は、{SITE_NAME} が独自に作っています。サテライトデータビジネス検定を運営するサテライトデータビジネス委員会とは関係がなく、運営団体の公式教材・公認教材ではありません。運営団体から許諾や監修を受けたものでもありません。検定の名称は、この講座がどの試験の対策かを示すためにだけ使っています。</p>
-<h2>合格を保証しません</h2><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
-<h2>情報の時点</h2><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
-<h2>問題について</h2><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
-<h2>特集記事と動画</h2><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>
-<h2>内容の誤りを見つけたら</h2><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
-<h2>この講座の利用について</h2><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
+<h2>私たちが目指すこと</h2><p>宇宙から地上を見ることは、少し前まで一部の人だけの贅沢でした。いまは、公開されている衛星データも増え、誰もが使える時代になりつつあります。けれど、それを使って何かを決められる人は、まだ多くありません。{SITE_NAME} は、衛星データを「分かる」から「決められる」に変えるために、学びと、判断の材料を届けます。</p>
+<h2 id="policy">中立性の方針</h2><ol><li><b>特定の事業者を勧めません。</b>講座・記事・レポートで、特定の衛星会社や解析会社に誘導することはしません。</li><li><b>事業者からお金を受け取りません。</b>掲載料や紹介料はいただきません。</li><li><b>根拠を示します。</b>数字と事例には出典を付け、自分たちで分析した結果は、どうやって出したかも公開します。</li></ol>
+<h2 id="company">会社概要</h2><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table>
+<h2 id="course" style="margin-top:2.6em">検定対策講座について（非公式の注意書き）</h2>
+<h3>非公式であること</h3><p>{COURSE_NAME}は、{SITE_NAME} が独自に作っています。サテライトデータビジネス検定を運営するサテライトデータビジネス委員会とは関係がなく、運営団体の公式教材・公認教材ではありません。運営団体から許諾や監修を受けたものでもありません。検定の名称は、この講座がどの試験の対策かを示すためにだけ使っています。</p>
+<h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
+<h3>情報の時点</h3><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
+<h3>問題について</h3><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
+<h3>特集記事と動画</h3><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>
+<h3>内容の誤りを見つけたら</h3><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
+<h3>この講座の利用について</h3><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
 </div></div>"""
-    pub_page(path, "このサイトについて", "非公式の講座であることと、利用上の注意。", body)
+    pub_page(path, "私たちについて", "Satellite to Decision が大切にしていることと、中立性の方針、会社概要。", body, "about/")
 
     # プライバシーポリシー
     path = "privacy/index.html"; r = rel(path)
@@ -800,6 +801,107 @@ def build_learn():
 """)
 
 
+# ---------------------------------------------------------------- ブランドのトップと、その周りのページ
+STANCE_ICONS = [
+    '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="#12314f" stroke-width="1.6"><circle cx="28" cy="28" r="26"/><path d="M8 28h40M28 8v40"/><circle cx="28" cy="28" r="4" fill="#e0a21b" stroke="none"/></svg>',
+    '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="#12314f" stroke-width="1.6"><rect x="8" y="6" width="34" height="44" rx="3"/><path d="M15 18h20M15 26h20M15 34h12"/><circle cx="44" cy="44" r="7" fill="#e0a21b" stroke="none"/></svg>',
+    '<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="#12314f" stroke-width="1.6"><path d="M6 46 L22 30 L32 38 L50 14"/><circle cx="50" cy="14" r="5" fill="#e0a21b" stroke="none"/><path d="M6 50h44"/></svg>',
+]
+EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+         '<circle cx="720" cy="2180" r="1560" fill="#f3f6f9"/><circle cx="720" cy="2180" r="1560" fill="none" stroke="#59a5e0" stroke-width="2" stroke-opacity=".55"/>'
+         '<circle cx="720" cy="2180" r="1590" fill="none" stroke="#59a5e0" stroke-width="1" stroke-opacity=".25"/>'
+         '<ellipse cx="720" cy="700" rx="760" ry="150" fill="none" stroke="#12314f" stroke-opacity=".12" stroke-dasharray="2 8" transform="rotate(-6 720 700)"/>'
+         '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
+
+
+def news_items(notices, n=None):
+    items = notices[:n] if n else notices
+    return "".join(f'<li><time>{esc(x["date"].replace("-", "."))}</time><a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>' for x in items)
+
+
+def build_brand(notices):
+    """トップページ（ブランドのページ）。売り込みのボタンは置かず、考え方と入口だけを見せる。"""
+    r = "./"
+    nav = "".join(f'<a href="{u}">{t}</a>' for u, t in PUB_NAV)
+    stance = [("中立であること", "特定の衛星会社や解析会社を勧めません。事業者から掲載料や紹介料も受け取りません。選ぶのは、いつも使う人です。"),
+              ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
+              ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、自治体や企業の担当者が、自分で判断できるようになることを目指します。")]
+    does = [("courses/", "学ぶ", "衛星データの基礎を、無料の講座で。検定対策講座（全11章・模擬試験2回）と、1ステップずつ進める学習ページ。", "講座を見る"),
+            ("articles/", "市場を読む", "活用事例とニュースの解説、分野ごとのレポート。公開資料をもとに、出典つきで整理しています。", "読みものを見る"),
+            ("business/", "組織で使う", "講座やレポートを、部署や団体でまとめて使いたい方へ。", "法人の方へ")]
+    write("index.html", head("", f"{BRAND_COPY} Satellite to Decision は、衛星データを自分で判断に使える人を増やすために、学びと判断の材料を、特定の事業者に依存しない立場で届けます。", r) + f"""<body class="brand">
+<header class="b-head"><div class="in">
+  <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
+  <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
+  <nav class="b-nav" aria-label="サイトの案内">{nav}</nav>
+</div></header>
+<main>
+<section class="b-hero">{EARTH}<div class="in">
+  <p class="b-eyebrow">SATELLITE TO DECISION</p>
+  <h1>{BRAND_COPY}</h1>
+  <p class="b-lead">宇宙から地上を見ることは、少し前まで、一部の人だけの贅沢でした。<br>いまは、誰もが使える時代になりつつあります。<br>けれど、それを使って何かを決められる人は、まだ多くありません。<br>私たちは、学びと判断の材料を、どこにも肩入れせずに届けます。</p>
+</div></section>
+<section class="b-sec" id="stance"><div class="in">
+  <p class="b-eyebrow">OUR STANCE</p><h2>私たちが、大切にしていること</h2>
+  <div class="b-stance">{''.join(f'<div>{STANCE_ICONS[i]}<h3>{h}</h3><p>{d}</p></div>' for i, (h, d) in enumerate(stance))}</div>
+</div></section>
+<section class="b-do"><div class="in">
+  <p class="b-eyebrow">WHAT WE DO</p><h2>私たちが、していること</h2>
+  <div class="b-rows">{''.join(f'<a href="{u}"><b>{h}</b><span>{d}</span><em>{l} →</em></a>' for u, h, d, l in does)}</div>
+</div></section>
+<section class="b-sec b-news"><div class="in">
+  <div><p class="b-eyebrow">NEWS</p><h2>お知らせ</h2><a href="news/">すべて見る →</a></div>
+  <ul>{news_items(notices, 4).replace('{r}', r)}</ul>
+</div></section>
+<section class="b-sec" style="padding-top:0"><div class="in"><div class="b-company">
+  <div><p class="b-eyebrow">COMPANY</p><p>{SITE_NAME} は、Spacify合同会社が運営しています。</p></div>
+  <nav aria-label="運営について"><a href="about/#company">会社概要 →</a><a href="about/#policy">中立性の方針 →</a><a href="contact/">お問い合わせ →</a></nav>
+</div></div></section>
+</main>
+<footer class="b-foot"><div class="in">
+  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
+</div></footer>
+</body></html>
+""")
+
+
+def build_brand_pages(notices):
+    # お知らせ
+    path = "news/index.html"; r = rel(path)
+    body = pagehead("お知らせ", "講座の公開や、新しい記事のお知らせです。", ((r, "トップ"),), "News") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><ul class="b-newslist">{news_items(notices).replace("{r}", r)}</ul></div>'
+    pub_page(path, "お知らせ", "Satellite to Decision のお知らせ。", body, "news/")
+
+    # 法人の方へ（価格はまだ決めていない。お問い合わせで受け付ける）
+    path = "business/index.html"; r = rel(path)
+    body = pagehead("法人の方へ", "講座やレポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<p>{SITE_NAME} の講座と読みものは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+<h2>講座ライセンス</h2><p>{COURSE_NAME}（全11章・模擬試験2回）を、部署や団体でまとめて使う形です。担当者の基礎づくりや、検定の受験準備にお使いいただけます。内容と条件は準備中です。</p>
+<h2>レポートの法人版</h2><p>市場レポートと、分野別の利活用レポートを、社内で共有し、図表を社内資料に使える形でお届けする予定です。内容と条件は準備中です。</p>
+<h2>お見積もり・ご相談</h2><p>見積書・請求書払いについても、お問い合わせください。お返事はメールでお送りします。</p>
+</div><p style="margin-top:24px"><a class="btn" href="{r}contact/">お問い合わせフォームへ</a></p></div>"""
+    pub_page(path, "法人の方へ", "講座やレポートを組織で使いたい方へ。", body, "business/")
+
+    # 特定商取引法に基づく表示・利用規約（販売を始める前に整える）
+    path = "legal/index.html"; r = rel(path)
+    body = pagehead("特定商取引法に基づく表示", "", ((r, "トップ"),), "Legal") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<p>このサイトでは、いま有料で販売しているものはありません。講座はすべて無料で公開しています。</p>
+<p>販売を始めるときは、販売事業者、所在地、販売価格、支払い方法などを、このページに掲載します。</p>
+<p>note で販売する記事には、note の販売の条件が適用されます。</p>
+</div></div>"""
+    pub_page(path, "特定商取引法に基づく表示", "特定商取引法に基づく表示。", body)
+    path = "terms/index.html"; r = rel(path)
+    body = pagehead("利用規約", "", ((r, "トップ"),), "Terms") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<p>利用規約は準備中です。有料の販売や会員登録を始める前に掲載します。</p>
+<p>それまでの講座と記事の利用については、<a href="{r}about/#course">私たちについて（注意書き）</a>をご覧ください。</p>
+</div></div>"""
+    pub_page(path, "利用規約", "利用規約。", body)
+
+
+
 def main():
     global VARS
     if OUT.exists():
@@ -829,6 +931,8 @@ def main():
     notices.sort(key=lambda x: x["date"], reverse=True)
     write("assets/notices.js", "// 自動で作る（scripts/build.py、data/notices.json）\nwindow.NOTICES = " + json.dumps(notices, ensure_ascii=False) + ";\n")
     build_public(o, arts, vids)
+    build_brand(notices)
+    build_brand_pages(notices)
     build_member()
     build_learn()
     (OUT / ".nojekyll").write_text("", encoding="utf-8")

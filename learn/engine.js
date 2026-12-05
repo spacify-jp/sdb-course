@@ -307,7 +307,7 @@ function mockGrade(){
 
 function renderFooter(){
   const f = $("#foot"); if (!f) return;
-  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/">このサイトについて（非公式の注意書き）</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}　検定の運営団体とは関係のない、非公式の対策講座です。</p>`;
 }
 renderFooter();

@@ -463,3 +463,64 @@ body.member{background:var(--page)}
   .m-tools a{padding:8px 7px}
   .pub-head .logo small{display:none}
 }
+
+/* ---------- ブランドのトップ（売り込みのボタンを置かない、静かなページ） ---------- */
+body.brand{background:#fff;font-size:16px;line-height:2}
+.brand .in{max-width:1280px;margin:0 auto;padding:0 40px}
+.b-head{position:relative;z-index:5}
+.b-head .in{display:flex;align-items:center;gap:12px 36px;padding-top:26px;padding-bottom:26px;flex-wrap:wrap}
+.b-logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.02em;color:var(--band);text-decoration:none}
+.b-logo svg{width:30px;height:30px}
+.b-nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 28px;font-size:14px}
+.b-nav a,.brand main a{color:var(--band);text-decoration:none}
+.b-nav a:hover,.brand main a:hover{color:var(--main);text-decoration:underline}
+.b-eyebrow{margin:0 0 14px;font-size:13px;letter-spacing:.3em;color:var(--muted)}
+.b-hero{position:relative;overflow:hidden;margin-top:-86px;padding:220px 0 260px}
+.b-hero .earth{position:absolute;inset:0;width:100%;height:100%}
+.b-hero .in{position:relative;max-width:1160px}
+.b-hero h1{margin:0 0 40px;font-size:clamp(40px,6.4vw,88px);line-height:1.2;font-weight:900;letter-spacing:.02em;color:var(--band)}
+.b-lead{margin:0;max-width:34em;font-size:clamp(16px,1.5vw,19px);line-height:2.1;color:#2c3a48}
+.b-sec{padding:110px 0}
+.b-sec h2,.b-do h2{margin:0 0 56px;font-size:clamp(28px,3vw,40px);line-height:1.45;color:var(--band)}
+.b-stance{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:56px}
+.b-stance h3{margin:20px 0 10px;font-size:22px;color:var(--band)}
+.b-stance p{margin:0;color:#3c4855}
+.b-do{background:var(--band);color:#fff}
+.b-do .in{padding-top:110px;padding-bottom:110px}
+.b-do h2{color:#fff}
+.b-do .b-eyebrow{color:var(--band-muted)}
+.b-rows{display:flex;flex-direction:column}
+.b-rows a{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:baseline;padding:34px 0;border-top:1px solid rgba(255,255,255,.2);color:#fff!important;text-decoration:none!important}
+.b-rows a:last-child{border-bottom:1px solid rgba(255,255,255,.2)}
+.b-rows b{flex:0 0 220px;font-size:30px;font-weight:900}
+.b-rows span{flex:1 1 420px;min-width:0;color:#c9d6e3}
+.b-rows em{font-style:normal;font-size:14px;color:var(--gold)}
+.b-rows a:hover b{color:var(--gold)}
+.b-news .in{display:flex;flex-wrap:wrap;gap:40px 80px}
+.b-news .in>div{flex:0 1 300px}
+.b-news h2{margin-bottom:20px}
+.b-news ul,.b-newslist{flex:1 1 560px;min-width:0;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.b-news li,.b-newslist li{display:flex;flex-wrap:wrap;gap:4px 28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.b-news time,.b-newslist time{flex:0 0 110px;font-size:14px;color:var(--muted)}
+.b-news li a,.b-newslist li a{flex:1 1 360px;min-width:0}
+.b-company{background:#f3f6f9;border-radius:4px;padding:48px;display:flex;flex-wrap:wrap;gap:24px 60px;align-items:center}
+.b-company>div{flex:1 1 480px}
+.b-company p{margin:0;font-size:18px;color:var(--band)}
+.b-company nav{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:15px}
+.b-foot{border-top:1px solid var(--line)}
+.b-foot .in{padding-top:28px;padding-bottom:44px;display:flex;flex-wrap:wrap;gap:8px 24px;font-size:13px;color:var(--muted)}
+.b-foot a{color:var(--muted)}
+.b-foot span{margin-left:auto}
+.pub-foot .fine a{color:#fff}
+@media (max-width:900px){
+  .b-nav{display:none;width:100%;flex-direction:column;margin:0}
+  body.menu-open .b-nav{display:flex}
+}
+@media (max-width:760px){
+  .brand .in{padding:0 20px}
+  .b-hero{padding:180px 0 160px}
+  .b-hero .b-lead br{display:none}
+  .b-sec{padding:72px 0}.b-do .in{padding-top:72px;padding-bottom:72px}
+  .b-company{padding:28px}
+  .b-rows b{flex-basis:100%}
+}

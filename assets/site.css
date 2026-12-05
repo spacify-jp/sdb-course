@@ -536,3 +536,14 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .nf-links{display:flex;flex-wrap:wrap;gap:12px}
 .brand .nf-links .btn{color:#fff;text-decoration:none}
 .brand .nf-links .btn.line{color:var(--main)}
+
+/* ---- ログイン */
+.login-box{max-width:520px;margin:0 auto;padding:26px 26px 22px}
+.login-box h2{font-size:20px;margin:0 0 10px}
+.login-box .lg-lead{font-size:14.5px;margin:0 0 18px;line-height:1.8}
+.login-box input{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box}
+.login-box input:focus{outline:2px solid var(--main);outline-offset:1px}
+.login-box form .btn{width:100%;justify-content:center}
+.login-box #lg-msg{min-height:1.4em;font-size:13.5px;margin:12px 0 0}
+.login-box .lg-fine{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.8}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--main);text-decoration:underline;cursor:pointer}

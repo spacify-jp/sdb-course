@@ -8,7 +8,7 @@ SDB.registerChapter({
   title: "人工衛星の種類と軌道",
   skill: "衛星の用途と軌道の組み合わせから、どんなデータがどのくらいの頻度で手に入るかを見当づけられる",
   storageKey: "sdb-prep-ch02-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "orbits": "assets/fig/ch02/orbits.svg"

@@ -8,7 +8,7 @@ SDB.registerChapter({
   title: "人工衛星のしくみ・開発・運用",
   skill: "衛星の中身と寿命、開発と運用の流れから、データの出どころの制約を説明できる",
   storageKey: "sdb-prep-ch03-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "bus-payload": "assets/fig/ch03/bus-payload.svg",

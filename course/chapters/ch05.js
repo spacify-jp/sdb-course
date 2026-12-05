@@ -57,7 +57,7 @@ SDB.registerChapter({
   no: 5,
   title: "衛星データの種類と特性",
   skill: "① 衛星データの基礎理解",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["intro"],
   storageKey: "sdb-prep-ch1-v1",   // 公開済みの第1章と同じキー。これまでの進み具合を引き継ぐ（ステップの id も、意味が続くものは前の版のまま）
   figures: {

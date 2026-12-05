@@ -494,9 +494,7 @@ function testResult(){
 function srcHTML(){
   const one = s => typeof s === "string" ? esc(s)
     : `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}${s.checked ? `（${esc(s.checked)} 確認）` : ""}`;
-  const sv = (COURSE.site || {}).supervisor, m = ch.meta || {};
-  const sup = sv && m.supervised ? `<br><b>監修</b>　${esc(sv)}（${esc(m.supervised)}）` : "";
-  return `<p class="note"><b>出典</b><br>${ch.sources.map((s, k) => `[${k + 1}] ${one(s)}`).join("<br>")}<br>問題の場面はすべて架空です。${sup}</p>`; }
+  return `<p class="note"><b>出典</b><br>${ch.sources.map((s, k) => `[${k + 1}] ${one(s)}`).join("<br>")}<br>問題の場面はすべて架空です。</p>`; }
 
 // ---- 目次（ステップ一覧）は、読むあいだは閉じておき、必要なときだけ開く ----
 $("#tocbtn").onclick = () => document.body.classList.contains("navopen") ? closeNav() : openNav();

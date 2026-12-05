@@ -10,7 +10,7 @@ SDB.registerChapter({
   title: "衛星データビジネスのモデルと価格",
   skill: "衛星データの売り方と値段の決まり方を理解し、見積もりや提案の中身を読み解ける",
   storageKey: "sdb-prep-ch09-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "chain": "assets/fig/ch09/chain.svg"

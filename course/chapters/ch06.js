@@ -8,7 +8,7 @@ SDB.registerChapter({
   title: "観測データの前処理と、制約と可能性",
   skill: "買うデータがどこまで加工済みかを確かめ、衛星データで言えることと言えないことを分けられる",
   storageKey: "sdb-prep-ch06-v1",
-  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27", supervisor: "", supervised: "" },
+  meta: { syllabus: "2026-01-20", rev: 2, drafted: "2026-11-27", factChecked: "", crossChecked: "2026-11-27" },
   free: ["s1"],
   figures: {
     "levels": "assets/fig/ch06/levels.svg",

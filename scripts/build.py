@@ -561,7 +561,7 @@ def build_public(o, arts, vids):
  <div><div class="pic">{feat_pic(3)}</div><span class="no">03</span><h3>学習の記録が残る</h3><p>連続日数、章ごとの進み具合、テストの結果を学習レポートで見られます。</p></div>
 </div></div></section>
 <section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
-<ol class="steps-h" style="grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px">{subj}</ol>
+<ol class="steps-h three">{subj}</ol>
 <p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
 <section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2><p class="sub">いま公開しているのは検定の対策講座です。資格の講座は、打ち上げの準備中です。</p>
 {course_cards(r)}</div></section>
@@ -594,7 +594,7 @@ def build_public(o, arts, vids):
     body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ非公式の対策講座です。全章を無料で公開しています。",
                     ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course") + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
-<div class="m-cols" style="grid-template-columns:minmax(0,1fr) 320px">
+<div class="m-cols wide-side">
 <div>
 <div class="panel" style="border-left:4px solid var(--gold)"><b>非公式の講座です。</b> Satellite to Decision が独自に作っている受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、公式の教材ではありません。合格を保証するものでもありません。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</div>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>

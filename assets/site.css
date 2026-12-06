@@ -593,3 +593,14 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .login-box .lg-agree input{width:18px;height:18px;margin-top:3px;flex:none}
 .login-box #lg-send{width:100%;justify-content:center}
 .login-box #lg-send:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---- 幅の狭い画面での並び（インラインの指定をやめて、ここで切り替える） */
+.steps-h.three{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:26px}
+.m-cols.wide-side{grid-template-columns:minmax(0,1fr) 320px}
+@media (max-width:1080px){.m-cols.wide-side{grid-template-columns:1fr}}
+@media (max-width:860px){.steps-h.three{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){
+  .steps-h,.steps-h.three{grid-template-columns:1fr;row-gap:22px}
+  .steps-h li{padding:0 0 0 48px;min-height:34px}
+  .steps-h li::before{position:absolute;left:0;top:0;margin:0}
+}

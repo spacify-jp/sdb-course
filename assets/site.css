@@ -563,3 +563,33 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .plan-terms th{width:8.5em;white-space:nowrap;color:var(--muted);font-weight:700}
 .plan-fine{font-size:12.5px;margin:12px 0 0}
 @media (max-width:640px){.plan-cards{grid-template-columns:1fr}.plan-terms th{width:auto;white-space:normal}}
+
+/* ---- 上部メニューの「学ぶ」のドロップダウン */
+.dd{position:relative;display:flex;align-items:center}
+.dd>a{display:inline-flex;align-items:center;gap:4px}
+.dd-caret{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .15s}
+.dd-menu{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:min(440px,92vw);background:#fff;border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 14px 36px rgba(18,49,79,.16);padding:8px;z-index:50;text-align:left}
+.dd-menu::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}   /* カーソルが離れても閉じないための橋 */
+.dd:hover .dd-menu,.dd:focus-within .dd-menu{display:block}
+.dd:hover .dd-caret,.dd:focus-within .dd-caret{transform:rotate(180deg)}
+.dd-head{margin:4px 10px 6px;font-size:11.5px;letter-spacing:.08em;color:var(--faint);font-weight:700}
+.dd-menu a,.dd-menu .dd-soon{display:flex !important;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px !important;border-radius:var(--r);font-size:14px;font-weight:700;color:var(--ink) !important;text-decoration:none !important;background:none}
+.dd-menu a:hover{background:var(--main-soft) !important;color:var(--main) !important}
+.dd-menu a>span,.dd-menu .dd-soon>span{white-space:nowrap}
+.dd-menu small{flex:none;font-size:11.5px;font-weight:700;color:var(--gold-ink);background:var(--gold-soft);padding:2px 8px;border-radius:99px}
+.dd-menu .dd-soon{color:var(--faint) !important;cursor:default}
+.dd-menu .dd-soon small{color:var(--faint);background:var(--line2)}
+.dd-menu .dd-all{border-top:1px solid var(--line2);border-radius:0 0 var(--r) var(--r);margin-top:4px;font-size:13px !important;color:var(--main) !important;justify-content:flex-start}
+@media (max-width:900px){
+  .dd{display:block}
+  .dd-caret{display:none}
+  .dd-menu,.dd:hover .dd-menu{display:block;position:static;transform:none;min-width:0;box-shadow:none;border:0;padding:0 0 4px 12px;background:none}
+  .dd-menu::before,.dd-head{display:none !important}
+  .dd-menu a>span,.dd-menu .dd-soon>span{white-space:normal}
+  .dd-menu a,.dd-menu .dd-soon{padding:7px 10px !important;font-size:13px;font-weight:400}
+}
+.login-box .lg-list{margin:0 0 16px;padding-left:1.2em;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.login-box .lg-agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:0 0 14px;cursor:pointer}
+.login-box .lg-agree input{width:18px;height:18px;margin-top:3px;flex:none}
+.login-box #lg-send{width:100%;justify-content:center}
+.login-box #lg-send:disabled{opacity:.5;cursor:not-allowed}

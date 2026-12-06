@@ -71,3 +71,12 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 
 -- すでに登録済みの人の行も作っておく
 insert into public.profiles (id, email) select id, email from auth.users on conflict (id) do nothing;
+
+-- ログインの画面で、登録済みのメールアドレスかどうかを見分ける（はじめての方には「アカウントを作成」と出すため）
+-- 返すのは「ある／ない」だけ。メールの確認が済んでいない登録は「ない」とみなす。
+create or replace function public.email_registered(p_email text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.users where lower(email) = lower(trim(p_email)) and email_confirmed_at is not null);
+$$;
+revoke execute on function public.email_registered(text) from public;
+grant execute on function public.email_registered(text) to anon, authenticated;

@@ -1,6 +1,7 @@
 // ログインの画面。メールアドレスに、ログイン用のリンクと6桁の番号を送る。
 (function(){
   const $ = s => document.querySelector(s);
+  const esc = t => String(t || "").replace(/[<>&"]/g, "");
   const auth = window.S2D.auth;
   const ROOT = document.body.dataset.root || "./";
   const qs = new URLSearchParams(location.search);
@@ -22,30 +23,55 @@
   }
 
   function formEmail(){
-    box.innerHTML = `<h2>メールアドレスでログイン</h2>
-      <p class="lg-lead">パスワードは使いません。入力したアドレスに、ログイン用のリンクと6桁の番号を送ります。初めての方も、同じ手順で始められます。</p>
-      <form id="lg-f1" novalidate><label class="field"><span>メールアドレス</span><input type="email" id="lg-email" autocomplete="email" inputmode="email" required placeholder="you@example.com"></label>
-      <button class="btn gold" type="submit" id="lg-send">ログインのメールを送る</button></form>
+    box.innerHTML = `<h2>ログイン・アカウント作成</h2>
+      <p class="lg-lead">メールアドレスを入れてください。パスワードは使いません。はじめての方は、このままアカウントを作れます。</p>
+      <form id="lg-f1" novalidate><label class="field"><span>メールアドレス</span><input type="email" id="lg-email" autocomplete="email" inputmode="email" required placeholder="you@example.com" value="${esc(email)}"></label>
+      <button class="btn gold" type="submit" id="lg-send">次へ</button></form>
       <p id="lg-msg" role="status"></p>
-      <p class="lg-fine">ログインすると、メールアドレスと学習の記録を、ほかの端末で続きから学べるように保存します。くわしくは<a href="${ROOT}privacy/">プライバシーポリシー</a>をご覧ください。ログインしなくても、無料の範囲はこのブラウザの中に記録を残して学べます。</p>`;
+      <p class="lg-fine">ログインしなくても、無料の範囲はこのブラウザの中に記録を残して学べます。</p>`;
     $("#lg-f1").onsubmit = async e => {
       e.preventDefault();
       email = $("#lg-email").value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg("メールアドレスの形が正しくありません。", true); return; }
-      $("#lg-send").disabled = true; msg("送っています…");
+      $("#lg-send").disabled = true; msg("確かめています…");
+      let known = true;
       try {
         const sb = await auth.client();
-        const back = location.origin + location.pathname + "?next=" + encodeURIComponent(next);
-        const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: back, shouldCreateUser: true}});
-        if (error) throw error;
-        formCode();
-      } catch(err) { msg(jp(err), true); $("#lg-send").disabled = false; }
+        const {data, error} = await sb.rpc("email_registered", {p_email: email});
+        if (!error) known = !!data;
+      } catch(err) {}
+      if (known) send(false); else formSignup();
     };
   }
 
-  function formCode(){
-    box.innerHTML = `<h2>メールを送りました</h2>
-      <p class="lg-lead"><b>${email.replace(/[<>&"]/g, "")}</b> に、ログインのメールを送りました。メールの中のリンクを押すか、6桁の番号をここに入れてください。</p>
+  // はじめての方：アカウントを作る前の確認
+  function formSignup(){
+    box.innerHTML = `<h2>アカウントを作成します</h2>
+      <p class="lg-lead"><b>${esc(email)}</b> は、まだ登録されていません。このアドレスでアカウントを作ると、ほかの端末でも学習の続きから始められます。作成は無料です。</p>
+      <ul class="lg-list"><li>パスワードは使いません。ログインのたびに、メールで届くリンクか6桁の番号を使います</li><li>第3〜11章と模擬試験は、会員プラン（有料）のお申し込みのあとに使えます</li></ul>
+      <label class="lg-agree"><input type="checkbox" id="lg-ok-pp"> <span><a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>を読み、同意します</span></label>
+      <button class="btn gold" type="button" id="lg-send" disabled>アカウントを作成して利用開始する</button>
+      <p id="lg-msg" role="status"></p>
+      <p class="lg-fine"><button type="button" class="linkish" id="lg-back">メールアドレスを入れ直す</button></p>`;
+    $("#lg-ok-pp").onchange = e => { $("#lg-send").disabled = !e.target.checked; };
+    $("#lg-back").onclick = formEmail;
+    $("#lg-send").onclick = () => send(true);
+  }
+
+  async function send(isNew){
+    const b = $("#lg-send"); if (b) b.disabled = true; msg("送っています…");
+    try {
+      const sb = await auth.client();
+      const back = location.origin + location.pathname + "?next=" + encodeURIComponent(next);
+      const {error} = await sb.auth.signInWithOtp({email, options: {emailRedirectTo: back, shouldCreateUser: true}});
+      if (error) throw error;
+      formCode(isNew);
+    } catch(err) { msg(jp(err), true); if (b) b.disabled = false; }
+  }
+
+  function formCode(isNew){
+    box.innerHTML = `<h2>${isNew ? "確認のメールを送りました" : "メールを送りました"}</h2>
+      <p class="lg-lead"><b>${esc(email)}</b> に、${isNew ? "アカウント作成の確認" : "ログイン"}のメールを送りました。メールの中のリンクを押すか、6桁の番号をここに入れてください。</p>
       <form id="lg-f2" novalidate><label class="field"><span>6桁の番号</span><input type="text" id="lg-code" autocomplete="one-time-code" inputmode="numeric" maxlength="10" required placeholder="123456"></label>
       <button class="btn gold" type="submit" id="lg-ok">ログインする</button></form>
       <p id="lg-msg" role="status"></p>

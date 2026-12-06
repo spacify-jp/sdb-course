@@ -110,13 +110,33 @@ def head(title, desc, r, extra=""):
 # ---------------------------------------------------------------- 公開側の枠
 BRAND_COPY = "衛星データという贅沢を。"
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
+# 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
+COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"),
+               ("", "衛星データマーケッター講座", "打ち上げ準備中"),
+               ("", "衛星データ解析エンジニア講座", "打ち上げ準備中")]
+
+
+def nav_links(r, active=""):
+    """公開側の上部メニュー。「学ぶ」は、カーソルを合わせると講座の一覧が開く。"""
+    out = []
+    for u, t in PUB_NAV:
+        cur = ' aria-current="page"' if u == active else ""
+        if u != "courses/":
+            out.append(f'<a href="{r}{u}"{cur}>{t}</a>')
+            continue
+        items = "".join(
+            (f'<a href="{r}{cu}"><span>{ct}</span><small>{st}</small></a>' if cu else
+             f'<span class="dd-soon"><span>{ct}</span><small>{st}</small></span>') for cu, ct, st in COURSE_MENU)
+        out.append(f'<div class="dd"><a href="{r}{u}"{cur} aria-haspopup="true">{t}<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a>'
+                   f'<div class="dd-menu" role="menu"><p class="dd-head">講座一覧</p>{items}<a class="dd-all" href="{r}{u}">すべての講座を見る →</a></div></div>')
+    return "".join(out)
 
 
 def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts=()):
     r = rel(path)
     attrs = f' data-page="{page}" data-root="{r}"' if page else ""
     js = "".join(f'<script src="{r}{x}"></script>\n' for x in scripts)
-    nav = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if u == active else ""}>{t}</a>' for u, t in PUB_NAV)
+    nav = nav_links(r, active)
     write(path, head(title, desc, r, extra_head) + f"""<body class="pub"{attrs}>
 <header class="pub-head"><div class="in">
   <a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
@@ -833,7 +853,7 @@ def news_items(notices, n=None):
 def build_brand(notices):
     """トップページ（ブランドのページ）。売り込みのボタンは置かず、考え方と入口だけを見せる。"""
     r = "./"
-    nav = "".join(f'<a href="{u}">{t}</a>' for u, t in PUB_NAV)
+    nav = nav_links(r)
     stance = [("中立であること", "特定の衛星会社や解析会社を勧めません。事業者から掲載料や紹介料も受け取りません。選ぶのは、いつも使う人です。"),
               ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
               ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、自治体や企業の担当者が、自分で判断できるようになることを目指します。")]

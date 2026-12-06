@@ -12,6 +12,8 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp
 const KEYS = ["A", "B", "C", "D"];
 const CHS = O.chapters.filter(c => c.steps);
 const EXAM = O.chapters.find(c => c.kind === "exam") || {mocks: []};
+// 会員の章の印（会員になると、body.is-member で隠れる）
+const lockTag = c => c && c.paid ? `<span class="lock-tag" title="会員プランで使えます">会員</span>` : "";
 const learn = (id, step) => ROOT + "learn/#" + id + (step ? "/" + step : "");
 const ICON = {
   review: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/>',
@@ -92,7 +94,7 @@ function pageTop(){
   const L = lastOpen(), c = L && CHS.find(x => x.id === L.id);
   const orbit = '<svg class="orbit" viewBox="0 0 300 300" fill="none" aria-hidden="true"><ellipse cx="150" cy="150" rx="140" ry="60" transform="rotate(-18 150 150)" stroke="#59a5e0" stroke-dasharray="2 6"/><ellipse cx="150" cy="150" rx="96" ry="40" transform="rotate(-18 150 150)" stroke="#59a5e0"/><circle cx="262" cy="112" r="5" fill="#e0a21b"/></svg>';
   if (c) { const p = chProg(c);
-    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}：${esc(L.title)}` : ""}</div>
+    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}：${esc(L.title)}` : ""}</div>
       <div class="bar"><i style="width:${p.pct}%"></i></div><div class="rs" style="margin-top:4px">${p.n} / ${p.total} ステップ（${p.pct}%）</div></div>
       <a class="btn gold big" href="${learn(c.id)}">${p.pct === 100 ? "復習する" : "続きを学ぶ"}</a></div>`;
   } else {
@@ -156,10 +158,10 @@ function pageFlow(){
     const cls = (x.done ? "done " : "") + (x === now ? "now" : "");
     if (x.kind === "quiz") return `<li class="${cls}"><span class="node">✓</span><div class="fcard"><div class="fhead"><div class="ft"><small>はじめに</small><b>10問力試し</b><small>${qz ? `前回 ${qz.n} / ${qz.total} 問（${fmtDate(qz.at)}）` : "6科目から10問・約5分"}</small></div>
       <a class="btn small ${x === now ? "gold" : "line"}" href="${ROOT}learn/#quiz">${qz ? "もう一度" : "始める"}</a></div></div></li>`;
-    if (x.kind === "mock") { const r = mk[x.m.id]; return `<li class="${cls}"><span class="node">${x.i + 1}</span><div class="fcard"><div class="fhead"><div class="ft"><small>総仕上げ</small><b>${esc(x.m.title)}</b><small>${r ? `前回 ${r.n} / ${r.total} 問（${fmtDate(r.at)}）` : `${x.m.count}問・${x.m.minutes}分`}</small></div>
+    if (x.kind === "mock") { const r = mk[x.m.id]; return `<li class="${cls}"><span class="node">${x.i + 1}</span><div class="fcard"><div class="fhead"><div class="ft"><small>総仕上げ</small><b>${esc(x.m.title)}${lockTag(EXAM)}</b><small>${r ? `前回 ${r.n} / ${r.total} 問（${fmtDate(r.at)}）` : `${x.m.count}問・${x.m.minutes}分`}</small></div>
       <a class="btn small ${x === now ? "gold" : "line"}" href="${ROOT}learn/#exam/${x.i + 1}">${r ? "もう一度" : "受ける"}</a></div></div></li>`; }
     const p = x.p, c = p.c, d = p.st.done || {};
-    return `<li class="${cls}"><span class="node">${p.pct === 100 ? "✓" : c.no}</span><div class="fcard"><details ${x === now ? "open" : ""}><summary><div class="fhead"><div class="ft"><small>第${c.no}章　${p.n} / ${p.total} ステップ${p.last != null ? `　章末テスト 前回 ${p.last} / ${c.testCount}` : ""}</small><b>${esc(c.title)}</b></div>
+    return `<li class="${cls}"><span class="node">${p.pct === 100 ? "✓" : c.no}</span><div class="fcard"><details ${x === now ? "open" : ""}><summary><div class="fhead"><div class="ft"><small>第${c.no}章　${p.n} / ${p.total} ステップ${p.last != null ? `　章末テスト 前回 ${p.last} / ${c.testCount}` : ""}</small><b>${esc(c.title)}${lockTag(c)}</b></div>
       ${bar(p.pct, p.pct === 100 ? "ok" : "")}<a class="btn small ${x === now ? "gold" : "line"}" href="${learn(c.id)}" onclick="event.stopPropagation()">${p.pct === 100 ? "復習" : p.n ? "続きから" : "始める"}</a>${chev}</div></summary>
       <ul class="slist">${c.steps.map((s, i) => `<li class="${d[s.id] ? "ok" : ""} ${s.kind === "test" ? "test" : ""}"><span class="sd">${d[s.id] ? "✓" : ""}</span><a href="${learn(c.id, s.kind === "test" ? "test" : s.id)}">${s.kind === "test" ? "章末テスト（" + c.testCount + "問）" : `${i + 1}. ${esc(s.title)}`}</a><em>${s.kind === "test" ? "テスト" : s.min ? "約" + s.min + "分" : ""}</em></li>`).join("")}</ul></details></div></li>`;
   }).join("")}</ol>`.replace(/<ol class="flow"><\/ol>/g, "");
@@ -173,13 +175,13 @@ function pageCourse(){
     const progs = CHS.map(c => ({c, ...chProg(c)})), mk = mocks(), qz = quizRec();
     let html = "";
     if (cur === "text") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本文を読んで、理解チェックに答えながら進めます。</p><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th>科目</th><th style="width:22%">進み具合</th><th class="r">読む目安</th><th></th></tr></thead><tbody>
-      ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}</td><td style="white-space:nowrap">科目${p.c.subject}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.n} / ${p.total}</span></td>
+      ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}</td><td style="white-space:nowrap">科目${p.c.subject}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.n} / ${p.total}</span></td>
         <td class="r num">約${p.c.steps.reduce((a, s) => a + s.min, 0)}分</td><td class="r"><a class="btn small ${p.n ? "line" : ""}" href="${learn(p.c.id)}">${p.pct === 100 ? "復習" : p.n ? "続きから" : "始める"}</a></td></tr>`).join("")}</tbody></table></div>`;
     if (cur === "test") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">各章の章末テスト（本番と同じ4択・10問）だけを解きます。7割を目安にしてください。</p><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th class="r">問題</th><th class="r">前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th></th></tr></thead><tbody>
-      ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}</td><td class="r num">${p.c.testCount}</td><td class="r num">${p.last != null ? p.last : "—"}</td><td class="r num">${p.best != null ? p.best : "—"}</td><td class="r num">${p.wrong || "—"}</td>
+      ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}</td><td class="r num">${p.c.testCount}</td><td class="r num">${p.last != null ? p.last : "—"}</td><td class="r num">${p.best != null ? p.best : "—"}</td><td class="r num">${p.wrong || "—"}</td>
         <td class="r" style="white-space:nowrap"><a class="btn small" href="${learn(p.c.id, "test")}">解く</a> ${p.wrong ? `<a class="btn small line" href="${ROOT}my/review/?ch=${p.c.id}">復習</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
     if (cur === "mock") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と見直す章が出ます。</p>
-      <div style="display:grid;gap:10px">${EXAM.mocks.map((m, i) => { const r = mk[m.id]; return `<div class="panel row between"><div><b>${esc(m.title)}</b><div style="font-size:13px;color:var(--muted)">${m.count}問・${m.minutes}分　${r ? `前回 ${r.n} / ${r.total} 問（${Math.round(r.n / r.total * 100)}%・${fmtDate(r.at)}）` : "未受験"}</div></div><a class="btn ${r ? "line" : "gold"}" href="${ROOT}learn/#exam/${i + 1}">${r ? "もう一度解く" : "受ける"}</a></div>`; }).join("")}</div>`;
+      <div style="display:grid;gap:10px">${EXAM.mocks.map((m, i) => { const r = mk[m.id]; return `<div class="panel row between"><div><b>${esc(m.title)}${lockTag(EXAM)}</b><div style="font-size:13px;color:var(--muted)">${m.count}問・${m.minutes}分　${r ? `前回 ${r.n} / ${r.total} 問（${Math.round(r.n / r.total * 100)}%・${fmtDate(r.at)}）` : "未受験"}</div></div><a class="btn ${r ? "line" : "gold"}" href="${ROOT}learn/#exam/${i + 1}">${r ? "もう一度解く" : "受ける"}</a></div>`; }).join("")}</div>`;
     if (cur === "more") html = `<div style="display:grid;gap:10px"><div class="panel row between"><div><b>10問力試し</b><div style="font-size:13px;color:var(--muted)">6科目から10問・約5分。${qz ? `前回 ${qz.n} / ${qz.total} 問（${fmtDate(qz.at)}）` : "どの章から始めるとよいかが分かります"}</div></div><a class="btn" href="${ROOT}learn/#quiz">${qz ? "もう一度" : "始める"}</a></div>
       <div class="panel row between"><div><b>用語集（${O.glossary.length}語）</b><div style="font-size:13px;color:var(--muted)">シラバスのキーワードを一言で説明します</div></div><a class="btn line" href="${ROOT}learn/#glossary">開く</a></div>
       <div class="panel row between"><div><b>用語検索</b><div style="font-size:13px;color:var(--muted)">用語集と本文の見出しから探します</div></div><a class="btn line" href="${ROOT}my/search/">探す</a></div></div>`;
@@ -208,7 +210,7 @@ function pageSummary(){
       const tk = ps.filter(p => p.last != null), rate = tk.length ? Math.round(tk.reduce((a, p) => a + p.last / p.c.testCount, 0) / tk.length * 100) : null;
       return `<tr><td><b>科目${s.no}</b>　${esc(s.title)}<div style="font-size:12px;color:var(--muted)">${ps.map(p => "第" + p.c.no + "章").join("・")}</div></td><td>${bar(n / t * 100, n === t ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${n} / ${t}</span></td>
         <td class="r">${rate == null ? "—" : `<b class="num" style="color:${rate >= 70 ? "var(--ok)" : "var(--ink)"}">${rate}%</b>`}</td></tr>`; }).join("")}</tbody></table></div>`;
-    if (cur === "chapter") body = `<div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th style="width:24%">進み具合</th><th class="r">章末テスト 前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th class="r">学習量の目安</th></tr></thead><tbody>${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.pct}%</span></td>
+    if (cur === "chapter") body = `<div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th style="width:24%">進み具合</th><th class="r">章末テスト 前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th class="r">学習量の目安</th></tr></thead><tbody>${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.pct}%</span></td>
       <td class="r num">${p.last != null ? `${p.last} / ${p.c.testCount}` : "—"}</td><td class="r num">${p.best != null ? p.best : "—"}</td><td class="r num">${p.wrong || "—"}</td><td class="r num">${p.mins}分</td></tr>`).join("")}</tbody></table></div>`;
     if (cur === "day") { const mx = Math.max(1, ...days30.map(x => x.steps + x.answers / 3));
       body = `<div class="bars" style="grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;height:170px">${days30.map((x, i) => `<div class="b ${i === 29 ? "now" : ""}" title="${x.d.getMonth() + 1}/${x.d.getDate()}　${x.steps}ステップ・${x.answers}問"><i class="${x.steps + x.answers ? "" : "z"}" style="width:80%;height:${Math.max(2, Math.round((x.steps + x.answers / 3) / mx * 100))}%"></i>${i % 5 === 4 || i === 29 ? `<em>${x.d.getMonth() + 1}/${x.d.getDate()}</em>` : ""}</div>`).join("")}</div>
@@ -229,12 +231,20 @@ function pageSummary(){
 function loadChapters(withMocks){
   const CH = {}, MK = {};
   window.SDB = window.SDB || {S: n => `<span class="src">[${n}]</span>`, esc, $, registerChapter: c => { CH[c.id] = c; }, registerMock: m => { MK[m.id] = m; }};
-  const files = CHS.map(c => ROOT + "course/chapters/" + c.id + ".js").concat(withMocks ? EXAM.mocks.map(m => ROOT + "course/mock/" + m.id + ".js") : []);
-  return Promise.all(files.map(f => new Promise((ok, ng) => { const s = document.createElement("script"); s.src = f; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }))).then(() => ({CH, MK}));
+  // 無料の章はサイトから、会員の章と模擬試験は会員のときだけ Supabase から読む。読めないものは飛ばす
+  const A = window.S2D.auth;
+  const script = f => new Promise(ok => { const s = document.createElement("script"); s.src = f; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+  const paid = name => A.loadPaid(name).then(b => { (new Function(b))(); }).catch(() => {});
+  return (A ? A.ready : Promise.resolve()).then(() => {
+    const isM = !!(A && A.member);
+    const jobs = CHS.map(c => c.paid ? (isM ? paid(c.id) : null) : script(ROOT + "course/chapters/" + c.id + ".js"))
+      .concat(withMocks ? EXAM.mocks.map(m => EXAM.paid ? (isM ? paid(m.id) : null) : script(ROOT + "course/mock/" + m.id + ".js")) : []);
+    return Promise.all(jobs.filter(Boolean)).then(() => ({CH, MK, member: isM}));
+  });
 }
 function pageReview(){
   $("#r-body").innerHTML = `<section class="panel"><p class="empty">問題を読み込んでいます…</p></section>`;
-  loadChapters(true).then(({CH, MK}) => {
+  loadChapters(true).then(({CH, MK, member}) => {
     // 問題の一覧（理解チェック・章末テスト・模擬試験）
     const bank = [];
     CHS.forEach(meta => { const c = CH[meta.id]; if (!c) return; const s0 = chState(meta);
@@ -256,7 +266,7 @@ function pageReview(){
     function setup(){
       const pool = pick();
       const hist = R.history.slice(-8).reverse();
-      $("#r-body").innerHTML = `<section class="panel"><h2>問題復習</h2><p style="margin:-4px 0 16px;font-size:13.5px;color:var(--muted)">理解チェックと章末テストで間違えた問題を集めて、出し直します。答えた結果は次の復習に生かされます。</p>
+      $("#r-body").innerHTML = `<section class="panel"><h2>問題復習</h2><p style="margin:-4px 0 16px;font-size:13.5px;color:var(--muted)">理解チェックと章末テストで間違えた問題を集めて、出し直します。答えた結果は次の復習に生かされます。${member ? "" : `<br>いまは第1〜2章の問題が対象です。第3〜11章と模擬試験の問題は、<a href="${ROOT}my/plan/">会員プラン</a>で加わります。`}</p>
         <div class="field"><span>出す問題</span><div class="seg" role="group">${MODES.map(([k, t, f]) => `<button type="button" data-mode="${k}" aria-pressed="${cfg.mode === k}">${t}（${bank.filter(it => cfg.chs.includes(it.ch) && cfg.srcs.includes(it.src) && f(it)).length}）</button>`).join("")}</div></div>
         <div class="field"><span>章 <button type="button" class="btn small ghost" id="r-all" style="margin-left:8px">全部</button> <button type="button" class="btn small ghost" id="r-none">外す</button></span><div class="checks">${CHS.map(c => `<label><input type="checkbox" data-ch="${c.id}" ${cfg.chs.includes(c.id) ? "checked" : ""}>第${c.no}章</label>`).join("")}</div></div>
         <div class="field"><span>問題の種類</span><div class="checks">${["理解チェック", "章末テスト", "模擬試験"].map(s => `<label><input type="checkbox" data-src="${s}" ${cfg.srcs.includes(s) ? "checked" : ""}>${s}</label>`).join("")}</div></div>
@@ -476,6 +486,7 @@ function pagePlan(){
     let row = null;
     try { const sb = await A.client(); const r = await sb.from("subscriptions").select("status,plan,current_period_end").maybeSingle(); row = r.data; } catch(e) {}
     const live = row && ["active", "trialing", "past_due"].includes(row.status);
+    if (live && !A.member) A.refreshMember();
     if (live) {
       box.innerHTML = `<section class="panel"><h2>会員プラン</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>

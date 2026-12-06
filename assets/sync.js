@@ -18,7 +18,14 @@
   let sb = null, user = null, applying = false, timer = null, lastPull = 0;
   const listeners = [];
   const auth = {
-    user: null, ready: null, status: "",
+    user: null, member: false, ready: null, status: "",
+    // 会員だけが読める原稿を受け取る（会員でなければ、表の側で断られる）
+    async loadPaid(name){
+      const {data, error} = await (await getClient()).from("course_files").select("body").eq("name", name).maybeSingle();
+      if (error || !data) { const e = new Error("locked"); e.locked = true; throw e; }
+      return data.body;
+    },
+    refreshMember,
     onChange(fn){ listeners.push(fn); },
     client: () => getClient(),
     signOut, push
@@ -28,6 +35,12 @@
   function hasSession(){ try { return !!localStorage.getItem(SESSION_KEY); } catch(e) { return false; } }
   function meta(){ return DB.get(META, {}) || {}; }
   function saveMeta(m){ applying = true; try { DB.set(META, m); } finally { applying = false; } }
+  async function refreshMember(){
+    let m = false;
+    if (user) { try { const {data, error} = await sb.rpc("is_member"); m = !error && !!data; } catch(e) {} }
+    if (m !== auth.member) { auth.member = m; emit(); }
+    return m;
+  }
   function emit(){ auth.user = user; listeners.forEach(fn => { try { fn(user); } catch(e) {} }); paint(); }
 
   function loadLib(){
@@ -114,11 +127,12 @@
       await getClient();
       const {data} = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
-      sb.auth.onAuthStateChange((ev, s) => { const u = s ? s.user : null; if ((u && u.id) !== (user && user.id)) { user = u; emit(); } });
+      sb.auth.onAuthStateChange((ev, s) => { const u = s ? s.user : null; if ((u && u.id) !== (user && user.id)) { user = u; if (!u) auth.member = false; emit(); } });
       if (!user) { emit(); return null; }
       const m = meta(), first = m.uid !== user.id;
       if (first) saveMeta({uid: user.id, dirty: {}});
       emit();
+      await refreshMember();
       const changed = await pull(first);
       await push();
       if (changed && !IS_LOGIN) {   // 別の端末の記録を取り込んだ：画面を読み直して反映（1回だけ）
@@ -137,7 +151,7 @@
     try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
     // 共用の端末でも残らないように、このブラウザの学習記録を消す（記録はサーバに残っている）
     applying = true; try { DB.clear("sdb-"); DB.remove(META); } finally { applying = false; }
-    user = null; emit();
+    user = null; auth.member = false; emit();
   }
 
   // サイトのいちばん上から見た、今のページの場所（ログインのあとに戻る先）
@@ -148,10 +162,11 @@
 
   // ---- 画面の表示：[data-acct] のリンクと、サイドの注記
   function paint(){
+    document.body.classList.toggle("is-member", !!auth.member);
     document.querySelectorAll("[data-acct]").forEach(a => {
       const t = a.querySelector("span") || a;
-      if (user) { t.textContent = "ログイン中"; a.href = ROOT + "my/settings/#account"; a.title = user.email || ""; }
-      else { t.textContent = "ログイン"; a.href = ROOT + "login/?next=" + encodeURIComponent(here()); a.removeAttribute("title"); }
+      if (user) { t.textContent = auth.member ? "会員" : "ログイン中"; a.href = ROOT + (auth.member ? "my/plan/" : "my/settings/#account"); a.title = user.email || ""; a.classList.toggle("is-member", auth.member); }
+      else { t.textContent = "ログイン"; a.href = ROOT + "login/?next=" + encodeURIComponent(here()); a.removeAttribute("title"); a.classList.remove("is-member"); }
     });
     const note = document.querySelector(".side-note");
     if (note) note.textContent = user ? (auth.status === "error" ? "記録をサーバに保存できませんでした。通信を確かめてください。" : "ログイン中。学習の記録は、ほかの端末と同じになります。") : "学習の記録は、このブラウザの中に保存されます。ログインすると、ほかの端末でも続きから学べます。";

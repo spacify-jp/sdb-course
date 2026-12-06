@@ -50,7 +50,17 @@ function fromSubscription(sub: any, userId: string) {
     current_period_end: end ? new Date(end * 1000).toISOString() : null,
     stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
     stripe_subscription_id: sub.id,
+    paused: !!sub.pause_collection,                                         // 一時停止中は会員として扱わない
   };
+}
+
+// 支払いの遅れが始まった日を残す（7日を過ぎたら読めなくするため）
+async function withPastDue(row: Record<string, unknown>) {
+  if (row.status !== "past_due") return { ...row, past_due_since: null };
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const cur = await fetch(SB + "/rest/v1/subscriptions?select=status,past_due_since&user_id=eq." + row.user_id, { headers: { apikey: SR } }).then((r) => r.json());
+  const since = Array.isArray(cur) && cur[0]?.status === "past_due" && cur[0]?.past_due_since;
+  return { ...row, past_due_since: since || new Date().toISOString() };
 }
 
 Deno.serve(async (req) => {
@@ -65,13 +75,13 @@ Deno.serve(async (req) => {
       const userId = o.client_reference_id || o.metadata?.user_id;
       if (userId && o.subscription) {
         const sub = await stripeGet("subscriptions/" + o.subscription);
-        await save(fromSubscription(sub, userId));
+        await save(await withPastDue(fromSubscription(sub, userId)));
       }
     } else if (ev.type.startsWith("customer.subscription.")) {
       const userId = o.metadata?.user_id;
       if (userId) {
         const sub = await stripeGet("subscriptions/" + o.id);       // 最新の状態を取り直す（順番が前後しても正しくなる）
-        await save(fromSubscription(sub, userId));
+        await save(await withPastDue(fromSubscription(sub, userId)));
       }
     }
     return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });

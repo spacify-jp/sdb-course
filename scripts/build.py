@@ -457,7 +457,7 @@ def build_articles(arts, vids):
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
 {hero}{vid}
 <div class="prose">{md_html(a['md'])}</div>
-<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。11章と模擬試験2回を無料で公開しています。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
+<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
 </div>
 <section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">同じ種類の新しい記事</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
         pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
@@ -549,7 +549,7 @@ def build_public(o, arts, vids):
     body = f"""<section class="hero">{ORBIT}<div class="wrap">
   <div><p class="eyebrow">サテライトデータビジネス検定 対策講座（非公式）</p>
     <h1>衛星データの基礎を、<br><em>11章</em>で判断に使える力に。</h1>
-    <p class="lead">検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。全章、無料で公開しています。</p>
+    <p class="lead">検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
     <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
     <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
   {hero_card()}
@@ -569,7 +569,7 @@ def build_public(o, arts, vids):
 <div class="cards">{latest}</div></div></section>
 <section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
 <details><summary>検定の公式の講座ですか？</summary><p>いいえ。Satellite to Decision が独自に作っている、非公式の受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、合格を保証するものでもありません。</p></details>
-<details><summary>お金はかかりますか？</summary><p>いまは全章を無料で公開しています。会員登録も要りません。</p></details>
+<details><summary>お金はかかりますか？</summary><p>第1〜2章と10問力試しは、無料で、ログインしなくても使えます。第3〜11章と模擬試験は会員プラン（月額560円・年額4,000円、どちらも税込）で使えます。会員プランのお申し込みは、まもなく始まります。</p></details>
 <details><summary>学習の記録はどこに残りますか？</summary><p>お使いのブラウザの中だけに保存され、運営者には送られません。別の端末に移るときは「記録と設定」から書き出して読み込めます。</p></details>
 <details><summary>試験の日程や申し込み方法は？</summary><p>最新の情報は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。<a href="exam/">試験情報</a>にも、この講座から見た要点をまとめています。</p></details>
 </div></div></section>"""
@@ -586,12 +586,12 @@ def build_public(o, arts, vids):
         for c in chs:
             st = c.get("steps", [])
             mins = sum(x["min"] for x in st)
-            rows.append(f"""<details class="panel" style="margin-bottom:8px"><summary style="cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:220px">第{c['no']}章　{esc(c['title'])}</b>
+            rows.append(f"""<details class="panel" style="margin-bottom:8px"><summary style="cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:220px">第{c['no']}章　{esc(c['title'])}{'<span class="lock-tag">会員</span>' if c.get('paid') else '<span class="free-tag">無料</span>'}</b>
 <span style="font-size:12.5px;color:var(--muted)">{len([x for x in st if x['kind'] != 'test'])}ステップ・章末テスト{c.get('testCount', 0)}問・約{mins}分</span>{ico('chev')}</summary>
 <ol style="margin:10px 0 4px;font-size:14px">{''.join(f'<li>{esc(x)}</li>' for x in c['sections'])}</ol>
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
-    body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ非公式の対策講座です。全章を無料で公開しています。",
+    body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ非公式の対策講座です。第1〜2章は無料、第3章からは会員プランです。",
                     ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course") + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
@@ -602,11 +602,11 @@ def build_public(o, arts, vids):
 <h2 style="font-size:20px;margin:34px 0 0">章の一覧</h2>
 {''.join(rows)}
 <h3 style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
-{''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
+{''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>無料（会員登録なし）</dd></dl>
-<p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}my/">無料で学習を始める</a></p>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額560円・年額4,000円、税込）</span></dd></dl>
+<p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p></div></div>
 </div></div>"""
     pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の非公式の対策講座。11章、問題、模擬試験2回の内容。", body, "courses/")
@@ -695,7 +695,7 @@ def feat_pic(n):
 def course_cards(r):
     return f"""<div class="courses">
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
-<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>無料・会員登録なし</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
+<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 <div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データマーケッター<br>講座</b></div>
 <div class="cc-body"><p>衛星データの解析結果を読み、業務に入れる提案ができるようになるための講座です。</p><p class="soon-note">いま、打ち上げの準備をしています。軌道に乗ったら、お知らせでご案内します。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">まだ軌道に乗っていません</span></div></div></div>
 <div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データ解析エンジニア<br>講座</b></div>
@@ -766,7 +766,7 @@ def build_member():
     member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
-<p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。会員登録は要りません。記録はこのブラウザの中にだけ残ります。</p>
+<p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。第1〜2章はログインしなくても使えます。記録はこのブラウザの中に残り、ログインすると、ほかの端末でも続きから学べます。</p>
 <h2>学習フロー：順に進める</h2>
 <p>10問力試し → 第1章〜第11章 → 模擬試験2回 の順に並んでいます。次にやるところに印が付きます。受験日を入れると、残りの日数と、1日あたりに進めるステップ数の目安が出ます。</p>
 <h2>コース：読むだけ・解くだけを選ぶ</h2>
@@ -857,7 +857,7 @@ def build_brand(notices):
     stance = [("中立であること", "特定の衛星会社や解析会社を勧めません。事業者から掲載料や紹介料も受け取りません。選ぶのは、いつも使う人です。"),
               ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
               ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、自治体や企業の担当者が、自分で判断できるようになることを目指します。")]
-    does = [("courses/", "学ぶ", "衛星データの基礎を、無料の講座で。検定対策講座（全11章・模擬試験2回）と、1ステップずつ進める学習ページ。", "講座を見る"),
+    does = [("courses/", "学ぶ", "衛星データの基礎を、講座で。検定対策講座（全11章・模擬試験2回）と、1ステップずつ進める学習ページ。", "講座を見る"),
             ("articles/", "市場を読む", "活用事例とニュースの解説、分野ごとのレポート。公開資料をもとに、出典つきで整理しています。", "読みものを見る"),
             ("business/", "組織で使う", "講座やレポートを、部署や団体でまとめて使いたい方へ。", "法人の方へ")]
     write("index.html", head("", f"{BRAND_COPY} Satellite to Decision は、衛星データを自分で判断に使える人を増やすために、学びと判断の材料を、特定の事業者に依存しない立場で届けます。", r) + f"""<body class="brand">

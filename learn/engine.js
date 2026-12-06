@@ -33,10 +33,19 @@ let justQ = null, justTf = null, justT = null, justFinished = false;
 const LAST_KEY = "sdb-focus-last";
 
 // ---- 章ファイルの読み込み（script タグなので file:// でも動く） ----
+// 会員だけが読める原稿（第3〜11章・模擬試験）は、サイトに置かず、ログインした会員にだけ Supabase から渡す
+function lockedErr(){ const e = new Error("locked"); e.locked = true; return e; }
+function loadPaid(name, done){
+  const A = window.S2D && S2D.auth;
+  if (!A) return Promise.reject(lockedErr());
+  return A.ready.then(() => { if (!A.member) throw lockedErr(); return A.loadPaid(name); })
+    .then(body => { (new Function(body))(); const r = done(); if (!r) throw new Error("not registered"); return r; });
+}
 function loadChapter(id){
   if (chapters[id]) return Promise.resolve(chapters[id]);
   const meta = COURSE.chapters.find(c => c.id === id);
   if (!meta || !meta.file) return Promise.reject(new Error("not found"));
+  if (meta.paid) return loadPaid(id, () => chapters[id]);
   return new Promise((ok, ng) => {
     const s = document.createElement("script");
     s.src = COURSE_BASE + meta.file; s.onload = () => chapters[id] ? ok(chapters[id]) : ng(new Error("not registered")); s.onerror = ng;
@@ -67,7 +76,26 @@ function route(){
     document.title = `第${c.no}章 ${c.title}｜${FULL_TITLE()}`;
     remember();
     render(); window.scrollTo(0, 0);
-  }).catch(() => { location.hash = ""; });
+  }).catch(e => { if (e && e.locked) renderLocked(COURSE.chapters.find(c => c.id === id)); else location.hash = ""; });
+}
+
+// ---- 会員でない人が、会員の章や模擬試験を開いたとき ----
+function renderLocked(meta, mock){
+  const A = window.S2D && S2D.auth, inUser = A && A.user;
+  const title = mock ? "模擬試験" : `第${meta.no}章 ${meta.title}`;
+  document.title = `${title}｜${FULL_TITLE()}`;
+  mockFrame(title);
+  const back = encodeURIComponent("learn/" + location.hash);
+  const list = mock ? `<p>本番と同じ4択で、6科目から50問を60分で解く模擬試験が2回あります。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>`
+    : `<p>この章で学ぶこと</p><ol class="lock-list">${(meta.sections || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  $("#view").innerHTML = `<div class="eyebrow">${mock ? "MOCK EXAM" : "CHAPTER " + meta.no}</div><h1>${esc(mock ? "模擬試験" : meta.title)}</h1>
+    <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${mock ? "模擬試験" : "この章"}は、会員プランで${mock ? "受けられ" : "読め"}ます</p>
+      <p>第3〜11章と模擬試験は、会員プラン（月額560円・年額4,000円、どちらも税込）の方が使えます。第1〜2章と10問力試しは、無料で使えます。</p>
+      ${inUser ? "" : `<p class="lock-note">すでに会員の方は、ログインすると続きから読めます。</p>`}
+      <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/">会員プランを見る</a></div></div>
+    <div class="prose">${list}</div>
+    <div class="actions"><a class="btn ghost" href="#ch01">無料の第1章を読む</a><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
+  window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
 
@@ -224,6 +252,7 @@ function loadMock(n){
   const id = "mock" + n, f = (examMeta().mocks || [])[n - 1];
   if (mocks[id]) return Promise.resolve(mocks[id]);
   if (!f) return Promise.reject(new Error("not found"));
+  if (examMeta().paid) return loadPaid(id, () => mocks[id]);
   return new Promise((ok, ng) => { const s = document.createElement("script"); s.src = COURSE_BASE + f; s.onload = () => mocks[id] ? ok(mocks[id]) : ng(new Error("not registered")); s.onerror = ng; document.head.appendChild(s); });
 }
 function mockFrame(title){
@@ -253,7 +282,7 @@ function renderMock(n){
       <div class="actions"><button class="btn warm" id="mx-go">始める（${m.minutes}分）</button><a class="btn ghost" href="#exam">← 模擬試験の一覧へ</a></div>`;
     $("#mx-go").onclick = () => { mx = {m, n, at:0, picks:{}, flag:{}, end:Date.now() + m.minutes * 60000, sure:false}; clearInterval(timer); timer = setInterval(mockTick, 1000); mockQ(); };
     window.scrollTo(0, 0);
-  }).catch(() => { location.hash = "#exam"; });
+  }).catch(e => { if (e && e.locked) renderLocked(examMeta(), true); else location.hash = "#exam"; });
 }
 function mockLeft(){ return Math.max(0, Math.round((mx.end - Date.now()) / 1000)); }
 function mockTick(){

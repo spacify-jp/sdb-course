@@ -6,7 +6,7 @@
 
 | 場所 | 中身 |
 |---|---|
-| `course/` | 講座のデータ。`course.js`（目次）、`chapters/chNN.js`（章）、`mock/mockN.js`（模擬試験）、`glossary.js`（用語集と10問力試し）、`figdata.js`（図） |
+| `course/` | 講座のデータ。`course.js`（目次）、`chapters/ch01.js`・`ch02.js`（無料の章）、`outline-paid.json`（会員の章の目次の控え）、`glossary.js`（用語集と10問力試し）、`figdata.js`（図） |
 | `learn/` | 学習画面（講座の本体）。`engine.js`（表示）、`focus.js`（連続日数など）、`app.css` |
 | `assets/` | 共通。`site.css`（見た目）、`my.js`（学習側の画面）、`store.js`（学習記録の読み書き） |
 | `scripts/build.py` | 公開側と学習側のページを `_site/` に作る。特集記事と動画は旧サイトのリポジトリから取り込む |
@@ -19,7 +19,7 @@
 - 書体は STUDYing と同じ並び（Hiragino → Helvetica Neue → Arial → Meiryo）。外部から書体を読み込まない。学習画面の本文は17px
 - 色は学習画面と同じ（紺 #12314f、青 #1f5f99、金 #e0a21b）
 - 特集記事・動画のもとは旧サイトのリポジトリ。記事を直すときは旧サイトのリポジトリで直す（このリポジトリには記事を置かない）
-- 講座の誤りを直すときは `course/` の章ファイルを直す
+- 講座の誤りを直すときは、第1〜2章は `course/` の章ファイル、第3〜11章と模擬試験は非公開のリポジトリ spacify-jp/sdb-course-private を直す
 - ログインが要る機能（購入、Q&A、勉強仲間）は、まだ作らない
 - 衛星データマーケッター講座と解析エンジニア講座は「COMING SOON」（`scripts/build.py` の `course_cards`）
 - main に直接書き込まない。プルリクエストにする（最初の公開を除く）
@@ -45,3 +45,11 @@
 - サイトに書いてよい鍵は publishable key だけ。secret key や service_role の鍵は、リポジトリにもチャットにも出さない
 - ログインのメールの文面は `supabase/email-login.html`（Supabase の「Magic link or OTP」と「Confirm sign up」に同じものを入れている）
 - 本番の前に：特商法表示（月額の金額、自動更新、解約の方法）、利用規約、プライバシーポリシー、申し込みの最終確認画面
+
+## 会員の章（2026-12-06 に作ったもの）
+
+- 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
+- 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
+- 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
+- 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
+- 原稿を公開リポジトリ、旧サイト、記事に貼らない

@@ -614,3 +614,10 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 }
 @media (max-width:420px){.b-logo{font-size:16px;gap:8px}.b-logo svg{width:28px;height:28px}}
 @media (max-width:360px){.b-head .menu-btn{font-size:0;gap:0;width:44px;padding:0;justify-content:center}.b-head .menu-btn .ico{width:20px;height:20px}}
+
+/* 会員の章の印（会員には出さない） */
+.lock-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:var(--gold-ink);background:var(--gold-soft);white-space:nowrap}
+.lock-tag::before{content:"🔒";font-size:10px;margin-right:3px}
+body.is-member .lock-tag{display:none}
+[data-acct].is-member span{color:var(--gold-ink)}
+.free-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#1d6b3a;background:#e3f3e8;white-space:nowrap}

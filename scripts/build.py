@@ -33,6 +33,13 @@ SITE_NAME = "Satellite to Decision"
 COURSE_NAME = "サテライトデータビジネス検定 対策講座"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdnVnZ8Zyy489Uv9cZFXWKydWljGHd-dhqgPjqQtlrSQVCxIg"
 OFFICIAL = "https://sdba-kentei.studio.site/"
+
+
+def faq_html():
+    """data/faq.json の「よくある質問」"""
+    d = json.loads((ROOT / "data" / "faq.json").read_text(encoding="utf-8"))
+    return "\n".join(f"<details><summary>{esc(x['q'])}</summary><p>{x['a'].replace('{official}', OFFICIAL)}</p></details>"
+                      for x in d["items"])
 esc = lambda s: html.escape(str(s), quote=True)
 
 # ---------------------------------------------------------------- アイコン（線で描く。24×24）
@@ -576,10 +583,7 @@ def build_public(o, arts, vids):
 <section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
 <section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
-<details><summary>検定の公式の講座ですか？</summary><p>いいえ。Satellite to Decision が独自に作っている、非公式の受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、合格を保証するものでもありません。</p></details>
-<details><summary>お金はかかりますか？</summary><p>第1〜2章と10問力試しは、無料で、ログインしなくても使えます。第3〜11章と模擬試験は会員プラン（月額560円・年額4,000円、どちらも税込）で使えます。会員プランのお申し込みは、まもなく始まります。</p></details>
-<details><summary>学習の記録はどこに残りますか？</summary><p>お使いのブラウザの中だけに保存され、運営者には送られません。別の端末に移るときは「記録と設定」から書き出して読み込めます。</p></details>
-<details><summary>試験の日程や申し込み方法は？</summary><p>最新の情報は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。<a href="exam/">試験情報</a>にも、この講座から見た要点をまとめています。</p></details>
+{faq_html()}
 </div></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)

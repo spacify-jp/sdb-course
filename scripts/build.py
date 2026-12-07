@@ -822,6 +822,10 @@ def ask_body(r):
 (function(){{
   var $ = function(i){{ return document.getElementById(i); }};
   var form = $("af"), SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  var pre = new URLSearchParams(location.search);
+  if (/^(study|exam|course|other)$/.test(pre.get("topic") || "")) $("a-topic").value = pre.get("topic");
+  var ref = (pre.get("ref") || "").replace(/[^\w\u3040-\u30ff\u4e00-\u9fff ー-]/g, "").slice(0, 40);
+  if (ref) $("a-body").value = "【" + ref + "】の内容について：\\n";
   form.addEventListener("submit", function(e){{
     e.preventDefault();
     if ($("a-web").value) return;

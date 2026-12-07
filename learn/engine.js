@@ -393,6 +393,11 @@ function nav2(i, canNext){
   return `<div class="actions"><button class="btn ghost" id="prev" ${i === 0 ? "disabled" : ""}>← 前へ</button>
    ${last ? "" : `<button class="btn ${ch.steps[i + 1].kind === "test" ? "warm" : ""}" id="next">${canNext ? (ch.steps[i + 1].kind === "test" ? "章末テストへ →" : "次へ →") : "答えずに次へ"}</button>`}</div>`;
 }
+// 誤りを知らせる（質問のページに、章とステップの番号を入れて開く）
+function reportLink(i){
+  const s = ch.steps[i];
+  return `<p class="note" style="margin-top:14px"><a href="${ROOT}ask/?topic=study&ref=${encodeURIComponent(`第${ch.no}章 ${s.id}`)}">この内容の誤り・分かりにくい所を知らせる</a></p>`;
+}
 function bindNav2(i){ const p = $("#prev"), n = $("#next"); if (p) p.onclick = () => go(i - 1); if (n) n.onclick = () => { if (!checksOf(ch.steps[i]).length) complete(ch.steps[i].id); go(i + 1); }; }
 
 // ---- 音声解説（試験的。course.js の章に audio: "assets/audio/chNN/" がある章だけ） ----
@@ -439,7 +444,7 @@ function render(){
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();
   if (s.kind === "tf") html += tfHTML(s);
   const canNext = cks.every((_, k) => st.ans[checkId(s, k)] !== undefined);
-  html += nav2(i, canNext);
+  html += nav2(i, canNext) + reportLink(i);
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
   if (i === ch.steps.length - 2) html += srcHTML();
   $("#view").innerHTML = html;

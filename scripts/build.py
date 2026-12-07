@@ -675,22 +675,23 @@ def build_public(o, arts, vids):
 <tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>ログインしていないとき</b>：お使いのブラウザの中（localStorage）だけに保存されます。運営者には送られません。<br><b>ログインしているとき</b>：ほかの端末でも続きから学べるように、下の「外部送信について」の Supabase にも保存されます。</td></tr>
 <tr><td>メールアドレス（ログインした場合）</td><td>ログインのメールを送るためと、会員を見分けるために、Supabase に保存されます。</td></tr>
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
+<tr><td>法人のお見積りの依頼（会社名・団体名、ご担当者のお名前、メールアドレス、品目と数、ご要望）</td><td>「法人の方へ」のフォームで依頼したときだけ、Supabase に保存され、お見積書の作成と送付に使います。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
-<h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせへの回答</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
+<h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせへの回答と、法人のお見積書の作成・送付</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
 <h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
 <h2 id="external">5. 外部送信について</h2>
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るときと、ログインしている間に学習したとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールを送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信を追加。連絡先を変更）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -715,6 +716,84 @@ def course_cards(r):
 </div>
 <h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。いまは事前登録を受け付けています。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
+
+
+def business_body(r):
+    """法人の方へ：料金表と、見積り依頼のフォーム"""
+    E = html.escape
+    d = json.loads((ROOT / "data" / "business-prices.json").read_text(encoding="utf-8"))
+    note = {"sdb_license_monthly": "最低5席。受講者の追加と進み具合を見る画面ができしだい受付",
+            "sdb_license": "最低5席。同上",
+            "exam_marketer": "試験の日程が決まりしだい受付", "exam_analysis": "試験の日程が決まりしだい受付",
+            "cert_license": "最低5席。講座の公開後に受付", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
+            "advisory": "月10問まで、3営業日以内に回答。3か月から"}
+    def yen(v):
+        return f"{v:,}円" if isinstance(v, int) else E(str(v))
+    rows = "".join(f"<tr><td>{E(p['item'])}</td><td>{E(p['unit'])}</td><td style='text-align:right;white-space:nowrap'>{yen(p['price'])}</td><td>{E(note.get(p['sku'], ''))}</td></tr>" for p in d["price"])
+    seats = "、".join(f"{s['min']}席以上 {s['percent']}%引き" for s in d["seat_discount"])
+    other = "".join(f"<li>{E(o['rule'])}：{E(o['detail'])}</li>" for o in d["other_discount"])
+    terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"])
+    opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
+                   for p in d["price"] if isinstance(p["price"], int))
+    return f"""<div class="prose">
+<p>{SITE_NAME} の講座、独自資格の団体受験、レポートは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+<h2>料金表（税込）</h2>
+<div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
+<h2>割引</h2><ul><li>講座ライセンスの席数：{seats}</li>{other}</ul>
+<h2>お支払いと条件</h2><ul>{terms}</ul>
+<p>研修や個別の調査（オーダーメイド）はお受けしていません。</p>
+<h2 id="quote">お見積もりの依頼</h2>
+<p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
+</div>
+<form class="form" id="qf" novalidate>
+  <div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>
+  <div class="f"><label for="q-org">種類</label><select id="q-org"><option value="company">会社</option><option value="municipality">自治体</option><option value="university">大学</option><option value="kosen">高専</option><option value="other">その他の団体</option></select></div>
+  <div class="f"><label for="q-name">ご担当者のお名前<span class="opt">任意</span></label><input type="text" id="q-name" autocomplete="name" maxlength="100"></div>
+  <div class="f" data-need="email"><label for="q-email">メールアドレス（会社・団体のもの）<span class="req">必須</span></label><input type="email" id="q-email" autocomplete="email" maxlength="200"><p class="help">お見積書はこのアドレスに送ります。会社・団体のメールアドレスでお願いします。</p><p class="err">メールアドレスの形を確かめてください。</p></div>
+  <fieldset class="f" style="border:0;padding:0"><legend>品目と数（席・人・業界・か月）</legend>{opts}<p class="help">顧問チャットは「か月」、レポートは「業界の数」を入れてください。</p></fieldset>
+  <div class="f"><label><input type="checkbox" id="q-annual"> 顧問チャットを年払いにする（12か月分を10か月分で）</label></div>
+  <div class="f"><label for="q-pay">お支払い</label><select id="q-pay"><option value="invoice">請求書払い</option><option value="card">カード</option></select></div>
+  <div class="f"><label for="q-msg">ご要望・ご質問<span class="opt">任意</span></label><textarea id="q-msg" maxlength="4000"></textarea></div>
+  <div class="hp" aria-hidden="true"><label for="q-web">この欄は空のままにしてください</label><input type="text" id="q-web" tabindex="-1" autocomplete="off"></div>
+  <div class="f agree" data-need="agree"><input type="checkbox" id="q-agree"><label for="q-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
+  <button class="btn" type="submit" id="q-send">見積りを依頼する</button>
+  <p class="err" id="q-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
+</form>
+<div class="done-box" id="q-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">依頼を受け付けました</h2><p>料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします（通常1時間ほど）。表にない条件があるときは、担当者が確かめてからお返事します。</p></div>
+<script>
+(function(){{
+  var $ = function(i){{ return document.getElementById(i); }};
+  var form = $("qf"), SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  form.addEventListener("submit", function(e){{
+    e.preventDefault();
+    if ($("q-web").value) return;
+    var bad = false;
+    form.querySelectorAll("[data-need]").forEach(function(f){{
+      var k = f.getAttribute("data-need"), el = f.querySelector("input,textarea"), ok = true;
+      if (k === "1") ok = el.value.trim() !== "";
+      if (k === "email") ok = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(el.value.trim());
+      if (k === "agree") ok = el.checked;
+      f.classList.toggle("bad", !ok); if (!ok) bad = true;
+    }});
+    var items = [];
+    form.querySelectorAll("[data-sku]").forEach(function(el){{
+      var n = parseInt(el.value, 10); if (!(n > 0)) return;
+      var it = {{sku: el.getAttribute("data-sku")}};
+      if (it.sku === "advisory") {{ it.months = n; it.annual = $("q-annual").checked; }} else it.qty = n;
+      items.push(it);
+    }});
+    if (bad) return;
+    var b = $("q-send"); b.disabled = true; b.textContent = "送信しています…"; $("q-fail").style.display = "none";
+    fetch(SB + "/rest/v1/quote_requests", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}},
+      body: JSON.stringify({{company: $("q-company").value.trim(), org_type: $("q-org").value, contact_name: $("q-name").value.trim() || null,
+        contact_email: $("q-email").value.trim(), items: items, payment: $("q-pay").value, message: $("q-msg").value.trim() || null}})
+    }}).then(function(res){{
+      if (!res.ok) throw new Error(res.status);
+      form.style.display = "none"; var x = $("q-done"); x.style.display = "block"; x.focus();
+    }}).catch(function(){{ b.disabled = false; b.textContent = "見積りを依頼する"; $("q-fail").style.display = "block"; }});
+  }});
+}})();
+</script>"""
 
 
 def contact_form(r):
@@ -917,15 +996,10 @@ def build_brand_pages(notices):
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><ul class="b-newslist">{news_items(notices).replace("{r}", r)}</ul></div>'
     pub_page(path, "お知らせ", "Satellite to Decision のお知らせ。", body, "news/")
 
-    # 法人の方へ（価格はまだ決めていない。お問い合わせで受け付ける）
+    # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
-    body = pagehead("法人の方へ", "講座やレポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<p>{SITE_NAME} の講座と読みものは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
-<h2>講座ライセンス</h2><p>{COURSE_NAME}（全11章・模擬試験2回）を、部署や団体でまとめて使う形です。担当者の基礎づくりや、検定の受験準備にお使いいただけます。内容と条件は準備中です。</p>
-<h2>レポートの法人版</h2><p>市場レポートと、分野別の利活用レポートを、社内で共有し、図表を社内資料に使える形でお届けする予定です。内容と条件は準備中です。</p>
-<h2>お見積もり・ご相談</h2><p>見積書・請求書払いについても、お問い合わせください。お返事はメールでお送りします。</p>
-</div><p style="margin-top:24px"><a class="btn" href="{r}contact/">お問い合わせフォームへ</a></p></div>"""
+    body = pagehead("法人の方へ", "講座、独自資格の団体受験、レポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
     pub_page(path, "法人の方へ", "講座やレポートを組織で使いたい方へ。", body, "business/")
 
     # 特定商取引法に基づく表示・利用規約（販売を始める前に整える）

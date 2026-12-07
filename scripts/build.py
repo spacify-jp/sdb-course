@@ -163,7 +163,7 @@ def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
-  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}courses/marketer/">衛星データマーケッター講座</a></li><li><a href="{r}courses/analysis/">衛星データ解析エンジニア講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>

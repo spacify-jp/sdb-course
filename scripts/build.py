@@ -86,9 +86,16 @@ def rel(path):
     return "../" * depth if depth else "./"
 
 
+# アクセス解析（Cloudflare Web Analytics）。Cookie を使わず、個人を追わない。token はページに書いてよい値
+CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3da45bd595054dbea79ada8bd1ef7465"}'></script>\n"""
+
+
 def write(path, text):
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
+    if str(path).endswith(".html") and "</body>" in text and "cloudflareinsights" not in text:
+        i = text.rfind("</body>")
+        text = text[:i] + CF_BEACON + text[i:]
     p.write_text(text, encoding="utf-8")
 
 
@@ -657,7 +664,7 @@ def build_public(o, arts, vids):
     path = "privacy/index.html"; r = rel(path)
     body = pagehead("プライバシーポリシー", "学習の記録とメールアドレスの扱い、外部への送信について。", ((r, "トップ"),), "Privacy") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。所在地：東京都台東区。連絡先：info.sobani@gmail.com（<a href="{r}contact/">お問い合わせフォーム</a>からもご連絡いただけます）。番地などの詳しい住所は、ご請求があれば遅滞なくお知らせします。</p>
+<h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。所在地：東京都台東区。連絡先：customer.hub@satellite-to-decision.com（<a href="{r}contact/">お問い合わせフォーム</a>からもご連絡いただけます）。番地などの詳しい住所は、ご請求があれば遅滞なくお知らせします。</p>
 <h2>2. 取得する情報</h2>
 <table><thead><tr><th>情報</th><th>どこに残るか</th></tr></thead><tbody>
 <tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>ログインしていないとき</b>：お使いのブラウザの中（localStorage）だけに保存されます。運営者には送られません。<br><b>ログインしているとき</b>：ほかの端末でも続きから学べるように、下の「外部送信について」の Supabase にも保存されます。</td></tr>
@@ -665,18 +672,20 @@ def build_public(o, arts, vids):
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
-<p>パスワードは使わないため、お預かりしていません。アクセス解析ツール・広告タグ・Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
+<p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
 <h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせへの回答</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
 <h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
 <h2 id="external">5. 外部送信について</h2>
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るときと、ログインしている間に学習したとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Google LLC（Gmail）</td></tr><tr><th>送られるとき</th><td>ログインのメールを送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールを送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
-<h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または info.sobani@gmail.com までご連絡ください。</p>
+<h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信を追加。連絡先を変更）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -918,8 +927,23 @@ def build_brand_pages(notices):
     path = "legal/index.html"; r = rel(path)
     body = pagehead("特定商取引法に基づく表示", "", ((r, "トップ"),), "Legal") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<p>このサイトでは、いま有料で販売しているものはありません。講座はすべて無料で公開しています。</p>
-<p>販売を始めるときは、販売事業者、所在地、販売価格、支払い方法などを、このページに掲載します。</p>
+<table><tbody>
+<tr><th>販売事業者</th><td>Spacify合同会社</td></tr>
+<tr><th>運営統括責任者</th><td>代表社員　山田ゆうか</td></tr>
+<tr><th>所在地</th><td>ご請求があれば、遅滞なく開示します</td></tr>
+<tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
+<tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
+<tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}）。検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です</td></tr>
+<tr><th>販売価格</th><td>会員プラン　月額プラン 560円／月、年額プラン 4,000円／年（どちらも税込）</td></tr>
+<tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
+<tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）</td></tr>
+<tr><th>支払時期</th><td>申し込みのときに最初の料金をお支払いいただきます。その後は、契約が続くかぎり、月額プランは1か月ごと、年額プランは1年ごとに、同じカードへ自動で請求します</td></tr>
+<tr><th>提供時期</th><td>決済が終わると、すぐに第3〜11章と模擬試験を使えます</td></tr>
+<tr><th>契約の期間と自動更新</th><td>月額プランは1か月、年額プランは1年ごとに自動で更新します。解約しないかぎり続きます</td></tr>
+<tr><th>解約の方法</th><td>学習ページの<a href="{r}my/plan/">会員プラン</a>から、いつでも解約の手続きができます。次の更新日の前までに解約すると、その次からの料金はかかりません。解約しても、支払い済みの期間の終わりまでは使えます</td></tr>
+<tr><th>返品・返金</th><td>デジタルの講座のため、申し込み後の返金はいたしません（期間の途中で解約した場合の日割りの返金もありません）。ただし、二重に決済された場合や、当社の不具合で使えない状態が続いた場合は、全額を返金します。ご連絡は上のメールアドレスまでお願いします</td></tr>
+<tr><th>動作環境</th><td>最新版の Chrome、Safari、Edge、Firefox。スマートフォンとパソコンに対応しています</td></tr>
+</tbody></table>
 <p>note で販売する記事には、note の販売の条件が適用されます。</p>
 </div></div>"""
     pub_page(path, "特定商取引法に基づく表示", "特定商取引法に基づく表示。", body)
@@ -997,7 +1021,7 @@ def build_brand_pages(notices):
 <li>変更する場合は、変更すること、変更後の内容、効力が生じる日を、その日より前に本サイトでお知らせします。有料会員に不利な変更の場合は、効力が生じる日の14日以上前にお知らせし、登録されたメールアドレスにも連絡します。</li></ol>
 <h2>第18条（一部が無効となった場合）</h2><p>本規約の一部が法令により無効とされた場合でも、残りの部分は引き続き効力を持ちます。</p>
 <h2>第19条（準拠法と裁判所）</h2><p>本規約は日本法に従って解釈します。本サイトに関して争いが生じ、裁判で解決する必要がある場合は、法令で定める裁判所のほか、東京地方裁判所または東京簡易裁判所に訴えを起こすことができるものとします。</p>
-<h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または info.sobani@gmail.com までお送りください。</p>
+<h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または customer.hub@satellite-to-decision.com までお送りください。</p>
 <p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日</p>
 </div></div>
 """

@@ -33,7 +33,8 @@
 - 学習記録：ログインした人は Supabase、していない人は今までどおりブラウザの中（`assets/sync.js` が裏で合わせる。画面の側は `S2D.store` のまま）
 - 法人ライセンス（担当者が受講者を追加し、進み具合を見る）は、個人の月額のあとに足す
 - 料金：月額560円、年額4,000円（どちらも税込）
-- ログインのメールは Gmail（アプリパスワード）から送る。送信元のアドレスとパスワードはリポジトリに書かない（Supabase の画面にだけある）。あとで spacify.co.jp のアドレスに替える
+- ログインのメールは Resend から customer.hub@satellite-to-decision.com（独自ドメイン。受信は iCloud）で送る。API キーはリポジトリに書かない（Supabase の画面と GitHub の Secrets にだけある）
+- アクセス解析は Cloudflare Web Analytics（Cookie を使わない）。`scripts/build.py` の `write()` が全ページに入れる
 - Supabase のプロジェクトは作成済み（東京）。Stripe のアカウントは利用者が作る
 
 ## ログインと学習記録の同期（2026-12-06 に作ったもの）

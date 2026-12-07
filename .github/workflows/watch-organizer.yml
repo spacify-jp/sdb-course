@@ -1,0 +1,36 @@
+# 検定の主催者サイトの見張り（毎日 朝8時）。変わったときだけ運営のアドレスにメールする。
+name: watch-organizer
+
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 23:00 UTC = 8:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: 前回の控え
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: organizer-${{ github.run_id }}
+          restore-keys: organizer-
+      - name: 見張る
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python scripts/ops/watch_organizer.py
+      - name: 控えを残す
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: organizer-${{ github.run_id }}

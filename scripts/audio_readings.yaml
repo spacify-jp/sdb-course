@@ -1,0 +1,33 @@
+# 講座の音声解説だけで使う読み替え（旧サイトの video/readings.yaml より先に当てる）。字幕や本文は元のまま。
+# 形は video/readings.yaml と同じ。聞いて読み違いを見つけたら、ここに1行足す。
+readings:
+  - {from: "スペースX", to: "スペースエックス"}
+  - {from: "ISS", to: "アイエスエス"}
+  - {from: "ISAS", to: "アイサス"}
+  - {from: "NASDA", to: "ナスダ"}
+  - {from: "NACA", to: "ナカ"}
+  - {from: "NAL", to: "エヌエーエル"}
+  - {from: "H-IIA", to: "エイチツーエー"}
+  - {from: "H-II", to: "エイチツー"}
+  - {from: "H3", to: "エイチスリー"}
+  - {from: "L-4S", to: "エルよんエス"}
+  - {from: "N-I", to: "エヌワン"}
+  - {from: "QPS", to: "キューピーエス"}
+  - {from: "USGS", to: "ユーエスジーエス"}
+  - {from: "EROS", to: "イーロス"}
+  - {from: "TIRSAT", to: "ティルサット"}
+  - {from: "Synspective", to: "シンスペクティブ"}
+  - {from: "SmallSat", to: "スモールサット"}
+  - {from: "PFI", to: "ピーエフアイ"}
+  - {from: "J-SPARC", to: "ジェイスパーク"}
+  - {from: "GPS", to: "ジーピーエス"}
+  - {from: "Envisat", to: "エンビサット"}
+  - {from: "ESRO", to: "エスロ"}
+  - {from: "ELDO", to: "エルド"}
+  - {from: "COTS", to: "コッツ"}
+  - {from: "COPUOS", to: "コプオス"}
+  - {from: "ERTS-1", to: "アーツワン"}
+  - {from: "ERS-1", to: "イーアールエスワン"}
+  - {from: "kg", to: "キログラム"}
+  - {from: "([0-9])U", to: "\\1ユー", regex: true}
+  - {from: "([0-9.]) ?m(?![a-zA-Z²])", to: "\\1メートル", regex: true}

@@ -52,7 +52,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | 原稿の保管 | GitHub（spacify-jp/sdb-course-private、非公開） | 無料 | 第3〜11章と模擬試験の原稿 |
 | ログイン・データベース | Supabase（プロジェクト「sdb-course」、東京） | Free | メールのリンクと番号でのログイン、学習記録、契約の状態、会員の章の原稿、決済の知らせを受けるプログラム |
 | 決済 | Stripe（アカウント名「Satellite to Decision」、本番） | 手数料のみ | 月額・年額の申し込み、更新、解約の画面 |
-| メール配信 | Gmail（Supabase の SMTP から送る） | 無料 | ログインのメール。送信元のアドレスとアプリパスワードは Supabase の画面にだけある |
+| メール配信 | Resend（Supabase の SMTP から送る） | 無料枠 | ログインのメール。送信元は customer.hub@satellite-to-decision.com。API キーは Supabase の画面と GitHub の Secrets にだけある |
 | お問い合わせ | Google フォーム | 無料 | お問い合わせの受付 |
 | 動画 | YouTube | 無料 | 動画の一覧からリンク |
 | 音声合成 | Style-Bert-VITS2（AivisSpeech のモデル「阿井田 茂」、ACML 1.0） | 無料 | 第1章の音声解説。手元で作って MP3 を置く |
@@ -72,7 +72,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | Data API | オン。新しい表は RLS（本人の行だけ）を自動でオン、API の自動の許可はオフ |
 | Auth → URL Configuration | Site URL：https://spacify-jp.github.io/sdb-course/ ／ Redirect URLs：`https://spacify-jp.github.io/sdb-course/**`、`http://localhost:8811/**` |
 | Auth → Email | メールのリンクと番号でのログイン：オン。番号の桁数：6。期限：3600秒（1時間） |
-| Auth → SMTP | オン。smtp.gmail.com、ポート465、送信者名「Satellite to Decision」 |
+| Auth → SMTP | オン。smtp.resend.com、ポート465、送信者名「Satellite to Decision」、送信元 customer.hub@satellite-to-decision.com |
 | Auth → Rate Limits | メールの送信：1時間に30通 |
 | Auth → Email Templates | 「Magic link or OTP」と「Confirm sign up」に `supabase/email-login.html`。件名「【Satellite to Decision】ログインのご案内」 |
 | 表 | `profiles`、`progress`、`subscriptions`（`supabase/schema.sql`）、`course_files`（`supabase/membership.sql`） |
@@ -104,7 +104,5 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 
 ## 5. まだのこと
 
-- 申し込みのボタンは隠している（`assets/my.js` の `SALES_OPEN = false`。`my/plan/?preview=1` のときだけ出る）。特商法の表示の仕上げと、本物のカードでの申し込み・解約の確かめが済んだら開ける
-- ログインのメールの送信元を spacify.co.jp のアドレスに替える
+- 申し込みのボタンは隠している（`assets/my.js` の `SALES_OPEN = false`。`my/plan/?preview=1` のときだけ出る）。特商法の表示は書いた（`legal/`）。開けるのは運営者の判断で
 - 法人ライセンス
-- 非公開のリポジトリの Secrets に `SUPABASE_SECRET_KEY`（原稿の自動の載せ直し）

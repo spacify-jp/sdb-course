@@ -868,6 +868,22 @@ def rate_body(r):
 }})();
 </script>"""
 
+def stop_body(r):
+    """営業の最初の連絡の配信停止（メールのリンクから開く。そのメールの番号だけを記録する）"""
+    return f"""<div class="panel" id="st-msg" role="status">手続きしています…</div>
+<p style="margin-top:18px">ご連絡をお送りしたことをお詫びします。ご不明な点は<a href="{r}contact/">お問い合わせ</a>からお知らせください。</p>
+<script>
+(function(){{
+  var t = new URLSearchParams(location.search).get("t") || "", el = document.getElementById("st-msg");
+  var SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  if (!/^[0-9a-f-]{{36}}$/.test(t)) {{ el.textContent = "リンクが正しくありません。お手数ですが、届いたメールにそのまま「停止」とご返信ください。"; return; }}
+  fetch(SB + "/rest/v1/rpc/sales_stop", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}}, body: JSON.stringify({{t: t}})}})
+  .then(function(res){{ if (!res.ok) throw new Error(res.status); el.textContent = "承りました。今後、このアドレスへのご案内はお送りしません。"; }})
+  .catch(function(){{ el.textContent = "手続きできませんでした。お手数ですが、届いたメールにそのまま「停止」とご返信ください。"; }});
+}})();
+</script>"""
+
+
 def contact_form(r):
     return f"""<p>下のフォームからお送りください。内容を確かめて、ご入力のメールアドレスにお返事します。お返事まで数日いただくことがあります。</p>
 <form class="form" id="cf" novalidate>
@@ -1084,6 +1100,12 @@ def build_brand_pages(notices):
     body = pagehead("回答の評価", "", ((r, "トップ"), (f"{r}ask/", "AI に質問する")), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{rate_body(r)}</div>'
     pub_page(path, "回答の評価", "AI の回答の評価を記録します。", body, "ask/")
+
+    # 営業の最初の連絡の配信停止（非公開のリポジトリの送信処理が、送る前に sales_optout を確かめる）
+    path = "stop/index.html"; r = rel(path)
+    body = pagehead("ご連絡の停止", "", ((r, "トップ"),), "Stop") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{stop_body(r)}</div>'
+    pub_page(path, "ご連絡の停止", "Satellite to Decision からのご案内を止めます。", body, extra_head='<meta name="robots" content="noindex">\n')
 
     # 特定商取引法に基づく表示・利用規約（販売を始める前に整える）
     path = "legal/index.html"; r = rel(path)

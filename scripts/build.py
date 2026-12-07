@@ -588,7 +588,7 @@ def build_public(o, arts, vids):
 <div class="cards">{latest}</div></div></section>
 <section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
 {faq_html()}
-</div></div></section>"""
+</div><p style="margin-top:18px">ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
     pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。", body, "courses/")
@@ -680,22 +680,24 @@ def build_public(o, arts, vids):
 <tr><td>メールアドレス（ログインした場合）</td><td>ログインのメールを送るためと、会員を見分けるために、Supabase に保存されます。</td></tr>
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>法人のお見積りの依頼（会社名・団体名、ご担当者のお名前、メールアドレス、品目と数、ご要望）</td><td>「法人の方へ」のフォームで依頼したときだけ、Supabase に保存され、お見積書の作成と送付に使います。</td></tr>
+<tr><td>無料の質問（メールアドレス、質問の種類と本文、回答への評価）</td><td>「AI に質問する」のフォームで送ったときだけ、Supabase に保存され、回答の作成と送付に使います。質問の本文は、回答を作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
-<h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせへの回答と、法人のお見積書の作成・送付</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
+<h2>3. 利用の目的</h2><ul><li>ログインと、学習の記録をほかの端末と同じにするため</li><li>お問い合わせと無料の質問への回答、法人のお見積書の作成・送付</li><li>講座と記事の内容の誤りの修正と改善</li><li>サイトの安全な運用</li></ul>
 <h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
 <h2 id="external">5. 外部送信について</h2>
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき、無料の質問を送ったとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に質問する」のフォームで質問を送ったとき（回答を作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答を追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -799,6 +801,67 @@ def business_body(r):
 }})();
 </script>"""
 
+
+
+def ask_body(r):
+    """無料の質問（AI が答える）。questions 表に入り、非公開のリポジトリの定期処理が回答をメールで返す"""
+    return f"""<div class="panel" style="border-left:4px solid var(--gold)"><b>AI がお答えします。</b> 講座や検定の勉強についての質問に、Claude（Anthropic の AI）が講座の本文と公開の資料をもとに答え、別の AI が誤りがないかを点検してから、ご入力のメールアドレスにお送りします（通常1日以内）。回答には根拠のページを付けます。AI が自信を持てない質問、特定の会社や製品のおすすめ、法律や契約のご相談は、AI では答えず、運営者がお返事します。</div>
+<form class="form" id="af" novalidate style="margin-top:22px">
+  <div class="f" data-need="email"><label for="a-email">メールアドレス<span class="req">必須</span></label><input type="email" id="a-email" autocomplete="email" maxlength="200"><p class="help">回答はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
+  <div class="f"><label for="a-topic">質問の種類</label><select id="a-topic"><option value="study" selected>講座の内容・勉強のしかた</option><option value="exam">検定の試験について</option><option value="course">講座の使い方・料金</option><option value="other">その他</option></select></div>
+  <div class="f" data-need="1"><label for="a-body">質問<span class="req">必須</span></label><textarea id="a-body" maxlength="2000"></textarea><p class="help">講座の章やステップについての質問は、その番号を添えてください。お名前や会社名など、個人や会社が分かることは書かないでください。</p><p class="err">質問を入れてください（5文字以上）。</p></div>
+  <div class="hp" aria-hidden="true"><label for="a-web">この欄は空のままにしてください</label><input type="text" id="a-web" tabindex="-1" autocomplete="off"></div>
+  <div class="f agree" data-need="agree"><input type="checkbox" id="a-agree"><label for="a-agree">AI が回答を作ることと、<a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
+  <button class="btn" type="submit" id="a-send">質問を送る</button>
+  <p class="err" id="a-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
+</form>
+<div class="done-box" id="a-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">質問を受け付けました</h2><p>回答は、ご入力のメールアドレスにお送りします（通常1日以内）。届かないときは、迷惑メールのフォルダもご確認ください。</p></div>
+<p style="color:var(--muted);font-size:13px;margin-top:18px">試験の日程や申し込みの最新の情報は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。この講座は非公式の対策講座です。</p>
+<script>
+(function(){{
+  var $ = function(i){{ return document.getElementById(i); }};
+  var form = $("af"), SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  form.addEventListener("submit", function(e){{
+    e.preventDefault();
+    if ($("a-web").value) return;
+    var bad = false;
+    form.querySelectorAll("[data-need]").forEach(function(f){{
+      var k = f.getAttribute("data-need"), el = f.querySelector("input,textarea"), ok = true;
+      if (k === "1") ok = el.value.trim().length >= 5;
+      if (k === "email") ok = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(el.value.trim());
+      if (k === "agree") ok = el.checked;
+      f.classList.toggle("bad", !ok); if (!ok) bad = true;
+    }});
+    if (bad) return;
+    var b = $("a-send"); b.disabled = true; b.textContent = "送信しています…"; $("a-fail").style.display = "none";
+    fetch(SB + "/rest/v1/questions", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}},
+      body: JSON.stringify({{email: $("a-email").value.trim(), topic: $("a-topic").value, body: $("a-body").value.trim()}})
+    }}).then(function(res){{
+      if (!res.ok) throw new Error(res.status);
+      form.style.display = "none"; var x = $("a-done"); x.style.display = "block"; x.focus();
+    }}).catch(function(){{ b.disabled = false; b.textContent = "質問を送る"; $("a-fail").style.display = "block"; }});
+  }});
+}})();
+</script>"""
+
+
+def rate_body(r):
+    """回答の評価（メールのリンクから開く。id と token が合うときだけ1回記録）"""
+    return f"""<div class="panel" id="rt-msg" role="status">記録しています…</div>
+<p style="margin-top:18px"><a href="{r}ask/">別の質問を送る</a></p>
+<script>
+(function(){{
+  var q = new URLSearchParams(location.search), el = document.getElementById("rt-msg");
+  var SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  var id = parseInt(q.get("id"), 10), t = q.get("t"), ok = q.get("ok") === "1";
+  if (!(id > 0) || !t) {{ el.textContent = "リンクが正しくありません。"; return; }}
+  fetch(SB + "/rest/v1/rpc/rate_answer", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}},
+    body: JSON.stringify({{qid: id, qtoken: t, ok: ok}})}})
+  .then(function(res){{ return res.json(); }})
+  .then(function(done){{ el.textContent = done === true ? "ありがとうございます。評価を記録しました。今後の回答の改善に使います。" : "この回答の評価は、すでに記録されています。"; }})
+  .catch(function(){{ el.textContent = "記録できませんでした。時間をおいてもう一度お試しください。"; }});
+}})();
+</script>"""
 
 def contact_form(r):
     return f"""<p>下のフォームからお送りください。内容を確かめて、ご入力のメールアドレスにお返事します。お返事まで数日いただくことがあります。</p>
@@ -1006,6 +1069,16 @@ def build_brand_pages(notices):
     body = pagehead("法人の方へ", "講座、独自資格の団体受験、レポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
     pub_page(path, "法人の方へ", "講座やレポートを組織で使いたい方へ。", body, "business/")
+
+    # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
+    path = "ask/index.html"; r = rel(path)
+    body = pagehead("AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", ((r, "トップ"),), "Ask") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
+    pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
+    path = "ask/rate/index.html"; r = rel(path)
+    body = pagehead("回答の評価", "", ((r, "トップ"), (f"{r}ask/", "AI に質問する")), "Ask") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{rate_body(r)}</div>'
+    pub_page(path, "回答の評価", "AI の回答の評価を記録します。", body, "ask/")
 
     # 特定商取引法に基づく表示・利用規約（販売を始める前に整える）
     path = "legal/index.html"; r = rel(path)

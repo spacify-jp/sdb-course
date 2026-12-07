@@ -1,9 +1,110 @@
 # sdb-course
 
-サテライトデータビジネス検定 対策講座（非公式）の新しいサイト。公開先：https://spacify-jp.github.io/sdb-course/
+サテライトデータビジネス検定 対策講座（非公式）のサイト。運営：Satellite to Decision（Spacify合同会社）。
 
-- 公開側：トップ、講座一覧、講座紹介、試験情報、特集記事、動画、お問い合わせ
-- 学習側（my/）：マイページ、学習フロー、コース、学習レポート、問題復習、用語検索、マイノート、メモ、チャレンジ、お知らせ、操作ガイド、記録と設定
-- 学習画面（learn/）：講座の本体
+- 公開先：https://spacify-jp.github.io/sdb-course/
+- 作業のルール（Claude 向け）：CLAUDE.md
 
-作り方：`python scripts/build.py`（`CONTENT_DIR` に旧サイトのリポジトリの場所を入れると、特集記事と動画も作る）。くわしくは CLAUDE.md。
+## 1. 中身
+
+| 場所 | 中身 |
+|---|---|
+| トップ（`index.html`） | ブランドサイト。私たちについて・学ぶ・市場を読む・法人の方へ・お知らせ |
+| 公開側 | 講座一覧（courses/）、講座紹介（courses/sdb/）、試験情報、特集記事、動画、お問い合わせ、利用規約、プライバシーポリシー、特商法の表示、404 |
+| 学習側（`my/`） | マイページ、学習フロー、コース、学習レポート、問題復習、用語検索、マイノート、メモ、チャレンジ、お知らせ、記録と設定、会員プラン |
+| 学習画面（`learn/`） | 講座の本体（11章・模擬試験2回・用語集・10問力試し） |
+| ログイン（`login/`） | メールのリンクか6桁の番号でログイン・アカウント作成 |
+
+### 3つの立場
+
+| | ログインなし | ログインのみ（無料） | 会員プラン（有料） |
+|---|---|---|---|
+| 公開側・学習ページ | 使える | 使える | 使える |
+| 第1〜2章・10問力試し・用語集 | 使える | 使える | 使える |
+| 第3〜11章・模擬試験 | 鍵（目次だけ） | 鍵（目次だけ） | 使える |
+| 学習記録 | このブラウザの中 | ほかの端末と同じになる | ほかの端末と同じになる |
+
+## 2. 作り方
+
+```
+CONTENT_DIR=<旧サイト eisei-kouza のクローン> python scripts/build.py   # _site/ にサイトができる
+```
+
+- 必要なもの：Python 3（pyyaml、markdown）、Node.js（目次づくり）
+- 特集記事と動画は、旧サイトのリポジトリ（spacify-jp/eisei-kouza）から取り込む
+- 手元で見るとき：`_site/` を `/sdb-course/` として配信する
+
+### 音声解説（第1章だけ、試験的）
+
+```
+SBV2_PY=<Style-Bert-VITS2 の入った python> SBV2_MODELS=<モデルの置き場> \
+python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
+```
+
+- インストールの注意：`pyopenjtalk` を作るときに `CMAKE_POLICY_VERSION_MINIMUM=3.5` が要る
+- 読み方の直し：`scripts/audio_readings.yaml`（講座だけ）→ 旧サイトの `video/readings.yaml`
+
+## 3. 使っているサービス
+
+| 役目 | サービス | プラン | 何をしているか |
+|---|---|---|---|
+| ホスティング | GitHub Pages（spacify-jp/sdb-course） | 無料 | サイトの公開。`.github/workflows/publish.yml` が main への反映時と3時間ごとに作り直す |
+| 原稿の保管 | GitHub（spacify-jp/sdb-course-private、非公開） | 無料 | 第3〜11章と模擬試験の原稿 |
+| ログイン・データベース | Supabase（プロジェクト「sdb-course」、東京） | Free | メールのリンクと番号でのログイン、学習記録、契約の状態、会員の章の原稿、決済の知らせを受けるプログラム |
+| 決済 | Stripe（アカウント名「Satellite to Decision」、本番） | 手数料のみ | 月額・年額の申し込み、更新、解約の画面 |
+| メール配信 | Gmail（Supabase の SMTP から送る） | 無料 | ログインのメール。送信元のアドレスとアプリパスワードは Supabase の画面にだけある |
+| お問い合わせ | Google フォーム | 無料 | お問い合わせの受付 |
+| 動画 | YouTube | 無料 | 動画の一覧からリンク |
+| 音声合成 | Style-Bert-VITS2（AivisSpeech のモデル「阿井田 茂」、ACML 1.0） | 無料 | 第1章の音声解説。手元で作って MP3 を置く |
+
+外部から読み込むプログラムや書体はない（Supabase のプログラム `@supabase/supabase-js` 2.119.1 は `assets/vendor/` に置いている）。アクセス解析と広告は入れていない。
+
+## 4. 設定の一覧
+
+秘密の値（鍵・パスワード）は、ここにもリポジトリにも書かない。名前と置き場所だけを書く。
+
+### Supabase（https://supabase.com/dashboard/project/zwzmcagvyjtxgtvegcxn）
+
+| 項目 | 設定 |
+|---|---|
+| URL | https://zwzmcagvyjtxgtvegcxn.supabase.co |
+| サイトに書く鍵 | publishable key（`assets/sync.js` にある。公開してよい鍵） |
+| Data API | オン。新しい表は RLS（本人の行だけ）を自動でオン、API の自動の許可はオフ |
+| Auth → URL Configuration | Site URL：https://spacify-jp.github.io/sdb-course/ ／ Redirect URLs：`https://spacify-jp.github.io/sdb-course/**`、`http://localhost:8811/**` |
+| Auth → Email | メールのリンクと番号でのログイン：オン。番号の桁数：6。期限：3600秒（1時間） |
+| Auth → SMTP | オン。smtp.gmail.com、ポート465、送信者名「Satellite to Decision」 |
+| Auth → Rate Limits | メールの送信：1時間に30通 |
+| Auth → Email Templates | 「Magic link or OTP」と「Confirm sign up」に `supabase/email-login.html`。件名「【Satellite to Decision】ログインのご案内」 |
+| 表 | `profiles`、`progress`、`subscriptions`（`supabase/schema.sql`）、`course_files`（`supabase/membership.sql`） |
+| 関数（SQL） | `is_member()`（会員かどうか）、`email_registered()`（登録済みのアドレスか）、`handle_new_user()`（登録時に profiles を作る） |
+| Edge Functions | `stripe-checkout`（申し込み画面を作る）、`stripe-portal`（解約・支払い方法の画面）、`stripe-webhook`（Stripe の知らせ）。3つとも「Verify JWT with legacy secret」はオフ（中でログインや署名を確かめる）。もとは `supabase/functions/` |
+| Edge Functions → Secrets | `STRIPE_SECRET_KEY`（Stripe の秘密の鍵）、`STRIPE_WEBHOOK_SECRET`（知らせの署名の鍵） |
+
+会員の判定（`is_member()`）：契約が有効で一時停止していない人。契約の期間が切れても2日までは有効、支払いの遅れは遅れ始めてから7日まで有効。
+
+### Stripe（https://dashboard.stripe.com）
+
+| 項目 | 設定 |
+|---|---|
+| 商品 | 「サテライトデータビジネス検定 対策講座 会員」（prod_Vkti8aIWm8VEKQ） |
+| 価格 | 月額560円（検索キー `sdb_monthly`、デフォルト）、年額4,000円（`sdb_yearly`）。どちらも税込 |
+| Webhook（イベントの送信先） | 「sdb-course-membership」→ `https://zwzmcagvyjtxgtvegcxn.supabase.co/functions/v1/stripe-webhook`。イベント：checkout.session.completed、customer.subscription.created / updated / deleted |
+| カスタマーポータル | 解約：請求期間の終了時。支払い方法の更新・請求書の表示：可。プランの切り替え：不可。一時停止：可（アカウント全体の設定。一時停止中はサイトの側で会員として扱わない） |
+| API キー | 標準のシークレットキー「satellite to decision」を Supabase の Secrets に入れている |
+| API の版 | 関数からは 2024-06-20 を指定。Webhook は 2020-03-02（知らせを受けたら契約を取り直すので、版の違いは影響しない） |
+| 申し込み画面の注記 | 自動更新・解約の方法・利用規約とプライバシーポリシーへの同意（`supabase/functions/stripe-checkout`） |
+
+### GitHub
+
+| リポジトリ | 公開 | 役目 |
+|---|---|---|
+| spacify-jp/sdb-course | 公開 | このサイト。Pages の公開は Actions（`publish.yml`） |
+| spacify-jp/sdb-course-private | 非公開 | 会員の章の原稿。main に入ると `upload.yml` が Supabase の `course_files` に載せる（Secrets に `SUPABASE_SECRET_KEY` を入れると動く。未設定なら SQL Editor で載せる） |
+| spacify-jp/eisei-kouza | 公開 | 旧サイト。特集記事と動画のもと。検定対策講座は第1〜2章だけ |
+
+## 5. まだのこと
+
+- 申し込みのボタンは隠している（`assets/my.js` の `SALES_OPEN = false`。`my/plan/?preview=1` のときだけ出る）。特商法の表示の仕上げと、本物のカードでの申し込み・解約の確かめが済んだら開ける
+- ログインのメールの送信元を spacify.co.jp のアドレスに替える
+- 法人ライセンス
+- 非公開のリポジトリの Secrets に `SUPABASE_SECRET_KEY`（原稿の自動の載せ直し）

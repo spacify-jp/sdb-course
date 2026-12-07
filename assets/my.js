@@ -447,28 +447,47 @@ function pageSettings(){
 }
 
 
-// ---- 会員プラン（申し込み・契約の確認）
+// ---- 会員プラン（申し込み・契約の確認）。講座ごとに1つずつ（?course=sdb / marketer / analysis）
 // 特商法の表示と利用規約が整うまでは、申し込みのボタンを出さない（?preview=1 のときだけ出す。動作の確認用）
 const SALES_OPEN = false;
+// 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
+const PLAN_COURSES = {
+  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 560, y: 4000, yNote: "月あたり約333円。試験まで続けて学ぶ方に", ready: true},
+  marketer: {name: "衛星データマーケッター講座", short: "マーケッター講座", what: "講座の全章と会員向けの模擬試験", soon: "（準備中。できたものから順に使えます）", free: "模擬試験 第1回（40問）", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: false},
+  analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（講義資料・ノートブック・小テスト）と模擬試験", soon: "（準備中。できたものから順に使えます）", free: "サンプル問題（16問）", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: false}
+};
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
-  const open = SALES_OPEN || qs.get("preview") === "1";
-  const back = location.origin + location.pathname + (open && !SALES_OPEN ? "?preview=1" : "");
+  const course = PLAN_COURSES[qs.get("course")] ? qs.get("course") : "sdb";
+  const C = PLAN_COURSES[course];
+  // 上の帯の講座のタブも、いま見ている講座に合わせる
+  $$(".course-switch a").forEach((a, i) => { if (Object.keys(PLAN_COURSES)[i] === course) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  const preview = qs.get("preview") === "1";
+  const open = (SALES_OPEN && C.ready) || preview;
+  // このページのアドレスの「?」以降（検定対策講座は今までどおり何も付けない）
+  const q = c => { const p = new URLSearchParams(); if (c !== "sdb") p.set("course", c); if (preview) p.set("preview", "1"); const t = p.toString(); return t ? "?" + t : ""; };
+  const back = location.origin + location.pathname + q(course);
   const yen = n => n.toLocaleString("ja-JP") + "円";
   const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
-  const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
-    <tr><th>料金</th><td>月額プラン ${yen(560)}／月、年額プラン ${yen(4000)}／年（どちらも税込）</td></tr>
+  const esc = t => String(t || "").replace(/[<>&"]/g, "");
+  const tabs = `<nav class="plan-tabs" aria-label="講座">${Object.entries(PLAN_COURSES).map(([k, v]) =>
+    `<a href="${ROOT}my/plan/${q(k)}"${k === course ? ' aria-current="page"' : ""}>${v.short}</a>`).join("")}</nav>`;
+  const terms = `<section class="panel"><h2>お申し込みの前に（${C.name}）</h2><table class="plan-terms"><tbody>
+    <tr><th>料金</th><td>月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年（どちらも税込）</td></tr>
     <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごと（年額は1年ごと）に、同じ日に自動で更新・お支払いとなります</td></tr>
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
-    <tr><th>使い始め</th><td>お支払いが済むと、すぐに第3〜11章と模擬試験が使えるようになります</td></tr>
+    <tr><th>使い始め</th><td>お支払いが済むと、すぐに${C.what}が使えるようになります${C.soon || ""}</td></tr>
     <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
-    <tr><th>無料の範囲</th><td>第1〜2章と10問力試しは、会員でなくても使えます</td></tr>
+    <tr><th>ほかの講座</th><td>会員プランは講座ごとです。ほかの講座の会員になっていても、この講座の会員向けの内容は使えません</td></tr>
+    <tr><th>無料の範囲</th><td>${C.free}は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
+  const yearNote = course === "sdb" ? C.yNote : `月あたり約${yen(Math.round(C.y / 12))}。${C.yNote}`;
+  const btn = (plan, label) => open ? `<button type="button" class="btn gold" data-plan="${plan}">${label}</button>` : "";
   const cards = `<div class="plan-cards">
-    <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(560)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${open ? '<button type="button" class="btn gold" data-plan="monthly">月額で申し込む</button>' : ""}</div>
-    <div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(4000)}<small>／年（税込）</small></p><p>月あたり約333円。試験まで続けて学ぶ方に</p>${open ? '<button type="button" class="btn gold" data-plan="yearly">年額で申し込む</button>' : ""}</div></div>
+    <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(C.m)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${btn("monthly", "月額で申し込む")}</div>
+    <div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div></div>
     ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : ""}
-    ${open ? "" : '<p class="soon-note" style="margin-top:14px">会員プランのお申し込みは、まもなく始まります。それまでは第1〜2章と10問力試しを無料でお使いください。</p>'}`;
+    ${open ? "" : `<p class="soon-note" style="margin-top:14px">${C.ready ? "会員プランのお申し込みは、まもなく始まります。" : "この講座は準備中です。お申し込みは、講座の公開に合わせて始めます。"}それまでは${C.free}を無料でお使いください。</p>`}`;
   const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
 
   async function call(fn, body){
@@ -477,19 +496,26 @@ function pagePlan(){
     if (error) { let m = ""; try { m = (await error.context.json()).error; } catch(e) {} throw new Error(m || error.message); }
     return data;
   }
+  // この講座の契約の行。講座の列がまだ無いとき（courses.sql の実行前）は、今までの1行を検定対策講座の契約とみなす
+  async function myRow(){
+    const sb = await A.client();
+    let r = await sb.from("subscriptions").select("course,status,plan,current_period_end").eq("course", course).maybeSingle();
+    if (r.error) { if (course !== "sdb") return null; r = await sb.from("subscriptions").select("status,plan,current_period_end").maybeSingle(); }
+    return r.data;
+  }
 
   async function render(){
     if (!A || !A.user) {
-      box.innerHTML = `<section class="panel"><h2>会員プラン</h2><p style="margin:-4px 0 14px">第3〜11章と模擬試験は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + (open && !SALES_OPEN ? "?preview=1" : ""))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
+      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 14px">${C.what}は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + q(course))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
       return;
     }
-    box.innerHTML = `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
+    box.innerHTML = tabs + `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
     let row = null;
-    try { const sb = await A.client(); const r = await sb.from("subscriptions").select("status,plan,current_period_end").maybeSingle(); row = r.data; } catch(e) {}
+    try { row = await myRow(); } catch(e) {}
     const live = row && ["active", "trialing", "past_due"].includes(row.status);
-    if (live && !A.member) A.refreshMember();
+    if (live && !(A.isMemberOf ? A.isMemberOf(course) : A.member)) A.refreshMember();
     if (live) {
-      box.innerHTML = `<section class="panel"><h2>会員プラン</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
         <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section>` + terms;
       $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
@@ -497,11 +523,11 @@ function pagePlan(){
       return;
     }
     const ended = row && row.status === "canceled" ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
-    box.innerHTML = `<section class="panel"><h2>会員プラン</h2>${ended}<p style="margin:-4px 0 4px">第3〜11章と模擬試験が使えるようになります。ログイン中：<b>${esc(A.user.email)}</b></p><p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p><p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      try { const d = await call("stripe-checkout", {plan: b.dataset.plan, back}); location.href = d.url; }
-      catch(e) { say(e.message === "already" ? "すでに会員です。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
+      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back}); location.href = d.url; }
+      catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });
   }
 
@@ -516,7 +542,22 @@ function pagePlan(){
   if (A) A.onChange(() => render());
 }
 
-({top:pageTop, flow:pageFlow, course:pageCourse, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
+// ---- 独自資格の講座のホーム（my/marketer/、my/analysis/）。無料のサンプルの進み具合を出す
+function pageCert(){
+  const el = $("#ch-sample"); if (!el) return;
+  const key = "sdb-cert-" + el.dataset.cert + "-sample";
+  const ans = el.dataset.answers.split(",").map(Number);
+  const paint = () => {
+    const rec = DB.get(key, null) || {answers: {}};
+    const done = Object.keys(rec.answers || {}).length, ok = ans.filter((a, i) => rec.answers[i] === a).length;
+    el.innerHTML = done ? `<p style="margin:0 0 6px">答えた問題 <b>${done}</b> / ${ans.length}問、正解 <b>${ok}</b>問${done === ans.length ? `（正答率 ${Math.round(ok / ans.length * 100)}%）` : ""}</p><div class="bar"><i style="width:${Math.round(done / ans.length * 100)}%"></i></div>`
+      : `<p style="margin:0;color:var(--muted)">まだ解いていません。全${ans.length}問。答えるとすぐに正解と解説が出ます。</p>`;
+  };
+  paint();
+  if (DB.onChange) DB.onChange(k => { if (k === key) paint(); });
+}
+
+({top:pageTop, flow:pageFlow, course:pageCourse, cert:pageCert, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
   sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings, plan:pagePlan}[PAGE] || (() => {}))();
 // スマホでメニューを開いたあと、リンクを押したら閉じる
 $$(".m-side a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("side-open")));

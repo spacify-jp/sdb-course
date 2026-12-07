@@ -1,4 +1,5 @@
 -- 会員だけが読める原稿と、会員かどうかの判定（Supabase の SQL Editor で実行する。何度実行してもよい）
+-- ※ これを実行し直したときは、必ず続けて courses.sql も実行する（講座ごとの判定に戻すため）
 
 -- 契約の状態に、一時停止と支払いの遅れを足す
 alter table public.subscriptions add column if not exists paused boolean not null default false;

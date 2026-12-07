@@ -52,6 +52,9 @@
 
 - 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
 - 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
+- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額560円・年額4,000円）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。マーケッターと解析は中身ができるまで `ready: false`（申し込みのボタンを出さない）
+- 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。マーケッターと解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
+- 受験料（マーケッター検定5,300円、解析実技検定 基礎級9,200円）の申し込みは、試験の日程と受け方が決まってから作る
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
 - 原稿を公開リポジトリ、旧サイト、記事に貼らない

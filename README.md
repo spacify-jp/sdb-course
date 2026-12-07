@@ -76,11 +76,11 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | Auth → Rate Limits | メールの送信：1時間に30通 |
 | Auth → Email Templates | 「Magic link or OTP」と「Confirm sign up」に `supabase/email-login.html`。件名「【Satellite to Decision】ログインのご案内」 |
 | 表 | `profiles`、`progress`、`subscriptions`（`supabase/schema.sql`）、`course_files`（`supabase/membership.sql`） |
-| 関数（SQL） | `is_member()`（会員かどうか）、`email_registered()`（登録済みのアドレスか）、`handle_new_user()`（登録時に profiles を作る） |
+| 関数（SQL） | `is_member_of(講座)`・`member_courses()`（講座ごとの会員かどうか。`supabase/courses.sql`）、`is_member()`（検定対策講座の会員かどうか）、`email_registered()`（登録済みのアドレスか）、`handle_new_user()`（登録時に profiles を作る） |
 | Edge Functions | `stripe-checkout`（申し込み画面を作る）、`stripe-portal`（解約・支払い方法の画面）、`stripe-webhook`（Stripe の知らせ）。3つとも「Verify JWT with legacy secret」はオフ（中でログインや署名を確かめる）。もとは `supabase/functions/` |
 | Edge Functions → Secrets | `STRIPE_SECRET_KEY`（Stripe の秘密の鍵）、`STRIPE_WEBHOOK_SECRET`（知らせの署名の鍵） |
 
-会員の判定（`is_member()`）：契約が有効で一時停止していない人。契約の期間が切れても2日までは有効、支払いの遅れは遅れ始めてから7日まで有効。
+会員の判定は講座ごと（sdb＝検定対策講座、marketer＝マーケッター講座、analysis＝解析エンジニア講座。`subscriptions` は人×講座で1行）。契約が有効で一時停止していない人。契約の期間が切れても2日までは有効、支払いの遅れは遅れ始めてから7日まで有効。
 
 ### Stripe（https://dashboard.stripe.com）
 
@@ -88,6 +88,8 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 |---|---|
 | 商品 | 「サテライトデータビジネス検定 対策講座 会員」（prod_Vkti8aIWm8VEKQ） |
 | 価格 | 月額560円（検索キー `sdb_monthly`、デフォルト）、年額4,000円（`sdb_yearly`）。どちらも税込 |
+| 商品（マーケッター講座） | 「衛星データマーケッター講座 会員」。月額1,980円（`marketer_monthly`）、年額19,800円（`marketer_yearly`）。税込 |
+| 商品（解析エンジニア講座） | 「衛星データ解析エンジニア講座 会員」。月額3,980円（`analysis_monthly`）、年額39,800円（`analysis_yearly`）。税込 |
 | Webhook（イベントの送信先） | 「sdb-course-membership」→ `https://zwzmcagvyjtxgtvegcxn.supabase.co/functions/v1/stripe-webhook`。イベント：checkout.session.completed、customer.subscription.created / updated / deleted |
 | カスタマーポータル | 解約：請求期間の終了時。支払い方法の更新・請求書の表示：可。プランの切り替え：不可。一時停止：可（アカウント全体の設定。一時停止中はサイトの側で会員として扱わない） |
 | API キー | 標準のシークレットキー「satellite to decision」を Supabase の Secrets に入れている |

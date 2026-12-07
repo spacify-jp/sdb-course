@@ -30,7 +30,7 @@ async function stripeGet(path: string) {
 
 async function save(row: Record<string, unknown>) {
   const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-  const r = await fetch(SB + "/rest/v1/subscriptions?on_conflict=user_id", {
+  const r = await fetch(SB + "/rest/v1/subscriptions?on_conflict=user_id,course", {
     method: "POST",
     headers: { apikey: SR, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
     body: JSON.stringify({ ...row, updated_at: new Date().toISOString() }),
@@ -38,15 +38,21 @@ async function save(row: Record<string, unknown>) {
   if (!r.ok) throw new Error("保存できませんでした: " + r.status + " " + (await r.text()));
 }
 
+const COURSES = ["sdb", "marketer", "analysis"];
+
 // Stripe の契約（subscription）から、表の1行を作る
 function fromSubscription(sub: any, userId: string) {
   const item = sub.items?.data?.[0];
   const end = sub.current_period_end ?? item?.current_period_end;           // API の版によって置き場所が違う
-  const lookup = item?.price?.lookup_key || "";
+  const lookup: string = item?.price?.lookup_key || "";
+  // 講座：契約に付けた印 → 価格の検索キーの頭（marketer_monthly なら marketer）→ どちらも無ければ検定対策講座
+  const head = lookup.split("_")[0];
+  const course = COURSES.includes(sub.metadata?.course) ? sub.metadata.course : COURSES.includes(head) ? head : "sdb";
   return {
     user_id: userId,
+    course,
     status: sub.status,
-    plan: lookup === "sdb_yearly" ? "yearly" : lookup === "sdb_monthly" ? "monthly" : (item?.price?.recurring?.interval === "year" ? "yearly" : "monthly"),
+    plan: lookup.endsWith("_yearly") ? "yearly" : lookup.endsWith("_monthly") ? "monthly" : (item?.price?.recurring?.interval === "year" ? "yearly" : "monthly"),
     current_period_end: end ? new Date(end * 1000).toISOString() : null,
     stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer?.id,
     stripe_subscription_id: sub.id,
@@ -58,7 +64,7 @@ function fromSubscription(sub: any, userId: string) {
 async function withPastDue(row: Record<string, unknown>) {
   if (row.status !== "past_due") return { ...row, past_due_since: null };
   const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
-  const cur = await fetch(SB + "/rest/v1/subscriptions?select=status,past_due_since&user_id=eq." + row.user_id, { headers: { apikey: SR } }).then((r) => r.json());
+  const cur = await fetch(SB + "/rest/v1/subscriptions?select=status,past_due_since&user_id=eq." + row.user_id + "&course=eq." + row.course, { headers: { apikey: SR } }).then((r) => r.json());
   const since = Array.isArray(cur) && cur[0]?.status === "past_due" && cur[0]?.past_due_since;
   return { ...row, past_due_since: since || new Date().toISOString() };
 }

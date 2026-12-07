@@ -660,3 +660,14 @@ body.is-member .lock-tag{display:none}
 .sq-exp.ok b{color:var(--ok)}
 .sq-exp.ng b{color:var(--ng)}
 .sample-score:empty{display:none}
+
+/* 学習ページの講座のタブ（上の紺の帯）と、会員プランの講座のタブ */
+.m-band .in.course-switch{padding-top:0;padding-bottom:0;gap:2px;overflow-x:auto}
+.course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap}
+.course-switch a:hover{color:#fff}
+.course-switch a[aria-current]{color:#fff;font-weight:700;border-bottom-color:var(--gold)}
+.plan-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:4px}
+.plan-tabs a{padding:8px 14px;font-size:14px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.plan-tabs a[aria-current]{color:var(--band);font-weight:700;border-bottom-color:var(--gold)}
+#ch-sample .bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;max-width:360px}
+#ch-sample .bar i{display:block;height:100%;background:var(--main)}

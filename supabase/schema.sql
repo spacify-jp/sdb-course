@@ -22,7 +22,7 @@ create table if not exists public.progress (
 create table if not exists public.subscriptions (
   user_id uuid primary key references auth.users(id) on delete cascade,
   status text not null default 'none',          -- active / trialing / past_due / canceled / none
-  plan text,                                     -- monthly / yearly
+  plan text,                                     -- monthly / yearly（講座ごとに分けたのは courses.sql）
   current_period_end timestamptz,
   stripe_customer_id text unique,
   stripe_subscription_id text unique,

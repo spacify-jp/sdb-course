@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     const { back } = await req.json().catch(() => ({}));
     const ret = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : "https://spacify-jp.github.io/sdb-course/my/plan/";
 
-    const row = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&user_id=eq." + user.id, {
+    const row = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&stripe_customer_id=not.is.null&limit=1&user_id=eq." + user.id, {   // 講座が違っても Stripe の顧客は同じ
       headers: { apikey: SR },
     }).then((r) => r.json());
     const customer = Array.isArray(row) && row[0]?.stripe_customer_id;

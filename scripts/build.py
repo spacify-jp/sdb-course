@@ -196,7 +196,11 @@ SIDE = [
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
 
-def member_page(path, page_id, title, body, tabs=False, scripts=()):
+# 学習ページの上の帯：講座のタブ（講座ごとに進み具合を分けて持つ。検定対策講座以外は scripts/certs.py）
+LEARN_COURSES = [("sdb", "my/", "検定対策講座"), ("marketer", "my/marketer/", "マーケッター講座"), ("analysis", "my/analysis/", "解析エンジニア講座")]
+
+
+def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"):
     r = rel(path)
     me = str(Path(path).parent).replace("\\", "/") + "/"
     side = "".join('<div class="grp">' + "".join(
@@ -220,7 +224,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=()):
     <a href="{r}login/" data-acct>{ico('user')}<span>ログイン</span></a>
   </nav>
 </div></header>
-<div class="m-band"><div class="in">{COURSE_NAME}<span>非公式</span></div></div>
+<div class="m-band"><nav class="in course-switch" aria-label="講座の切り替え">{"".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if c == course else ""}>{t}</a>' for c, u, t in LEARN_COURSES)}</nav></div>
 <div class="m-scrim" onclick="document.body.classList.remove('side-open')"></div>
 <div class="m-body">
   <aside class="m-side" aria-label="学習のメニュー"><nav>{side}</nav>
@@ -857,6 +861,7 @@ def build_member():
     member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
     member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
     member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
+    certs.build_member(sys.modules[__name__])
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
 <p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。第1〜2章はログインしなくても使えます。記録はこのブラウザの中に残り、ログインすると、ほかの端末でも続きから学べます。</p>

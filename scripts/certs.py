@@ -113,3 +113,29 @@ def build(b):
         b.pub_page(path, s["title"] + "｜" + c["cert"], f"{c['cert']}の{s['title']}。{s['lead']}", body, "courses/",
                    scripts=("assets/store.js", "assets/sample.js"))
     return data
+
+
+def build_member(b):
+    """学習ページの、独自資格の講座のホーム（my/marketer/、my/analysis/）。講座のタブから開く"""
+    data = load(b.ROOT)
+    esc = b.esc
+    for c in data["certs"]:
+        cid = c["id"]
+        path = f"my/{cid}/index.html"; r = b.rel(path)
+        s = c["sample"]
+        answers = ",".join(str(q["answer"]) for q in s["questions"])
+        body = f"""<div class="m-cols"><div>
+<section class="panel"><h2>{esc(c['course'])}</h2>
+<p style="margin:-4px 0 10px">{esc(c['card'])}</p>
+<p class="soon-note">講座の章は準備中です。できたものから、このページに並びます。いまは無料のサンプルと、シラバスを使えます。</p></section>
+<section class="panel"><h2>{esc(s['title'])}</h2><div id="ch-sample" data-cert="{cid}" data-answers="{answers}"></div>
+<p style="margin:12px 0 0"><a class="btn gold" href="{r}courses/{cid}/sample/">問題を解く</a></p></section>
+</div><div>
+<section class="panel"><h2>この講座について</h2><ul class="cert-list" style="font-size:14px">
+<li><a href="{r}courses/{cid}/">{esc(c['cert'])}と講座の紹介</a></li>
+<li><a href="{r}courses/{cid}/syllabus/">シラバス</a></li>
+<li><a href="{r}my/plan/?course={cid}">会員プラン</a></li></ul></section>
+<section class="panel"><h2>お知らせを受け取る</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">講座の公開や試験の申し込みが始まるときに、お知らせします。</p>
+<a class="btn line" style="width:100%" href="{data['line']}" target="_blank" rel="noopener">LINE で友だちになる</a></section>
+</div></div>"""
+        b.member_page(path, "cert", c["course"], body, course=cid)

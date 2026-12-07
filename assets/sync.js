@@ -19,6 +19,8 @@
   const listeners = [];
   const auth = {
     user: null, member: false, ready: null, status: "",
+    courses: [],   // 会員になっている講座（sdb / marketer / analysis）。member は sdb の会員かどうか
+    isMemberOf(c){ return auth.courses.includes(c); },
     // 会員だけが読める原稿を受け取る（会員でなければ、表の側で断られる）
     async loadPaid(name){
       const {data, error} = await (await getClient()).from("course_files").select("body").eq("name", name).maybeSingle();
@@ -36,9 +38,18 @@
   function meta(){ return DB.get(META, {}) || {}; }
   function saveMeta(m){ applying = true; try { DB.set(META, m); } finally { applying = false; } }
   async function refreshMember(){
-    let m = false;
-    if (user) { try { const {data, error} = await sb.rpc("is_member"); m = !error && !!data; } catch(e) {} }
-    if (m !== auth.member) { auth.member = m; emit(); }
+    let cs = [];
+    if (user) {
+      try {
+        const r = await sb.rpc("member_courses");
+        if (!r.error && Array.isArray(r.data)) cs = r.data;
+        else { const {data, error} = await sb.rpc("is_member"); if (!error && data) cs = ["sdb"]; }   // courses.sql をまだ実行していないとき
+      } catch(e) {}
+    }
+    const m = cs.includes("sdb");
+    const changed = m !== auth.member || cs.join() !== auth.courses.join();
+    auth.courses = cs; auth.member = m;
+    if (changed) emit();
     return m;
   }
   function emit(){ auth.user = user; listeners.forEach(fn => { try { fn(user); } catch(e) {} }); paint(); }
@@ -127,7 +138,7 @@
       await getClient();
       const {data} = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
-      sb.auth.onAuthStateChange((ev, s) => { const u = s ? s.user : null; if ((u && u.id) !== (user && user.id)) { user = u; if (!u) auth.member = false; emit(); } });
+      sb.auth.onAuthStateChange((ev, s) => { const u = s ? s.user : null; if ((u && u.id) !== (user && user.id)) { user = u; if (!u) { auth.member = false; auth.courses = []; } emit(); } });
       if (!user) { emit(); return null; }
       const m = meta(), first = m.uid !== user.id;
       if (first) saveMeta({uid: user.id, dirty: {}});
@@ -151,7 +162,7 @@
     try { localStorage.removeItem(SESSION_KEY); } catch(e) {}
     // 共用の端末でも残らないように、このブラウザの学習記録を消す（記録はサーバに残っている）
     applying = true; try { DB.clear("sdb-"); DB.remove(META); } finally { applying = false; }
-    user = null; auth.member = false; emit();
+    user = null; auth.member = false; auth.courses = []; emit();
   }
 
   // サイトのいちばん上から見た、今のページの場所（ログインのあとに戻る先）

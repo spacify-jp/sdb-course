@@ -467,6 +467,7 @@ function pagePlan(){
   const cards = `<div class="plan-cards">
     <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(560)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${open ? '<button type="button" class="btn gold" data-plan="monthly">月額で申し込む</button>' : ""}</div>
     <div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(4000)}<small>／年（税込）</small></p><p>月あたり約333円。試験まで続けて学ぶ方に</p>${open ? '<button type="button" class="btn gold" data-plan="yearly">年額で申し込む</button>' : ""}</div></div>
+    ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : ""}
     ${open ? "" : '<p class="soon-note" style="margin-top:14px">会員プランのお申し込みは、まもなく始まります。それまでは第1〜2章と10問力試しを無料でお使いください。</p>'}`;
   const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
 

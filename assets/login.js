@@ -49,7 +49,7 @@
     box.innerHTML = `<h2>アカウントを作成します</h2>
       <p class="lg-lead"><b>${esc(email)}</b> は、まだ登録されていません。このアドレスでアカウントを作ると、ほかの端末でも学習の続きから始められます。作成は無料です。</p>
       <ul class="lg-list"><li>パスワードは使いません。ログインのたびに、メールで届くリンクか6桁の番号を使います</li><li>第3〜11章と模擬試験は、会員プラン（有料）のお申し込みのあとに使えます</li></ul>
-      <label class="lg-agree"><input type="checkbox" id="lg-ok-pp"> <span><a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>を読み、同意します</span></label>
+      <label class="lg-agree"><input type="checkbox" id="lg-ok-pp"> <span><a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>を読み、同意します</span></label>
       <button class="btn gold" type="button" id="lg-send" disabled>アカウントを作成して利用開始する</button>
       <p id="lg-msg" role="status"></p>
       <p class="lg-fine"><button type="button" class="linkish" id="lg-back">メールアドレスを入れ直す</button></p>`;

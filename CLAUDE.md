@@ -53,3 +53,11 @@
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
 - 原稿を公開リポジトリ、旧サイト、記事に貼らない
+
+## 音声解説（試験的。2026-12-07）
+
+- 第1章だけ、ステップごとに本文を読み上げた MP3 を付けている（`assets/audio/ch01/`、長さと声の表記は `index.json`）。章に `audio: "assets/audio/chNN/"` があると、学習画面の各ステップに「音声で聞く」が出る
+- 作り方：`python scripts/make_audio.py <章> <声の名前> <旧サイトのクローン>`。声と仕組みは旧サイトの動画と同じ（Style-Bert-VITS2、`video/voices.yaml`）。読み方の直しは `scripts/audio_readings.yaml`（講座だけ）→ 旧サイトの `video/readings.yaml` の順
+- 声は 阿井田茂（YouTube の活用事例の動画で一番多い男性の声）
+- 会員の章の音声は、公開リポジトリに置かない（原稿と同じ扱い。広げるときは置き場を決める）
+- 本文を直したら、そのステップの音声も作り直す（`ONLY_STEPS=s3` で1つだけ作れる）

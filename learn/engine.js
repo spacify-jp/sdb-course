@@ -395,6 +395,32 @@ function nav2(i, canNext){
 }
 function bindNav2(i){ const p = $("#prev"), n = $("#next"); if (p) p.onclick = () => go(i - 1); if (n) n.onclick = () => { if (!checksOf(ch.steps[i]).length) complete(ch.steps[i].id); go(i + 1); }; }
 
+// ---- 音声解説（試験的。course.js の章に audio: "assets/audio/chNN/" がある章だけ） ----
+const audioIndex = {};
+function listenSlot(ch, s){
+  const meta = COURSE.chapters.find(c => c.id === ch.id) || {};
+  if (!meta.audio || s.kind) return "";
+  setTimeout(() => fillListen(meta.audio, s.id), 0);
+  return `<div class="listen" id="listen" data-step="${esc(s.id)}"></div>`;
+}
+function fillListen(dir, step){
+  const box = $("#listen");
+  if (!box || box.dataset.step !== step) return;
+  const idx = audioIndex[dir] || (audioIndex[dir] = fetch(ROOT + dir + "index.json").then(r => r.ok ? r.json() : null).catch(() => null));
+  idx.then(ix => {
+    const sec = ix && ix.steps && ix.steps[step];
+    if (!sec || !box.isConnected) { box.remove(); return; }
+    const m = Math.max(1, Math.round(sec / 60));
+    box.innerHTML = `<button type="button" class="listen-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>音声で聞く（約${m}分）</span></button>
+      <div class="listen-player" hidden><audio controls preload="none" src="${ROOT + dir + step}.mp3"></audio>
+      <div class="listen-rate" role="group" aria-label="再生の速さ">${[1, 1.25, 1.5].map(r => `<button type="button" data-rate="${r}" ${r === 1 ? 'aria-pressed="true"' : ""}>${r}倍</button>`).join("")}</div>
+      <p class="listen-credit">試験公開中の音声解説です。本文をそのまま読み上げています。音声：${esc(ix.credit || "")}</p></div>`;
+    const btn = box.querySelector(".listen-btn"), pl = box.querySelector(".listen-player"), au = box.querySelector("audio");
+    btn.onclick = () => { const open = pl.hidden; pl.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) au.play().catch(() => {}); else au.pause(); };
+    box.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { au.playbackRate = Number(b.dataset.rate); box.querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+  });
+}
+
 function render(){
   document.body.dataset.view = "chapter";
   $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>第${ch.no}章 ${esc(ch.title)}</b>`;
@@ -406,6 +432,7 @@ function render(){
   if (s.kind === "test") return renderTest();
   let html = `<div class="eyebrow">STEP ${i + 1} / ${ch.steps.length - 1}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>読む目安 約${s.min}分</span>${ch.skill ? `<span>測る力：${esc(ch.skill)}</span>` : ""}</div>
+   ${listenSlot(ch, s)}
    <div class="prose"><p class="lead">${esc(s.lead)}</p>${s.body || ""}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? `練習問題 ${k + 1} / ${cks.length}` : "理解チェック"); });

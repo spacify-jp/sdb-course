@@ -681,6 +681,7 @@ def build_public(o, arts, vids):
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>法人のお見積りの依頼（会社名・団体名、ご担当者のお名前、メールアドレス、品目と数、ご要望）</td><td>「法人の方へ」のフォームで依頼したときだけ、Supabase に保存され、お見積書の作成と送付に使います。</td></tr>
 <tr><td>無料の質問（メールアドレス、質問の種類と本文、回答への評価）</td><td>「AI に質問する」のフォームで送ったときだけ、Supabase に保存され、回答の作成と送付に使います。質問の本文は、回答を作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。</td></tr>
+<tr><td>1問アンケートの答え（満足度の5段階と、任意の理由）</td><td>学習ページで答えたときだけ、Supabase に保存されます。名前やメールアドレスは結び付けず、講座の改善にだけ使います。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
@@ -688,7 +689,7 @@ def build_public(o, arts, vids):
 <h2>4. 第三者への提供</h2><p>ご本人の同意がある場合と法令にもとづく場合を除き、個人情報を第三者に提供しません。</p>
 <h2 id="external">5. 外部送信について</h2>
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき、無料の質問を送ったとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき、無料の質問を送ったとき、1問アンケートに答えたとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
@@ -697,7 +698,7 @@ def build_public(o, arts, vids):
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答を追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケートを追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 

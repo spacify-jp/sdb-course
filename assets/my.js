@@ -101,6 +101,26 @@ function pageTop(){
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>はじめの一歩</small><b>まず10問で、今の力を確かめる</b><div class="rs">6科目から10問・約5分。結果から、どの章から始めるとよいかが分かります。</div></div>
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
+  // 1問アンケート（学び始めて7日以上・3日以上学んだ人に1回だけ。名前もメールも送らない）
+  (function(){
+    const v0 = focus(), ds = Object.keys(v0.days).sort(), done = DB.get("sdb-survey-v1", null);
+    if (done || ds.length < 3 || (Date.now() - new Date(ds[0]).getTime()) < 7 * 864e5) return;
+    const box = document.createElement("section"); box.className = "panel"; box.id = "d-survey"; box.style.marginTop = "14px";
+    box.innerHTML = `<div class="panel-h"><span>1問だけ教えてください</span></div><p style="margin:0 0 10px">この講座の満足度は、5段階でどのくらいですか？（名前やメールアドレスは送りません）</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${[1,2,3,4,5].map(n => `<button class="btn line" data-sv="${n}" type="button">${n}${n === 1 ? "（不満）" : n === 5 ? "（満足）" : ""}</button>`).join("")}</div>
+      <textarea id="sv-c" maxlength="500" placeholder="よければ、理由や直してほしいところ（任意）" style="width:100%;margin-top:10px;min-height:60px"></textarea>
+      <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)"><a href="#" id="sv-no">答えない</a></p>`;
+    const at = $("#d-resume"); at.parentNode.insertBefore(box, at.nextSibling);
+    $("#sv-no").addEventListener("click", e => { e.preventDefault(); DB.set("sdb-survey-v1", {skip: today()}); box.remove(); });
+    box.querySelectorAll("[data-sv]").forEach(b => b.addEventListener("click", () => {
+      const score = +b.dataset.sv, comment = ($("#sv-c").value || "").trim().slice(0, 500) || null;
+      fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {method: "POST",
+        headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({kind: "day7", score, comment})})
+      .then(r => { if (!r.ok) throw 0; DB.set("sdb-survey-v1", {score, at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。講座の改善に使います。</p>`; })
+      .catch(() => toast("送れませんでした。時間をおいてもう一度お試しください"));
+    }));
+  })();
   // 7日間
   const v = focus(), days = [6,5,4,3,2,1,0].map(i => { const d = daysAgo(i), r = v.days[dkey(d)] || {}; return {d, s:r.steps || 0, a:r.answers || 0, now:i === 0}; });
   const wk = days.reduce((a, x) => a + x.s, 0), goal = v.goal * 7, mx = Math.max(1, ...days.map(x => x.s + x.a / 3));

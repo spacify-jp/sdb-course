@@ -621,3 +621,4 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 body.is-member .lock-tag{display:none}
 [data-acct].is-member span{color:var(--gold-ink)}
 .free-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#1d6b3a;background:#e3f3e8;white-space:nowrap}
+.plan-consent{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13.5px;line-height:1.8}

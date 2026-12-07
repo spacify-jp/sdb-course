@@ -69,7 +69,7 @@ Deno.serve(async (req) => {
       "subscription_data[metadata][user_id]": user.id,
       locale: "ja",
       "custom_text[submit][message]":
-        "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。",
+        "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
     });
     if (cur?.stripe_customer_id) p.set("customer", cur.stripe_customer_id);
     else if (user.email) p.set("customer_email", user.email);

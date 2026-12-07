@@ -622,3 +622,41 @@ body.is-member .lock-tag{display:none}
 [data-acct].is-member span{color:var(--gold-ink)}
 .free-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#1d6b3a;background:#e3f3e8;white-space:nowrap}
 .plan-consent{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13.5px;line-height:1.8}
+
+/* ---------------------------------------------------------------- 独自資格のページ（scripts/certs.py） */
+.cc-group{font-size:17px;margin:26px 0 2px}
+.cc-group:first-child{margin-top:4px}
+.cc-group-sub{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.cert-nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.cert-nav a{padding:8px 14px;font-size:14px;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.cert-nav a[aria-current]{color:var(--band);font-weight:700;border-bottom-color:var(--gold)}
+.cert-tag{font-size:19px;font-weight:700;color:var(--band);margin:0}
+.cert-h{font-size:19px;margin:18px 0 0}
+.cert-list{margin:0;padding-left:1.2em}
+.cert-feats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cert-try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cert-try a{text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.cert-try a b{color:var(--main)}
+.cert-try a span{font-size:13px;color:var(--muted)}
+.cert-try a:hover{border-color:#b9cde2}
+@media (max-width:700px){.cert-feats,.cert-try{grid-template-columns:1fr}}
+.cert-cur{margin:0;padding-left:1.6em;columns:2;column-gap:28px}
+@media (max-width:700px){.cert-cur{columns:1}}
+.cert-op{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.cert-syl h3{font-size:16px;margin:0 0 6px}
+.cert-syl h4{font-size:14px;margin:12px 0 2px;color:var(--main-ink)}
+.cert-syl ol{margin:0;padding-left:1.6em;font-size:14px}
+.sample-quiz{display:flex;flex-direction:column;gap:12px}
+.sq-no{margin:0;font-size:12.5px;font-weight:700;color:var(--main)}
+.sq-q{margin:2px 0 10px;font-size:16px}
+.sq-opts{display:flex;flex-direction:column;gap:6px}
+.sq-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;font:inherit;font-size:14.5px;line-height:1.6;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);cursor:pointer}
+.sq-opt:hover:not(:disabled){border-color:var(--main);background:var(--main-soft)}
+.sq-opt:disabled{cursor:default}
+.sq-opt.is-right{border-color:var(--ok);background:var(--ok-soft)}
+.sq-opt.is-wrong{border-color:var(--ng);background:var(--ng-soft)}
+.sq-k{flex:none;font-weight:700;color:var(--muted);width:1.3em}
+.sq-exp{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:var(--r);background:var(--soft)}
+.sq-exp.ok b{color:var(--ok)}
+.sq-exp.ng b{color:var(--ng)}
+.sample-score:empty{display:none}

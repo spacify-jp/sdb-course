@@ -16,11 +16,14 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from datetime import date
 from pathlib import Path
 
 import markdown
 import yaml
+
+import certs  # 独自資格のページ（scripts/certs.py）
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
@@ -118,9 +121,7 @@ def head(title, desc, r, extra=""):
 BRAND_COPY = "衛星データという贅沢を。"
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 # 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
-COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"),
-               ("", "衛星データマーケッター講座", "打ち上げ準備中"),
-               ("", "衛星データ解析エンジニア講座", "打ち上げ準備中")]
+COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中")] + certs.menu(certs.load(ROOT))
 
 
 def nav_links(r, active=""):
@@ -162,7 +163,7 @@ def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
-  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}courses/marketer/">衛星データマーケッター講座</a></li><li><a href="{r}courses/analysis/">衛星データ解析エンジニア講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
@@ -570,7 +571,7 @@ def build_public(o, arts, vids):
 <section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
 <ol class="steps-h three">{subj}</ol>
 <p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
-<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2><p class="sub">いま公開しているのは検定の対策講座です。資格の講座は、打ち上げの準備中です。</p>
+<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2>
 {course_cards(r)}</div></section>
 <section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
@@ -702,14 +703,14 @@ def feat_pic(n):
 
 
 def course_cards(r):
-    return f"""<div class="courses">
+    """講座一覧。「検定対策」と「独自資格」の2つに分けて並べる"""
+    return f"""<h3 class="cc-group">検定対策</h3><p class="cc-group-sub">サテライトデータビジネス検定の受験に向けた講座です。</p>
+<div class="courses">
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
 <div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
-<div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データマーケッター<br>講座</b></div>
-<div class="cc-body"><p>衛星データの解析結果を読み、業務に入れる提案ができるようになるための講座です。</p><p class="soon-note">いま、打ち上げの準備をしています。軌道に乗ったら、お知らせでご案内します。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">まだ軌道に乗っていません</span></div></div></div>
-<div class="course-card is-soon"><div class="cc-top"><span class="soon">打ち上げ準備中</span><small>資格講座</small><b>衛星データ解析エンジニア<br>講座</b></div>
-<div class="cc-body"><p>衛星データの解析の流れと、AIに解析を頼むときの誤りの見つけ方を学ぶ講座です。</p><p class="soon-note">いま、打ち上げの準備をしています。軌道に乗ったら、お知らせでご案内します。</p><div class="cc-foot"><span class="btn small ghost" aria-disabled="true">まだ軌道に乗っていません</span></div></div></div>
-</div>"""
+</div>
+<h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。いまは事前登録を受け付けています。</p>
+<div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
 
 
 def contact_form(r):
@@ -1073,6 +1074,7 @@ def main():
     build_member()
     build_learn()
     build_login()
+    certs.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = "/sdb-course/"

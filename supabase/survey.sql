@@ -17,3 +17,12 @@ create policy "survey_insert" on public.survey for insert to anon, authenticated
 -- 2026-12-08：受験のあとの1問で「合格できなかった」（fail）を足した
 alter table public.survey drop constraint if exists survey_kind_check;
 alter table public.survey add constraint survey_kind_check check (kind in ('day7','pass','fail','cancel'));
+
+-- 2026-12-08：サイトの各所の「ご意見を送る」（feedback/）の受け口を、この表にまとめた（kind=fb）。満足度は任意、どのページから来たかを page に残す
+alter table public.survey add column if not exists page text check (char_length(page) <= 200);
+alter table public.survey alter column score drop not null;
+alter table public.survey drop constraint if exists survey_kind_check;
+alter table public.survey add constraint survey_kind_check check (kind in ('day7','pass','fail','cancel','fb'));
+alter table public.survey drop constraint if exists survey_score_needed;
+alter table public.survey add constraint survey_score_needed check (kind = 'fb' or score is not null);
+grant insert (kind, score, comment, page) on public.survey to anon, authenticated;

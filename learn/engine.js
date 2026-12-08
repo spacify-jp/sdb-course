@@ -239,6 +239,7 @@ function quizResult(){
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">第${c.no}章で学ぶ →</a>` : `第${c.no}章「${esc(c.title || "")}」で扱います（準備中）`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><button class="btn ghost" id="qz-again">もう一度解く</button><a class="btn" href="${HOME}">講座トップへ</a></div>`;
+  $("#view").insertAdjacentHTML("beforeend", fbLine("10問力試しの結果"));
   $("#qz-again").onclick = () => { qz = {at:0, picks:{}}; quizQ(); };
   window.scrollTo(0, 0);
 }
@@ -331,12 +332,13 @@ function mockGrade(){
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">第${c.no}章で復習する →</a>` : `第${c.no || ""}章で扱います`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><a class="btn ghost" href="#exam">模擬試験の一覧へ</a><a class="btn" href="${HOME}">講座トップへ</a></div>`;
+  $("#view").insertAdjacentHTML("beforeend", fbLine("模擬試験の結果"));
   window.scrollTo(0, 0);
 }
 
 function renderFooter(){
   const f = $("#foot"); if (!f) return;
-  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}feedback/">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}　検定の運営団体とは関係のない、非公式の対策講座です。</p>`;
 }
 renderFooter();
@@ -393,6 +395,10 @@ function nav2(i, canNext){
   return `<div class="actions"><button class="btn ghost" id="prev" ${i === 0 ? "disabled" : ""}>← 前へ</button>
    ${last ? "" : `<button class="btn ${ch.steps[i + 1].kind === "test" ? "warm" : ""}" id="next">${canNext ? (ch.steps[i + 1].kind === "test" ? "章末テストへ →" : "次へ →") : "答えずに次へ"}</button>`}</div>`;
 }
+// ご意見を送る（受け口は1つ：feedback/ のページ。どこから来たかを付ける）
+function fbLine(where){
+  return `<p class="note fb-line" style="margin-top:18px">講座への感想・要望・使いにくい所を、いつでもお寄せください。<a href="${ROOT}feedback/?from=${encodeURIComponent(where)}">ご意見を送る</a>（1分・名前もメールも不要）</p>`;
+}
 // 誤りを知らせる（質問のページに、章とステップの番号を入れて開く）
 function reportLink(i){
   const s = ch.steps[i];
@@ -444,7 +450,7 @@ function render(){
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();
   if (s.kind === "tf") html += tfHTML(s);
   const canNext = cks.every((_, k) => st.ans[checkId(s, k)] !== undefined);
-  html += nav2(i, canNext) + reportLink(i);
+  html += nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`第${ch.no}章の最後`) : "");
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
   if (i === ch.steps.length - 2) html += srcHTML();
   $("#view").innerHTML = html;
@@ -549,6 +555,7 @@ function testResult(){
    <div class="actions"><button class="btn ghost" id="again">最初から解き直す</button>
    ${st.wrong.length ? `<button class="btn warm" id="wr">間違えた問題だけ（${st.wrong.length}問）</button>` : `<a class="btn" href="${HOME}">講座トップへ</a>`}</div>
    ${srcHTML()}`;
+  $("#view").insertAdjacentHTML("beforeend", fbLine(`第${ch.no}章の章末テストの結果`));
   $("#again").onclick = () => startTest(T.map((_, k) => k));
   if ($("#wr")) $("#wr").onclick = () => startTest(st.wrong.slice());
 }

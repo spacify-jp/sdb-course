@@ -11,7 +11,24 @@ const PLANS: Record<string, Record<string, string>> = {
   sdb: { monthly: "sdb_monthly", yearly: "sdb_yearly" },
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
   analysis: { monthly: "analysis_monthly", yearly: "analysis_yearly" },
+  advisor: { monthly: "advisor_monthly" },        // 有料顧問チャット（月額だけ）
 };
+// 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額）
+const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string }> = {
+  advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
+};
+async function ensurePrice(lookup: string) {
+  const prices = await stripe("prices", new URLSearchParams({ "lookup_keys[]": lookup, active: "true" }), "GET");
+  if (prices.data?.length) return prices.data[0].id;
+  const a = AUTO_PRICES[lookup];
+  if (!a) throw new Error("価格が見つかりません: " + lookup);
+  const prod = await stripe("products", new URLSearchParams({ name: a.name, "metadata[course]": lookup.split("_")[0] }));
+  const price = await stripe("prices", new URLSearchParams({
+    product: prod.id, currency: "jpy", unit_amount: String(a.amount), "recurring[interval]": a.interval,
+    lookup_key: lookup, transfer_lookup_key: "true", tax_behavior: "inclusive",
+  }));
+  return price.id;
+}
 
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],
@@ -62,7 +79,8 @@ Deno.serve(async (req) => {
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
     // 戻り先は、このサイトの中だけ
-    const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : "https://spacify-jp.github.io/sdb-course/my/plan/";
+    const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
+      : "https://spacify-jp.github.io/sdb-course/" + (course === "advisor" ? "my/advisor/" : "my/plan/");
 
     // 2. この講座の会員なら、二重に申し込ませない（ほかの講座の契約があれば、Stripe の顧客はそれを使う）
     const rows = await fetch(SB + "/rest/v1/subscriptions?select=course,status,stripe_customer_id&user_id=eq." + user.id, {
@@ -74,11 +92,10 @@ Deno.serve(async (req) => {
     const customer = cur?.stripe_customer_id || list.find((x: any) => x.stripe_customer_id)?.stripe_customer_id;
 
     // 3. 価格を探して、申し込み画面を作る
-    const prices = await stripe("prices", new URLSearchParams({ "lookup_keys[]": lookup, active: "true" }), "GET");
-    if (!prices.data?.length) throw new Error("価格が見つかりません: " + lookup);
+    const priceId = await ensurePrice(lookup);
     const p = new URLSearchParams({
       mode: "subscription",
-      "line_items[0][price]": prices.data[0].id,
+      "line_items[0][price]": priceId,
       "line_items[0][quantity]": "1",
       success_url: base + "?done=1",
       cancel_url: base + "?cancel=1",
@@ -92,7 +109,8 @@ Deno.serve(async (req) => {
         "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
     });
     // 友だちの紹介：紹介の番号が正しく、本人ではなく、どの講座も初めての申し込みなら、初回を560円引きにする
-    if (typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
+    // 有料顧問チャットには付けない
+    if (course !== "advisor" && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
       const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
       const referrer = Array.isArray(who) && who[0]?.id;
       if (referrer && referrer !== user.id) {

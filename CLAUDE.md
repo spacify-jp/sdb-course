@@ -84,3 +84,10 @@
 - 受け口は1つ：`feedback/`（`scripts/build.py` の `feedback_body`）。Supabase の survey 表に kind=fb、page（どこから来たか）で入る。名前もメールも取らない
 - 入口：全ページのフッター、学習画面のフッター、各章の最後のステップ、10問力試し・章末テスト・模擬試験の結果、「記録と設定」、会員プラン（申し込みの直後・契約中）。LINE の1日1問は月曜だけ案内を添える
 - 集まった声は、非公開のリポジトリの `ops/guards/collect.py` が `ops/material/feedback.json` に取り込み、教材の見直し（週2回）と週の報告に使う
+
+## 有料顧問チャット（2026-12-08）
+
+- 顧客が質問を送る → Claude が回答の下書き（仮説）を作る → 佐藤さんが確認の画面で直して送る。AI の下書きを自動で顧客に送る仕組みはない
+- 顧客の画面は `my/advisor/`、確認の画面は `advisor/desk/`（どちらも `assets/advisor.js`）。表と関数は `supabase/advisor.sql`（確認する人は `advisor_staff` に SQL Editor で入れる。メールアドレスはリポジトリに書かない）
+- 個人 月額9,800円・月3問（講座キー advisor、Stripe の検索キー `advisor_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）。法人は月額50,000円・月10問で、見積りから手で契約の行（plan = 'corporate'）を入れる
+- 受け渡しと下書きの決まりは、非公開のリポジトリの `ops/advisor/`

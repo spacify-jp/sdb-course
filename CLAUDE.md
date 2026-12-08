@@ -45,7 +45,7 @@
 - 有料の章の原稿は、公開リポジトリから非公開のリポジトリへ移す。GitHub Pages には置かない
 - 学習記録：ログインした人は Supabase、していない人は今までどおりブラウザの中（`assets/sync.js` が裏で合わせる。画面の側は `S2D.store` のまま）
 - 法人ライセンス（担当者が受講者を追加し、進み具合を見る）は、個人の月額のあとに足す
-- 料金：月額560円、年額4,000円（どちらも税込）
+- 料金：月額780円、買い切り3,800円（どちらも税込。2026-12-09 決定。年額4,000円の新しい受付は終了し、前の月額560円と年額の契約者は、そのまま続く）
 - ログインのメールは Resend から customer.hub@satellite-to-decision.com（独自ドメイン。受信は iCloud）で送る。API キーはリポジトリに書かない（Supabase の画面と GitHub の Secrets にだけある）
 - アクセス解析は Cloudflare Web Analytics（Cookie を使わない）。`scripts/build.py` の `write()` が全ページに入れる
 - Supabase のプロジェクトは作成済み（東京）。Stripe のアカウントは利用者が作る
@@ -64,7 +64,7 @@
 
 - 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
 - 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
-- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額560円・年額4,000円）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
+- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額780円・買い切り3,800円。買い切りは subscriptions に plan='buyout'、期限は購入日から1年。次回の試験日が出たら `update subscriptions set current_period_end = greatest(current_period_end, <試験日>+90日) where course='sdb' and plan='buyout';` で延ばす）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
 - 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。マーケッターと解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る

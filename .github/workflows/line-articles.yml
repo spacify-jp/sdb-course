@@ -1,0 +1,21 @@
+# LINE の記事の配信（火曜と金曜の朝 7:10）。止めるときは data/line-articles.json の on を false に。
+name: line-articles
+on:
+  schedule:
+    - cron: "10 22 * * 1,4"   # UTC の月・木 22:10 ＝ 日本時間の火・金 7:10
+  workflow_dispatch:
+    inputs:
+      check:
+        description: "鍵の確かめと、送る文の下見だけ（送らない）"
+        type: boolean
+        default: true
+concurrency: line-articles
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 送る
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+        run: python -u scripts/ops/line_articles.py ${{ inputs.check && '--check' || '' }}

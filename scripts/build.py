@@ -176,7 +176,7 @@ def head(title, desc, r, extra=""):
 
 # ---------------------------------------------------------------- 公開側の枠
 BRAND_COPY = "衛星データという贅沢を。"
-LINE_URL = "https://line.me/R/ti/p/@690hrwei"   # LINE の1日1問（友だち追加）
+LINE_URL = "https://line.me/R/ti/p/@690hrwei"   # LINE の記事の配信（友だち追加。火・金の朝）
 # 発信とトップの読者（2026-12-08 決定。正本は spacify-jp/eisei-kouza の patterns/persona.md）
 PERSONA = ("サテライトデータビジネス検定を受けようとしている社会人", "宇宙産業への転職を考えている人")
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
@@ -561,6 +561,10 @@ def build_articles(arts, vids):
     # マイページの「お役立ち情報」用に、新しい記事を少しだけ
     latest = [{"t": a["title"], "u": a["url"], "d": a["date"], "k": a["label"], "img": a.get("thumb")} for a in arts[:8]]
     write("assets/articles.js", "// 自動で作る（scripts/build.py）\nwindow.ARTICLES = " + json.dumps(latest, ensure_ascii=False) + ";\n")
+    # LINE の記事の配信（scripts/ops/line_articles.py）が読む、記事の一覧（本文は入れない）
+    feed = [{"title": a["title"], "url": a["url"], "date": a["date"], "kind": a["kind"], "label": a["label"],
+             "desc": a.get("desc", ""), "tags": a.get("cats") or a.get("tags") or []} for a in arts]
+    write("assets/articles-feed.json", json.dumps({"articles": feed}, ensure_ascii=False))
 
 
 def build_videos(vids):
@@ -665,7 +669,7 @@ def career_page(o, n):
 <ol><li><a href="{r}learn/#quiz">10問力試し</a>（無料・約5分）で、今の力と、どの章から始めるとよいかを確かめる</li>
 <li>無料の<a href="{r}learn/#ch01">第1章「宇宙開発の歴史と今のトレンド」</a>と第2章「人工衛星の種類と軌道」を読む</li>
 <li>続きの第3〜11章と模擬試験は<a href="{r}courses/sdb/">会員プラン</a>（月額560円・年額4,000円、税込）で</li></ol>
-<p>毎朝1問ずつ慣れたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の1日1問</a>（無料）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
+<p>新しい記事を受け取りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料・火曜と金曜の朝）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <p style="font-size:13px;color:var(--muted)">この講座は、検定を運営するサテライトデータビジネス委員会とは関係のない非公式の講座です。合格や転職の結果を保証するものではありません。特定の会社への就職をあっせんするものでもありません。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
     pub_page(path, "宇宙業界で働きたい方へ", "宇宙業界への転職を考えている方へ。宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか（非公式の対策講座）。", body, "courses/")
@@ -757,7 +761,7 @@ def build_public(o, arts, vids):
 <li><b>第1章から順に読む。</b>1ステップは読む目安5分前後で、全{n['chapters']}章・約{n['hours']}時間です。読んだあとの理解チェックで、言葉を覚えたかをすぐ確かめます。通勤や昼休みの1〜2ステップずつでも進められます。</li>
 <li><b>章末テストで7割を目安に。</b>届かなかった章は、問題復習で間違えた問題だけを解き直します。</li>
 <li><b>最後に模擬試験。</b>本番に近い1回50問・60分を2回。点の低い科目の章に戻ります。</li></ol>
-<p>毎日少しずつ続けたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の1日1問</a>（無料）もどうぞ。検定の範囲から毎朝1問と、前の日の答えと解説が届きます。</p>
+<p>勉強の合間に、検定の範囲の話が実際のニュースや活用事例でどう使われているかを知りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料）もどうぞ。火曜と金曜の朝に、新しい記事を1本ずつお届けします。</p>
 <h2 id="tips">覚えたことを、使える形にする4つのコツ</h2>
 <p>学び方の研究で効果が確かめられている方法を、この講座の使い方に当てはめました（研究の多くは学生を対象にしたもので、衛星データの学習で直接確かめたものではありません）。</p>
 <ol><li><b>読み返すより、解く。</b>再読や線を引くより、練習問題を解くことと、日をあけて繰り返すことのほうが効果が高いとされています（Dunlosky ほか 2013）。章を読み終えたら理解チェックを解き、数日後に問題復習で解き直します。</li>
@@ -1237,7 +1241,7 @@ def build_brand(notices):
               ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
               ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、検定を受ける人や宇宙業界で働きたい人が、自分で判断できる基礎を身につけることを目指します。")]
     does = [("courses/sdb/", "学ぶ", "サテライトデータビジネス検定の対策講座（非公式・全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
-            (LINE_URL, "続ける", "LINE で毎朝1問。検定の範囲から4択を1問と、前の日の答えと解説が届きます（無料）。", "LINE で受け取る"),
+            (LINE_URL, "続ける", "LINE で新しい記事を週2回（火・金の朝）。火曜は検定を受ける方へ、金曜は宇宙業界で働きたい方へ、ニュースと活用事例を1本ずつ届けます（無料）。", "LINE で受け取る"),
             ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
     who = [("検定を受ける方へ", "範囲が広くて何から手をつければよいか分からない、練習問題が見つからない。そんな社会人の方へ。読むより解く回数を増やす作りで、1ステップ約5分から進められます。",
             [("learn/#quiz", "まず10問力試し（無料・約5分）"), ("exam/", "試験情報と勉強法"), ("learn/#ch01", "無料の第1章から読む")]),

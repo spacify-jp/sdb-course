@@ -118,6 +118,16 @@ Deno.serve(async (req) => {
         await sb("report_purchases?on_conflict=user_id,report_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
           body: JSON.stringify({ user_id: userId, report_id: o.metadata.report_id, stripe_session: o.id }) });
       }
+    } else if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "sdb_pdf") {
+      // PDF 版：支払いが済んでいれば注文を記録する。透かしとメールは非公開のリポジトリの定期処理が行う
+      const userId = o.client_reference_id || o.metadata?.user_id;
+      const email = o.customer_details?.email || o.customer_email;
+      if (userId && email && o.payment_status === "paid") {
+        const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+        const orderNo = "P-" + d + "-" + String(o.id).slice(-6).toUpperCase();
+        await sb("pdf_orders?on_conflict=stripe_session", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({ order_no: orderNo, user_id: userId, email, name: String(o.metadata?.name || email).slice(0, 40), amount: o.amount_total || 0, stripe_session: o.id }) });
+      }
     } else if (ev.type === "checkout.session.completed" && o.mode === "subscription") {
       const userId = o.client_reference_id || o.metadata?.user_id;
       if (userId && o.subscription) {

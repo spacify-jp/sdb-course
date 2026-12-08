@@ -111,3 +111,9 @@
 - 個人版：月額2,400円（講座キー report、Stripe の検索キー `report_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）と、1業界の買い切り（Supabase の `reports` 表の price、`ready=true` のものだけ。`stripe-webhook` が `report_purchases` に入れる）。表と関数は `supabase/reports.sql`
 - 予約・待機リスト：`supabase/waitlist.sql`。受け付ける商品は `data/waitlist.json`（{id, title, lead}）と report / report-<id>。人数は非公開のリポジトリが関門2の数字に使う
 - 利用規約は第14条の4
+
+## PDF版の販売（2026-12-08）
+
+- 「衛星データビジネスの基礎」PDF版、1,980円の買い切り。ページは `shop/pdf/`（`scripts/reports.py`、画面は `assets/reports.js` の最後）。ログインして申し込む（stripe-checkout の course=pdf・plan=buyout。価格はその場で作る）
+- 支払いの知らせで `stripe-webhook` が `pdf_orders` に入れる（`supabase/shop.sql`）。透かし入りの PDF は非公開のリポジトリの `ops/shop/`（GitHub Actions、1時間おき）が作り、Storage の `pdf-orders/<user_id>/<注文番号>.pdf` に置いてメールで送る。本人は `shop/pdf/` から取り直せる
+- 元の PDF は非公開のリポジトリにだけ置く。利用規約は第14条の5

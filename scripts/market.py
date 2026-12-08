@@ -144,7 +144,7 @@ def build(b, arts, acard):
         cards.append(f'<a class="ind" href="{r}articles/industry/{i["id"]}/"><span class="jsic">大分類 {esc(i["jsic"])}</span><b>{esc(i["name"])}</b>'
                      f'<p>{esc(i["lead"])}</p><span class="meta"><span>活用事例 {len(cases[i["id"]])}件</span><span class="tag {tg}">{st}</span></span></a>')
     newsc = "".join(acard(a, r) for a in news[:6])
-    body = css + pagehead("市場を読む", "衛星データが、どの業界の、どの判断に使われているか。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。", ((r, "トップ"),), "Market") + f"""
+    body = css + pagehead("市場を読む", "社内に先輩がいなくても、他社の使い方から学べます。衛星データが、どの業界の、どの判断に使われているか。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。", ((r, "トップ"),), "Market") + f"""
 <section class="sec"><div class="wrap">
 <div class="row between" style="margin-bottom:14px"><h2 style="margin:0">業界から選ぶ</h2><span style="font-size:13px;color:var(--muted)">業界の分け方は、日本標準産業分類（大分類）に準じて加工しています</span></div>
 <div class="ind-grid">{"".join(cards)}</div>

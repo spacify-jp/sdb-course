@@ -33,6 +33,8 @@ SITE_NAME = "Satellite to Decision"
 COURSE_NAME = "サテライトデータビジネス検定 対策講座"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLSdnVnZ8Zyy489Uv9cZFXWKydWljGHd-dhqgPjqQtlrSQVCxIg"
 OFFICIAL = "https://sdba-kentei.studio.site/"
+# 会社の所在地（data/company.json）。入れると特定商取引法の表示に出る。案内メールの所在地のリンク先（legal/#address）にもなる
+COMPANY = json.loads((Path(__file__).resolve().parent.parent / "data" / "company.json").read_text(encoding="utf-8"))
 
 
 def faq_html():
@@ -1139,7 +1141,7 @@ def build_brand_pages(notices):
 <table><tbody>
 <tr><th>販売事業者</th><td>Spacify合同会社</td></tr>
 <tr><th>運営統括責任者</th><td>代表社員　山田ゆうか</td></tr>
-<tr><th>所在地</th><td>ご請求があれば、遅滞なく開示します</td></tr>
+<tr id="address"><th>所在地</th><td>{esc(COMPANY["address"]) if COMPANY.get("address") else "ご請求があれば、遅滞なく開示します"}</td></tr>
 <tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
 <tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
 <tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}）。検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です</td></tr>

@@ -59,6 +59,8 @@ async function stripe(path: string, params?: URLSearchParams, method = "POST") {
 
 // 紹介の特典のクーポン（無ければ作る）。初回のお支払いだけ560円引き
 const REF_COUPON = "REF_FRIEND_560";
+// 本の巻末の特典コード：検定対策講座の会員プランの最初の1か月を無料にする（30日のお試し期間）。この講座を初めて申し込む人だけ
+const BOOK_CODES = new Set(["BOOK1M"]);
 async function coupon() {
   try { await stripe("coupons/" + REF_COUPON, undefined, "GET"); }
   catch {
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c, ref, item, name } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref, item, name, code } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
@@ -183,6 +185,15 @@ Deno.serve(async (req) => {
         p.set("discounts[0][coupon]", REF_COUPON);
         p.set("metadata[ref_by]", referrer);
       }
+    }
+    // 本の特典コード
+    if (typeof code === "string" && code.trim()) {
+      const cd = code.trim().toUpperCase();
+      if (!BOOK_CODES.has(cd) || course !== "sdb" || cur) return json({ error: "code" }, 400, origin);
+      p.set("subscription_data[trial_period_days]", "30");
+      p.set("subscription_data[metadata][book]", cd);
+      p.set("metadata[book]", cd);
+      p.set("custom_text[submit][message]", "本の特典で、最初の30日は無料です。31日目から選んだプランの料金がかかり、そのあとは自動で更新されます。無料の期間中に解約すれば、料金はかかりません。解約は学習ページの「会員プラン」からいつでもできます。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。");
     }
     if (customer) p.set("customer", customer);
     else if (user.email) p.set("customer_email", user.email);

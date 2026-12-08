@@ -1,0 +1,1 @@
+{"note": "会社の所在地。入れると特定商取引法の表示（legal/#address）に出る。案内メールは、ここが入ってから送る（非公開のリポジトリの ops/mail/config.json の address_url を legal/#address にする）", "address": ""}

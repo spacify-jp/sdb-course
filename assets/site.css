@@ -816,3 +816,22 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .b-scene{margin:0 0 6px!important;font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--gold)!important}
 .b-problem{margin:0 0 14px!important;font-size:15px;color:#5b6773!important}
 .b-copy{margin:0 0 10px!important;font-weight:700;color:var(--band)!important}
+/* 講座の路線図（3つの場面ごとの学ぶ順番） */
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px}
+.route{padding:24px 22px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);background:#fff}
+.route-role{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.04em}
+.route h3{margin:0 0 8px;font-size:18px;color:var(--band)}
+.route>p{margin:0 0 14px;font-size:14px;color:#3c4855}
+.route ol{margin:0;padding:0;list-style:none;counter-reset:rt}
+.route li{position:relative;padding:0 0 12px 34px}
+.route li::before{counter-increment:rt;content:counter(rt);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--band);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.route li::after{content:"";position:absolute;left:10.5px;top:25px;bottom:2px;border-left:2px dotted #b9c8d8}
+.route li:last-child{padding-bottom:0}.route li:last-child::after{display:none}
+.route li:last-child::before{background:var(--gold)}
+.route a{display:block;color:inherit;text-decoration:none}
+.route a:hover b{text-decoration:underline}
+.route b{display:block;font-size:14.5px;color:var(--band)}
+.route span{font-size:12.5px;color:var(--muted)}
+.m-cols .routes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.m-cols .route{padding:18px 14px}
+@media (max-width:860px){.m-cols .routes{grid-template-columns:1fr}}

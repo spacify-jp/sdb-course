@@ -1,0 +1,189 @@
+# 第1章の図。事実は第1章の本文にあるものだけ。在庫（eisei-kouza の data/figure_library.json）にある図は from: で使う
+chapter: ch01
+figures:
+  # s1
+  - id: history
+    type: flow
+    legend: false
+    alt: 宇宙開発の始まり。1957年にソ連のスプートニク、1958年にNASAが業務を開始、1969年にアポロ11号が月に着陸、1970年に日本初の人工衛星おおすみ、2003年に3機関が統合してJAXA
+    steps:
+      - title: 1957年
+        text: スプートニク（ソ連）
+      - title: 1958年
+        text: NASAが業務を開始
+      - title: 1969年
+        text: アポロ11号が月へ
+      - title: 1970年
+        text: 日本初の衛星おおすみ
+        who: human
+      - title: 2003年
+        text: 3機関が統合しJAXA
+        who: human
+  - id: jaxa
+    type: cards
+    columns: 3
+    alt: JAXAのもとになった3つの機関。学術の宇宙科学研究所（ISAS）、実用の衛星とロケットの宇宙開発事業団（NASDA）、航空の研究の航空宇宙技術研究所（NAL）。2003年10月に統合した
+    items:
+      - title: ISAS
+        text: 学術研究のロケットと衛星
+      - title: NASDA
+        text: 実用の衛星とロケット
+      - title: NAL
+        text: 航空の研究
+        role: human
+  # s2
+  - id: make-vs-deliver
+    type: split
+    link: ≠
+    alt: 衛星をつくった機関と、データを配る機関は同じとは限らない。ランドサットはNASAがUSGSと組んで開発し、配布はUSGSのEROSセンター。センチネルはESAが取得と配布を取りまとめ、方針は欧州連合の法令。ひまわりは気象庁の衛星
+    left:
+      title: 衛星をつくった機関
+      items:
+        - ランドサット：NASA（USGSと組んで開発）
+        - センチネル：ESA
+        - ひまわり：気象庁の衛星
+    right:
+      title: データを配る機関
+      role: human
+      items:
+        - ランドサット：USGSのEROSセンター
+        - センチネル：ESAが取りまとめ（方針はEUの法令）
+        - ひまわり：気象庁
+    note: 利用の条件は、配っている機関の規約で確かめる
+  # s3（検定対策の動画 exam-ch01-s3 の図）
+  - id: treaty
+    from: exam-ch01-s3/treaty
+  - id: remote
+    from: exam-ch01-s3/remote
+  - id: iss
+    from: exam-ch01-s3/iss
+  # s4（検定対策の動画 exam-ch01-s4 の図）
+  - id: obs-start
+    from: exam-ch01-s4/start
+  - id: free-data
+    from: exam-ch01-s4/price
+  - id: disaster
+    from: exam-ch01-s4/disaster
+  # s5
+  - id: nasa-buys
+    type: flow
+    legend: false
+    alt: NASAが民間から輸送を買うようになった流れ。2006年に開発支援（COTS）の協定、2008年に物資輸送の契約、2011年にスペースシャトルが最後の飛行、2012年に民間の補給船が運用に入る、2014年に宇宙飛行士の輸送の契約、2020年に宇宙飛行士も民間の宇宙船で運ぶ
+    steps:
+      - title: 2006年
+        text: 開発支援（COTS）の協定
+      - title: 2008年
+        text: 物資輸送の契約
+      - title: 2011年
+        text: シャトルが最後の飛行
+        who: none
+      - title: 2012年
+        text: 民間の補給船が運用へ
+      - title: 2014年
+        text: 宇宙飛行士の輸送の契約
+      - title: 2020年
+        text: 宇宙飛行士も民間で
+  - id: then-now
+    type: split
+    link: vs
+    alt: 1980年代のランドサットの民営化と今の民間の広がりの違い。民営化では1シーンが650ドルから4,400ドルに上がり、使う人が離れて続かなかった。今は国が客になって需要の一部を約束し、打ち上げ費用が下がり、小さな衛星を数多く並べられる
+    left:
+      title: 1980年代のランドサット民営化
+      role: none
+      items:
+        - 1シーン650ドルから4,400ドルへ
+        - 使う人が離れ、続かなかった
+    right:
+      title: 今の民間の広がり
+      role: satellite
+      items:
+        - 国が客になり、需要の一部を約束
+        - 打ち上げの費用が下がった
+        - 小さな衛星を数多く並べられる
+  # s6
+  - id: policy
+    type: flow
+    legend: false
+    alt: 日本の宇宙政策と法律の歩み。2008年に宇宙基本法、2009年に最初の宇宙基本計画、2016年に宇宙活動法と衛星リモセン法、2018年にJ-SPARC、2023年に第5次の宇宙基本計画、2026年に宇宙活動法の改正法が公布
+    steps:
+      - title: 2008年
+        text: 宇宙基本法
+      - title: 2009年
+        text: 最初の宇宙基本計画
+      - title: 2016年
+        text: 宇宙活動法・衛星リモセン法
+      - title: 2018年
+        text: J-SPARC（官民連携）
+        who: human
+      - title: 2023年
+        text: 第5次の宇宙基本計画
+      - title: 2026年
+        text: 宇宙活動法の改正法を公布
+  - id: market-goal
+    type: bar
+    alt: 国内の宇宙機器と宇宙ソリューションの市場は2020年に4.0兆円。宇宙基本計画は2030年代の早い時期に8.0兆円へ倍にする目標を掲げた（目標は灰色）
+    title: 国内の宇宙市場と、国の目標
+    unit: 兆円
+    source: 宇宙基本計画（2023年6月）。2030年代早期は目標の値
+    items:
+      - label: 2020年（実績）
+        value: 4.0
+      - label: 2030年代早期（目標）
+        value: 8.0
+        muted: true
+  # s7
+  - id: smallsat
+    type: scale
+    left: 重い
+    right: 軽い
+    alt: NASAの小型衛星の分け方。180kg未満が小型衛星で、100〜180kgがミニ衛星、10〜100kgがマイクロ衛星、1〜10kgがナノ衛星。キューブサットは重さではなく、10cm角を1単位とする形の規格
+    items:
+      - title: ミニ衛星
+        text: 100〜180kg
+      - title: マイクロ衛星
+        text: 10〜100kg
+      - title: ナノ衛星
+        text: 1〜10kg
+  - id: rideshare
+    type: split
+    link: vs
+    alt: 相乗りと小型ロケットの違い。相乗りは安く上げやすいが、軌道と日程は主となる衛星に合わせる。小型ロケットは小型衛星に合わせて選びやすく、決めた軌道に決めた時期に衛星を足していけるので、コンステレーションを組む会社が使う
+    left:
+      title: 相乗り
+      items:
+        - 安く上げやすい
+        - 軌道と日程は、主となる衛星に合わせる
+        - 例：H-IIAで、しずくと小型の副衛星
+    right:
+      title: 小型ロケット
+      items:
+        - 小型衛星に合わせて選びやすい
+        - 決めた軌道に、決めた時期に足していける
+        - 例：QPS研究所の衛星をエレクトロンで
+  # s8
+  - id: cost-kg
+    type: bar
+    alt: 低い軌道へ1kgを運ぶ費用。スペースシャトルは約54,500ドル、ファルコン9は約2,720ドルで、およそ20分の1になった
+    title: 低い軌道へ1kgを運ぶ費用
+    unit: ドル/kg
+    source: NASAの研究者の論文（2018年）。当時の公表価格からの計算で、今の契約の値段とは別
+    items:
+      - label: スペースシャトル
+        value: 54500
+      - label: ファルコン9
+        value: 2720
+  - id: h3
+    type: flow
+    legend: false
+    alt: H3ロケットの歩み。2023年3月の試験機1号機は第2段エンジンが点火せず、だいち3号を失った。2024年2月の試験機2号機で成功。2024年7月の3号機でだいち4号を打ち上げ。2025年12月の8号機は、みちびき5号機を予定の軌道に入れられなかった
+    steps:
+      - title: 2023年3月
+        text: 1号機 失敗（だいち3号を失う）
+        who: none
+      - title: 2024年2月
+        text: 2号機 成功
+      - title: 2024年7月
+        text: 3号機 だいち4号
+      - title: 2025年12月
+        text: 8号機 みちびき5号機を軌道に入れられず
+        who: none

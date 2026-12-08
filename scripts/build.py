@@ -752,8 +752,8 @@ def business_body(r):
     """法人の方へ：料金表と、見積り依頼のフォーム"""
     E = html.escape
     d = json.loads((ROOT / "data" / "business-prices.json").read_text(encoding="utf-8"))
-    note = {"sdb_license_monthly": "最低5席。受講者の追加と進み具合を見る画面ができしだい受付",
-            "sdb_license": "最低5席。同上",
+    note = {"sdb_license_monthly": "最低5席。受付中。担当者の画面で受講者を足し、進み具合を見られます",
+            "sdb_license": "最低5席。受付中",
             "exam_marketer": "試験の日程が決まりしだい受付", "exam_analysis": "試験の日程が決まりしだい受付",
             "cert_license": "最低5席。講座の公開後に受付", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
             "advisory": "月10問まで、3営業日以内に回答。3か月から"}

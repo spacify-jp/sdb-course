@@ -835,3 +835,12 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .m-cols .routes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .m-cols .route{padding:18px 14px}
 @media (max-width:860px){.m-cols .routes{grid-template-columns:1fr}}
+/* 宇宙業界の仕事入門（career/intro/） */
+.routes.one{grid-template-columns:1fr;margin-top:8px}
+.ci-lead{padding:14px 16px;background:#f4f7fb;border-left:4px solid var(--gold);border-radius:6px}
+.ci-q{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.ci-qt{margin:0 0 8px}
+.ci-opts{margin:0 0 10px;padding:0;list-style:none}
+.ci-opts li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.prose details{margin:8px 0}.prose summary{cursor:pointer;color:var(--blue,#1f5f99);font-weight:700}
+.ci-src{font-size:13px}

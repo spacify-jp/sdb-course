@@ -72,3 +72,10 @@
 - 紹介：`supabase/referral.sql`（profiles.ref_code、referrals 表、`my_ref_code()`）。リンクは `?ref=<8文字>`。`assets/store.js` が `sdb-ref-v1` に60日覚え、申し込みのときに `stripe-checkout` へ渡す。初めての申し込みなら Stripe のクーポン `REF_FRIEND_560`（初回560円引き）。`stripe-webhook` が referrals に記録し、紹介した人の Stripe の残高に560円分を足す（会員でなければ会員になったときに足す）。決まりは利用規約の第14条の2
 - どのページにも `assets/store.js` を入れる（`scripts/build.py` の `write()`）。紹介の番号を覚えるため
 - 合格した人の声：`supabase/voices.sql`。受験のあとの1問で「合格した」かつ満足度4以上の人に、紹介してよいかを確かめて書いてもらう。載せるのは非公開のリポジトリの定期タスクが点検したものだけ（`data/voices.json`）。空ならトップに何も出ない
+
+## 有料顧問チャット（2026-12-08）
+
+- 顧客が質問を送る → Claude が回答の下書き（仮説）を作る → 佐藤さんが確認の画面で直して送る。AI の下書きを自動で顧客に送る仕組みはない
+- 顧客の画面は `my/advisor/`、確認の画面は `advisor/desk/`（どちらも `assets/advisor.js`）。表と関数は `supabase/advisor.sql`（確認する人は `advisor_staff` に SQL Editor で入れる。メールアドレスはリポジトリに書かない）
+- 個人 月額9,800円・月3問（講座キー advisor、Stripe の検索キー `advisor_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）。法人は月額50,000円・月10問で、見積りから手で契約の行（plan = 'corporate'）を入れる
+- 受け渡しと下書きの決まりは、非公開のリポジトリの `ops/advisor/`

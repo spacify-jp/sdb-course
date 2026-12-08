@@ -191,7 +191,7 @@ def pub_foot(r):
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
-  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
+  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
 
 
@@ -251,7 +251,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 {body}
   </div>
 </div>
-<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
+<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
 {js}</body></html>
 """)
 
@@ -872,6 +872,40 @@ def ask_body(r):
 </script>"""
 
 
+def feedback_body(r):
+    """ご意見の受け口。名前もメールも取らない。Supabase の survey 表に kind=fb で入れる"""
+    return f"""<div class="prose">
+<p>講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、週2回の教材の見直しと、画面の改善に使います。名前やメールアドレスは送りません（お返事が必要なときは<a href="{r}contact/">お問い合わせ</a>からどうぞ）。</p>
+<p>本文や問題の誤りは、各ステップの下の「この内容の誤り・分かりにくい所を知らせる」からも送れます。LINE でも受け付けています：<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
+</div>
+<section class="panel" id="fb-box" style="margin-top:18px">
+<div class="field"><span>どんなご意見ですか</span><div class="seg" role="group" id="fb-kind">
+<button type="button" data-k="感想" aria-pressed="true">感想</button><button type="button" data-k="要望" aria-pressed="false">要望</button><button type="button" data-k="使いにくい所" aria-pressed="false">使いにくい所</button><button type="button" data-k="その他" aria-pressed="false">その他</button></div></div>
+<div class="field" style="margin-top:14px"><span>満足度（任意）</span><div class="row" style="gap:8px;flex-wrap:wrap" id="fb-score">{"".join(f'<button class="btn line" type="button" data-s="{n}">{n}{"（不満）" if n == 1 else "（満足）" if n == 5 else ""}</button>' for n in range(1, 6))}</div></div>
+<div class="field" style="margin-top:14px"><span>ご意見</span><textarea id="fb-text" maxlength="480" style="width:100%;min-height:120px" placeholder="例：模擬試験の解説に、どの章を読めばよいかが欲しい"></textarea></div>
+<p style="margin:12px 0 0"><button class="btn gold" id="fb-send" type="button">送る</button></p>
+<p id="fb-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
+</section>
+<script>
+(function(){{
+  const q = new URLSearchParams(location.search), from = (q.get("from") || document.referrer.replace(location.origin, "") || "").slice(0, 120);
+  let kind = "感想", score = null;
+  document.querySelectorAll("#fb-kind button").forEach(b => b.onclick = () => {{ kind = b.dataset.k; document.querySelectorAll("#fb-kind button").forEach(x => x.setAttribute("aria-pressed", x === b)); }});
+  document.querySelectorAll("#fb-score button").forEach(b => b.onclick = () => {{ score = +b.dataset.s; document.querySelectorAll("#fb-score button").forEach(x => x.classList.toggle("gold", x === b)); }});
+  document.getElementById("fb-send").onclick = () => {{
+    const t = document.getElementById("fb-text").value.trim(), msg = document.getElementById("fb-msg");
+    if (t.length < 2) {{ msg.textContent = "ご意見を書いてください。"; return; }}
+    const btn = document.getElementById("fb-send"); btn.disabled = true;
+    fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {{method: "POST",
+      headers: {{apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"}},
+      body: JSON.stringify({{kind: "fb", score, comment: ("［" + kind + "］" + t).slice(0, 500), page: from || null}})}})
+    .then(r => {{ if (!r.ok) throw 0; document.getElementById("fb-box").innerHTML = "<p style='margin:0'>ありがとうございます。いただいたご意見は、教材と画面の見直しに使います。</p>"; }})
+    .catch(() => {{ btn.disabled = false; msg.textContent = "送れませんでした。時間をおいてもう一度お試しください。"; }});
+  }};
+}})();
+</script>"""
+
+
 def rate_body(r):
     """回答の評価（メールのリンクから開く。id と token が合うときだけ1回記録）"""
     return f"""<div class="panel" id="rt-msg" role="status">記録しています…</div>
@@ -1101,7 +1135,7 @@ def build_brand(notices):
 </div></div></section>
 </main>
 <footer class="b-foot"><div class="in">
-  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
+  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="feedback/">ご意見を送る</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
 </div></footer>
 </body></html>
 """)
@@ -1125,6 +1159,11 @@ def build_brand_pages(notices):
     body = pagehead("AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", ((r, "トップ"),), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
     pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
+    # ご意見の受け口（サイトの各所の「ご意見を送る」がここに来る。survey 表に kind=fb で入る）
+    path = "feedback/index.html"; r = rel(path)
+    body = pagehead("ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", ((r, "トップ"),), "Feedback") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{feedback_body(r)}</div>'
+    pub_page(path, "ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", body)
     path = "ask/rate/index.html"; r = rel(path)
     body = pagehead("回答の評価", "", ((r, "トップ"), (f"{r}ask/", "AI に質問する")), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{rate_body(r)}</div>'

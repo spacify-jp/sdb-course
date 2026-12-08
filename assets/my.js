@@ -501,6 +501,7 @@ function pageSettings(){
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
     $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
+<section class="panel"><h2>ご意見をお寄せください</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=記録と設定">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
       <div class="field"><span>別の端末に移す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">いまの記録をファイルに書き出し、別の端末やブラウザの「読み込む」で取り込めます。</p>
         <div class="row"><button type="button" class="btn" id="g-exp">記録を書き出す</button><label class="btn line" for="g-imp" style="cursor:pointer">記録を読み込む</label><input type="file" id="g-imp" accept="application/json,.json" class="vh"></div><p id="g-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></div>
@@ -627,7 +628,7 @@ function pagePlan(){
     if (live) {
       box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
-        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + terms;
+        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
       inviteBox($("#invite"));
       $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
         try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };

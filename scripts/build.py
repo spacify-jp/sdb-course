@@ -41,7 +41,7 @@ OFFICIAL = "https://sdba-kentei.studio.site/"
 COMPANY = json.loads((Path(__file__).resolve().parent.parent / "data" / "company.json").read_text(encoding="utf-8"))
 
 
-FAQ_TOP = 6   # トップに出す数（data/faq.json の先頭から）。全部は faq/ のページに出す
+FAQ_TOP = 9   # トップに出す数（data/faq.json の先頭から）。全部は faq/ のページに出す
 
 
 def faq_items():
@@ -74,7 +74,7 @@ def faq_page():
                     ((r, "トップ"),), "FAQ") + \
         f'''<div class="narrow" style="padding-top:10px;padding-bottom:60px">{"".join(secs)}
 <p style="margin-top:28px">ここに無いことは、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
-    pub_page(path, "よくある質問", "サテライトデータビジネス検定の非公式の対策講座 Satellite to Decision の、よくある質問。", body, "", head_ld)
+    pub_page(path, "よくある質問", "サテライトデータビジネス検定の非公式の対策講座 Satellite to Decision の、よくある質問。未経験・社内に詳しい人がいなくても学べるか、宇宙業界への転職に役立つか、学んだことをどう示すか、料金と試験。", body, "", head_ld)
 esc = lambda s: html.escape(str(s), quote=True)
 
 
@@ -681,7 +681,7 @@ def career_page(o, n):
 <p>毎朝1問ずつ慣れたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の1日1問</a>（無料）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <p style="font-size:13px;color:var(--muted)">この講座は、検定を運営するサテライトデータビジネス委員会とは関係のない非公式の講座です。合格や転職の結果を保証するものではありません。特定の会社への就職をあっせんするものでもありません。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
-    pub_page(path, "宇宙業界で働きたい方へ", "宇宙業界への転職を考えている方へ。宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか（非公式の対策講座）。", body, "courses/")
+    pub_page(path, "宇宙業界に転職したい方へ：自習の道筋", "宇宙業界 転職を考えている方へ。社内研修の外でも、学ぶ順番はここにある。無料のミニ講座「宇宙業界の仕事入門」、宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか（非公式の対策講座）。", body, "courses/")
 
 
 def build_public(o, arts, vids):
@@ -728,7 +728,7 @@ def build_public(o, arts, vids):
 </div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
-    pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。勉強法に迷ったら、シラバスの6科目を11章と模擬試験2回で。第1〜2章と10問力試しは無料。", body, "courses/")
+    pub_page("courses/index.html", "学ぶ：衛星データの入門・検定対策・宇宙業界の仕事入門", "衛星データの、先輩の代わりに。社内に先輩がいない方（衛星データ 入門・独学）、宇宙業界への転職を考えている方（無料の仕事入門）、できることを示す物差しがほしい方（サテライトデータビジネス検定の勉強法・対策、独自資格）の、場面ごとの学ぶ順番と講座一覧。第1〜2章と10問力試しは無料。", body, "courses/")
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -764,7 +764,7 @@ def build_public(o, arts, vids):
 <p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p></div></div>
 </div></div>"""
-    pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の非公式の対策講座。11章、問題、模擬試験2回の内容。", body, "courses/")
+    pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の非公式の対策講座（勉強法・対策）。社内に先輩がいなくても、ひとりでも、シラバスの6科目を11章・500問・模擬試験2回で。場面ごとの学ぶ順番つき。第1〜2章は無料。", body, "courses/")
 
     # 試験情報
     path = "exam/index.html"; r = rel(path)
@@ -798,7 +798,7 @@ def build_public(o, arts, vids):
 <h2>公式の情報</h2>
 <ul><li><a href="{OFFICIAL}" target="_blank" rel="noopener">サテライトデータビジネス検定 公式サイト</a></li></ul>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}my/">学習を始める</a></p></div>"""
-    pub_page(path, "試験情報と勉強法", "サテライトデータビジネス検定の勉強法と試験情報（非公式）。シラバスの6科目と章の対応、何から勉強するか、過去問について。", body, "exam/")
+    pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報（非公式）。できることを外から見える形で示す物差しとして、検定をどう準備するか。シラバスの6科目と章の対応、何から勉強するか、過去問について。", body, "exam/")
 
     career_page(o, n)
     career_intro.build(sys.modules[__name__])
@@ -827,7 +827,7 @@ def build_public(o, arts, vids):
 <h3>内容の誤りを見つけたら</h3><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
 <h3>この講座の利用について</h3><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
 </div></div>"""
-    pub_page(path, "私たちについて", "Satellite to Decision が大切にしていることと、中立性の方針、会社概要。", body, "about/")
+    pub_page(path, "私たちについて", "衛星データの、先輩の代わりに。社内に先輩がいない人の先輩の代わり、転職してひとりで学ぶ人の道筋、できることを示す物差し。Satellite to Decision が大切にしていることと、中立性の方針、会社概要。", body, "about/")
 
     # プライバシーポリシー
     path = "privacy/index.html"; r = rel(path)
@@ -943,6 +943,12 @@ def business_body(r):
     opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
                    for p in d["price"] if isinstance(p["price"], int))
     return f"""<div class="prose">
+<h2 id="scenes">こんな課題に</h2>
+<div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
+<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス：先輩の代わりに、何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
+<tr><th>異動や中途採用の人が、ひとりで学ぶしかない</th><td>1ステップ約5分の講座と練習問題、場面ごとの<a href="{r}courses/#routes">学ぶ順番</a>。通勤や昼休みにも進められます</td></tr>
+<tr><th>できる人を見分ける物差しがない</th><td>サテライトデータビジネス検定（外部の検定。この講座は非公式の対策）の準備と模擬試験の点、当社の独自資格（<a href="{r}courses/marketer/">マーケッター</a>・<a href="{r}courses/analysis/">解析実技</a>）の団体受験</td></tr>
+</tbody></table></div>
 <p>{SITE_NAME} の講座、独自資格の団体受験、レポートは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
 <h2 id="municipal">自治体の職員研修パッケージ</h2>
 <p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
@@ -1348,9 +1354,9 @@ def build_brand_pages(notices):
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
-    body = pagehead("法人の方へ", "講座、自治体の職員研修、独自資格の団体受験、レポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + \
+    body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座、独自資格の団体受験、職員研修、レポートを、部署や団体でまとめて使えます。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
-    pub_page(path, "法人の方へ", "講座やレポートを組織で使いたい方へ。", body, "business/")
+    pub_page(path, "法人の方へ：衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署の研修に。異動・中途採用の方の自習に。できる人を見分ける物差しに。検定対策講座の講座ライセンス、独自資格の団体受験、自治体の職員研修、レポート。", body, "business/")
 
     # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
     path = "ask/index.html"; r = rel(path)

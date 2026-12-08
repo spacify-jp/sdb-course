@@ -40,6 +40,40 @@ async function save(row: Record<string, unknown>) {
 
 const COURSES = ["sdb", "marketer", "analysis"];
 
+// 友だちの紹介：紹介した人の Stripe の残高に560円分を足す（次の請求から引かれる）
+const REF_CREDIT = 560;
+async function sb(path: string, init: RequestInit = {}) {
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const r = await fetch(SB + "/rest/v1/" + path, { ...init, headers: { apikey: SR, "Content-Type": "application/json", ...(init.headers || {}) } });
+  if (!r.ok) throw new Error("Supabase: " + r.status + " " + (await r.text()));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+async function stripePost(path: string, params: URLSearchParams, idem: string) {
+  const r = await fetch("https://api.stripe.com/v1/" + path, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + Deno.env.get("STRIPE_SECRET_KEY"), "Stripe-Version": "2024-06-20",
+      "Content-Type": "application/x-www-form-urlencoded", "Idempotency-Key": idem },
+    body: params,
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error("Stripe: " + (d.error?.message || r.status));
+  return d;
+}
+// まだ足していない紹介の特典を、紹介した人が Stripe の顧客になっていれば足す
+async function payReferrer(referrer: string) {
+  const rows = await sb("referrals?select=id&credited=eq.false&referrer=eq." + referrer);
+  if (!rows?.length) return;
+  const subs = await sb("subscriptions?select=stripe_customer_id&user_id=eq." + referrer + "&stripe_customer_id=not.is.null&limit=1");
+  const cus = subs?.[0]?.stripe_customer_id;
+  if (!cus) return;                                                      // 会員になったときに足す
+  for (const x of rows) {
+    await stripePost("customers/" + cus + "/balance_transactions",
+      new URLSearchParams({ amount: String(-REF_CREDIT), currency: "jpy", description: "ご紹介の特典" }), "ref-credit-" + x.id);
+    await sb("referrals?id=eq." + x.id, { method: "PATCH", body: JSON.stringify({ credited: true, credited_at: new Date().toISOString() }) });
+  }
+}
+
 // Stripe の契約（subscription）から、表の1行を作る
 function fromSubscription(sub: any, userId: string) {
   const item = sub.items?.data?.[0];
@@ -81,7 +115,17 @@ Deno.serve(async (req) => {
       const userId = o.client_reference_id || o.metadata?.user_id;
       if (userId && o.subscription) {
         const sub = await stripeGet("subscriptions/" + o.subscription);
-        await save(await withPastDue(fromSubscription(sub, userId)));
+        const row = fromSubscription(sub, userId);
+        await save(await withPastDue(row));
+        // 紹介で申し込んだ人なら、紹介の記録を残して、紹介した人に特典を足す
+        const by = o.metadata?.ref_by;
+        if (by && by !== userId) {
+          await sb("referrals?on_conflict=referred", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+            body: JSON.stringify({ referrer: by, referred: userId, course: row.course }) });
+          await payReferrer(by);
+        }
+        // この人が前に紹介していて、まだ特典を受け取っていなければ、いま足す
+        await payReferrer(userId);
       }
     } else if (ev.type.startsWith("customer.subscription.")) {
       const userId = o.metadata?.user_id;

@@ -671,3 +671,9 @@ body.is-member .lock-tag{display:none}
 .plan-tabs a[aria-current]{color:var(--band);font-weight:700;border-bottom-color:var(--gold)}
 #ch-sample .bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden;max-width:360px}
 #ch-sample .bar i{display:block;height:100%;background:var(--main)}
+
+/* 合格した人の声 */
+.voices{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.voice{margin:0;background:#fff;border:1px solid #dfe6ee;border-radius:10px;padding:16px 18px}
+.voice blockquote{margin:0 0 10px;font-size:14.5px;line-height:1.8}
+.voice figcaption{font-size:13px;color:#5b6b7b}

@@ -36,6 +36,16 @@ async function stripe(path: string, params?: URLSearchParams, method = "POST") {
   return data;
 }
 
+// 紹介の特典のクーポン（無ければ作る）。初回のお支払いだけ560円引き
+const REF_COUPON = "REF_FRIEND_560";
+async function coupon() {
+  try { await stripe("coupons/" + REF_COUPON, undefined, "GET"); }
+  catch {
+    await stripe("coupons", new URLSearchParams({ id: REF_COUPON, amount_off: "560", currency: "jpy", duration: "once", name: "ご紹介の特典（初回560円引き）" }))
+      .catch(() => {});   // 同時に作られたときは、もうあるので良い
+  }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
@@ -47,7 +57,7 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
@@ -81,6 +91,16 @@ Deno.serve(async (req) => {
       "custom_text[submit][message]":
         "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
     });
+    // 友だちの紹介：紹介の番号が正しく、本人ではなく、どの講座も初めての申し込みなら、初回を560円引きにする
+    if (typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
+      const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const referrer = Array.isArray(who) && who[0]?.id;
+      if (referrer && referrer !== user.id) {
+        await coupon();
+        p.set("discounts[0][coupon]", REF_COUPON);
+        p.set("metadata[ref_by]", referrer);
+      }
+    }
     if (customer) p.set("customer", customer);
     else if (user.email) p.set("customer_email", user.email);
     const s = await stripe("checkout/sessions", p);

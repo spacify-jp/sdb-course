@@ -34,4 +34,6 @@
     _emit(k){ store._subs.forEach(fn => { try { fn(k); } catch(e) {} }); }
   };
   window.S2D = Object.assign(window.S2D || {}, {store});
+  // 友だちの紹介のリンク（?ref=8文字）で来た人は、その番号を60日のあいだ覚えておく（申し込みのときに使う）
+  try { const m = location.search.match(/[?&]ref=([0-9a-f]{8})(?:&|$)/); if (m) store.set("sdb-ref-v1", {c: m[1], at: Date.now()}); } catch(e) {}
 })();

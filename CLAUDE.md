@@ -73,6 +73,18 @@
 - どのページにも `assets/store.js` を入れる（`scripts/build.py` の `write()`）。紹介の番号を覚えるため
 - 合格した人の声：`supabase/voices.sql`。受験のあとの1問で「合格した」かつ満足度4以上の人に、紹介してよいかを確かめて書いてもらう。載せるのは非公開のリポジトリの定期タスクが点検したものだけ（`data/voices.json`）。空ならトップに何も出ない
 
+## 法人ライセンス（2026-12-08）
+
+- `supabase/org.sql`：orgs（法人。運営者が SQL で作る）と org_seats（受講者）。担当者は orgs.admin_email でログインした人。画面は `my/org/`（`assets/my.js` の pageOrg）
+- 受講者は subscriptions に plan='org' の行を入れて会員にする（期限は orgs.ends_at）。is_member_of は変えない。個人で契約している人の行には触らない
+- 担当者が見られるのは、終えたステップの数・最後に学んだ日・模擬試験の最高点だけ（org_progress）。受講者の「記録と設定」にそのことを出す
+
+## ご意見の受け口（2026-12-08）
+
+- 受け口は1つ：`feedback/`（`scripts/build.py` の `feedback_body`）。Supabase の survey 表に kind=fb、page（どこから来たか）で入る。名前もメールも取らない
+- 入口：全ページのフッター、学習画面のフッター、各章の最後のステップ、10問力試し・章末テスト・模擬試験の結果、「記録と設定」、会員プラン（申し込みの直後・契約中）。LINE の1日1問は月曜だけ案内を添える
+- 集まった声は、非公開のリポジトリの `ops/guards/collect.py` が `ops/material/feedback.json` に取り込み、教材の見直し（週2回）と週の報告に使う
+
 ## 有料顧問チャット（2026-12-08）
 
 - 顧客が質問を送る → Claude が回答の下書き（仮説）を作る → 佐藤さんが確認の画面で直して送る。AI の下書きを自動で顧客に送る仕組みはない

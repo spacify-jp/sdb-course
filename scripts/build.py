@@ -191,7 +191,7 @@ def pub_foot(r):
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
-  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
+  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
 
 
@@ -251,7 +251,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 {body}
   </div>
 </div>
-<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
+<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
 {js}</body></html>
 """)
 
@@ -702,6 +702,7 @@ def build_public(o, arts, vids):
 <tr><td>ご案内のメールを受け取るかどうか</td><td>学習ページの「記録と設定」で選んだときだけ、Supabase に保存されます。受け取ると選んだ方にだけ、講座の続きや料金のご案内を、多くて月2通お送りします（送信は Resend を使います）。メールの「配信を止める」からいつでも止められます。</td></tr>
 <tr><td>1問アンケートの答え（満足度の5段階と、任意の理由）</td><td>学習ページで答えたときだけ、Supabase に保存されます。名前やメールアドレスは結び付けず、講座の改善にだけ使います。</td></tr>
 <tr><td>友だちの紹介（紹介の番号、誰の紹介で会員になったか）</td><td>紹介のリンクを作ったときと、紹介のリンクから会員になったときだけ、Supabase に保存されます。割引を付けるためと、紹介した人数をご本人に示すために使います。紹介のリンクで来た方のブラウザには、紹介の番号を60日のあいだ保存します。</td></tr>
+<tr><td>法人ライセンスの受講者（メールアドレス、進み具合の数）</td><td>法人の担当者が受講者を登録したときだけ、Supabase に保存されます。担当者は、受講者の終えたステップの数・最後に学んだ日・模擬試験の最高点を見られます（解答やノートの中身は見られません）。受講者の学習ページの「記録と設定」に、このことを表示します。</td></tr>
 <tr><td>合格の体験（呼び名、お仕事など、本文、満足度）</td><td>受験のあとの欄で「紹介してよい」を選んで送ったときだけ、Supabase に保存されます。メールアドレスは結び付けません。点検のうえ、サイト・X・note で紹介することがあります。取り下げは<a href="{r}contact/">お問い合わせ</a>から受け付けます。</td></tr>
 <tr><td>有料顧問チャットの質問と回答</td><td>有料顧問チャットで質問を送ったときだけ、Supabase に保存され、回答の作成とお送りに使います。質問の本文は、回答の下書きを作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。回答が届いたことは、登録のメールアドレスにお知らせします。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
@@ -720,7 +721,7 @@ def build_public(o, arts, vids):
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介と、合格の体験を追加）、2026年12月8日（有料顧問チャットを追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介、合格の体験、法人ライセンスの受講者を追加）、2026年12月8日（有料顧問チャットを追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -873,6 +874,40 @@ def ask_body(r):
 </script>"""
 
 
+def feedback_body(r):
+    """ご意見の受け口。名前もメールも取らない。Supabase の survey 表に kind=fb で入れる"""
+    return f"""<div class="prose">
+<p>講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、週2回の教材の見直しと、画面の改善に使います。名前やメールアドレスは送りません（お返事が必要なときは<a href="{r}contact/">お問い合わせ</a>からどうぞ）。</p>
+<p>本文や問題の誤りは、各ステップの下の「この内容の誤り・分かりにくい所を知らせる」からも送れます。LINE でも受け付けています：<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
+</div>
+<section class="panel" id="fb-box" style="margin-top:18px">
+<div class="field"><span>どんなご意見ですか</span><div class="seg" role="group" id="fb-kind">
+<button type="button" data-k="感想" aria-pressed="true">感想</button><button type="button" data-k="要望" aria-pressed="false">要望</button><button type="button" data-k="使いにくい所" aria-pressed="false">使いにくい所</button><button type="button" data-k="その他" aria-pressed="false">その他</button></div></div>
+<div class="field" style="margin-top:14px"><span>満足度（任意）</span><div class="row" style="gap:8px;flex-wrap:wrap" id="fb-score">{"".join(f'<button class="btn line" type="button" data-s="{n}">{n}{"（不満）" if n == 1 else "（満足）" if n == 5 else ""}</button>' for n in range(1, 6))}</div></div>
+<div class="field" style="margin-top:14px"><span>ご意見</span><textarea id="fb-text" maxlength="480" style="width:100%;min-height:120px" placeholder="例：模擬試験の解説に、どの章を読めばよいかが欲しい"></textarea></div>
+<p style="margin:12px 0 0"><button class="btn gold" id="fb-send" type="button">送る</button></p>
+<p id="fb-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
+</section>
+<script>
+(function(){{
+  const q = new URLSearchParams(location.search), from = (q.get("from") || document.referrer.replace(location.origin, "") || "").slice(0, 120);
+  let kind = "感想", score = null;
+  document.querySelectorAll("#fb-kind button").forEach(b => b.onclick = () => {{ kind = b.dataset.k; document.querySelectorAll("#fb-kind button").forEach(x => x.setAttribute("aria-pressed", x === b)); }});
+  document.querySelectorAll("#fb-score button").forEach(b => b.onclick = () => {{ score = +b.dataset.s; document.querySelectorAll("#fb-score button").forEach(x => x.classList.toggle("gold", x === b)); }});
+  document.getElementById("fb-send").onclick = () => {{
+    const t = document.getElementById("fb-text").value.trim(), msg = document.getElementById("fb-msg");
+    if (t.length < 2) {{ msg.textContent = "ご意見を書いてください。"; return; }}
+    const btn = document.getElementById("fb-send"); btn.disabled = true;
+    fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {{method: "POST",
+      headers: {{apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"}},
+      body: JSON.stringify({{kind: "fb", score, comment: ("［" + kind + "］" + t).slice(0, 500), page: from || null}})}})
+    .then(r => {{ if (!r.ok) throw 0; document.getElementById("fb-box").innerHTML = "<p style='margin:0'>ありがとうございます。いただいたご意見は、教材と画面の見直しに使います。</p>"; }})
+    .catch(() => {{ btn.disabled = false; msg.textContent = "送れませんでした。時間をおいてもう一度お試しください。"; }});
+  }};
+}})();
+</script>"""
+
+
 def rate_body(r):
     """回答の評価（メールのリンクから開く。id と token が合うときだけ1回記録）"""
     return f"""<div class="panel" id="rt-msg" role="status">記録しています…</div>
@@ -976,6 +1011,7 @@ def build_member():
     member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
     # 有料顧問チャット（supabase/advisor.sql、assets/advisor.js。下書きは非公開のリポジトリの ops/advisor/）
     member_page("my/advisor/index.html", "advisor", "有料顧問チャット", '<div id="adv-body"></div>', scripts=("assets/advisor.js",))
+    member_page("my/org/index.html", "org", "法人の受講者", '<div id="g-body"></div>')
     certs.build_member(sys.modules[__name__])
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
@@ -1103,7 +1139,7 @@ def build_brand(notices):
 </div></div></section>
 </main>
 <footer class="b-foot"><div class="in">
-  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
+  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="feedback/">ご意見を送る</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
 </div></footer>
 </body></html>
 """)
@@ -1127,6 +1163,11 @@ def build_brand_pages(notices):
     body = pagehead("AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", ((r, "トップ"),), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
     pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
+    # ご意見の受け口（サイトの各所の「ご意見を送る」がここに来る。survey 表に kind=fb で入る）
+    path = "feedback/index.html"; r = rel(path)
+    body = pagehead("ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", ((r, "トップ"),), "Feedback") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{feedback_body(r)}</div>'
+    pub_page(path, "ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", body)
     path = "ask/rate/index.html"; r = rel(path)
     body = pagehead("回答の評価", "", ((r, "トップ"), (f"{r}ask/", "AI に質問する")), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{rate_body(r)}</div>'

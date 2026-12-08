@@ -53,6 +53,11 @@ def main():
     cfg = json.loads((ROOT / "data/line-daily.json").read_text(encoding="utf-8"))
     today = dt.datetime.now(JST).date()
     start = dt.date.fromisoformat(cfg["start"])
+    if "--check" in sys.argv:
+        # 鍵が使えるかだけを確かめる（送らない。数字は出さない）
+        api("message/quota")
+        print("LINE の鍵は使えます")
+        return
     if not cfg.get("on") or today < start:
         print("止めているか、開始日の前なので送らない")
         return

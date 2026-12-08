@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "10 22 * * *"
   workflow_dispatch:
+    inputs:
+      check:
+        description: "鍵の確かめだけ（送らない）"
+        type: boolean
+        default: true
 concurrency: line-daily
 jobs:
   send:
@@ -16,4 +21,4 @@ jobs:
       - name: 送る
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
-        run: python -u scripts/ops/line_daily.py
+        run: python -u scripts/ops/line_daily.py ${{ inputs.check && '--check' || '' }}

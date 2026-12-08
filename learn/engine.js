@@ -211,7 +211,7 @@ function renderQuiz(){
     <div class="prose"><p class="lead">シラバスの6科目から${Q.length}問。答えると、科目ごとの結果と、どの章から始めるとよいかが出ます。目安は約5分です。</p>
     <p>結果はこのブラウザの中に保存されます。問題の改善のため、どの選択肢を選んだかだけを名前なしで集計に使います。</p></div>
     ${last ? `<p class="note">前回の結果：${last.n} / ${last.total} 問（${esc(last.at.slice(0,10))}）</p>` : ""}
-    <div class="actions"><button class="btn warm" id="qz-go">始める</button><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
+    <div class="actions"><button class="btn warm" id="qz-go">${last ? "もう一度解く" : "始める"}</button><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
   $("#qz-go").onclick = quizQ;
   window.scrollTo(0, 0);
 }
@@ -230,14 +230,16 @@ function quizResult(){
   const Q = window.QUIZ;
   const rows = Q.map((q, i) => ({q, a:qz.picks[i], ok:!!(q.choices[qz.picks[i]] || {}).ok}));
   const n = rows.filter(r => r.ok).length;
+  const retry = !!load(QUIZ_KEY, null);
   store(QUIZ_KEY, {n, total:Q.length, at:new Date().toISOString()});
-  logAnswers("quiz", "quiz", Q, i => qz.picks[i]);
+  logAnswers("quiz", "quiz", Q, i => qz.picks[i], retry);
   const bySj = COURSE.subjects.map(sj => { const r = rows.filter(x => x.q.subject === sj.no); return {sj, n:r.filter(x => x.ok).length, t:r.length}; }).filter(x => x.t);
   const weak = rows.filter(r => !r.ok).map(r => r.q.ch);
   const firstWeak = weak.map(id => COURSE.chapters.find(c => c.id === id)).find(c => c);
   const free = null;
   const rec = firstWeak ? `<p>まずは<b>第${firstWeak.no}章「${esc(firstWeak.title)}」</b>から始めるのがおすすめです。${firstWeak.file ? "" : "（この章は準備中です）"}</p>` : `<p>全問正解です。章末テストで、細かいところまで確かめましょう。</p>`;
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${n} / ${Q.length} 問 正解</h1>
+    ${redoBtn("qz-again2", "答えを消して、解き直す")}
     <div class="prose">${rec}${free ? `<p>無料で全文を読める<a href="#${free.id}">第${free.no}${UNIT}「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
     <table class="qz-tbl"><thead><tr><th>科目</th><th>正解</th></tr></thead><tbody>${bySj.map(x => `<tr><td>科目${x.sj.no}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
@@ -247,7 +249,7 @@ function quizResult(){
       <p>${c.file ? `<a href="#${c.id}">第${c.no}${UNIT}で学ぶ →</a>` : `第${c.no}${UNIT}「${esc(c.title || "")}」で扱います（準備中）`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><button class="btn ghost" id="qz-again">もう一度解く</button><a class="btn" href="${HOME}">講座トップへ</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", fbLine("10問力試しの結果"));
-  $("#qz-again").onclick = () => { qz = {at:0, picks:{}}; quizQ(); };
+  $("#qz-again").onclick = $("#qz-again2").onclick = () => { qz = {at:0, picks:{}}; quizQ(); window.scrollTo(0, 0); };
   window.scrollTo(0, 0);
 }
 
@@ -327,7 +329,7 @@ function mockGrade(){
   const byCh = {}; rows.forEach(r => { const b = byCh[r.q.ch] = byCh[r.q.ch] || {n:0, t:0}; b.t++; if (r.ok) b.n++; });
   const weak = Object.entries(byCh).map(([id, b]) => ({c:COURSE.chapters.find(x => x.id === id), rate:b.n / b.t, ...b})).filter(x => x.c && x.rate < 0.7).sort((a, b) => a.rate - b.rate);
   const rec = load(MOCK_KEY, {}), prev = rec["mock" + mx.n]; rec["mock" + mx.n] = {n, total:Q.length, at:new Date().toISOString(), sec:used}; store(MOCK_KEY, rec);
-  logAnswers("mock", "mock" + mx.n, Q, i => mx.picks[i]);
+  logAnswers("mock", "mock" + mx.n, Q, i => mx.picks[i], !!prev);
   if (F()) setTimeout(() => { if (prev && n > prev.n) F().milestone(`<b>自己ベスト更新</b>　${prev.n} → ${n}問`); else if (n / Q.length >= 0.7) F().milestone(`<b>正答率70%を超えました</b>`); else F().toast("おつかれさまでした。見直す章から進めましょう", ""); }, 300);
   document.title = `${mx.m.title} 結果｜${FULL_TITLE()}`;
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${n} / ${Q.length} 問 正解（${Math.round(n / Q.length * 100)}%）</h1>
@@ -410,7 +412,9 @@ function nav2(i, canNext){
 }
 // ご意見を送る（受け口は1つ：feedback/ のページ。どこから来たかを付ける）
 // 問題の分析のため、解き終わった1回ぶんの選択を名前なしで送る（だれの解答かは送らない。失敗しても学習には影響しない）
-function logAnswers(kind, setId, qs, picks){
+// 2回目からの解き直しは、set_id の末尾に ":r" を付けて1回目と分ける（分析は1回目だけを数える。ops/items/analyze.py）
+function logAnswers(kind, setId, qs, picks, retry){
+  if (retry) setId += ":r";
   try {
     const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : p, ok: p !== undefined && !!(q.choices[p] || {}).ok}; });
     const score = items.filter(x => x.ok).length;
@@ -418,6 +422,10 @@ function logAnswers(kind, setId, qs, picks){
       headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
       body: JSON.stringify({course: CID, kind, set_id: setId, score, total: items.length, items})}).catch(() => {});
   } catch (e) {}
+}
+// 解き直しのボタン（スマホでは横いっぱい。親指で押しやすいよう、問題のすぐ下や結果のすぐ上に置く）
+function redoBtn(id, label){
+  return `<div class="redo"><button type="button" class="btn ghost redo-btn" id="${id}"><span aria-hidden="true">↺</span> ${label}</button></div>`;
 }
 function fbLine(where){
   return `<p class="note fb-line" style="margin-top:18px">講座への感想・要望・使いにくい所を、いつでもお寄せください。<a href="${ROOT}feedback/?from=${encodeURIComponent(where)}">ご意見を送る</a>（1分・名前もメールも不要）</p>`;
@@ -473,6 +481,9 @@ function render(){
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();
   if (s.kind === "tf") html += tfHTML(s);
   const canNext = cks.every((_, k) => st.ans[checkId(s, k)] !== undefined);
+  // 解き直し：画面の上の選択と正誤だけを消す。ステップの完了と進み具合はそのまま（1回目の学習は済んでいるため）
+  const anyAns = cks.some((_, k) => st.ans[checkId(s, k)] !== undefined) || (s.kind === "tf" && Object.keys(st.tf).length > 0);
+  if (anyAns) html += redoBtn("redo", cks.length + (s.kind === "tf" ? s.tf.length : 0) > 1 ? "答えを消して、問題を解き直す" : "答えを消して、解き直す");
   html += nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`第${ch.no}章の最後`) : "");
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
   if (i === ch.steps.length - 2) html += srcHTML();
@@ -480,6 +491,14 @@ function render(){
   cks.forEach((_, k) => bindChoices(checkId(s, k), () => { if (cks.every((_, j) => st.ans[checkId(s, j)] !== undefined)) complete(s.id); const y = window.scrollY; render(); window.scrollTo(0, y); }));
   if (s.kind === "sim" && ch.interactive) ch.interactive.bind();
   if (s.kind === "tf") bindTf(s);
+  if ($("#redo")) $("#redo").onclick = () => {
+    cks.forEach((_, k) => { delete st.ans[checkId(s, k)]; });
+    if (s.kind === "tf") st.tf = {};
+    save(); render();
+    const q = document.querySelector("#view .q, #view .tf");
+    if (q) q.scrollIntoView({behavior:"smooth", block:"start"});
+    if (F()) F().toast("答えを消しました。もう一度解いてみましょう（完了の印はそのままです）", "");
+  };
   // 比較表（table.cmp）は、スマホで行をカードにするとき、各セルに列見出しを出す
   document.querySelectorAll("#view table.cmp").forEach(t => { const hs = [...t.querySelectorAll("thead th")].map(h => h.textContent.trim());
     t.querySelectorAll("tbody tr").forEach(r => [...r.children].forEach((c, k) => { if (c.tagName === "TD" && hs[k]) c.dataset.label = hs[k]; })); });
@@ -523,7 +542,7 @@ function testIntro(){
    <p>終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。</p></div>
    ${prev !== undefined && prev !== null ? `<p class="meta"><span>前回の結果：${prev} / ${T.length} 問</span></p>` : ""}
    <div class="actions"><button class="btn ghost" id="prev">← 前へ</button>
-   <div style="display:flex;gap:10px;flex-wrap:wrap">${st.wrong.length ? `<button class="btn ghost" id="retry">復習リスト（${st.wrong.length}問）</button>` : ""}<button class="btn warm" id="start">始める</button></div></div>`;
+   <div style="display:flex;gap:10px;flex-wrap:wrap">${st.wrong.length ? `<button class="btn ghost" id="retry">復習リスト（${st.wrong.length}問）</button>` : ""}<button class="btn warm" id="start">${prev !== undefined && prev !== null ? "もう一度解く" : "始める"}</button></div></div>`;
   $("#prev").onclick = () => go(st.cur - 1);
   $("#start").onclick = () => startTest(T.map((_, k) => k));
   if ($("#retry")) $("#retry").onclick = () => startTest(st.wrong.slice());
@@ -557,8 +576,10 @@ function testResult(){
   const full = t.list.length === T.length;
   st.wrong = Array.from(new Set(full ? wrong : st.wrong.filter(x => !rows.find(r => r.qi === x && r.ok))));
   const prevBest = st.best || 0;
+  // 通しで解いたのが2回目からなら、分析の記録で1回目と分ける（前回の点が残っているかで見分ける）
+  const retry = (t.last !== undefined && t.last !== null) || !!st.testLogged;
+  if (full && justFinished) { logAnswers("test", ch.id, t.list.map(qi => T[qi]), i => t.picks[t.list[i]], retry); st.testLogged = true; }
   if (full) { t.last = n; st.best = Math.max(prevBest, n); }
-  if (full && justFinished) logAnswers("test", ch.id, t.list.map(qi => T[qi]), i => t.picks[t.list[i]]);
   complete("test"); save();
   const rate = Math.round(n / t.list.length * 100);
   if (justFinished && F()) {
@@ -569,6 +590,7 @@ function testResult(){
     else setTimeout(() => F().toast(`おつかれさまでした。<b>間違えた問題の解説</b>から見直しましょう`, ""), 300);
   }
   $("#view").innerHTML = `<div class="eyebrow">${full ? "章末テストの結果" : "復習の結果"}</div><h2>${rate >= 70 ? "この章は合格ラインです" : "もう一度、本文に戻りましょう"}</h2>
+   ${redoBtn("again2", "答えを消して、最初から解き直す")}
    <div class="score"><div class="ring ${rate >= 70 ? "pass" : ""}" style="--p:${rate}"><div class="big">${n}<small> / ${t.list.length}</small></div></div>
    <div class="prose"><p style="margin:0">正答率 ${rate}%。検定の合格ラインは公開されていないので、この講座では<b>章ごとに70%</b>を目安にしています。</p></div></div>
    <ol class="rev">${rows.map(r => `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
@@ -580,7 +602,7 @@ function testResult(){
    ${st.wrong.length ? `<button class="btn warm" id="wr">間違えた問題だけ（${st.wrong.length}問）</button>` : `<a class="btn" href="${HOME}">講座トップへ</a>`}</div>
    ${srcHTML()}`;
   $("#view").insertAdjacentHTML("beforeend", fbLine(`第${ch.no}章の章末テストの結果`));
-  $("#again").onclick = () => startTest(T.map((_, k) => k));
+  $("#again").onclick = $("#again2").onclick = () => { startTest(T.map((_, k) => k)); window.scrollTo(0, 0); };
   if ($("#wr")) $("#wr").onclick = () => startTest(st.wrong.slice());
 }
 function srcHTML(){

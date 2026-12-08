@@ -1,0 +1,196 @@
+"""「市場を読む」のトップと業界のページ（build.py の build_articles から呼ぶ）。
+
+- articles/                 トップ：業界を選ぶ → レポートに含まれるもの（事業者の地図の一部など）→ 記事の入口 → 新しいニュース（いちばん下）
+- articles/industry/<id>/   業界のページ：有料パッケージ（業界別レポート）→ 無料の事例集 → 有料パッケージの無料で読める範囲
+- articles/all/             記事をすべて（前の「特集記事」の一覧）
+業界の分け方は data/industries.json（日本標準産業分類の大分類に準じて加工）。事業者の地図の一部は data/market-map.json。
+業界ごとのレポートの見どころは data/reports/<id>-teaser.json（{"points": [...], "map": [{"name", "show", "more"}], "pages": 50}）。無ければ出さない。
+"""
+import json
+
+REPORT_PAGES = 50
+
+
+def _j(root, p, d):
+    f = root / "data" / p
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else d
+
+
+def classify(arts, inds):
+    """記事を業界に振り分ける。活用事例は分類（tags）と語、ニュースと市場レポートの記事は語で。1つの記事が複数の業界に入ることがある"""
+    out = {i["id"]: [] for i in inds}
+    for a in arts:
+        text = f"{a['title']} {a.get('sub', '')} {a.get('desc', '')}"
+        cats = set(a.get("cats") or a.get("tags") or [])
+        for i in inds:
+            if cats & set(i.get("tags", [])) or any(w in text for w in i.get("words", [])):
+                out[i["id"]].append(a)
+    return out
+
+
+def build(b, arts, acard):
+    esc, rel, pub_page, pagehead, ico = b.esc, b.rel, b.pub_page, b.pagehead, b.ico
+    inds = _j(b.ROOT, "industries.json", {"items": []})["items"]
+    mmap = _j(b.ROOT, "market-map.json", {"groups": []})["groups"]
+    reps = {it["id"]: it for it in _j(b.ROOT, "reports.json", {"items": []}).get("items", [])}
+    by = classify(arts, inds)
+    cases = {i: [a for a in v if a["kind"] == "cases"] for i, v in by.items()}
+    news = [a for a in arts if a["kind"] == "news"]
+
+    def status(iid):
+        it = reps.get(iid)
+        if it and it.get("ready"):
+            return "gold", "レポートあり"
+        if it:
+            return "gray", "レポート制作中"
+        return "line", "レポート予定"
+
+    def teaser(iid):
+        return _j(b.ROOT, f"reports/{iid}-teaser.json", None)
+
+    def map_html(groups, r, label=True):
+        cells = []
+        for g in groups:
+            names = "".join(f'<li>{esc(n)}</li>' for n in g.get("show", []))
+            more = '<li class="mm-more" aria-label="ほかの事業者はレポートに掲載"><span>■■■■■</span><span>■■■■</span><span>■■■■■■</span></li>' if g.get("more") else ""
+            cells.append(f'<div class="mm-g"><b>{esc(g["name"])}</b><ul>{names}{more}</ul></div>')
+        lab = '<p class="mm-label"><span class="tag gold">これが市場レポートに含まれています</span>ここに出しているのは一部です。各業界のレポートには、その業界の事業者を種類ごとにすべて載せた地図が入ります。</p>' if label else ""
+        return f'{lab}<div class="mm">{"".join(cells)}</div>'
+
+    INCLUDES = [
+        ("map", "業界の事業者の地図", "衛星の会社、データの窓口、解析の会社、業界向けのサービスまで、種類ごとに一覧で。調べないと網羅できない部分です"),
+        ("chart", "市場の大きさと動き", "公的な統計と各社の発表から、業界での使われ方と伸びを数字で"),
+        ("list", "使い道と事例の一覧", "どの判断に使えるか、国内外の事例を、効果と限界まで"),
+        ("yen", "価格の目安と調達の進め方", "データの価格の幅、発注の流れ、社内で通すときの注意点"),
+        ("doc", "出典の一覧", "すべての数字と事実に出典を付けています"),
+    ]
+
+    def includes_html():
+        items = "".join(f'<li><b>{esc(t)}</b><span>{esc(d)}</span></li>' for _, t, d in INCLUDES)
+        return f"""<ul class="inc">{items}</ul>
+<p class="inc-ai"><b>約{REPORT_PAGES}ページ。あなたの AI へのインプットになります。</b>本文はテキストでも保存でき、ChatGPT や Claude などに読み込ませて、自社向けの企画や比較表づくりの下調べに使えます（ご自身の利用の範囲で。<a href="{{r}}terms/#report">利用規約 第14条の4</a>）。</p>"""
+
+    css = """<style>
+.ind-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ind{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:16px 16px 14px;text-decoration:none;color:var(--ink)}
+.ind:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08)}
+.ind .jsic{font-size:12px;color:var(--muted)}
+.ind b{font-size:17px}
+.ind p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6;flex:1}
+.ind .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+.mm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mm-g{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.mm-g b{display:block;font-size:13px;color:var(--navy,#12314f);margin-bottom:6px}
+.mm-g ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.8}
+.mm-more span{display:block;color:#c9d3de;filter:blur(2px);user-select:none;letter-spacing:-1px}
+.mm-label{font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.mm-label .tag{margin-right:8px}
+.inc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inc li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.inc li b{display:block;margin-bottom:2px}
+.inc li span{font-size:13.5px;color:var(--muted)}
+.inc-ai{margin:14px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:#fff8e6;border-radius:6px;font-size:14.5px}
+.pkg{border:2px solid var(--gold);border-radius:var(--r2);padding:20px;background:#fff}
+.step-h{display:flex;gap:10px;align-items:baseline;margin:0 0 14px}
+.step-h .n{font-size:12px;color:#fff;background:var(--navy,#12314f);border-radius:999px;padding:2px 10px}
+@media(max-width:860px){.ind-grid{grid-template-columns:1fr 1fr}.mm{grid-template-columns:1fr 1fr}.inc{grid-template-columns:1fr}}
+@media(max-width:560px){.ind-grid{grid-template-columns:1fr}}
+</style>"""
+
+    # トップ
+    path = "articles/index.html"; r = rel(path)
+    cards = []
+    for i in inds:
+        tg, st = status(i["id"])
+        cards.append(f'<a class="ind" href="{r}articles/industry/{i["id"]}/"><span class="jsic">大分類 {esc(i["jsic"])}</span><b>{esc(i["name"])}</b>'
+                     f'<p>{esc(i["lead"])}</p><span class="meta"><span>活用事例 {len(cases[i["id"]])}件</span><span class="tag {tg}">{st}</span></span></a>')
+    newsc = "".join(acard(a, r) for a in news[:6])
+    body = css + pagehead("市場を読む", "衛星データが、どの業界の、どの判断に使われているか。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。", ((r, "トップ"),), "Market") + f"""
+<section class="sec"><div class="wrap">
+<div class="row between" style="margin-bottom:14px"><h2 style="margin:0">業界から選ぶ</h2><span style="font-size:13px;color:var(--muted)">業界の分け方は、日本標準産業分類（大分類）に準じて加工しています</span></div>
+<div class="ind-grid">{"".join(cards)}</div>
+</div></section>
+<section class="sec alt"><div class="wrap">
+<p class="eyebrow">Industry Report</p><h2 style="margin:0 0 6px">業界別レポートに含まれるもの</h2>
+<p style="color:var(--muted);margin:0 0 18px">業界ごとに約{REPORT_PAGES}ページ。調べないと網羅的にはわからないことを、出典つきでまとめています。</p>
+<h3 style="font-size:17px;margin:0 0 10px">衛星データの事業者の地図（一部）</h3>
+{map_html(mmap, r)}
+<h3 style="font-size:17px;margin:26px 0 10px">レポートの中身</h3>
+{includes_html().replace("{r}", r)}
+<p class="row" style="gap:8px;flex-wrap:wrap;margin-top:16px"><a class="btn gold" href="{r}reports/">料金と申し込み</a><a class="btn line" href="{r}waitlist/?p=report">最初の業界ができたら知らせてもらう</a></p>
+</div></section>
+<section class="sec"><div class="wrap">
+<h2 style="margin:0 0 14px">読みものから探す</h2>
+<div class="ind-grid">
+<a class="ind" href="{r}articles/cases/"><b>活用事例</b><p>衛星データを業務で使った事例を、限界と費用まで。</p><span class="meta">{sum(1 for a in arts if a["kind"] == "cases")}件</span></a>
+<a class="ind" href="{r}articles/reports/"><b>市場レポート（記事）</b><p>分野ごとの市場と事例の整理。前半を公開しています。</p><span class="meta">{sum(1 for a in arts if a["kind"] == "reports")}件</span></a>
+<a class="ind" href="{r}videos/"><b>動画</b><p>講義と活用事例を、動画でも。</p><span class="meta">YouTube</span></a>
+</div>
+<p style="margin-top:14px"><a href="{r}articles/all/">記事をすべて見る →</a></p>
+</div></section>
+<section class="sec alt"><div class="wrap">
+<div class="row between" style="margin-bottom:14px"><h2 style="margin:0;font-size:19px">新しいニュース</h2><a href="{r}articles/news/">ニュースをすべて見る →</a></div>
+<div class="cards">{newsc}</div>
+</div></section>"""
+    pub_page(path, "市場を読む", "衛星データが、どの業界の、どの判断に使われているか。業界別レポート、活用事例、ニュースの解説。", body, "articles/")
+
+    # 業界のページ
+    for i in inds:
+        iid = i["id"]
+        path = f"articles/industry/{iid}/index.html"; r = rel(path)
+        rp = reps.get(iid)
+        tz = teaser(iid)
+        tg, st = status(iid)
+        price = (rp or {}).get("price", 40000)
+        if rp and rp.get("ready"):
+            acts = (f'<a class="btn gold" href="{r}reports/">この業界のレポートを読む（月額2,400円か、買い切り{price:,}円）</a>'
+                    f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（購入済み・会員の方）</a>')
+        else:
+            acts = (f'<a class="btn gold" href="{r}waitlist/?p=report-{esc(iid)}">できたら知らせてもらう（予約）</a>'
+                    f'<a class="btn line" href="{r}reports/">料金を見る</a>')
+        pts = ""
+        if tz and tz.get("points"):
+            pts = '<h3 style="font-size:16px;margin:16px 0 8px">このレポートでわかること</h3><ul>' + "".join(f"<li>{esc(p)}</li>" for p in tz["points"]) + "</ul>"
+        mp = ""
+        if tz and tz.get("map"):
+            mp = '<h3 style="font-size:16px;margin:18px 0 8px">この業界の事業者の地図（一部）</h3>' + map_html(tz["map"], r)
+        pages = (tz or {}).get("pages", REPORT_PAGES)
+        cs = cases[iid]
+        csh = f'<div class="cards">{"".join(acard(a, r) for a in cs[:9])}</div>' if cs else '<p style="color:var(--muted)">この業界の事例は、これから足していきます。</p>'
+        more = f'<p style="margin-top:12px"><a href="{r}articles/cases/">活用事例をすべて見る →</a></p>' if len(cs) > 9 else ""
+        sm = b.ROOT / "data" / "reports" / f"{iid}-summary.html"
+        if sm.exists():
+            free = f'<p>レポートのうち、要点をまとめた要約版（8ページほど）は無料で読めます。</p><p><a class="btn line" href="{r}reports/{esc(iid)}/">無料の要約版を読む</a></p>'
+        else:
+            free = (f'<p>レポートができたら、要点をまとめた要約版（8ページほど）をここで無料で公開します。本文のうち、無料で読めるのは次の範囲です。</p>'
+                    '<table><thead><tr><th>中身</th><th>無料</th><th>レポート</th></tr></thead><tbody>'
+                    '<tr><td>業界の要点と、衛星データでわかること</td><td>○</td><td>○</td></tr>'
+                    '<tr><td>事業者の地図</td><td>一部</td><td>すべて</td></tr>'
+                    '<tr><td>市場の大きさと動き（数字と出典）</td><td>要点だけ</td><td>○</td></tr>'
+                    '<tr><td>事例の一覧（効果と限界）</td><td>上の無料の事例集</td><td>国内外をまとめて</td></tr>'
+                    '<tr><td>価格の目安と調達の進め方</td><td>－</td><td>○</td></tr>'
+                    '<tr><td>テキストでの保存（AI に読ませる用）</td><td>－</td><td>○</td></tr>'
+                    '</tbody></table>'
+                    f'<p><a href="{r}waitlist/?p=report-{esc(iid)}">要約版ができたら知らせてもらう</a></p>')
+        body = css + pagehead(i["name"], i["lead"], ((r, "トップ"), (f"{r}articles/", "市場を読む"), ("", i["name"])), f"Industry ・ 大分類 {i['jsic']}") + f"""
+<section class="sec"><div class="narrow">
+<div class="step-h"><span class="n">1</span><h2 style="margin:0">業界別レポート（有料）</h2><span class="tag {tg}">{st}</span></div>
+<div class="pkg">
+<p style="margin:0 0 6px"><b>{esc(i["name"])}の衛星データ利活用レポート</b>（約{pages}ページ）</p>
+<p style="margin:0;color:var(--muted);font-size:14px">この業界で衛星データが使われる判断、事業者の地図、市場の動き、価格の目安と進め方を、出典つきでまとめます。</p>
+{pts}{mp}
+<h3 style="font-size:16px;margin:18px 0 8px">レポートの中身</h3>
+{includes_html().replace("{r}", r)}
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0 0">{acts}</p>
+</div>
+</div></section>
+<section class="sec alt"><div class="wrap">
+<div class="step-h"><span class="n">2</span><h2 style="margin:0">無料の活用事例集</h2><span style="font-size:13px;color:var(--muted)">{len(cs)}件</span></div>
+{csh}{more}
+</div></section>
+<section class="sec"><div class="narrow">
+<div class="step-h"><span class="n">3</span><h2 style="margin:0">レポートのうち、無料で読める範囲</h2></div>
+<div class="prose">{free}</div>
+<p style="font-size:13px;color:var(--muted);margin-top:18px">業界の分け方は、日本標準産業分類（大分類 {esc(i["jsic"])}）に準じて加工しています。特定の事業者をすすめるものではありません（<a href="{r}about/#policy">中立性の方針</a>）。</p>
+</div></section>"""
+        pub_page(path, f"{i['name']}｜市場を読む", i["lead"], body, "articles/")

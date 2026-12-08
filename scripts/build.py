@@ -24,6 +24,7 @@ import markdown
 import yaml
 
 import certs  # 独自資格のページ（scripts/certs.py）
+import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -190,7 +191,7 @@ def pub_foot(r):
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
-  <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
+  <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
@@ -422,7 +423,7 @@ def collect_articles(case_vids):
         cats = fm.get("categories") or []
         arts.append({"kind": "cases", "label": "活用事例", "slug": slug, "url": dst, "title": fm.get("title", slug),
                      "sub": fm.get("subtitle", ""), "date": str(fm.get("date", "")), "desc": plain(str(fm.get("description", "")))[:120],
-                     "thumb": thumb, "md": "\n".join(lines).strip(), "tags": [c for c in cats[:1]], "video": case_vids.get(slug)})
+                     "thumb": thumb, "md": "\n".join(lines).strip(), "tags": [c for c in cats[:1]], "cats": cats, "video": case_vids.get(slug)})
 
     # 市場レポート：note/report-<テーマ>-<切り口>/full.md（前半だけ。後半は旧サイトの有料版）
     for folder in sorted(note.glob("report-*")):
@@ -490,7 +491,7 @@ def build_articles(arts, vids):
         tag = {"news": "", "cases": "green", "reports": "gold"}[a["kind"]]
         related = [x for x in by[a["kind"]] if x is not a][:3]
         body = f"""<div class="narrow article">
-<div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">特集記事</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
+<div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">市場を読む</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
 <h1>{esc(a['title'])}</h1>{sub}
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
 {hero}{vid}
@@ -501,24 +502,25 @@ def build_articles(arts, vids):
         pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
     # 一覧
     def list_page(kind):
-        path = "articles/index.html" if kind is None else f"articles/{kind}/index.html"
+        path = "articles/all/index.html" if kind is None else f"articles/{kind}/index.html"
         r = rel(path)
-        tabs = f'<a href="{r}articles/"{" aria-current=\"page\"" if kind is None else ""}>すべて<span class="n">{len(arts)}</span></a>' + "".join(
+        tabs = f'<a href="{r}articles/all/"{" aria-current=\"page\"" if kind is None else ""}>すべて<span class="n">{len(arts)}</span></a>' + "".join(
             f'<a href="{r}articles/{k}/"{" aria-current=\"page\"" if kind == k else ""}>{t}<span class="n">{len(by[k])}</span></a>' for k, t, *_ in KINDS)
         if kind is None:
             secs = "".join(f"""<div style="margin:0 0 40px"><div class="row between" style="margin-bottom:14px"><h2 style="font-size:20px;margin:0">{t}</h2><span style="color:var(--muted);font-size:13px">{d}</span><a style="margin-left:auto;font-size:14px" href="{r}articles/{k}/">{t}をすべて見る →</a></div>
 <div class="cards">{''.join(acard(a, r) for a in by[k][:6])}</div></div>""" for k, t, d, _ in KINDS if by[k])
-            title, lead = "特集記事", "衛星データにかかわるニュースの解説、活用事例、市場レポート。毎朝更新しています。"
+            title, lead = "記事をすべて", "衛星データにかかわるニュースの解説、活用事例、市場レポート。毎朝更新しています。"
         else:
             t, d = [(t, d) for k, t, d, _ in KINDS if k == kind][0]
             secs = f'<div class="cards">{"".join(acard(a, r) for a in by[kind])}</div>'
             title, lead = t, d
-        body = pagehead(title, lead, ((r, "トップ"), (f"{r}articles/" if kind else "", "特集記事")) if kind else ((r, "トップ"),), "Features") + \
+        body = pagehead(title, lead, ((r, "トップ"), (f"{r}articles/", "市場を読む")), "Features") + \
             f'<div class="wrap" style="padding-top:26px;padding-bottom:60px"><nav class="tabs" aria-label="記事の種類">{tabs}</nav>{secs}</div>'
         pub_page(path, title, lead, body, "articles/")
     list_page(None)
     for k, *_ in KINDS:
         list_page(k)
+    market.build(sys.modules[__name__], arts, acard)
     # マイページの「お役立ち情報」用に、新しい記事を少しだけ
     latest = [{"t": a["title"], "u": a["url"], "d": a["date"], "k": a["label"], "img": a.get("thumb")} for a in arts[:8]]
     write("assets/articles.js", "// 自動で作る（scripts/build.py）\nwindow.ARTICLES = " + json.dumps(latest, ensure_ascii=False) + ";\n")
@@ -603,7 +605,7 @@ def build_public(o, arts, vids):
 <p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
 <section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2>
 {course_cards(r)}</div></section>
-<section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
+<section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/all/">記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
 {voices_html()}<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
 {faq_html()}
@@ -1314,6 +1316,7 @@ def build_brand_pages(notices):
 <h2 id="report">第14条の4（業界別 衛星データ利活用レポート）</h2><ol>
 <li>個人版は、月額で公開中のレポートをすべて読めるプランと、1業界のレポートを期限なく読める買い切りがあります。料金は<a href="{r}legal/">特定商取引法に基づく表示</a>と申し込みの画面のとおりです。月額のプランの更新と解約は、会員プランと同じです（第5条、第6条）。</li>
 <li>個人版は、購入した本人が自分の仕事や学習のために読むためのものです。社内での共有、資料への転載、第三者への配布はできません（引用の範囲を除く）。社内で共有するときは法人版をお申し込みください。</li>
+<li>購入した本人は、本文をテキストで保存し、自分が使う生成AI（ChatGPT、Claude など）に読み込ませて、自分の仕事や学習に使うことができます。ただし、AI の学習用のデータとして第三者に渡すこと、AI を使って本文を他人が読める形で公開・配布することはできません。</li>
 <li>レポートは公開情報をもとに出典を付けて書きますが、内容の正確さ・完全さや、特定の目的への適合を保証するものではありません。特定の事業者や製品をすすめるものでもありません。</li>
 <li>買い切りはデジタルの商品のため、お支払いのあとの返金はお受けしていません。ただし当社の都合で読めなくなったときは、全額をお返しします。</li></ol>
 <h2 id="pdf">第14条の5（PDF版）</h2><ol>
@@ -1334,7 +1337,7 @@ def build_brand_pages(notices):
 <h2>第18条（一部が無効となった場合）</h2><p>本規約の一部が法令により無効とされた場合でも、残りの部分は引き続き効力を持ちます。</p>
 <h2>第19条（準拠法と裁判所）</h2><p>本規約は日本法に従って解釈します。本サイトに関して争いが生じ、裁判で解決する必要がある場合は、法令で定める裁判所のほか、東京地方裁判所または東京簡易裁判所に訴えを起こすことができるものとします。</p>
 <h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または customer.hub@satellite-to-decision.com までお送りください。</p>
-<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2、第14条の3、第14条の4、第14条の5を追加）</p>
+<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2、第14条の3、第14条の4、第14条の5を追加。第14条の4に生成AIでの利用を追加）</p>
 </div></div>
 """
     pub_page(path, "利用規約", "利用規約。", body)

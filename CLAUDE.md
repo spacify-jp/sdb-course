@@ -117,3 +117,9 @@
 - 「衛星データビジネスの基礎」PDF版、1,980円の買い切り。ページは `shop/pdf/`（`scripts/reports.py`、画面は `assets/reports.js` の最後）。ログインして申し込む（stripe-checkout の course=pdf・plan=buyout。価格はその場で作る）
 - 支払いの知らせで `stripe-webhook` が `pdf_orders` に入れる（`supabase/shop.sql`）。透かし入りの PDF は非公開のリポジトリの `ops/shop/`（GitHub Actions、1時間おき）が作り、Storage の `pdf-orders/<user_id>/<注文番号>.pdf` に置いてメールで送る。本人は `shop/pdf/` から取り直せる
 - 元の PDF は非公開のリポジトリにだけ置く。利用規約は第14条の5
+
+## 「市場を読む」（2026-12-08）
+
+- トップ `articles/` は業界を選ぶページ（`scripts/market.py`）。順に、業界のカード → 業界別レポートに含まれるもの（事業者の地図の一部 `data/market-map.json`、約50ページ、AI に読ませるテキスト版）→ 読みものの入口 → 新しいニュース（いちばん下）
+- 業界のページ `articles/industry/<id>/`：有料パッケージ（業界別レポート）→ 無料の活用事例集 → レポートのうち無料で読める範囲。業界は `data/industries.json`（日本標準産業分類の大分類に準じて加工。tags と words で記事を振り分ける）。見どころは `data/reports/<id>-teaser.json`
+- 前の「特集記事」の一覧は `articles/all/`

@@ -497,7 +497,7 @@ function pageSettings(){
 
 // ---- 会員プラン（申し込み・契約の確認）。講座ごとに1つずつ（?course=sdb / marketer / analysis）
 // 特商法の表示と利用規約が整うまでは、申し込みのボタンを出さない（?preview=1 のときだけ出す。動作の確認用）
-const SALES_OPEN = false;
+const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
   sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 560, y: 4000, yNote: "月あたり約333円。試験まで続けて学ぶ方に", ready: true},

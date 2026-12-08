@@ -72,3 +72,9 @@
 - 紹介：`supabase/referral.sql`（profiles.ref_code、referrals 表、`my_ref_code()`）。リンクは `?ref=<8文字>`。`assets/store.js` が `sdb-ref-v1` に60日覚え、申し込みのときに `stripe-checkout` へ渡す。初めての申し込みなら Stripe のクーポン `REF_FRIEND_560`（初回560円引き）。`stripe-webhook` が referrals に記録し、紹介した人の Stripe の残高に560円分を足す（会員でなければ会員になったときに足す）。決まりは利用規約の第14条の2
 - どのページにも `assets/store.js` を入れる（`scripts/build.py` の `write()`）。紹介の番号を覚えるため
 - 合格した人の声：`supabase/voices.sql`。受験のあとの1問で「合格した」かつ満足度4以上の人に、紹介してよいかを確かめて書いてもらう。載せるのは非公開のリポジトリの定期タスクが点検したものだけ（`data/voices.json`）。空ならトップに何も出ない
+
+## 法人ライセンス（2026-12-08）
+
+- `supabase/org.sql`：orgs（法人。運営者が SQL で作る）と org_seats（受講者）。担当者は orgs.admin_email でログインした人。画面は `my/org/`（`assets/my.js` の pageOrg）
+- 受講者は subscriptions に plan='org' の行を入れて会員にする（期限は orgs.ends_at）。is_member_of は変えない。個人で契約している人の行には触らない
+- 担当者が見られるのは、終えたステップの数・最後に学んだ日・模擬試験の最高点だけ（org_progress）。受講者の「記録と設定」にそのことを出す

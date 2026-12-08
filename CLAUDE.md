@@ -123,3 +123,7 @@
 - トップ `articles/` は業界を選ぶページ（`scripts/market.py`）。順に、業界のカード → 業界別レポートに含まれるもの（事業者の地図の一部 `data/market-map.json`、約50ページ、AI に読ませるテキスト版）→ 読みものの入口 → 新しいニュース（いちばん下）
 - 業界のページ `articles/industry/<id>/`：有料パッケージ（業界別レポート）→ 無料の活用事例集 → レポートのうち無料で読める範囲。業界は `data/industries.json`（日本標準産業分類の大分類に準じて加工。tags と words で記事を振り分ける）。見どころは `data/reports/<id>-teaser.json`
 - 前の「特集記事」の一覧は `articles/all/`
+
+## 本の特典（2026-12-08）
+
+- 本（Kindle・紙・PDF）の巻末に特典コード `BOOK1M` と `https://spacify-jp.github.io/sdb-course/my/plan/?code=BOOK1M` を載せる。検定対策講座の会員プランを初めて申し込む人だけ、最初の30日が無料（Stripe のお試し期間。年額にも効く）。コードは `stripe-checkout` の `BOOK_CODES`、覚えておくのは `assets/store.js`（`sdb-code-v1`、60日）、入力欄は `assets/my.js` の会員プラン。利用規約 第14条の7

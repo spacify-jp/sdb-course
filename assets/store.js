@@ -36,4 +36,6 @@
   window.S2D = Object.assign(window.S2D || {}, {store});
   // 友だちの紹介のリンク（?ref=8文字）で来た人は、その番号を60日のあいだ覚えておく（申し込みのときに使う）
   try { const m = location.search.match(/[?&]ref=([0-9a-f]{8})(?:&|$)/); if (m) store.set("sdb-ref-v1", {c: m[1], at: Date.now()}); } catch(e) {}
+  // 本の巻末の特典コード（?code=BOOK1M）。会員プランの申し込みのときに使う。60日のあいだ覚えておく
+  try { const m = location.search.match(/[?&]code=([A-Za-z0-9]{4,16})(?:&|$)/); if (m) store.set("sdb-code-v1", {c: m[1].toUpperCase(), at: Date.now()}); } catch(e) {}
 })();

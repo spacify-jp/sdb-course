@@ -569,6 +569,10 @@ function pageSettings(){
 
 // ---- 友だちの紹介
 // 紹介のリンクで来た人の番号（60日まで）
+function bookCode(){
+  const r = DB.get("sdb-code-v1", null);
+  return r && r.c && (Date.now() - r.at) < 60 * 864e5 ? r.c : "";
+}
 function refCode(){
   const r = DB.get("sdb-ref-v1", null);
   return r && r.c && (Date.now() - r.at) < 60 * 864e5 ? r.c : null;
@@ -671,11 +675,13 @@ function pagePlan(){
     }
     const ended = row && row.status === "canceled" ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
     const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
-    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${refNote}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    const bookBox = course === "sdb" && !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">本をお持ちの方：巻末の特典コード</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="16" value="${esc(bookCode())}" placeholder="例：BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">入れて申し込むと、最初の1か月が無料になります（初めての方。年額プランも1か月目が無料）</span></p>` : "";
+    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode()}); location.href = d.url; }
-      catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
+      const code = (($("#pl-code") || {}).value || "").trim().toUpperCase();
+      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode(), code}); location.href = d.url; }
+      catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : e.message === "code" ? "特典コードが違うか、使えない申し込みです（初めての方だけ使えます）。コードを消して申し込むこともできます。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });
   }
 

@@ -190,7 +190,7 @@
   ]
  },
  "ch05": {
-  "skill": "① 衛星データの基礎理解",
+  "skill": "光学とSARの違いと、細かさ・広さ・頻度の釣り合いから、目的に合う衛星データを選べる",
   "storageKey": "sdb-prep-ch1-v1",
   "testCount": 10,
   "steps": [

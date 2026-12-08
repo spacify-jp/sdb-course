@@ -42,6 +42,12 @@
    "item": "有料の顧問チャット（法人）",
    "unit": "1か月",
    "price": 50000
+  },
+  {
+   "sku": "municipal_training",
+   "item": "自治体の職員研修パッケージ",
+   "unit": "1団体・1年（30人まで）",
+   "price": 120000
   }
  ],
  "seat_discount": [

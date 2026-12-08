@@ -43,9 +43,12 @@ def message(qs, n):
     if y:
         yq = y["q"] if len(y["q"]) <= 40 else y["q"][:39] + "…"
         parts.append(f"【昨日の答え】「{yq}」\n{KEYS[y['answer']]}　{y['choices'][y['answer']]}\n{y['why']}")
-    parts.append(f"【今日の1問】{q['where']}より\n{q['q']}\n\n" +
+    parts.append(f"【今日の1問】サテライトデータビジネス検定の範囲から（{q['where']}）\n{q['q']}\n\n" +
                  "\n".join(f"{KEYS[i]}　{c}" for i, c in enumerate(q["choices"])))
-    parts.append(f"答えは明日の朝にお送りします。すぐ確かめたい方は講座でどうぞ（無料）\n{SITE}{q['link']}")
+    parts.append(f"答えは明日の朝にお送りします。すぐ確かめたい方は、検定対策講座の無料の章でどうぞ\n{SITE}{q['link']}")
+    # 木曜だけ、宇宙業界への転職を考えている人（発信の読者②）への案内を添える（月曜のご意見の案内と重ならない日）
+    if dt.datetime.now(JST).weekday() == 3:
+        parts.append(f"宇宙業界で働きたい方へ：業界の仕事と、最初に知っておきたい言葉をまとめました\n{SITE}career/?from=LINE")
     # 週に1回（月曜）だけ、ご意見の案内を添える（毎日だとうるさいため）
     if dt.datetime.now(JST).weekday() == 0:
         parts.append(f"ご意見・ご感想も歓迎です。このトークにそのまま送るか、こちらからどうぞ（1分・名前不要）\n{SITE}feedback/?from=LINE")

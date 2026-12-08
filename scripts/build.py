@@ -176,6 +176,9 @@ def head(title, desc, r, extra=""):
 
 # ---------------------------------------------------------------- 公開側の枠
 BRAND_COPY = "衛星データという贅沢を。"
+LINE_URL = "https://line.me/R/ti/p/@690hrwei"   # LINE の1日1問（友だち追加）
+# 発信とトップの読者（2026-12-08 決定。正本は spacify-jp/eisei-kouza の patterns/persona.md）
+PERSONA = ("サテライトデータビジネス検定を受けようとしている社会人", "宇宙産業への転職を考えている人")
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 # 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
 COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中")] + certs.menu(certs.load(ROOT))
@@ -221,7 +224,7 @@ def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
-  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
@@ -614,6 +617,46 @@ def hero_card():
 </div>"""
 
 
+def career_page(o, n):
+    """宇宙業界への転職を考えている人（発信の読者②）の入口。事実は講座の章と用語集にあるものだけ。
+    「転職できる」「年収が上がる」などの約束はしない（検定は、業界の基礎を学んだことを示す材料の1つ、まで）。"""
+    path = "career/index.html"; r = rel(path)
+    gl = {g["term"]: g for g in o["glossary"]}
+    ch = {c["id"]: c for c in o["chapters"]}
+
+    def term(t):
+        g = gl.get(t)
+        if not g:
+            return ""
+        c = ch.get(g["ch"], {})
+        return f'<tr><th>{esc(t)}</th><td>{esc(g["summary"])}</td><td style="white-space:nowrap"><a href="{r}learn/#{g["ch"]}">第{c.get("no", "")}章</a></td></tr>'
+    jobs = [("衛星をつくる・打ち上げる", "衛星の設計・組み立て・試験、打ち上げ、地上局の運用。宇宙ビジネスの流れの上流です。", ["衛星製造", "打ち上げサービス", "地上局"], "第3章・第8章"),
+            ("衛星データを売る・届ける", "撮影の受け付け（新規撮像）、過去の画像（アーカイブ）の販売、データを探して買える窓口（プラットフォーム）の運営。営業や事業開発の経験が生きやすい仕事です。", ["新規撮像", "アーカイブデータ", "衛星データプラットフォーム", "ライセンス"], "第9章・第11章"),
+            ("衛星データを解析し、サービスにする", "前処理と解析で、浸水の範囲や農地の状況などの情報に変え、使う人の業務に合わせて届けます。", ["光学センサ", "SARセンサ", "処理レベル"], "第4〜7章"),
+            ("衛星データを使う側", "保険、インフラ、農業、官公庁など。宇宙の会社でなくても、衛星データの調達や活用の担当として宇宙の仕事に関わります。", ["空間分解能", "時間分解能(回帰日数)"], "第2章・第7章")]
+    rows = "".join(f'<h3>{h}</h3><p>{d}<br><span style="font-size:13.5px;color:var(--muted)">この講座では {where}。</span></p>' for h, d, _, where in jobs)
+    words = "".join(term(t) for _, _, ts, _ in jobs for t in ts)
+    body = pagehead("宇宙業界で働きたい方へ", "宇宙産業への転職を考えている方へ。業界にどんな仕事があり、最初に何を知っておくとよいかを、検定対策講座の章とあわせてまとめました。", ((r, "トップ"),), "Career") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<h2>宇宙業界には、どんな仕事があるか</h2>
+<p>宇宙業界というとロケットや衛星をつくる技術者を思い浮かべがちですが、衛星データを売る・届ける・使う仕事も大きな部分です。営業、企画、事業開発、調達など、今の仕事の経験がそのまま生きる職種もあります。この講座の第8章「宇宙産業の構造と市場」では、業界全体の流れを学びます。</p>
+{rows}
+<h2>最初に知っておきたい言葉</h2>
+<p>衛星データの仕事で基本になる言葉です。意味は講座の用語集（全{n['glossary']}語）のとおりです。</p>
+<div class="scroll-x"><table><thead><tr><th>言葉</th><th>意味</th><th>講座</th></tr></thead><tbody>{words}</tbody></table></div>
+<h2>サテライトデータビジネス検定は、転職の武器になるか</h2>
+<p>検定の6科目は、宇宙開発の歴史から、衛星のしくみ、データの種類と前処理、活用の事例、産業の構造と価格、法律と調達まで、衛星データの仕事の基礎をひと通り含んでいます。受検資格はありません。</p>
+<p>合格は、未経験の分野の基礎を体系立てて学んだことを示す<b>材料の1つ</b>になります。ただし、合格だけで採用が決まるものではありません。学んだ言葉で、志望する会社の事業や、今の仕事の経験がどう生きるかを自分で説明できることが大切です。講座の各章は、その説明の土台になるように作っています。</p>
+<h2>始め方</h2>
+<ol><li><a href="{r}learn/#quiz">10問力試し</a>（無料・約5分）で、今の力と、どの章から始めるとよいかを確かめる</li>
+<li>無料の<a href="{r}learn/#ch01">第1章「宇宙開発の歴史と今のトレンド」</a>と第2章「人工衛星の種類と軌道」を読む</li>
+<li>続きの第3〜11章と模擬試験は<a href="{r}courses/sdb/">会員プラン</a>（月額560円・年額4,000円、税込）で</li></ol>
+<p>毎朝1問ずつ慣れたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の1日1問</a>（無料）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
+<p style="font-size:13px;color:var(--muted)">この講座は、検定を運営するサテライトデータビジネス委員会とは関係のない非公式の講座です。合格や転職の結果を保証するものではありません。特定の会社への就職をあっせんするものでもありません。</p>
+</div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
+    pub_page(path, "宇宙業界で働きたい方へ", "宇宙業界への転職を考えている方へ。宇宙ビジネスの仕事の種類、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか（非公式の対策講座）。", body, "courses/")
+
+
 def build_public(o, arts, vids):
     n = counts(o)
     # トップ
@@ -622,7 +665,7 @@ def build_public(o, arts, vids):
     subj = "".join(f'<li><b>科目{s["no"]}　{esc(s["title"])}</b><span>{esc(s["goal"])}</span></li>' for s in o["subjects"])
     body = f"""<section class="hero">{ORBIT}<div class="wrap">
   <div><p class="eyebrow">サテライトデータビジネス検定 対策講座（非公式）</p>
-    <h1>衛星データの基礎を、<br><em>11章</em>で判断に使える力に。</h1>
+    <h1>サテライトデータビジネス検定の対策を、<br><em>11章</em>と模擬試験で。</h1>
     <p class="lead">検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
     <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
     <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
@@ -646,7 +689,7 @@ def build_public(o, arts, vids):
 </div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
-    pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。", body, "courses/")
+    pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。勉強法に迷ったら、シラバスの6科目を11章と模擬試験2回で。第1〜2章と10問力試しは無料。", body, "courses/")
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -685,7 +728,7 @@ def build_public(o, arts, vids):
     # 試験情報
     path = "exam/index.html"; r = rel(path)
     subj_rows = "".join(f'<tr><th>科目{s["no"]}</th><td>{esc(s["title"])}</td><td>{esc(s["goal"])}</td><td>{"・".join(f"第{c["no"]}章" for c in o["chapters"] if c.get("subject") == s["no"])}</td></tr>' for s in o["subjects"])
-    body = pagehead("試験情報", "サテライトデータビジネス検定について、この講座から見た要点です。", ((r, "トップ"),), "Exam") + f"""
+    body = pagehead("試験情報と勉強法", "サテライトデータビジネス検定を受けようとしている社会人の方へ。科目の範囲と、何から・どの順に勉強するかをまとめました。", ((r, "トップ"),), "Exam") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
 <div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは非公式の講座が、学ぶ順番を考えるためにまとめたものです。</p></div>
 <h2>シラバスの6科目と、この講座の章</h2>
@@ -695,10 +738,22 @@ def build_public(o, arts, vids):
 <ul><li>章末テストと模擬試験は、4択で作っています。模擬試験は1回50問・60分（1問あたり約72秒）です。</li>
 <li>合格ラインは公開されていないため、この講座では<b>章ごとに正答率7割</b>を目安にしています。</li>
 <li>問題はすべてこの講座のために作ったもので、検定の過去問や本試験の問題は使っていません。</li></ul>
+<h2 id="study">勉強法：何から、どの順に</h2>
+<ol><li><b>まず10問力試し（約5分・無料）。</b>6科目から10問を解くと、どの章から始めるとよいかが分かります。</li>
+<li><b>第1章から順に読む。</b>1ステップは読む目安5分前後で、全{n['chapters']}章・約{n['hours']}時間です。読んだあとの理解チェックで、言葉を覚えたかをすぐ確かめます。通勤や昼休みの1〜2ステップずつでも進められます。</li>
+<li><b>章末テストで7割を目安に。</b>届かなかった章は、問題復習で間違えた問題だけを解き直します。</li>
+<li><b>最後に模擬試験。</b>本番に近い1回50問・60分を2回。点の低い科目の章に戻ります。</li></ol>
+<p>毎日少しずつ続けたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の1日1問</a>（無料）もどうぞ。検定の範囲から毎朝1問と、前の日の答えと解説が届きます。</p>
+<h2 id="kakomon">過去問について</h2>
+<p>この講座の理解チェック・章末テスト・模擬試験（合わせて{n['questions']}問）は、検定のシラバスにそってこの講座が作ったオリジナルの4択です。検定の過去問や本試験の問題ではありません。公式の問題や参考図書は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
+<h2 id="career">宇宙業界への転職を考えている方へ</h2>
+<p>検定の6科目は、宇宙業界、とくに衛星データの仕事で毎日のように出てくる言葉と仕組みの範囲です。業界にどんな仕事があり、どの章の知識がどこで要るかを、<a href="{r}career/">宇宙業界で働きたい方へ</a>にまとめました。</p>
 <h2>公式の情報</h2>
 <ul><li><a href="{OFFICIAL}" target="_blank" rel="noopener">サテライトデータビジネス検定 公式サイト</a></li></ul>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}my/">学習を始める</a></p></div>"""
-    pub_page(path, "試験情報", "サテライトデータビジネス検定のシラバスの6科目と、この講座の章の対応。", body, "exam/")
+    pub_page(path, "試験情報と勉強法", "サテライトデータビジネス検定の勉強法と試験情報（非公式）。シラバスの6科目と章の対応、何から勉強するか、過去問について。", body, "exam/")
+
+    career_page(o, n)
 
     faq_page()
 
@@ -1153,16 +1208,22 @@ def news_items(notices, n=None):
 
 
 def build_brand(notices):
-    """トップページ（ブランドのページ）。売り込みのボタンは置かず、考え方と入口だけを見せる。"""
+    """トップページ（ブランドのページ）。売り込みのボタンは置かず、考え方と入口だけを見せる。
+    見出しと最初の導線は、発信の2つの読者（①検定を受けようとしている社会人、②宇宙業界への転職を考えている人。
+    PERSONA と spacify-jp/eisei-kouza の patterns/persona.md）に向ける。法人・自治体・海外向けはメニューとフッターだけに置く。"""
     r = "./"
     nav = nav_links(r)
     stance = [("中立であること", "特定の衛星会社や解析会社を勧めません。事業者から掲載料や紹介料も受け取りません。選ぶのは、いつも使う人です。"),
               ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
-              ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、自治体や企業の担当者が、自分で判断できるようになることを目指します。")]
-    does = [("courses/", "学ぶ", "衛星データの基礎を、講座で。検定対策講座（全11章・模擬試験2回）と、1ステップずつ進める学習ページ。", "講座を見る"),
-            ("articles/", "市場を読む", "活用事例とニュースの解説、分野ごとのレポート。公開資料をもとに、出典つきで整理しています。", "読みものを見る"),
-            ("business/", "組織で使う", "講座やレポートを、部署や団体でまとめて使いたい方へ。", "法人の方へ")]
-    write("index.html", head("", f"{BRAND_COPY} Satellite to Decision は、衛星データを自分で判断に使える人を増やすために、学びと判断の材料を、特定の事業者に依存しない立場で届けます。", r, intl.alternates()) + f"""<body class="brand">
+              ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、検定を受ける人や宇宙業界で働きたい人が、自分で判断できる基礎を身につけることを目指します。")]
+    does = [("courses/sdb/", "学ぶ", "サテライトデータビジネス検定の対策講座（非公式・全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
+            (LINE_URL, "続ける", "LINE で毎朝1問。検定の範囲から4択を1問と、前の日の答えと解説が届きます（無料）。", "LINE で受け取る"),
+            ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
+    who = [("検定を受ける方へ", "サテライトデータビジネス検定を受けようとしている社会人の方へ。何から、どの順に、どれくらい勉強するかをまとめました。",
+            [("learn/#quiz", "まず10問力試し（無料・約5分）"), ("exam/", "試験情報と勉強法"), ("learn/#ch01", "無料の第1章から読む")]),
+           ("宇宙業界で働きたい方へ", "宇宙産業への転職を考えている方へ。業界にどんな仕事があり、最初に何を知っておくとよいか。検定の勉強は、その基礎を体系立てて学ぶ近道の1つです。",
+            [("career/", "宇宙業界の仕事と、学んでおくこと"), ("learn/#glossary", "業界の言葉を用語集で"), ("learn/#quiz", "まず10問力試し（無料）")])]
+    write("index.html", head("", "サテライトデータビジネス検定の非公式の対策講座（第1〜2章と10問力試しは無料）と、宇宙業界への転職を考える人のための衛星データの基礎。勉強法、試験情報、業界の仕事と用語を、特定の事業者に依存しない立場で届けます。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
   <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
@@ -1170,17 +1231,22 @@ def build_brand(notices):
 </div></header>
 <main>
 <section class="b-hero">{EARTH}<div class="in">
-  <p class="b-eyebrow">SATELLITE TO DECISION</p>
-  <h1>{BRAND_COPY}</h1>
-  <p class="b-lead">宇宙から地上を見ることは、少し前まで、一部の人だけの贅沢でした。<br>いまは、誰もが使える時代になりつつあります。<br>けれど、それを使って何かを決められる人は、まだ多くありません。<br>私たちは、学びと判断の材料を、どこにも肩入れせずに届けます。</p>
+  <p class="b-eyebrow">SATELLITE TO DECISION　{BRAND_COPY}</p>
+  <h1 class="b-h1-long">サテライトデータビジネス検定を、<br>宇宙業界への一歩に。</h1>
+  <p class="b-lead">検定を受けようとしている社会人と、宇宙業界で働きたい人のための、非公式の対策講座と読みもの。<br>1ステップ約5分。仕事の合間に、衛星データの基礎を11章で学べます。<br>第1〜2章と10問力試しは無料、ログインも要りません。</p>
+  <p class="b-hero-cta"><a class="btn gold big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></p>
 </div></section>
-<section class="b-sec" id="stance"><div class="in">
+<section class="b-sec" id="for"><div class="in">
+  <p class="b-eyebrow">FOR YOU</p><h2>こんな方のための講座です</h2>
+  <div class="b-for">{''.join(f'<div><h3>{h}</h3><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for h, d, links in who)}</div>
+</div></section>
+<section class="b-sec" id="stance" style="padding-top:0"><div class="in">
   <p class="b-eyebrow">OUR STANCE</p><h2>私たちが、大切にしていること</h2>
   <div class="b-stance">{''.join(f'<div>{STANCE_ICONS[i]}<h3>{h}</h3><p>{d}</p></div>' for i, (h, d) in enumerate(stance))}</div>
 </div></section>
 <section class="b-do"><div class="in">
   <p class="b-eyebrow">WHAT WE DO</p><h2>私たちが、していること</h2>
-  <div class="b-rows">{''.join(f'<a href="{u}"><b>{h}</b><span>{d}</span><em>{l} →</em></a>' for u, h, d, l in does)}</div>
+  <div class="b-rows">{''.join(f'<a href="{u}"{' target="_blank" rel="noopener"' if u.startswith('http') else ''}><b>{h}</b><span>{d}</span><em>{l} →</em></a>' for u, h, d, l in does)}</div>
 </div></section>
 <section class="b-sec b-news"><div class="in">
   <div><p class="b-eyebrow">NEWS</p><h2>お知らせ</h2><a href="news/">すべて見る →</a></div>
@@ -1192,7 +1258,7 @@ def build_brand(notices):
 </div></div></section>
 </main>
 <footer class="b-foot"><div class="in">
-  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="feedback/">ご意見を送る</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
+  <a href="exam/">試験情報と勉強法</a><a href="career/">宇宙業界で働きたい方へ</a><a href="business/">法人の方へ</a><a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="feedback/">ご意見を送る</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
 </div></footer>
 </body></html>
 """)

@@ -121,6 +121,34 @@ function pageTop(){
       .catch(() => toast("送れませんでした。時間をおいてもう一度お試しください"));
     }));
   })();
+  // 受験のあとの1問（受験日を入れた人に、翌日から60日のあいだ1回だけ。名前もメールも送らない）
+  (function(){
+    const plan = DB.get("sdb-plan-v1", {}), done = DB.get("sdb-survey-exam-v1", null);
+    if (!plan.exam || document.getElementById("d-survey")) return;
+    const after = Math.floor((daysAgo(0) - new Date(plan.exam + "T00:00:00")) / 864e5);
+    if (after < 1 || after > 60) return;
+    if (done && (done.exam === plan.exam && !done.later)) return;
+    if (done && done.later && (Date.now() - new Date(done.later).getTime()) < 14 * 864e5) return;
+    const box = document.createElement("section"); box.className = "panel"; box.id = "d-survey"; box.style.marginTop = "14px";
+    box.innerHTML = `<div class="panel-h"><span>受験おつかれさまでした</span></div><p style="margin:0 0 10px">結果はいかがでしたか？（名前やメールアドレスは送りません）</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn line" data-r="pass" type="button">合格した</button><button class="btn line" data-r="fail" type="button">合格できなかった</button><button class="btn line" data-r="later" type="button">まだ分からない</button></div>`;
+    const at = $("#d-resume"); at.parentNode.insertBefore(box, at.nextSibling);
+    box.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => {
+      const kind = b.dataset.r;
+      if (kind === "later") { DB.set("sdb-survey-exam-v1", {exam: plan.exam, later: today()}); box.remove(); return; }
+      box.innerHTML = `<div class="panel-h"><span>${kind === "pass" ? "合格おめでとうございます" : "教えてくださり、ありがとうございます"}</span></div><p style="margin:0 0 10px">この講座は、受験の役に立ちましたか？ 5段階で教えてください。</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap">${[1,2,3,4,5].map(n => `<button class="btn line" data-sv="${n}" type="button">${n}${n === 1 ? "（立たなかった）" : n === 5 ? "（とても役立った）" : ""}</button>`).join("")}</div>
+        <textarea id="sv-c" maxlength="500" placeholder="${kind === "pass" ? "よければ、役に立ったところ（任意）" : "よければ、足りなかったところ（任意）"}" style="width:100%;margin-top:10px;min-height:60px"></textarea>`;
+      box.querySelectorAll("[data-sv]").forEach(x => x.addEventListener("click", () => {
+        const score = +x.dataset.sv, comment = ($("#sv-c").value || "").trim().slice(0, 500) || null;
+        fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {method: "POST",
+          headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+          body: JSON.stringify({kind, score, comment})})
+        .then(r => { if (!r.ok) throw 0; DB.set("sdb-survey-exam-v1", {exam: plan.exam, kind, score, at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。講座の改善に使います。</p>`; })
+        .catch(() => toast("送れませんでした。時間をおいてもう一度お試しください"));
+      }));
+    }));
+  })();
   // 7日間
   const v = focus(), days = [6,5,4,3,2,1,0].map(i => { const d = daysAgo(i), r = v.days[dkey(d)] || {}; return {d, s:r.steps || 0, a:r.answers || 0, now:i === 0}; });
   const wk = days.reduce((a, x) => a + x.s, 0), goal = v.goal * 7, mx = Math.max(1, ...days.map(x => x.s + x.a / 3));

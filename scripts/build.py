@@ -40,11 +40,40 @@ OFFICIAL = "https://sdba-kentei.studio.site/"
 COMPANY = json.loads((Path(__file__).resolve().parent.parent / "data" / "company.json").read_text(encoding="utf-8"))
 
 
-def faq_html():
-    """data/faq.json の「よくある質問」"""
-    d = json.loads((ROOT / "data" / "faq.json").read_text(encoding="utf-8"))
+FAQ_TOP = 6   # トップに出す数（data/faq.json の先頭から）。全部は faq/ のページに出す
+
+
+def faq_items():
+    return json.loads((ROOT / "data" / "faq.json").read_text(encoding="utf-8"))["items"]
+
+
+def faq_html(limit=None):
+    """data/faq.json の「よくある質問」。limit を付けると先頭からその数だけ"""
+    items = faq_items()[:limit] if limit else faq_items()
     return "\n".join(f"<details><summary>{esc(x['q'])}</summary><p>{x['a'].replace('{official}', OFFICIAL)}</p></details>"
-                      for x in d["items"])
+                      for x in items)
+
+
+def faq_page():
+    """faq/：よくある質問の全部。cat（分類）があれば分類ごとに分け、検索エンジン向けの FAQPage の構造化データも付ける"""
+    items, groups = faq_items(), {}
+    for x in items:
+        groups.setdefault(x.get("cat") or "", []).append(x)
+    secs = []
+    for cat, xs in groups.items():
+        h = f'<h2 style="font-size:20px;margin:34px 0 4px">{esc(cat)}</h2>' if cat and len(groups) > 1 else ""
+        secs.append(h + '<div class="faq">' + "\n".join(
+            f"<details><summary>{esc(x['q'])}</summary><p>{x['a'].replace('{official}', OFFICIAL)}</p></details>" for x in xs) + "</div>")
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer",
+         "text": re.sub(r"<[^>]+>", "", x["a"].replace("{official}", OFFICIAL))}} for x in items]}
+    head_ld = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    path = "faq/index.html"; r = rel(path)
+    body = pagehead("よくある質問", "講座・料金・ログイン・試験について、よくいただく質問をまとめています。届いたご質問をもとに、少しずつ足しています。",
+                    ((r, "トップ"),), "FAQ") + \
+        f'''<div class="narrow" style="padding-top:10px;padding-bottom:60px">{"".join(secs)}
+<p style="margin-top:28px">ここに無いことは、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
+    pub_page(path, "よくある質問", "サテライトデータビジネス検定の非公式の対策講座 Satellite to Decision の、よくある質問。", body, "", head_ld)
 esc = lambda s: html.escape(str(s), quote=True)
 
 
@@ -194,7 +223,7 @@ def pub_foot(r):
     <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
-  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
+  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
 
@@ -613,8 +642,8 @@ def build_public(o, arts, vids):
 <section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/all/">記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
 {voices_html()}<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
-{faq_html()}
-</div><p style="margin-top:18px">ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
+{faq_html(FAQ_TOP)}
+</div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
     pub_page("courses/index.html", "学ぶ", "サテライトデータビジネス検定の非公式の対策講座。シラバスの6科目を11章と模擬試験2回で学ぶ。", body, "courses/")
@@ -671,10 +700,12 @@ def build_public(o, arts, vids):
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}my/">学習を始める</a></p></div>"""
     pub_page(path, "試験情報", "サテライトデータビジネス検定のシラバスの6科目と、この講座の章の対応。", body, "exam/")
 
+    faq_page()
+
     # お問い合わせ
     path = "contact/index.html"; r = rel(path)
     body = pagehead("お問い合わせ", "ご相談、ご質問、講座や記事の誤りのご指摘を受け付けます。", ((r, "トップ"),), "Contact") + \
-        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{contact_form(r)}</div>'
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><p>送る前に、<a href="{r}faq/">よくある質問</a>もご覧ください。</p>{contact_form(r)}</div>'
     pub_page(path, "お問い合わせ", "Satellite to Decision へのお問い合わせ。", body, "contact/")
 
     # このサイトについて

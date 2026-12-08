@@ -763,7 +763,8 @@ def business_body(r):
             "sdb_license": "最低5席。受付中",
             "exam_marketer": "試験の日程が決まりしだい受付", "exam_analysis": "試験の日程が決まりしだい受付",
             "cert_license": "最低5席。講座の公開後に受付", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
-            "advisory": "月10問まで、3営業日以内に回答。3か月から"}
+            "advisory": "月10問まで、3営業日以内に回答。3か月から",
+            "municipal_training": "講座ライセンス30席と研修キットつき。31人目からは講座ライセンス（年額）を足します。自治体の割引10%"}
     def yen(v):
         return f"{v:,}円" if isinstance(v, int) else E(str(v))
     rows = "".join(f"<tr><td>{E(p['item'])}</td><td>{E(p['unit'])}</td><td style='text-align:right;white-space:nowrap'>{yen(p['price'])}</td><td>{E(note.get(p['sku'], ''))}</td></tr>" for p in d["price"])
@@ -774,11 +775,19 @@ def business_body(r):
                    for p in d["price"] if isinstance(p["price"], int))
     return f"""<div class="prose">
 <p>{SITE_NAME} の講座、独自資格の団体受験、レポートは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+<h2 id="municipal">自治体の職員研修パッケージ</h2>
+<p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
+<ul>
+<li><b>検定対策講座の講座ライセンス30席（1年）</b>：衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</li>
+<li><b>自治体向けの事例集</b>：<a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</li>
+<li><b>研修キット</b>：90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</li>
+</ul>
+<p>料金は1団体・1年で120,000円（税込・30人まで）。自治体の割引10%が付きます。31人目からは講座ライセンスを席の割引つきで足せます。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れてください。請求書払いに対応します。</p>
 <h2>料金表（税込）</h2>
 <div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
 <h2>割引</h2><ul><li>講座ライセンスの席数：{seats}</li>{other}</ul>
 <h2>お支払いと条件</h2><ul>{terms}</ul>
-<p>研修や個別の調査（オーダーメイド）はお受けしていません。</p>
+<p>講師の派遣や個別の調査（オーダーメイド）はお受けしていません。</p>
 <h2 id="quote">お見積もりの依頼</h2>
 <p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
 </div>
@@ -1162,7 +1171,7 @@ def build_brand_pages(notices):
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
-    body = pagehead("法人の方へ", "講座、独自資格の団体受験、レポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + \
+    body = pagehead("法人の方へ", "講座、自治体の職員研修、独自資格の団体受験、レポートを、部署や団体でまとめて使いたい方へ。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
     pub_page(path, "法人の方へ", "講座やレポートを組織で使いたい方へ。", body, "business/")
 

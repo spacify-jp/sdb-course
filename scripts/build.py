@@ -1184,6 +1184,22 @@ def build_brand_pages(notices):
     pub_page(path, "顧問チャットの確認", "有料顧問チャットの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
              page="advisor-desk", scripts=("assets/store.js", "assets/sync.js", "assets/advisor.js"))
 
+    # Kindle 版の教科書への入口（YouTube の概要欄などから来る。data/book.json の kindle_url があれば Amazon へ送る）
+    book = json.loads((ROOT / "data" / "book.json").read_text(encoding="utf-8")) if (ROOT / "data" / "book.json").exists() else {}
+    path = "book/index.html"; r = rel(path)
+    ku = book.get("kindle_url", "")
+    if ku:
+        bk = (f'<p>{esc(book.get("title", ""))}（{esc(book.get("price", ""))}）は、Amazon の Kindle ストアで販売しています。</p>'
+              f'<p><a class="btn gold" href="{esc(ku)}" rel="noopener">Amazon で見る</a></p>'
+              f'<script>location.replace({json.dumps(ku)})</script>')
+    else:
+        bk = (f'<p>{esc(book.get("title", ""))}（{esc(book.get("price", ""))}）は、Amazon で発売の準備中です。発売したら、このページから Amazon の商品ページへ進めます。</p>'
+              f'<p>それまでは、Web 講座の第1〜2章を無料で読めます。</p>'
+              f'<p><a class="btn gold" href="{r}learn/#ch01">無料で第1章から読む</a></p>')
+    body = pagehead("Kindle 版の教科書", "", ((r, "トップ"),), "Book") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{bk}</div>'
+    pub_page(path, "Kindle 版の教科書", "サテライトデータビジネス検定の対策テキスト（Kindle 版）の案内。", body)
+
     # 営業の最初の連絡の配信停止（非公開のリポジトリの送信処理が、送る前に sales_optout を確かめる）
     path = "stop/index.html"; r = rel(path)
     body = pagehead("ご連絡の停止", "", ((r, "トップ"),), "Stop") + \

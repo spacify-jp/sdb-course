@@ -144,11 +144,33 @@ function pageTop(){
         fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {method: "POST",
           headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
           body: JSON.stringify({kind, score, comment})})
-        .then(r => { if (!r.ok) throw 0; DB.set("sdb-survey-exam-v1", {exam: plan.exam, kind, score, at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。講座の改善に使います。</p>`; })
+        .then(r => { if (!r.ok) throw 0; DB.set("sdb-survey-exam-v1", {exam: plan.exam, kind, score, at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。講座の改善に使います。</p>`;
+          if (kind === "pass" && score >= 4) voiceForm(box, score); })
         .catch(() => toast("送れませんでした。時間をおいてもう一度お試しください"));
       }));
     }));
   })();
+  // 合格した人の声（載せてよいと選んだ人だけ。メールアドレスは送らない）
+  function voiceForm(box, score){
+    box.innerHTML = `<div class="panel-h"><span>合格の体験を、これから受ける人に</span></div>
+      <p style="margin:0 0 10px">よければ、合格までの勉強のしかたや、この講座の使い方を教えてください。これから受ける人のために、サイトやSNSで紹介させていただくことがあります。</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="vo-n" maxlength="20" placeholder="呼び名（例：Tさん。空なら「受講者」）" style="flex:1;min-width:160px"><input id="vo-r" maxlength="30" placeholder="お仕事など（任意。例：建設コンサル）" style="flex:1;min-width:160px"></div>
+      <textarea id="vo-b" maxlength="400" placeholder="20〜400字。例：通勤中に1日3ステップ、試験の2週間前から模擬試験を3回…" style="width:100%;margin-top:8px;min-height:90px"></textarea>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:8px"><input type="checkbox" id="vo-ok"><span>この文と呼び名を、サイト・X・noteで紹介してよい（文の長さや表記を整えることがあります。載せたあとでも、お問い合わせから取り下げられます）</span></label>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn gold" id="vo-send" type="button">送る</button><button class="btn line" id="vo-no" type="button">今はやめておく</button></div>`;
+    $("#vo-no").onclick = () => box.remove();
+    $("#vo-send").onclick = () => {
+      const body = ($("#vo-b").value || "").trim(), ok = $("#vo-ok").checked;
+      if (body.length < 20) return toast("20字以上で書いてください");
+      if (!ok) return toast("紹介してよい場合は、チェックを入れてください");
+      $("#vo-send").disabled = true;
+      fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/voices", {method: "POST",
+        headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({name: ($("#vo-n").value || "").trim().slice(0, 20) || null, role: ($("#vo-r").value || "").trim().slice(0, 30) || null, body: body.slice(0, 400), score, consent: true})})
+      .then(r => { if (!r.ok) throw 0; DB.set("sdb-voice-v1", {at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。これから受ける人の励みになります。</p>`; })
+      .catch(() => { $("#vo-send").disabled = false; toast("送れませんでした。時間をおいてもう一度お試しください"); });
+    };
+  }
   // 7日間
   const v = focus(), days = [6,5,4,3,2,1,0].map(i => { const d = daysAgo(i), r = v.days[dkey(d)] || {}; return {d, s:r.steps || 0, a:r.answers || 0, now:i === 0}; });
   const wk = days.reduce((a, x) => a + x.s, 0), goal = v.goal * 7, mx = Math.max(1, ...days.map(x => x.s + x.a / 3));
@@ -477,13 +499,14 @@ function pageSettings(){
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
     const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座の続きのご案内や、年額プランのご案内を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
-    $("#g-body").innerHTML = acct + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
+    $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
       <div class="field"><span>別の端末に移す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">いまの記録をファイルに書き出し、別の端末やブラウザの「読み込む」で取り込めます。</p>
         <div class="row"><button type="button" class="btn" id="g-exp">記録を書き出す</button><label class="btn line" for="g-imp" style="cursor:pointer">記録を読み込む</label><input type="file" id="g-imp" accept="application/json,.json" class="vh"></div><p id="g-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></div>
       <div class="field" style="margin-top:20px"><span>記録を消す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">進み具合、解答、テストの結果、ノート、メモをすべて消します。${u ? "ログインの保存先の記録も消えます。" : ""}元に戻せません。</p>
         <button type="button" class="btn ghost" id="g-clr" style="color:var(--ng);border-color:#e7b9b0">${render.sure ? "本当にすべて消す" : "このブラウザの学習記録を消す"}</button></div></section>`;
+    if (u) inviteBox($("#invite"));
     if ($("#g-mail")) $("#g-mail").onchange = async e => {
       const on = e.target.checked; e.target.disabled = true;
       try { const sb = await A.client(); const {error} = await sb.from("profiles").update({marketing_ok: on, marketing_at: new Date().toISOString()}).eq("id", u.id); if (error) throw error;
@@ -505,6 +528,32 @@ function pageSettings(){
   if (location.hash === "#account") setTimeout(() => { const a = $("#account"); if (a) a.scrollIntoView(); }, 0);
 }
 
+
+// ---- 友だちの紹介
+// 紹介のリンクで来た人の番号（60日まで）
+function refCode(){
+  const r = DB.get("sdb-ref-v1", null);
+  return r && r.c && (Date.now() - r.at) < 60 * 864e5 ? r.c : null;
+}
+// 招待の欄：ログインしている人に、自分の紹介のリンクと、紹介した人数を出す
+async function inviteBox(el){
+  const A = window.S2D.auth; if (!el || !A || !A.user) return;
+  el.innerHTML = `<section class="panel" id="invite-box"><h2>友だちを招待する</h2><p style="margin:-4px 0 0;color:var(--muted)">リンクを作っています…</p></section>`;
+  try {
+    const sb = await A.client();
+    const {data: code, error} = await sb.rpc("my_ref_code"); if (error || !code) throw error || 0;
+    const {count} = await sb.from("referrals").select("id", {count: "exact", head: true});
+    const url = "https://spacify-jp.github.io/sdb-course/?ref=" + code;
+    const text = "サテライトデータビジネス検定の対策講座（非公式）。第1〜2章と10問力試しは無料で学べます。このリンクから会員になると、初回が560円引きになります";
+    el.innerHTML = `<section class="panel" id="invite-box"><h2>友だちを招待する</h2>
+      <p style="margin:-4px 0 10px;font-size:13.5px">このリンクから友だちが初めて会員になると、<b>友だちは初回のお支払いが560円引き</b>、<b>あなたには560円分の割引</b>（次のお支払いから引かれます。会員でないときは、会員になったときに付きます）。</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="inv-url" readonly value="${url}" style="flex:1;min-width:220px" onclick="this.select()"><button type="button" class="btn" id="inv-copy">コピー</button>
+      <a class="btn line" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}">Xで紹介する</a>
+      <a class="btn line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">LINEで送る</a></div>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">これまでに会員になった友だち：<b style="color:var(--ink)">${count || 0}人</b>　<a href="${ROOT}terms/#referral">紹介の決まり</a></p></section>`;
+    $("#inv-copy").onclick = () => { const i = $("#inv-url"); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast("コピーしました"), () => { document.execCommand("copy"); toast("コピーしました"); }); };
+  } catch(e) { el.innerHTML = ""; }
+}
 
 // ---- 会員プラン（申し込み・契約の確認）。講座ごとに1つずつ（?course=sdb / marketer / analysis）
 // 特商法の表示と利用規約が整うまでは、申し込みのボタンを出さない（?preview=1 のときだけ出す。動作の確認用）
@@ -565,7 +614,7 @@ function pagePlan(){
 
   async function render(){
     if (!A || !A.user) {
-      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 14px">${C.what}は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + q(course))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
+      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 14px">${C.what}は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p>${refCode() ? `<p class="soon-note" style="margin:0 0 12px">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります。</p>` : ""}<a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + q(course))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
       return;
     }
     box.innerHTML = tabs + `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
@@ -576,16 +625,18 @@ function pagePlan(){
     if (live) {
       box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
-        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section>` + terms;
+        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + terms;
+      inviteBox($("#invite"));
       $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
         try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };
       return;
     }
     const ended = row && row.status === "canceled" ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
-    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p><p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
+    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${refNote}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back}); location.href = d.url; }
+      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode()}); location.href = d.url; }
       catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });
   }

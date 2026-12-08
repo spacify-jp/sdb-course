@@ -66,3 +66,9 @@
 - 声は 阿井田茂（YouTube の活用事例の動画で一番多い男性の声）
 - 会員の章の音声は、公開リポジトリに置かない（原稿と同じ扱い。広げるときは置き場を決める）
 - 本文を直したら、そのステップの音声も作り直す（`ONLY_STEPS=s3` で1つだけ作れる）
+
+## 友だちの紹介と、合格した人の声（2026-12-08）
+
+- 紹介：`supabase/referral.sql`（profiles.ref_code、referrals 表、`my_ref_code()`）。リンクは `?ref=<8文字>`。`assets/store.js` が `sdb-ref-v1` に60日覚え、申し込みのときに `stripe-checkout` へ渡す。初めての申し込みなら Stripe のクーポン `REF_FRIEND_560`（初回560円引き）。`stripe-webhook` が referrals に記録し、紹介した人の Stripe の残高に560円分を足す（会員でなければ会員になったときに足す）。決まりは利用規約の第14条の2
+- どのページにも `assets/store.js` を入れる（`scripts/build.py` の `write()`）。紹介の番号を覚えるため
+- 合格した人の声：`supabase/voices.sql`。受験のあとの1問で「合格した」かつ満足度4以上の人に、紹介してよいかを確かめて書いてもらう。載せるのは非公開のリポジトリの定期タスクが点検したものだけ（`data/voices.json`）。空ならトップに何も出ない

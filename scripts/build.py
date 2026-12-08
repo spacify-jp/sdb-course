@@ -42,6 +42,18 @@ def faq_html():
                       for x in d["items"])
 esc = lambda s: html.escape(str(s), quote=True)
 
+
+def voices_html():
+    """data/voices.json の「合格した人の声」（本人が紹介してよいと選び、点検を通ったものだけ）。無ければ何も出さない"""
+    p = ROOT / "data" / "voices.json"
+    items = json.loads(p.read_text(encoding="utf-8")).get("items", []) if p.exists() else []
+    if not items:
+        return ""
+    cards = "\n".join(f'<figure class="voice"><blockquote>{esc(v["body"])}</blockquote><figcaption>{esc(v.get("name") or "受講者")}'
+                      f'{"（" + esc(v["role"]) + "）" if v.get("role") else ""}</figcaption></figure>' for v in items[:6])
+    return (f'<section class="sec"><div class="narrow"><p class="eyebrow">VOICES</p><h2>合格した人の声</h2>'
+            f'<div class="voices">{cards}</div><p class="fine" style="margin-top:10px">ご本人の了解を得て載せています。感想は個人のもので、合格を保証するものではありません。</p></div></section>\n')
+
 # ---------------------------------------------------------------- アイコン（線で描く。24×24）
 ICONS = {
     "home": '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -106,6 +118,10 @@ def write(path, text):
     if str(path).endswith(".html") and "</body>" in text and "cloudflareinsights" not in text:
         i = text.rfind("</body>")
         text = text[:i] + CF_BEACON + text[i:]
+    # 友だちの紹介のリンクを覚えるため、どのページにも store.js を入れる（入っていないページだけ）
+    if str(path).endswith(".html") and "</body>" in text and "assets/store.js" not in text:
+        i = text.rfind("</body>")
+        text = text[:i] + '<script src="/sdb-course/assets/store.js"></script>\n' + text[i:]
     p.write_text(text, encoding="utf-8")
 
 
@@ -586,7 +602,7 @@ def build_public(o, arts, vids):
 {course_cards(r)}</div></section>
 <section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/">特集記事をすべて見る →</a></div>
 <div class="cards">{latest}</div></div></section>
-<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
+{voices_html()}<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
 {faq_html()}
 </div><p style="margin-top:18px">ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
@@ -683,6 +699,8 @@ def build_public(o, arts, vids):
 <tr><td>無料の質問（メールアドレス、質問の種類と本文、回答への評価）</td><td>「AI に質問する」のフォームで送ったときだけ、Supabase に保存され、回答の作成と送付に使います。質問の本文は、回答を作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。</td></tr>
 <tr><td>ご案内のメールを受け取るかどうか</td><td>学習ページの「記録と設定」で選んだときだけ、Supabase に保存されます。受け取ると選んだ方にだけ、講座の続きや料金のご案内を、多くて月2通お送りします（送信は Resend を使います）。メールの「配信を止める」からいつでも止められます。</td></tr>
 <tr><td>1問アンケートの答え（満足度の5段階と、任意の理由）</td><td>学習ページで答えたときだけ、Supabase に保存されます。名前やメールアドレスは結び付けず、講座の改善にだけ使います。</td></tr>
+<tr><td>友だちの紹介（紹介の番号、誰の紹介で会員になったか）</td><td>紹介のリンクを作ったときと、紹介のリンクから会員になったときだけ、Supabase に保存されます。割引を付けるためと、紹介した人数をご本人に示すために使います。紹介のリンクで来た方のブラウザには、紹介の番号を60日のあいだ保存します。</td></tr>
+<tr><td>合格の体験（呼び名、お仕事など、本文、満足度）</td><td>受験のあとの欄で「紹介してよい」を選んで送ったときだけ、Supabase に保存されます。メールアドレスは結び付けません。点検のうえ、サイト・X・note で紹介することがあります。取り下げは<a href="{r}contact/">お問い合わせ</a>から受け付けます。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
@@ -699,7 +717,7 @@ def build_public(o, arts, vids):
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介と、合格の体験を追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -1205,6 +1223,12 @@ def build_brand_pages(notices):
 <li>当社は、利用者の個人情報を<a href="{r}privacy/">プライバシーポリシー</a>に従って扱います。</li>
 <li>学習の記録は、本サイトの<a href="{r}my/settings/">記録と設定</a>から消せます。会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。有料会員の期間中に会員の情報を消すと有料の範囲も利用できなくなり、この場合の料金は返金しません。購入の記録は、法令で保存が求められる期間、当社が保管します。</li>
 <li>ログイン、申し込み、更新、解約など、取引に必要なメールは、会員の同意なく送ります。新しい章や講座のお知らせは、同意した方にだけ送り、いつでも止められます。</li></ol>
+<h2 id="referral">第14条の2（友だちの紹介）</h2><ol>
+<li>ログインした利用者は、学習ページで自分の紹介のリンクを作れます。</li>
+<li>紹介のリンクから来た方が、どの講座の有料会員にもなったことがない状態で、60日以内に初めて有料会員に申し込んだときは、その方の初回のお支払いを560円（税込）引きます。</li>
+<li>前項の申し込みのお支払いが済んだときは、紹介した利用者に560円分の割引を付けます。割引は、紹介した利用者の次回以降の会員料金のお支払いから引きます。紹介した利用者が有料会員でないときは、有料会員になったときに付けます。現金に換えることはできません。</li>
+<li>自分自身を紹介すること、同じ人が複数のアカウントを作って紹介すること、その他不正な方法で割引を受けることはできません。当社は、不正があったときは割引を取り消すことがあります。</li>
+<li>当社は、紹介の割引の額や条件を変えたり、紹介の仕組みを終えたりすることがあります。その場合は、事前に本サイトでお知らせします。すでに付いた割引は取り消しません。</li></ol>
 <h2>第15条（反社会的勢力の排除）</h2><p>利用者は、暴力団、暴力団員その他の反社会的勢力に当たらないこと、これらと関係を持たないことを約束します。当社は、利用者がこれに反すると分かった場合、事前に知らせることなくアカウントの利用を止め、契約を解除できます。</p>
 <h2>第16条（権利の譲渡の禁止）</h2><p>利用者は、本規約にもとづく地位や権利を、当社の書面による同意なく第三者に譲ったり、担保に入れたりすることはできません。</p>
 <h2>第17条（規約の変更）</h2><ol>
@@ -1213,7 +1237,7 @@ def build_brand_pages(notices):
 <h2>第18条（一部が無効となった場合）</h2><p>本規約の一部が法令により無効とされた場合でも、残りの部分は引き続き効力を持ちます。</p>
 <h2>第19条（準拠法と裁判所）</h2><p>本規約は日本法に従って解釈します。本サイトに関して争いが生じ、裁判で解決する必要がある場合は、法令で定める裁判所のほか、東京地方裁判所または東京簡易裁判所に訴えを起こすことができるものとします。</p>
 <h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または customer.hub@satellite-to-decision.com までお送りください。</p>
-<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日</p>
+<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2を追加）</p>
 </div></div>
 """
     pub_page(path, "利用規約", "利用規約。", body)

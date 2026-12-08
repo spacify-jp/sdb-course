@@ -248,7 +248,7 @@ function quizResult(){
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">第${c.no}${UNIT}で学ぶ →</a>` : `第${c.no}${UNIT}「${esc(c.title || "")}」で扱います（準備中）`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><button class="btn ghost" id="qz-again">もう一度解く</button><a class="btn" href="${HOME}">講座トップへ</a></div>`;
-  $("#view").insertAdjacentHTML("beforeend", fbLine("10問力試しの結果"));
+  $("#view").insertAdjacentHTML("beforeend", shareLine(`サテライトデータビジネス検定の10問力試し、${n}/${Q.length}問正解でした。無料で試せます`) + fbLine("10問力試しの結果"));
   $("#qz-again").onclick = $("#qz-again2").onclick = () => { qz = {at:0, picks:{}}; quizQ(); window.scrollTo(0, 0); };
   window.scrollTo(0, 0);
 }
@@ -342,7 +342,7 @@ function mockGrade(){
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">第${c.no}${UNIT}で復習する →</a>` : `第${c.no || ""}${UNIT}で扱います`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><a class="btn ghost" href="#exam">模擬試験の一覧へ</a><a class="btn" href="${HOME}">講座トップへ</a></div>`;
-  $("#view").insertAdjacentHTML("beforeend", fbLine("模擬試験の結果"));
+  $("#view").insertAdjacentHTML("beforeend", shareLine(`${COURSE.title}の模擬試験を解きました`) + fbLine("模擬試験の結果"));
   window.scrollTo(0, 0);
 }
 
@@ -426,6 +426,25 @@ function logAnswers(kind, setId, qs, picks, retry){
 // 解き直しのボタン（スマホでは横いっぱい。親指で押しやすいよう、問題のすぐ下や結果のすぐ上に置く）
 function redoBtn(id, label){
   return `<div class="redo"><button type="button" class="btn ghost redo-btn" id="${id}"><span aria-hidden="true">↺</span> ${label}</button></div>`;
+}
+// 結果を X と LINE で知らせる＋毎朝の1問（LINE）へ誘う。メールを使わずに、続けてもらうことと紹介を促す
+// ログインしていれば、リンクに本人の紹介の番号（?ref=）を付ける（紹介された人の初回が560円引き）
+const SITE = "https://spacify-jp.github.io/sdb-course/";
+function shareLine(msg){
+  const id = "sh" + Math.random().toString(36).slice(2, 8);
+  const base = CID === "sdb" ? SITE : SITE + "courses/" + CID + "/";
+  const links = url => `<a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(msg)}&url=${encodeURIComponent(url)}">X で知らせる</a>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">LINE で送る</a>`;
+  setTimeout(async () => {   // 紹介の番号が取れたら、リンクを差し替える
+    try {
+      const A = window.S2D && window.S2D.auth; if (!A || !A.user || CID !== "sdb") return;
+      const sb = await A.client(); const {data: code} = await sb.rpc("my_ref_code");
+      const el = document.getElementById(id); if (el && code) { el.innerHTML = links(base + "?ref=" + code); el.insertAdjacentHTML("afterend", `<p class="note" style="margin:6px 0 0">このリンクから友だちが初めて会員になると、友だちの初回は560円引き、あなたにも560円分の割引が付きます（<a href="${ROOT}terms/#referral">紹介の決まり</a>）。</p>`); }
+    } catch(e) {}
+  }, 0);
+  return `<section class="share-box" style="margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff">
+    <p style="margin:0 0 8px;font-weight:600">一緒に学ぶ人を誘う</p><div class="row" id="${id}" style="gap:8px;flex-wrap:wrap">${links(base)}</div>
+    <p style="margin:12px 0 0;font-size:14px">毎朝1問、LINE で解けます（無料・登録はボタン1つ）。<a class="btn small" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@690hrwei">LINE で毎朝1問を受け取る</a></p></section>`;
 }
 function fbLine(where){
   return `<p class="note fb-line" style="margin-top:18px">講座への感想・要望・使いにくい所を、いつでもお寄せください。<a href="${ROOT}feedback/?from=${encodeURIComponent(where)}">ご意見を送る</a>（1分・名前もメールも不要）</p>`;
@@ -601,7 +620,7 @@ function testResult(){
    <div class="actions"><button class="btn ghost" id="again">最初から解き直す</button>
    ${st.wrong.length ? `<button class="btn warm" id="wr">間違えた問題だけ（${st.wrong.length}問）</button>` : `<a class="btn" href="${HOME}">講座トップへ</a>`}</div>
    ${srcHTML()}`;
-  $("#view").insertAdjacentHTML("beforeend", fbLine(`第${ch.no}章の章末テストの結果`));
+  $("#view").insertAdjacentHTML("beforeend", shareLine(`衛星データの講座、第${ch.no}章「${ch.title}」の章末テストを解きました`) + fbLine(`第${ch.no}章の章末テストの結果`));
   $("#again").onclick = $("#again2").onclick = () => { startTest(T.map((_, k) => k)); window.scrollTo(0, 0); };
   if ($("#wr")) $("#wr").onclick = () => startTest(st.wrong.slice());
 }

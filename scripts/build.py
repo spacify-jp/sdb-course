@@ -681,6 +681,7 @@ def build_public(o, arts, vids):
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>法人のお見積りの依頼（会社名・団体名、ご担当者のお名前、メールアドレス、品目と数、ご要望）</td><td>「法人の方へ」のフォームで依頼したときだけ、Supabase に保存され、お見積書の作成と送付に使います。</td></tr>
 <tr><td>無料の質問（メールアドレス、質問の種類と本文、回答への評価）</td><td>「AI に質問する」のフォームで送ったときだけ、Supabase に保存され、回答の作成と送付に使います。質問の本文は、回答を作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。</td></tr>
+<tr><td>ご案内のメールを受け取るかどうか</td><td>学習ページの「記録と設定」で選んだときだけ、Supabase に保存されます。受け取ると選んだ方にだけ、講座の続きや料金のご案内を、多くて月2通お送りします（送信は Resend を使います）。メールの「配信を止める」からいつでも止められます。</td></tr>
 <tr><td>1問アンケートの答え（満足度の5段階と、任意の理由）</td><td>学習ページで答えたときだけ、Supabase に保存されます。名前やメールアドレスは結び付けず、講座の改善にだけ使います。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
@@ -698,7 +699,7 @@ def build_public(o, arts, vids):
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケートを追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -874,8 +875,14 @@ def stop_body(r):
 <p style="margin-top:18px">ご連絡をお送りしたことをお詫びします。ご不明な点は<a href="{r}contact/">お問い合わせ</a>からお知らせください。</p>
 <script>
 (function(){{
-  var t = new URLSearchParams(location.search).get("t") || "", el = document.getElementById("st-msg");
+  var qs = new URLSearchParams(location.search), m = qs.get("m") || "", t = qs.get("t") || "", el = document.getElementById("st-msg");
   var SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  if (/^[0-9a-f-]{{36}}$/.test(m)) {{
+    fetch(SB + "/rest/v1/rpc/mail_stop", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}}, body: JSON.stringify({{t: m}})}})
+    .then(function(res){{ if (!res.ok) throw new Error(res.status); el.textContent = "承りました。ご案内のメールは、今後お送りしません（ログインのメールとお支払いの知らせは届きます）。学習ページの「記録と設定」から、いつでも受け取る設定に戻せます。"; }})
+    .catch(function(){{ el.textContent = "手続きできませんでした。お手数ですが、届いたメールにそのまま「停止」とご返信ください。"; }});
+    return;
+  }}
   if (!/^[0-9a-f-]{{36}}$/.test(t)) {{ el.textContent = "リンクが正しくありません。お手数ですが、届いたメールにそのまま「停止」とご返信ください。"; return; }}
   fetch(SB + "/rest/v1/rpc/sales_stop", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}}, body: JSON.stringify({{t: t}})}})
   .then(function(res){{ if (!res.ok) throw new Error(res.status); el.textContent = "承りました。今後、このアドレスへのご案内はお送りしません。"; }})

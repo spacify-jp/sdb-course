@@ -475,13 +475,24 @@ function pageSettings(){
     const acct = u ? `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px"><b>${esc(u.email)}</b> でログインしています。学習の記録は、ほかの端末と同じになります${A.status === "error" ? "が、<b style=\"color:var(--ng)\">いまは保存できていません。通信を確かめてください。</b>" : "。"}</p>
         <button type="button" class="btn line" id="g-out">ログアウト</button><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">ログアウトすると、このブラウザの中の学習記録は消えます（保存先には残るので、ログインし直すと戻ります）。</p></section>`
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
-    $("#g-body").innerHTML = acct + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
+    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座の続きのご案内や、年額プランのご案内を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
+    $("#g-body").innerHTML = acct + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
       <div class="field"><span>別の端末に移す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">いまの記録をファイルに書き出し、別の端末やブラウザの「読み込む」で取り込めます。</p>
         <div class="row"><button type="button" class="btn" id="g-exp">記録を書き出す</button><label class="btn line" for="g-imp" style="cursor:pointer">記録を読み込む</label><input type="file" id="g-imp" accept="application/json,.json" class="vh"></div><p id="g-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></div>
       <div class="field" style="margin-top:20px"><span>記録を消す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">進み具合、解答、テストの結果、ノート、メモをすべて消します。${u ? "ログインの保存先の記録も消えます。" : ""}元に戻せません。</p>
         <button type="button" class="btn ghost" id="g-clr" style="color:var(--ng);border-color:#e7b9b0">${render.sure ? "本当にすべて消す" : "このブラウザの学習記録を消す"}</button></div></section>`;
+    if ($("#g-mail")) $("#g-mail").onchange = async e => {
+      const on = e.target.checked; e.target.disabled = true;
+      try { const sb = await A.client(); const {error} = await sb.from("profiles").update({marketing_ok: on, marketing_at: new Date().toISOString()}).eq("id", u.id); if (error) throw error;
+        render.mail = on; $("#g-mmsg").textContent = on ? "受け取る設定にしました。" : "受け取らない設定にしました。"; }
+      catch(err) { e.target.checked = !on; $("#g-mmsg").textContent = "変えられませんでした。時間をおいてもう一度お試しください。"; }
+      e.target.disabled = false;
+    };
+    if (u && render.mail === undefined) { render.mail = null;
+      A.client().then(sb => sb.from("profiles").select("marketing_ok").eq("id", u.id).maybeSingle()).then(({data}) => { render.mail = !!(data && data.marketing_ok); render(); }).catch(() => {}); }
     if ($("#g-out")) $("#g-out").onclick = async () => { $("#g-out").disabled = true; await A.signOut(); render(); toast("ログアウトしました"); };
     $$("[data-goal]").forEach(b => b.onclick = () => { const f = focus(); f.goal = +b.dataset.goal; DB.set("sdb-focus-v1", f); render(); toast("目標を変えました"); });
     $("#g-exp").onclick = () => { const blob = new Blob([JSON.stringify(DB.exportAll(), null, 1)], {type:"application/json"}); const a = document.createElement("a");

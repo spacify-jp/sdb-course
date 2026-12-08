@@ -564,8 +564,8 @@ const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
   sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 560, y: 4000, yNote: "月あたり約333円。試験まで続けて学ぶ方に", ready: true},
-  marketer: {name: "衛星データマーケッター講座", short: "マーケッター講座", what: "講座の全章と会員向けの模擬試験", soon: "（準備中。できたものから順に使えます）", free: "模擬試験 第1回（40問）", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: false},
-  analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（講義資料・ノートブック・小テスト）と模擬試験", soon: "（準備中。できたものから順に使えます）", free: "サンプル問題（16問）", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: false}
+  marketer: {name: "衛星データマーケッター講座", short: "マーケッター講座", what: "講座の全章（要点と章末問題）", free: "模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
+  analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（解説・ノートブック・演習・小テスト）", free: "サンプル問題（16問）とシラバス", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true}
 };
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);

@@ -678,6 +678,45 @@ body.is-member .lock-tag{display:none}
 .voice blockquote{margin:0 0 10px;font-size:14.5px;line-height:1.8}
 .voice figcaption{font-size:13px;color:#5b6b7b}
 
+/* ---------------------------------------------------------------- 独自資格：講座の章の一覧、検定の申し込み・受験票・合格証（assets/cert.js） */
+.cert-chs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cert-chs a{display:grid;grid-template-columns:4.2em 1fr 90px 3em;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px}
+.cert-chs a:hover{border-color:#b9cde2;background:#f7fafd}
+.cert-chs .no{font-size:12.5px;color:var(--muted)}
+.cert-chs .bar{height:6px;border-radius:99px;background:#e6edf4;overflow:hidden}
+.cert-chs .bar i{display:block;height:100%;background:var(--gold)}
+.cert-chs .pct{font-size:12.5px;color:var(--muted);text-align:right}
+@media (max-width:600px){.cert-chs a{grid-template-columns:3.6em 1fr 2.6em}.cert-chs .bar{display:none}}
+.ok-note{border-left:3px solid #2e8b57;background:#eef8f1;padding:10px 12px;font-size:14px;border-radius:0 6px 6px 0}
+.form label.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.ticket{border:2px solid var(--band);border-radius:10px;padding:22px 24px;background:#fff;max-width:720px}
+.ticket .t-eyebrow{margin:0;font-size:13px;letter-spacing:.2em;color:var(--muted)}
+.ticket h2{margin:4px 0 14px;font-size:20px}
+.ticket .t-no{font-size:22px;font-weight:700;letter-spacing:.06em}
+.ticket .t-note{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+.cert-tabs{display:flex;gap:4px;margin:10px 0}
+.cert-tabs button{border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:6px;cursor:pointer;font:inherit;font-size:14px}
+.cert-tabs button[aria-selected="true"]{background:var(--band);color:#fff;border-color:var(--band)}
+.certsheet{aspect-ratio:297/210;max-width:900px;border:10px double var(--band);outline:1px solid var(--gold);outline-offset:-18px;background:#fff linear-gradient(135deg,#f7fafd 0%,#fff 60%);padding:6% 8%;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:.6em}
+.certsheet[hidden]{display:none}
+.certsheet .cs-kind{font-size:clamp(22px,3.4vw,34px);font-weight:700;letter-spacing:.3em;margin:0;color:var(--band)}
+.certsheet .cs-name{font-size:clamp(20px,3vw,30px);font-weight:700;margin:.2em 0}
+.certsheet .cs-body{font-size:clamp(12px,1.5vw,15px);line-height:1.8;margin:0 auto;max-width:42em;text-align:left}
+.certsheet .cs-title{font-size:clamp(14px,1.9vw,19px);font-weight:700;color:var(--main);margin:.2em 0}
+.certsheet .cs-meta{display:grid;grid-template-columns:auto auto;gap:2px 14px;justify-content:center;font-size:clamp(11px,1.3vw,13px);margin:0}
+.certsheet .cs-meta dt{color:var(--muted)}.certsheet .cs-meta dd{margin:0;text-align:left;word-break:break-all}
+.certsheet .cs-issuer{margin:.4em 0 0;font-weight:700;font-size:clamp(13px,1.7vw,17px)}
+.cert-badge-row{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;margin-top:22px}
+.cert-badge svg{width:180px;height:180px;display:block}
+@media (max-width:640px){.cert-badge-row{grid-template-columns:1fr}}
+@media print{
+  .pub-head,.pub-foot,.pagehead,.m-head,.m-band,.m-side,.no-print,.cert-tabs{display:none!important}
+  body{background:#fff}
+  .certsheet{border-width:8px;page-break-inside:avoid;max-width:none;width:100%}
+  .ticket{border-width:1px}
+}
+@page{size:auto;margin:12mm}
+
 /* 有料顧問チャット（assets/advisor.js） */
 .adv-flow{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:f}
 .adv-flow li{background:var(--main-soft);border-radius:var(--r2);padding:10px 12px;counter-increment:f}

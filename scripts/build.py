@@ -1313,10 +1313,8 @@ def build_brand(notices):
 <main>
 <section class="b-hero">{EARTH}<div class="in">
   <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座（非公式）</p>
-  <h1 class="b-h1-long">衛星データの、<br>先輩の代わりに。</h1>
-  <p class="b-tri-h">こんな3つの悩みを持つ方のための、学ぶ場所です</p>
-  <div class="b-tri">{''.join(f'<a href="courses/#route-{i + 1}"><span class="b-tri-sc">場面{i + 1}　{sc}</span><span class="b-tri-pr">{prob}</span><span class="b-tri-ro"><small>この講座の役割</small>{role}</span><em>学ぶ順番を見る →</em></a>' for i, (sc, prob, role, *_x) in enumerate(SCENES))}</div>
-  <p class="b-lead b-lead-s">講座と練習問題と検定の準備で、その悩みを埋めます。第1〜2章と10問力試しは無料、ログインも要りません。</p>
+  <h1>衛星を軸に。</h1>
+  <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>
   <p class="b-hero-cta"><a class="btn gold big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></p>
 </div></section>
 <section class="b-sec" id="for"><div class="in">

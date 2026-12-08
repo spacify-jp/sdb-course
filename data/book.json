@@ -1,0 +1,6 @@
+{
+  "_note": "Kindle 版の教科書。発売したら kindle_url に Amazon の商品ページの URL を入れる。YouTube の概要欄などは /book/ を指しているので、ここを直せば全部の行き先が変わる",
+  "title": "サテライトデータビジネス検定 対策テキスト（Kindle 版）",
+  "price": "1,980円",
+  "kindle_url": ""
+}

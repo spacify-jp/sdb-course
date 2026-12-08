@@ -757,3 +757,48 @@ body.is-member .lock-tag{display:none}
 .desk-text[readonly]{background:var(--soft);min-height:20vh}
 .desk-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .desk-hint{font-size:12px;color:var(--faint)}
+
+/* ---- 言語の切り替え（右上のメニュー。scripts/intl.py の lang_menu） ---- */
+.lang-dd>a{gap:6px}
+.lang-dd>a .ico{width:17px;height:17px;flex:none}
+.lang-dd .dd-menu{left:auto;right:0;transform:none}
+.dd-menu a[aria-current]{color:var(--main) !important;background:var(--main-soft)}
+@media (max-width:900px){.lang-dd .dd-menu{display:block}}
+
+/* ---- 学習ページの右上のメニュー（3本線にまとめる。2026-12-08） ---- */
+.m-menu{margin-left:auto;position:relative}
+.m-menu>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none}
+.m-menu>summary::-webkit-details-marker{display:none}
+.m-menu>summary .ico{width:20px;height:20px}
+.m-menu[open]>summary,.m-menu>summary:hover{border-color:var(--main);color:var(--main)}
+.m-menu-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:max-content;min-width:230px;max-width:92vw;max-height:calc(100vh - 90px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 14px 36px rgba(18,49,79,.16);padding:8px;display:flex;flex-direction:column}
+.m-menu-pop a,.m-menu-pop button,.m-menu-pop .dd-soon{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r);font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;background:none;border:0;text-align:left;font-family:inherit;cursor:pointer}
+.m-menu-pop a:hover,.m-menu-pop button:hover{background:var(--main-soft);color:var(--main)}
+.m-menu-pop .ico{width:18px;height:18px;color:var(--muted);flex:none}
+.m-menu-pop a[aria-current]{color:var(--main)}
+.m-menu-pop .dd-soon{color:var(--faint);cursor:default;justify-content:space-between}
+.m-menu-pop .dd-soon small{font-size:11.5px;font-weight:700;color:var(--faint);background:var(--line2);padding:2px 8px;border-radius:99px}
+.m-menu-head{margin:8px 12px 2px;padding-top:8px;border-top:1px solid var(--line2);font-size:11.5px;letter-spacing:.06em;color:var(--faint);font-weight:700}
+.m-side-open{display:none !important}
+@media (max-width:900px){.m-side-open{display:flex !important}}
+@media (max-width:640px){.m-menu>summary span{display:none}.m-menu>summary{width:44px;padding:0;justify-content:center}}
+
+/* ---- 日本語以外の言語のトップ（/en/ など。scripts/intl.py） ---- */
+html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+.i-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.i-body{padding-top:36px;padding-bottom:70px}
+.i-body section{margin:0 0 40px}
+.i-body section.panel{padding:22px 24px}
+.i-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.i-card{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r2);background:#fff;color:var(--ink);text-decoration:none}
+.i-card:hover{border-color:var(--main)}
+.i-card span{font-size:14px;color:var(--muted)}
+.i-card em{font-style:normal;font-weight:700;color:var(--main);font-size:14px;margin-top:auto}
+.i-chapters{padding-left:0;list-style:none;border-top:1px solid var(--line)}
+.i-chapters li{padding:10px 0;border-bottom:1px solid var(--line)}
+.i-chapters b{color:var(--main);margin-right:6px}
+.tag-free,.tag-soon{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.tag-free{color:var(--gold-ink);background:var(--gold-soft)}
+.tag-soon{color:var(--faint);background:var(--line2)}
+.intl .pub-foot .fine{margin:0}
+.lang-dd>a{text-decoration:none !important}

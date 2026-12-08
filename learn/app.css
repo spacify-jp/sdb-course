@@ -371,3 +371,7 @@ table.cmp tbody th{white-space:nowrap;background:var(--soft)}
 .redo{margin:18px 0 0}
 .btn.redo-btn{color:var(--main);border-color:var(--main);font-weight:700}
 @media (max-width:600px){.btn.redo-btn{width:100%;min-height:52px}}
+
+/* 日本語以外の学習画面（/en/learn/ など）：英字に合う書体を先に。○✕のボタンは True / False の字が入る幅に */
+html:not([lang="ja"]){--display:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;--body:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+html:not([lang="ja"]) .tf-btns button{width:auto;min-width:64px;padding:0 10px;font-size:15px}

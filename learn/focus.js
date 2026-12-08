@@ -2,6 +2,8 @@
 // 学習を助ける範囲にとどめる：連続が切れても責めない、通知で呼び戻さない、ポイントや景品は出さない。
 (function(){
 const KEY = "sdb-focus-v1";
+// 日本語以外の学習画面では、ページが読み込む I18N（learn/i18n/<言語>.js）の訳を使う（engine.js と同じ決まり）
+const tr = (s, v) => { const r = (window.I18N && I18N[s]) || s; return v ? r.replace(/\{(\w+)\}/g, (m, k) => v[k] !== undefined ? v[k] : m) : r; };
 const load = () => S2D.store.get(KEY, {});
 const save = v => S2D.store.set(KEY, v);
 const pad = n => String(n).padStart(2, "0");
@@ -71,16 +73,16 @@ const FOCUS = {
   answered(ok){
     const m = mark("answer");
     combo = ok ? combo + 1 : 0;
-    if (m.first) toast(`今日の学習を記録しました　<b>連続 ${m.streak}日</b>`, "gold");
-    else if (ok && combo >= 3 && combo % 3 === 0) toast(`<b>${combo}問つづけて正解</b>`, "ok");
+    if (m.first) toast(tr("今日の学習を記録しました　<b>連続 {n}日</b>", {n: m.streak}), "gold");
+    else if (ok && combo >= 3 && combo % 3 === 0) toast(tr("<b>{n}問つづけて正解</b>", {n: combo}), "ok");
   },
   // ステップを初めて終えたとき（done, total はステップ数）
   stepDone(done, total){
     const m = mark("step");
     const left = total - done;
-    if (left === 0) { burst(); toast(`<b>この章のステップをすべて終えました</b>`, "gold"); return; }
-    if (m.steps === m.goal) { burst(); toast(`<b>今日の目標 ${m.goal}ステップ 達成</b>　連続 ${m.streak}日`, "gold"); return; }
-    toast(`ステップ完了　<b>${done} / ${total}</b>　${left === 1 ? "残り1ステップ" : "あと" + left + "ステップ"}`, "ok");
+    if (left === 0) { burst(); toast(tr("<b>この章のステップをすべて終えました</b>"), "gold"); return; }
+    if (m.steps === m.goal) { burst(); toast(tr("<b>今日の目標 {g}ステップ 達成</b>　連続 {n}日", {g: m.goal, n: m.streak}), "gold"); return; }
+    toast(`${tr("ステップ完了")}　<b>${done} / ${total}</b>　${left === 1 ? tr("残り1ステップ") : tr("あと{n}ステップ", {n: left})}`, "ok");
   },
   // 節目（テスト合格・自己ベスト）
   milestone(text){ burst(); toast(text, "gold"); },
@@ -88,18 +90,18 @@ const FOCUS = {
   panel(resume){
     const v = data(), s = streak(v), steps = todaySteps(v), g = v.goal;
     const week = [6,5,4,3,2,1,0].map(i => { const d = daysAgo(i), k = dkey(d), on = !!v.days[k];
-      return `<li class="${on ? "on" : ""} ${i === 0 ? "now" : ""}" title="${d.getMonth() + 1}/${d.getDate()}"><span>${"日月火水木金土"[d.getDay()]}</span><i></i></li>`; }).join("");
+      return `<li class="${on ? "on" : ""} ${i === 0 ? "now" : ""}" title="${d.getMonth() + 1}/${d.getDate()}"><span>${tr("日月火水木金土").split(tr("日月火水木金土").length > 7 ? "," : "")[d.getDay()]}</span><i></i></li>`; }).join("");
     const pct = Math.min(100, Math.round(steps / g * 100));
-    const msg = s.n === 0 ? "今日1ステップ進めると、記録が始まります。"
-      : s.todayDone ? `今日も学習しました。` : `昨日まで ${s.n}日つづいています。`;
-    return `<section class="today" aria-label="今日の学習">
+    const msg = s.n === 0 ? tr("今日1ステップ進めると、記録が始まります。")
+      : s.todayDone ? tr("今日も学習しました。") : tr("昨日まで {n}日つづいています。", {n: s.n});
+    return `<section class="today" aria-label="${tr("今日の学習")}">
       <div class="resume">${resume || ""}</div>
       <div class="habit">
-        <div class="streak"><b>${s.n}</b><span>日連続</span></div>
-        <ol class="week" aria-label="この7日間">${week}</ol>
+        <div class="streak"><b>${s.n}</b><span>${tr("日連続")}</span></div>
+        <ol class="week" aria-label="${tr("この7日間")}">${week}</ol>
         <p class="hmsg">${msg}</p>
         <div class="goal"><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(steps, g)}"><i style="width:${pct}%"></i></div>
-          <span>今日 <b>${steps}</b> / <label for="goalsel" class="vh">今日の目標</label><select id="goalsel">${[1,3,5].map(n => `<option value="${n}" ${n === g ? "selected" : ""}>${n}</option>`).join("")}</select> ステップ</span></div>
+          <span>${tr("今日")} <b>${steps}</b> / <label for="goalsel" class="vh">${tr("今日の目標")}</label><select id="goalsel">${[1,3,5].map(n => `<option value="${n}" ${n === g ? "selected" : ""}>${n}</option>`).join("")}</select> ${tr("ステップ")}</span></div>
       </div></section>`;
   },
   bindPanel(){ const s = document.getElementById("goalsel"); if (s) s.onchange = () => { FOCUS.setGoal(+s.value); if (window.SDB && SDB.rerender) SDB.rerender(); }; },
@@ -107,8 +109,8 @@ const FOCUS = {
 function updateChip(){
   const el = document.getElementById("streak"); if (!el) return;
   const s = streak();
-  el.innerHTML = `<span class="flame" aria-hidden="true"></span><b>${s.n}</b>日`;
-  el.title = `連続 ${s.n}日 学習`;
+  el.innerHTML = `<span class="flame" aria-hidden="true"></span><b>${s.n}</b>${tr("日")}`;
+  el.title = tr("連続 {n}日 学習", {n: s.n});
   el.classList.toggle("lit", s.todayDone);
 }
 window.FOCUS = FOCUS;

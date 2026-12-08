@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" font-family="'Helvetica Neue',Arial,sans-serif" role="img"><title>Orbit altitudes and example satellites that use them</title>
+<defs><clipPath id="c"><rect x="0" y="60" width="900" height="300"/></clipPath></defs>
+<rect width="900" height="500" rx="14" fill="#fff"/>
+<text x="450" y="40" font-size="21" font-weight="800" fill="#1a2433" text-anchor="middle">Orbit altitudes and example satellites that use them</text>
+<g clip-path="url(#c)">
+<circle cx="-260" cy="210" r="560" fill="#eef4fb"/>
+<circle cx="-260" cy="210" r="330" fill="#d2e3f5" stroke="#3b77b8" stroke-width="2"/>
+<circle cx="-260" cy="210" r="560" fill="none" stroke="#3b77b8" stroke-width="3" stroke-dasharray="10 6"/>
+<circle cx="-260" cy="210" r="900" fill="none" stroke="#c43d2f" stroke-width="4"/>
+</g>
+<text x="16" y="215" font-size="17" font-weight="800" fill="#1a2433">Earth</text>
+<g font-size="14" fill="#1a2433">
+<text x="306" y="345" font-size="13" fill="#3b77b8">Altitude 2,000 km</text>
+<rect x="76" y="80" width="206" height="132" rx="10" fill="#ffffff" stroke="#3b77b8" stroke-width="2"/>
+<text x="179" y="106" font-size="17" font-weight="800" text-anchor="middle" fill="#3b77b8">Low Earth orbit (LEO)</text>
+<text x="179" y="130" text-anchor="middle">Up to 2,000 km</text>
+<text x="179" y="152" text-anchor="middle">ISS: about 400 km</text>
+<text x="179" y="174" text-anchor="middle" font-size="13">Sun-synchronous: 600–800 km</text>
+<text x="179" y="196" text-anchor="middle" font-size="12">Many Earth observation satellites</text>
+<rect x="350" y="80" width="240" height="110" rx="10" fill="#ffffff" stroke="#3b77b8" stroke-width="2"/>
+<text x="470" y="106" font-size="17" font-weight="800" text-anchor="middle" fill="#3b77b8">Medium Earth orbit (MEO)</text>
+<text x="470" y="130" text-anchor="middle">Between LEO and GEO</text>
+<text x="470" y="152" text-anchor="middle">GPS: about 20,200 km</text>
+<text x="470" y="174" text-anchor="middle">Many navigation satellites</text>
+<rect x="676" y="80" width="214" height="132" rx="10" fill="#fbeceb" stroke="#c43d2f" stroke-width="2"/>
+<text x="783" y="106" font-size="17" font-weight="800" text-anchor="middle" fill="#c43d2f">Geostationary (GEO)</text>
+<text x="783" y="130" text-anchor="middle">35,786 km above the equator</text>
+<text x="783" y="152" text-anchor="middle">Same period as Earth's spin</text>
+<text x="783" y="174" text-anchor="middle">Himawari, comms satellites</text>
+<text x="783" y="196" text-anchor="middle">Always sees the same area</text>
+<line x1="690" y1="250" x2="645" y2="250" stroke="#c43d2f" stroke-width="2"/>
+<circle cx="640" cy="250" r="5" fill="#c43d2f"/>
+<text x="700" y="255" font-size="14" fill="#c43d2f">Red line = GEO</text>
+<rect x="190" y="370" width="520" height="86" rx="10" fill="#f6f8fb" stroke="#9aa9bb" stroke-width="1.5"/>
+<text x="450" y="394" text-anchor="middle" font-size="15">Lower: finer detail, but a smaller area in view</text>
+<text x="450" y="417" text-anchor="middle" font-size="15">Higher: a wider view, but less detail</text>
+<text x="450" y="440" text-anchor="middle" font-size="14" fill="#55657a">(comparing sensors with the same performance)</text>
+</g>
+<text x="450" y="478" font-size="12" fill="#55657a" text-anchor="middle">Each box describes its band (Earth to dotted line: LEO; dotted line to red line: MEO). Altitudes not to scale.</text>
+<text x="450" y="495" font-size="12" fill="#55657a" text-anchor="middle">Sources: ESA "Types of orbits", GPS.gov, CONSEO Satellite Data Guidebook</text>
+</svg>

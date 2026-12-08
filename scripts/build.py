@@ -24,6 +24,7 @@ import markdown
 import yaml
 
 import certs  # 独自資格のページ（scripts/certs.py）
+import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
 
@@ -164,6 +165,7 @@ def nav_links(r, active=""):
              f'<span class="dd-soon"><span>{ct}</span><small>{st}</small></span>') for cu, ct, st in COURSE_MENU)
         out.append(f'<div class="dd"><a href="{r}{u}"{cur} aria-haspopup="true">{t}<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a>'
                    f'<div class="dd-menu" role="menu"><p class="dd-head">講座一覧</p>{items}<a class="dd-all" href="{r}{u}">すべての講座を見る →</a></div></div>')
+    out.append(intl.lang_menu(r, "ja", ico))   # 言語の切り替え（右上のメニューのいちばん右）
     return "".join(out)
 
 
@@ -233,16 +235,18 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
     js = "".join(f'<script src="{r}{s}"></script>\n' for s in ("assets/store.js", "assets/sync.js", "assets/outline.js", "assets/notices.js", "assets/articles.js", *scripts, "assets/my.js"))
     write(path, head(title, f"{COURSE_NAME}の学習ページ。{title}。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member" data-page="{page_id}" data-root="{r}">
 <header class="m-head"><div class="in">
-  <button class="m-burger" type="button" aria-label="メニューを開く" onclick="document.body.classList.add('side-open')">{ico('menu')}</button>
   <a class="logo" href="{r}my/">{LOGO}<span><b>{SITE_NAME}</b><small>学習ページ</small></span></a>
-  <nav class="m-tools" aria-label="ツール">
-    <a href="{r}courses/">{ico('list')}<span>講座一覧</span></a>
-    <a href="{r}exam/">{ico('exam')}<span>試験情報</span></a>
-    <a href="{r}my/guide/">{ico('help')}<span>ガイド</span></a>
-    <a href="{r}my/search/">{ico('search')}<span>用語検索</span></a>
-    <a href="{r}">{ico('globe')}<span>サイトのトップ</span></a>
-    <a href="{r}login/" data-acct>{ico('user')}<span>ログイン</span></a>
-  </nav>
+  <details class="m-menu"><summary>{ico('menu')}<span>メニュー</span></summary>
+    <nav class="m-menu-pop" aria-label="メニュー">
+      <button type="button" class="m-side-open" onclick="this.closest('details').open=false;document.body.classList.add('side-open')">{ico('book')}<span>学習のメニュー</span></button>
+      <a href="{r}courses/">{ico('list')}<span>講座一覧</span></a>
+      <a href="{r}exam/">{ico('exam')}<span>試験情報</span></a>
+      <a href="{r}my/guide/">{ico('help')}<span>操作ガイド</span></a>
+      <a href="{r}my/search/">{ico('search')}<span>用語検索</span></a>
+      <a href="{r}">{ico('home')}<span>サイトのトップ</span></a>
+      <a href="{r}login/" data-acct>{ico('user')}<span>ログイン</span></a>
+      <p class="m-menu-head">言語 / Language</p>{intl.lang_items(r, "ja")}
+    </nav></details>
 </div></header>
 <div class="m-band"><nav class="in course-switch" aria-label="講座の切り替え">{"".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if c == course else ""}>{t}</a>' for c, u, t in LEARN_COURSES)}</nav></div>
 <div class="m-scrim" onclick="document.body.classList.remove('side-open')"></div>
@@ -254,6 +258,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
   </div>
 </div>
 <footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
+<script>document.addEventListener("click", e => document.querySelectorAll("details.m-menu[open]").forEach(d => {{ if (!d.contains(e.target)) d.open = false; }}));</script>
 {js}</body></html>
 """)
 
@@ -1126,7 +1131,7 @@ def build_brand(notices):
     does = [("courses/", "学ぶ", "衛星データの基礎を、講座で。検定対策講座（全11章・模擬試験2回）と、1ステップずつ進める学習ページ。", "講座を見る"),
             ("articles/", "市場を読む", "活用事例とニュースの解説、分野ごとのレポート。公開資料をもとに、出典つきで整理しています。", "読みものを見る"),
             ("business/", "組織で使う", "講座やレポートを、部署や団体でまとめて使いたい方へ。", "法人の方へ")]
-    write("index.html", head("", f"{BRAND_COPY} Satellite to Decision は、衛星データを自分で判断に使える人を増やすために、学びと判断の材料を、特定の事業者に依存しない立場で届けます。", r) + f"""<body class="brand">
+    write("index.html", head("", f"{BRAND_COPY} Satellite to Decision は、衛星データを自分で判断に使える人を増やすために、学びと判断の材料を、特定の事業者に依存しない立場で届けます。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
   <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
@@ -1404,6 +1409,7 @@ def main():
     certs.build(sys.modules[__name__])
     certs.build_exam(sys.modules[__name__])
     certs.build_learn(sys.modules[__name__])
+    intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = "/sdb-course/"

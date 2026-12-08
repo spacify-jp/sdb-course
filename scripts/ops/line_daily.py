@@ -46,9 +46,14 @@ def message(qs, n):
     parts.append(f"【今日の1問】サテライトデータビジネス検定の範囲から（{q['where']}）\n{q['q']}\n\n" +
                  "\n".join(f"{KEYS[i]}　{c}" for i, c in enumerate(q["choices"])))
     parts.append(f"答えは明日の朝にお送りします。すぐ確かめたい方は、検定対策講座の無料の章でどうぞ\n{SITE}{q['link']}")
-    # 木曜だけ、宇宙業界への転職を考えている人（発信の読者②）への案内を添える（月曜のご意見の案内と重ならない日）
-    if dt.datetime.now(JST).weekday() == 3:
-        parts.append(f"宇宙業界で働きたい方へ：業界の仕事と、最初に知っておきたい言葉をまとめました\n{SITE}career/?from=LINE")
+    # 3つの場面（先輩の代わり・自習の道筋・認定という物差し。eisei-kouza の patterns/persona.md）の一言を、曜日で回して添える
+    wd = dt.datetime.now(JST).weekday()
+    if wd == 1:
+        parts.append("社内に先輩がいなくても、毎朝1問ずつ。衛星データの、先輩の代わりに。")
+    elif wd == 3:
+        parts.append(f"転職で、ひとりで学ぶ方へ：社内研修の外でも、学ぶ順番はここに\n{SITE}career/?from=LINE")
+    elif wd == 5:
+        parts.append(f"できる人を、物差しで示す。検定の勉強法はこちら\n{SITE}exam/?from=LINE")
     # 週に1回（月曜）だけ、ご意見の案内を添える（毎日だとうるさいため）
     if dt.datetime.now(JST).weekday() == 0:
         parts.append(f"ご意見・ご感想も歓迎です。このトークにそのまま送るか、こちらからどうぞ（1分・名前不要）\n{SITE}feedback/?from=LINE")

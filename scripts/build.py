@@ -175,10 +175,20 @@ def head(title, desc, r, extra=""):
 
 
 # ---------------------------------------------------------------- 公開側の枠
-BRAND_COPY = "衛星データという贅沢を。"
+BRAND_COPY = "衛星データの、先輩の代わりに。"   # 3つの場面（先輩の代わり・自習の道筋・認定という物差し）の全体の決め台詞
 LINE_URL = "https://line.me/R/ti/p/@690hrwei"   # LINE の1日1問（友だち追加）
 # 発信とトップの読者（2026-12-08 決定。正本は spacify-jp/eisei-kouza の patterns/persona.md）
 PERSONA = ("サテライトデータビジネス検定を受けようとしている社会人", "宇宙産業への転職を考えている人")
+# メインの3つの場面（2026-12-08 佐藤さんの決定。絶対）。トップ・講座・各ページの訴求はこの3つに寄せる
+SCENES = [("新しい分野", "社内に、教えられる先輩がいない", "先輩の代わり", "社内に先輩がいなくても、衛星データは学べる。",
+           "何から、どの順に学び、どこでつまずくか。1ステップ約5分の講座と練習問題が、先輩の代わりに道を示します。",
+           [("learn/#quiz", "まず10問力試し（無料・約5分）"), ("learn/#ch01", "無料の第1章から読む"), ("learn/#glossary", "用語集で言葉を確かめる")]),
+          ("転職", "社内研修の外で、自分で学ぶしかない", "自習の道筋", "社内研修の外でも、学ぶ順番はここにある。",
+           "宇宙業界への転職を考えている方へ。業界の仕事の地図と、今の経験と仕事の対応表、シラバスの順に最後まで進める道筋を用意しました。",
+           [("career/", "宇宙業界で働きたい方へ"), ("career/#skills", "経験と仕事の対応表"), ("courses/sdb/", "講座の章の一覧")]),
+          ("評価の物差しがない", "新しい分野では、できる人を見分けにくい", "認定という物差し", "できる人を、物差しで示す。",
+           "サテライトデータビジネス検定の受検の準備（この講座は非公式の対策講座です）と、当社の独自資格。学んだことを、外から見える形にします。",
+           [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/", "独自資格の講座も見る")])]
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 # 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
 COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中")] + certs.menu(certs.load(ROOT))
@@ -223,7 +233,7 @@ def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts
 def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
-    <p style="margin:14px 0 0;max-width:26em">衛星データをビジネスで使うための講座と、活用事例・市場の動きの解説をまとめています。</p></div>
+    <p style="margin:14px 0 0;max-width:26em">社内に先輩がいない人の先輩の代わりに、転職してひとりで学ぶ人の道筋に、できることを示す物差しに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
@@ -636,7 +646,7 @@ def career_page(o, n):
             ("衛星データを使う側", "保険、インフラ、農業、官公庁など。宇宙の会社でなくても、衛星データの調達や活用の担当として宇宙の仕事に関わります。", ["空間分解能", "時間分解能(回帰日数)"], "第2章・第7章")]
     rows = "".join(f'<h3>{h}</h3><p>{d}<br><span style="font-size:13.5px;color:var(--muted)">この講座では {where}。</span></p>' for h, d, _, where in jobs)
     words = "".join(term(t) for _, _, ts, _ in jobs for t in ts)
-    body = pagehead("宇宙業界で働きたい方へ", "宇宙産業への転職を考えている方へ。業界にどんな仕事があり、最初に何を知っておくとよいかを、検定対策講座の章とあわせてまとめました。", ((r, "トップ"),), "Career") + f"""
+    body = pagehead("宇宙業界で働きたい方へ", "社内研修の外でも、学ぶ順番はここにある。宇宙産業への転職を考えている方のための自習の道筋です。業界にどんな仕事があり、最初に何を知っておくとよいかを、検定対策講座の章とあわせてまとめました。", ((r, "トップ"),), "Career") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
 <h2>こんなことで迷っていませんか</h2>
 <ul><li>宇宙業界は高度な技術が要りそうで、自分には関係ないと思っている</li><li>自分の経験が通用するのか、判断がつかない</li><li>求人を読んでも、どんな人が求められているのかよく分からない</li><li>業界の全体像と、自分が入れそうな場所が見えない</li></ul>
@@ -687,8 +697,8 @@ def build_public(o, arts, vids):
     subj = "".join(f'<li><b>科目{s["no"]}　{esc(s["title"])}</b><span>{esc(s["goal"])}</span></li>' for s in o["subjects"])
     body = f"""<section class="hero">{ORBIT}<div class="wrap">
   <div><p class="eyebrow">サテライトデータビジネス検定 対策講座（非公式）</p>
-    <h1>サテライトデータビジネス検定の対策を、<br><em>11章</em>と模擬試験で。</h1>
-    <p class="lead">検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
+    <h1>社内に先輩がいなくても、<br>検定の範囲を<em>11章</em>で。</h1>
+    <p class="lead">衛星データの、先輩の代わりに。検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
     <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
     <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
   {hero_card()}
@@ -752,7 +762,7 @@ def build_public(o, arts, vids):
     # 試験情報
     path = "exam/index.html"; r = rel(path)
     subj_rows = "".join(f'<tr><th>科目{s["no"]}</th><td>{esc(s["title"])}</td><td>{esc(s["goal"])}</td><td>{"・".join(f"第{c["no"]}章" for c in o["chapters"] if c.get("subject") == s["no"])}</td></tr>' for s in o["subjects"])
-    body = pagehead("試験情報と勉強法", "サテライトデータビジネス検定を受けようとしている社会人の方へ。科目の範囲と、何から・どの順に勉強するかをまとめました。", ((r, "トップ"),), "Exam") + f"""
+    body = pagehead("試験情報と勉強法", "できる人を、物差しで示す。サテライトデータビジネス検定を受けようとしている社会人の方へ、科目の範囲と、何から・どの順に勉強するかをまとめました（非公式の対策講座です）。", ((r, "トップ"),), "Exam") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
 <div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは非公式の講座が、学ぶ順番を考えるためにまとめたものです。</p></div>
 <h2>シラバスの6科目と、この講座の章</h2>
@@ -797,7 +807,7 @@ def build_public(o, arts, vids):
     path = "about/index.html"; r = rel(path)
     body = pagehead("私たちについて", "衛星データを、自分で判断に使える人を増やすために。", ((r, "トップ"),), "About") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<h2>私たちが目指すこと</h2><p>宇宙から地上を見ることは、少し前まで一部の人だけの贅沢でした。いまは、公開されている衛星データも増え、誰もが使える時代になりつつあります。けれど、それを使って何かを決められる人は、まだ多くありません。{SITE_NAME} は、衛星データを「分かる」から「決められる」に変えるために、学びと、判断の材料を届けます。</p>
+<h2>私たちが目指すこと</h2><p>衛星データは新しい分野です。社内に教えられる先輩がいないこともあれば、転職して社内研修の外でひとりで学ぶ人もいます。そして新しい分野では、できる人を見分ける物差しもほしくなります。{SITE_NAME} は、<b>先輩の代わり</b>、<b>自習の道筋</b>、<b>認定という物差し</b>の3つを、講座と練習問題と検定の準備で届けます。</p>
 <h2 id="policy">中立性の方針</h2><ol><li><b>特定の事業者を勧めません。</b>講座・記事・レポートで、特定の衛星会社や解析会社に誘導することはしません。</li><li><b>事業者からお金を受け取りません。</b>掲載料や紹介料はいただきません。</li><li><b>根拠を示します。</b>数字と事例には出典を付け、自分たちで分析した結果は、どうやって出したかも公開します。</li></ol>
 <h2 id="company">会社概要</h2><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table>
 <h2 id="course" style="margin-top:2.6em">検定対策講座について（非公式の注意書き）</h2>
@@ -1245,15 +1255,12 @@ def build_brand(notices):
     nav = nav_links(r)
     stance = [("中立であること", "特定の衛星会社や解析会社を勧めません。事業者から掲載料や紹介料も受け取りません。選ぶのは、いつも使う人です。"),
               ("根拠を示すこと", "数字と事例には、すべて出典を付けます。自分たちで分析した結果は、どうやって出したかも一緒に公開します。"),
-              ("自分で決められる人を増やすこと", "答えを代わりに出すのではなく、検定を受ける人や宇宙業界で働きたい人が、自分で判断できる基礎を身につけることを目指します。")]
-    does = [("courses/sdb/", "学ぶ", "サテライトデータビジネス検定の対策講座（非公式・全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
-            (LINE_URL, "続ける", "LINE で毎朝1問。検定の範囲から4択を1問と、前の日の答えと解説が届きます（無料）。", "LINE で受け取る"),
+              ("ひとりで学べるようにすること", "答えを代わりに出すのではなく、社内に先輩がいなくても、転職してひとりでも、自分で判断できる基礎を身につけ、それを物差しで示せるようにすることを目指します。")]
+    does = [("courses/sdb/", "学ぶ", "先輩の代わりと、自習の道筋。サテライトデータビジネス検定の対策講座（非公式・全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
+            (LINE_URL, "続ける", "ひとりでも続くように、LINE で毎朝1問。検定の範囲から4択を1問と、前の日の答えと解説が届きます（無料）。", "LINE で受け取る"),
+            ("exam/", "示す", "認定という物差し。サテライトデータビジネス検定の勉強法と過去問についての説明、当社の独自資格。", "試験情報と勉強法"),
             ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
-    who = [("検定を受ける方へ", "範囲が広くて何から手をつければよいか分からない、練習問題が見つからない。そんな社会人の方へ。読むより解く回数を増やす作りで、1ステップ約5分から進められます。",
-            [("learn/#quiz", "まず10問力試し（無料・約5分）"), ("exam/", "試験情報と勉強法"), ("learn/#ch01", "無料の第1章から読む")]),
-           ("宇宙業界で働きたい方へ", "自分の経験が宇宙業界で通用するのか、判断がつかない方へ。営業・企画・データ分析などの経験が、衛星データのどの仕事に当たるかを対応表にしました。検定の勉強は、業界の基礎を体系立てて学ぶ近道の1つです。",
-            [("career/#skills", "経験と仕事の対応表"), ("learn/#glossary", "業界の言葉を用語集で"), ("learn/#quiz", "まず10問力試し（無料）")])]
-    write("index.html", head("", "サテライトデータビジネス検定の非公式の対策講座（第1〜2章と10問力試しは無料）と、宇宙業界への転職を考える人のための衛星データの基礎。勉強法、試験情報、業界の仕事と用語を、特定の事業者に依存しない立場で届けます。", r, intl.alternates()) + f"""<body class="brand">
+    write("index.html", head("", "衛星データの、先輩の代わりに。社内に先輩がいない新しい分野でも（衛星データ 入門・独学）、宇宙業界への転職で自分で学ぶときも、できることを示す物差し（サテライトデータビジネス検定の勉強法・対策）がほしいときも。非公式の対策講座、第1〜2章と10問力試しは無料。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
   <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>
@@ -1261,14 +1268,14 @@ def build_brand(notices):
 </div></header>
 <main>
 <section class="b-hero">{EARTH}<div class="in">
-  <p class="b-eyebrow">SATELLITE TO DECISION　{BRAND_COPY}</p>
-  <h1 class="b-h1-long">サテライトデータビジネス検定を、<br>宇宙業界への一歩に。</h1>
-  <p class="b-lead">検定を受けようとしている社会人と、宇宙業界で働きたい人のための、非公式の対策講座と読みもの。<br>1ステップ約5分。仕事の合間に、衛星データの基礎を11章で学べます。<br>第1〜2章と10問力試しは無料、ログインも要りません。</p>
+  <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座（非公式）</p>
+  <h1 class="b-h1-long">衛星データの、<br>先輩の代わりに。</h1>
+  <p class="b-lead">社内に、教えられる先輩がいない。<br>転職して、ひとりで学ぶしかない。<br>できる人を見分ける、物差しがない。<br>その3つを、講座と練習問題と検定の準備で埋めます。第1〜2章と10問力試しは無料、ログインも要りません。</p>
   <p class="b-hero-cta"><a class="btn gold big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></p>
 </div></section>
 <section class="b-sec" id="for"><div class="in">
-  <p class="b-eyebrow">FOR YOU</p><h2>こんな方のための講座です</h2>
-  <div class="b-for">{''.join(f'<div><h3>{h}</h3><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for h, d, links in who)}</div>
+  <p class="b-eyebrow">THREE SCENES</p><h2>3つの場面の、学ぶ場所です</h2>
+  <div class="b-for three">{''.join(f'<div><p class="b-scene">場面{i + 1}　{sc}</p><p class="b-problem">{prob}</p><h3>{role}</h3><p class="b-copy">{copy}</p><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for i, (sc, prob, role, copy, d, links) in enumerate(SCENES))}</div>
 </div></section>
 <section class="b-sec" id="stance" style="padding-top:0"><div class="in">
   <p class="b-eyebrow">OUR STANCE</p><h2>私たちが、大切にしていること</h2>

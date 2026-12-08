@@ -127,3 +127,13 @@
 ## 本の特典（2026-12-08）
 
 - 本（Kindle・紙・PDF）の巻末に特典コード `BOOK1M` と `https://spacify-jp.github.io/sdb-course/my/plan/?code=BOOK1M` を載せる。検定対策講座の会員プランを初めて申し込む人だけ、最初の30日が無料（Stripe のお試し期間。年額にも効く）。コードは `stripe-checkout` の `BOOK_CODES`、覚えておくのは `assets/store.js`（`sdb-code-v1`、60日）、入力欄は `assets/my.js` の会員プラン。利用規約 第14条の7
+
+## 多言語（英語版。2026-12-08）
+
+- 英語版は「Satellite Data Business: An Introduction」として、入口だけを公開する：`en/`（紹介・待機リスト・ご意見・プライバシー）と `en/learn/`（第1〜2章、用語集、10問力試し）。会員の章の訳と英語での決済は、まだ作らない（英語で売る前に、海外の消費税の扱いを決める。候補は Stripe Managed Payments など、販売者として税を引き受ける仕組み）
+- ページは `scripts/intl.py`。言語の一覧は `LANGS`（ready が False の言語は、メニューに「予定」と出すだけ）。予定：简体中文、한국어、Bahasa Indonesia、Tiếng Việt、ไทย
+- 文言：`i18n/<言語>.json`（ui＝学習画面の文言。キーは日本語の元の文。site＝入口のページ）。ビルドで `learn/i18n/<言語>.js` になる。`learn/engine.js` と `learn/focus.js` の画面の文言は `tr("日本語")` で包む（日本語の画面ではそのまま出る）。文言を足したら、各言語の ui にも足す
+- 教材の訳：`course/<言語>/`（course.js・glossary.js・chapters/）、図は `assets/fig/<言語>/`。日本語の第1〜2章・用語集を直したら、訳も直す。訳の決まりは `i18n/TRANSLATION-BRIEF.md`（回帰日数＝repeat cycle、再訪間隔＝revisit time など）
+- 日本語以外の学習画面は、記録のキーを `sdb-<言語>-…` に分け、問題の分析（answer_log）には送らない。ログインも使わない（ブラウザの中だけ）
+- 待機リストの商品は `<言語>-course`、ご意見は survey 表の page の頭に `<言語>:` が付く
+- 言語の切り替えは、公開側の右上のメニュー（`build.py` の `nav_links`）と、学習ページの右上の3本線のメニュー（`member_page`）にある

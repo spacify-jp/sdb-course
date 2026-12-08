@@ -23,6 +23,8 @@ create table if not exists public.exam_rounds (
 alter table public.exam_rounds enable row level security;
 drop policy if exists "exam rounds: anyone reads" on public.exam_rounds;
 create policy "exam rounds: anyone reads" on public.exam_rounds for select to anon, authenticated using (true);
+grant select on public.exam_rounds to anon, authenticated;
+grant all on public.exam_rounds to service_role;
 
 insert into public.exam_rounds (id, cert, title, fee, prefix, window_text) values
   ('marketer-2027s', 'marketer', '衛星データマーケッター検定〔仮〕 第1回', 5300, 'M1', '2027年夏の予定（3週間の受験期間の中で、好きな日時に受けられます。日程は決まりしだいお知らせします）'),
@@ -51,6 +53,9 @@ create table if not exists public.exam_entries (
 alter table public.exam_entries enable row level security;
 drop policy if exists "exam entries: own rows" on public.exam_entries;
 create policy "exam entries: own rows" on public.exam_entries for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.exam_entries to authenticated;
+grant all on public.exam_entries to service_role;
+grant usage, select on sequence public.exam_entries_seq_seq to service_role;
 
 -- 3. 合格証
 create table if not exists public.certificates (
@@ -69,6 +74,8 @@ create table if not exists public.certificates (
 alter table public.certificates enable row level security;
 drop policy if exists "certificates: own rows" on public.certificates;
 create policy "certificates: own rows" on public.certificates for select to authenticated using (user_id = (select auth.uid()));
+grant select on public.certificates to authenticated;
+grant all on public.certificates to service_role;
 
 -- 番号を知っている人が、合格証が本物かを確かめる（一覧は出さない）
 create or replace function public.verify_certificate(p_id text)

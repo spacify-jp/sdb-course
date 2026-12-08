@@ -107,7 +107,8 @@ async function pageExamApply(){
       <label>合格証に載せるお名前<span class="req">必須</span><input name="name" required maxlength="40" autocomplete="name" placeholder="例：衛星 太郎"></label>
       <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="例：Taro Eisei"></label>
       <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。本人の確認は、受験のときに本人確認書類で行います。</p>
-      <label class="check"><input type="checkbox" name="agree" required> <span><a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>を読み、同意します</span></label>
+      <p class="no-refund" style="margin:0 0 10px;padding:10px 12px;border:1px solid #e0a21b;border-radius:8px;background:#fff8e6;font-size:14px"><b>お申し込み後の返金はできません。</b>お支払いのあとは、ご都合による取り消し・受験しなかった場合も含めて、受験料はお返しできません（当社の都合で試験を中止した場合を除きます）。</p>
+      <label class="check"><input type="checkbox" name="agree" required> <span>お申し込み後の返金はできないことを確かめ、<a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/#exam" target="_blank" rel="noopener">利用規約</a>に同意します</span></label>
       <p style="margin:14px 0 0"><button class="btn gold" type="submit">受験料 ${yen(r.fee)}（税込）を支払って申し込む</button></p>
       <p id="ex-msg" style="font-size:13.5px;margin:8px 0 0"></p>
       <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">お支払いは Stripe の画面で行います（クレジットカード）。カードの番号は当方に届きません。</p>

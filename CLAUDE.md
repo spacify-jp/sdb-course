@@ -78,7 +78,7 @@
 - 受験：`supabase/exams.sql`（exam_rounds 回、exam_entries 申し込み、certificates 合格証、`verify_certificate()`、`issue_certificates(回)`）。支払いは Edge Function `exam`（`supabase/functions/exam/`。Stripe Checkout の一回払い。webhook は使わず、戻ってきたときに `confirm` で確かめて受験番号を付ける）
 - 画面は `assets/cert.js`：`courses/<講座>/exam/`（申し込み）、`my/exams/`（申し込みの一覧と受験票 `?ticket=`）、`certificate/?id=`（合格証の確認・英語版・バッジの PNG/SVG・LinkedIn）
 - 合格の出し方：SQL Editor で `update exam_entries set status='passed', score=… where …;` のあと `select issue_certificates('<回>');`。採点の基準などの社外秘は非公開のリポジトリにだけ置く
-- 返金の決まり（受験期間の7日前まで全額、中止・延期は全額）は仮。`scripts/certs.py` の `RULES` と特商法の表示（`scripts/build.py`）をそろえて直す
+- 受験料は申し込み後の返金なし（2026-12-08 決定）。例外は二重決済と、当社の都合で中止したとき（全額返金、希望すれば次の回へ振り替え）。利用規約 第14条の6。`scripts/certs.py` の `RULES` と特商法の表示（`scripts/build.py`）をそろえて直す
 
 ## 法人ライセンス（2026-12-08）
 

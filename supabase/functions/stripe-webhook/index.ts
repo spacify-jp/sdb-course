@@ -38,7 +38,7 @@ async function save(row: Record<string, unknown>) {
   if (!r.ok) throw new Error("保存できませんでした: " + r.status + " " + (await r.text()));
 }
 
-const COURSES = ["sdb", "marketer", "analysis"];
+const COURSES = ["sdb", "marketer", "analysis", "advisor"];   // advisor は有料顧問チャット
 
 // 友だちの紹介：紹介した人の Stripe の残高に560円分を足す（次の請求から引かれる）
 const REF_CREDIT = 560;

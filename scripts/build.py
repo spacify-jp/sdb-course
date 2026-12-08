@@ -191,7 +191,7 @@ def pub_foot(r):
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
-  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
+  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）。{COURSE_NAME}は、検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です。</p>
 </div></footer>"""
 
 
@@ -209,7 +209,7 @@ SIDE = [
     [("my/summary/", "chart", "学習レポート", ""), ("my/review/", "review", "問題復習", "hot"), ("my/search/", "search", "用語検索", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
-    [("my/plan/", "user", "会員プラン", "")],
+    [("my/plan/", "user", "会員プラン", ""), ("my/advisor/", "mail", "顧問チャット", "")],
 ]
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
@@ -251,7 +251,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 {body}
   </div>
 </div>
-<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
+<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
 {js}</body></html>
 """)
 
@@ -702,7 +702,9 @@ def build_public(o, arts, vids):
 <tr><td>ご案内のメールを受け取るかどうか</td><td>学習ページの「記録と設定」で選んだときだけ、Supabase に保存されます。受け取ると選んだ方にだけ、講座の続きや料金のご案内を、多くて月2通お送りします（送信は Resend を使います）。メールの「配信を止める」からいつでも止められます。</td></tr>
 <tr><td>1問アンケートの答え（満足度の5段階と、任意の理由）</td><td>学習ページで答えたときだけ、Supabase に保存されます。名前やメールアドレスは結び付けず、講座の改善にだけ使います。</td></tr>
 <tr><td>友だちの紹介（紹介の番号、誰の紹介で会員になったか）</td><td>紹介のリンクを作ったときと、紹介のリンクから会員になったときだけ、Supabase に保存されます。割引を付けるためと、紹介した人数をご本人に示すために使います。紹介のリンクで来た方のブラウザには、紹介の番号を60日のあいだ保存します。</td></tr>
+<tr><td>法人ライセンスの受講者（メールアドレス、進み具合の数）</td><td>法人の担当者が受講者を登録したときだけ、Supabase に保存されます。担当者は、受講者の終えたステップの数・最後に学んだ日・模擬試験の最高点を見られます（解答やノートの中身は見られません）。受講者の学習ページの「記録と設定」に、このことを表示します。</td></tr>
 <tr><td>合格の体験（呼び名、お仕事など、本文、満足度）</td><td>受験のあとの欄で「紹介してよい」を選んで送ったときだけ、Supabase に保存されます。メールアドレスは結び付けません。点検のうえ、サイト・X・note で紹介することがあります。取り下げは<a href="{r}contact/">お問い合わせ</a>から受け付けます。</td></tr>
+<tr><td>有料顧問チャットの質問と回答</td><td>有料顧問チャットで質問を送ったときだけ、Supabase に保存され、回答の作成とお送りに使います。質問の本文は、回答の下書きを作るために Anthropic の AI（Claude）に送ります（メールアドレスは送りません）。回答が届いたことは、登録のメールアドレスにお知らせします。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
@@ -714,12 +716,12 @@ def build_public(o, arts, vids):
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に質問する」のフォームで質問を送ったとき（回答を作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介と、合格の体験を追加）</p>
+<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介、合格の体験、法人ライセンスの受講者を追加）、2026年12月8日（有料顧問チャットを追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -838,6 +840,7 @@ def ask_body(r):
   <p class="err" id="a-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
 </form>
 <div class="done-box" id="a-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">質問を受け付けました</h2><p>回答は、ご入力のメールアドレスにお送りします（通常1日以内）。届かないときは、迷惑メールのフォルダもご確認ください。</p></div>
+<p style="font-size:13.5px;margin-top:18px">業務での衛星データの使い方など、踏み込んだ相談は<a href="{r}my/advisor/">有料顧問チャット</a>（月額9,800円・月3問まで。運営者が確かめてお答えします）でお受けしています。</p>
 <p style="color:var(--muted);font-size:13px;margin-top:18px">試験の日程や申し込みの最新の情報は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。この講座は非公式の対策講座です。</p>
 <script>
 (function(){{
@@ -867,6 +870,40 @@ def ask_body(r):
       form.style.display = "none"; var x = $("a-done"); x.style.display = "block"; x.focus();
     }}).catch(function(){{ b.disabled = false; b.textContent = "質問を送る"; $("a-fail").style.display = "block"; }});
   }});
+}})();
+</script>"""
+
+
+def feedback_body(r):
+    """ご意見の受け口。名前もメールも取らない。Supabase の survey 表に kind=fb で入れる"""
+    return f"""<div class="prose">
+<p>講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、週2回の教材の見直しと、画面の改善に使います。名前やメールアドレスは送りません（お返事が必要なときは<a href="{r}contact/">お問い合わせ</a>からどうぞ）。</p>
+<p>本文や問題の誤りは、各ステップの下の「この内容の誤り・分かりにくい所を知らせる」からも送れます。LINE でも受け付けています：<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
+</div>
+<section class="panel" id="fb-box" style="margin-top:18px">
+<div class="field"><span>どんなご意見ですか</span><div class="seg" role="group" id="fb-kind">
+<button type="button" data-k="感想" aria-pressed="true">感想</button><button type="button" data-k="要望" aria-pressed="false">要望</button><button type="button" data-k="使いにくい所" aria-pressed="false">使いにくい所</button><button type="button" data-k="その他" aria-pressed="false">その他</button></div></div>
+<div class="field" style="margin-top:14px"><span>満足度（任意）</span><div class="row" style="gap:8px;flex-wrap:wrap" id="fb-score">{"".join(f'<button class="btn line" type="button" data-s="{n}">{n}{"（不満）" if n == 1 else "（満足）" if n == 5 else ""}</button>' for n in range(1, 6))}</div></div>
+<div class="field" style="margin-top:14px"><span>ご意見</span><textarea id="fb-text" maxlength="480" style="width:100%;min-height:120px" placeholder="例：模擬試験の解説に、どの章を読めばよいかが欲しい"></textarea></div>
+<p style="margin:12px 0 0"><button class="btn gold" id="fb-send" type="button">送る</button></p>
+<p id="fb-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
+</section>
+<script>
+(function(){{
+  const q = new URLSearchParams(location.search), from = (q.get("from") || document.referrer.replace(location.origin, "") || "").slice(0, 120);
+  let kind = "感想", score = null;
+  document.querySelectorAll("#fb-kind button").forEach(b => b.onclick = () => {{ kind = b.dataset.k; document.querySelectorAll("#fb-kind button").forEach(x => x.setAttribute("aria-pressed", x === b)); }});
+  document.querySelectorAll("#fb-score button").forEach(b => b.onclick = () => {{ score = +b.dataset.s; document.querySelectorAll("#fb-score button").forEach(x => x.classList.toggle("gold", x === b)); }});
+  document.getElementById("fb-send").onclick = () => {{
+    const t = document.getElementById("fb-text").value.trim(), msg = document.getElementById("fb-msg");
+    if (t.length < 2) {{ msg.textContent = "ご意見を書いてください。"; return; }}
+    const btn = document.getElementById("fb-send"); btn.disabled = true;
+    fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {{method: "POST",
+      headers: {{apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"}},
+      body: JSON.stringify({{kind: "fb", score, comment: ("［" + kind + "］" + t).slice(0, 500), page: from || null}})}})
+    .then(r => {{ if (!r.ok) throw 0; document.getElementById("fb-box").innerHTML = "<p style='margin:0'>ありがとうございます。いただいたご意見は、教材と画面の見直しに使います。</p>"; }})
+    .catch(() => {{ btn.disabled = false; msg.textContent = "送れませんでした。時間をおいてもう一度お試しください。"; }});
+  }};
 }})();
 </script>"""
 
@@ -972,6 +1009,9 @@ def build_member():
     member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
     member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
     member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
+    # 有料顧問チャット（supabase/advisor.sql、assets/advisor.js。下書きは非公開のリポジトリの ops/advisor/）
+    member_page("my/advisor/index.html", "advisor", "有料顧問チャット", '<div id="adv-body"></div>', scripts=("assets/advisor.js",))
+    member_page("my/org/index.html", "org", "法人の受講者", '<div id="g-body"></div>')
     certs.build_member(sys.modules[__name__])
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
@@ -1099,7 +1139,7 @@ def build_brand(notices):
 </div></div></section>
 </main>
 <footer class="b-foot"><div class="in">
-  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
+  <a href="legal/">特定商取引法に基づく表示</a><a href="privacy/">プライバシーポリシー</a><a href="terms/">利用規約</a><a href="feedback/">ご意見を送る</a><a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><span>© Spacify合同会社</span>
 </div></footer>
 </body></html>
 """)
@@ -1123,10 +1163,21 @@ def build_brand_pages(notices):
     body = pagehead("AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", ((r, "トップ"),), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
     pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
+    # ご意見の受け口（サイトの各所の「ご意見を送る」がここに来る。survey 表に kind=fb で入る）
+    path = "feedback/index.html"; r = rel(path)
+    body = pagehead("ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", ((r, "トップ"),), "Feedback") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{feedback_body(r)}</div>'
+    pub_page(path, "ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", body)
     path = "ask/rate/index.html"; r = rel(path)
     body = pagehead("回答の評価", "", ((r, "トップ"), (f"{r}ask/", "AI に質問する")), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{rate_body(r)}</div>'
     pub_page(path, "回答の評価", "AI の回答の評価を記録します。", body, "ask/")
+
+    # 有料顧問チャットの確認の画面（確認する人だけ。Claude の下書きを開いて、直して、送る）
+    path = "advisor/desk/index.html"; r = rel(path)
+    body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">顧問チャットの確認</h1><div id="desk" aria-live="polite"><p>読み込んでいます…</p></div></div>'
+    pub_page(path, "顧問チャットの確認", "有料顧問チャットの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
+             page="advisor-desk", scripts=("assets/store.js", "assets/sync.js", "assets/advisor.js"))
 
     # 営業の最初の連絡の配信停止（非公開のリポジトリの送信処理が、送る前に sales_optout を確かめる）
     path = "stop/index.html"; r = rel(path)
@@ -1144,14 +1195,14 @@ def build_brand_pages(notices):
 <tr id="address"><th>所在地</th><td>{esc(COMPANY["address"]) if COMPANY.get("address") else "ご請求があれば、遅滞なく開示します"}</td></tr>
 <tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
 <tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
-<tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}。検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です）、衛星データマーケッター講座、衛星データ解析エンジニア講座、衛星データマーケッター検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
-<tr><th>販売価格</th><td>会員プラン（講座ごと。どれも税込）<br>{COURSE_NAME}：月額プラン 560円／月、年額プラン 4,000円／年<br>衛星データマーケッター講座：月額プラン 1,980円／月、年額プラン 19,800円／年<br>衛星データ解析エンジニア講座：月額プラン 3,980円／月、年額プラン 39,800円／年<br>受験料（一回払い・税込）<br>衛星データマーケッター検定〔仮〕：5,300円<br>衛星データ解析実技検定 基礎級：9,200円</td></tr>
+<tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}。検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です）、有料顧問チャット、衛星データマーケッター講座、衛星データ解析エンジニア講座、衛星データマーケッター検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
+<tr><th>販売価格</th><td>会員プラン（講座ごと。どれも税込）<br>{COURSE_NAME}：月額プラン 560円／月、年額プラン 4,000円／年<br>衛星データマーケッター講座：月額プラン 1,980円／月、年額プラン 19,800円／年<br>衛星データ解析エンジニア講座：月額プラン 3,980円／月、年額プラン 39,800円／年<br>有料顧問チャット：月額 9,800円／月（税込。1か月に3問まで）<br>受験料（一回払い・税込）<br>衛星データマーケッター検定〔仮〕：5,300円<br>衛星データ解析実技検定 基礎級：9,200円</td></tr>
 <tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
 <tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）</td></tr>
 <tr><th>支払時期</th><td>申し込みのときに最初の料金をお支払いいただきます。その後は、契約が続くかぎり、月額プランは1か月ごと、年額プランは1年ごとに、同じカードへ自動で請求します。受験料は、申し込みのときに一回だけお支払いいただきます</td></tr>
-<tr><th>提供時期</th><td>会員プランは、決済が終わると、すぐにその講座の会員向けの内容を使えます。受験料は、決済が終わると受験番号と受験票を発行し、試験は当社がお知らせする受験期間に受けていただきます</td></tr>
-<tr><th>契約の期間と自動更新</th><td>月額プランは1か月、年額プランは1年ごとに自動で更新します。解約しないかぎり続きます</td></tr>
-<tr><th>解約の方法</th><td>学習ページの<a href="{r}my/plan/">会員プラン</a>から、いつでも解約の手続きができます。次の更新日の前までに解約すると、その次からの料金はかかりません。解約しても、支払い済みの期間の終わりまでは使えます</td></tr>
+<tr><th>提供時期</th><td>会員プランは、決済が終わると、すぐにその講座の会員向けの内容を使えます。有料顧問チャットは、決済が終わるとすぐに質問を送れます。回答は、質問を受け取ってから3営業日以内にお送りします。受験料は、決済が終わると受験番号と受験票を発行し、試験は当社がお知らせする受験期間に受けていただきます</td></tr>
+<tr><th>契約の期間と自動更新</th><td>月額プランと有料顧問チャットは1か月、年額プランは1年ごとに自動で更新します。解約しないかぎり続きます</td></tr>
+<tr><th>解約の方法</th><td>学習ページの<a href="{r}my/plan/">会員プラン</a>（有料顧問チャットは<a href="{r}my/advisor/">顧問チャット</a>）から、いつでも解約の手続きができます。次の更新日の前までに解約すると、その次からの料金はかかりません。解約しても、支払い済みの期間の終わりまでは使えます</td></tr>
 <tr><th>返品・返金</th><td>デジタルの講座のため、申し込み後の返金はいたしません（期間の途中で解約した場合の日割りの返金もありません）。ただし、二重に決済された場合や、当社の不具合で使えない状態が続いた場合は、全額を返金します。受験料は、受験期間が始まる7日前までにお申し出いただければ全額を返金し、試験を中止・延期した場合も全額を返金します（くわしくは各検定の<a href="{r}courses/marketer/exam/#rules">受験の決まり</a>）。ご連絡は上のメールアドレスまでお願いします</td></tr>
 <tr><th>動作環境</th><td>最新版の Chrome、Safari、Edge、Firefox。スマートフォンとパソコンに対応しています</td></tr>
 </tbody></table>
@@ -1231,6 +1282,13 @@ def build_brand_pages(notices):
 <li>前項の申し込みのお支払いが済んだときは、紹介した利用者に560円分の割引を付けます。割引は、紹介した利用者の次回以降の会員料金のお支払いから引きます。紹介した利用者が有料会員でないときは、有料会員になったときに付けます。現金に換えることはできません。</li>
 <li>自分自身を紹介すること、同じ人が複数のアカウントを作って紹介すること、その他不正な方法で割引を受けることはできません。当社は、不正があったときは割引を取り消すことがあります。</li>
 <li>当社は、紹介の割引の額や条件を変えたり、紹介の仕組みを終えたりすることがあります。その場合は、事前に本サイトでお知らせします。すでに付いた割引は取り消しません。</li></ol>
+<h2 id="advisor">第14条の3（有料顧問チャット）</h2><ol>
+<li>有料顧問チャットは、衛星データの利活用についての質問に、当社が文章でお答えする月額のサービスです。料金と質問の数は<a href="{r}legal/">特定商取引法に基づく表示</a>と申し込みの画面のとおりです。質問の数は毎月1日から末日までで数え、残りは翌月に繰り越しません。</li>
+<li>回答は、AI（Claude）が講座の本文と公開の資料をもとに下書きを作り、当社の担当者が確かめて直してからお送りします。質問の本文は、下書きを作るために AI の提供者に送ります（メールアドレスは送りません）。</li>
+<li>当社は、質問を受け取ってから3営業日以内（土日祝日と年末年始を除く）に回答するよう努めます。</li>
+<li>回答は、質問の時点で当社が確かめられた情報にもとづく参考の情報です。特定の会社・製品の推薦、法律・契約・税務の個別の判断、本試験の問題や正解の予想はいたしません。回答を使った判断と、その結果の責任は利用者が負うものとし、当社の責任は第13条のとおりとします。</li>
+<li>利用者は、他人の個人情報や、第三者に対して秘密を守る義務のある情報を質問に書かないでください。</li>
+<li>解約、返金、禁止事項は、有料会員と同じく第6条から第9条のとおりとします。</li></ol>
 <h2>第15条（反社会的勢力の排除）</h2><p>利用者は、暴力団、暴力団員その他の反社会的勢力に当たらないこと、これらと関係を持たないことを約束します。当社は、利用者がこれに反すると分かった場合、事前に知らせることなくアカウントの利用を止め、契約を解除できます。</p>
 <h2>第16条（権利の譲渡の禁止）</h2><p>利用者は、本規約にもとづく地位や権利を、当社の書面による同意なく第三者に譲ったり、担保に入れたりすることはできません。</p>
 <h2>第17条（規約の変更）</h2><ol>
@@ -1239,7 +1297,7 @@ def build_brand_pages(notices):
 <h2>第18条（一部が無効となった場合）</h2><p>本規約の一部が法令により無効とされた場合でも、残りの部分は引き続き効力を持ちます。</p>
 <h2>第19条（準拠法と裁判所）</h2><p>本規約は日本法に従って解釈します。本サイトに関して争いが生じ、裁判で解決する必要がある場合は、法令で定める裁判所のほか、東京地方裁判所または東京簡易裁判所に訴えを起こすことができるものとします。</p>
 <h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または customer.hub@satellite-to-decision.com までお送りください。</p>
-<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2を追加）</p>
+<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2、第14条の3を追加）</p>
 </div></div>
 """
     pub_page(path, "利用規約", "利用規約。", body)

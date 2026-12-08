@@ -501,12 +501,15 @@ function pageSettings(){
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
     $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
+<section class="panel"><h2>ご意見をお寄せください</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=記録と設定">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
       <div class="field"><span>別の端末に移す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">いまの記録をファイルに書き出し、別の端末やブラウザの「読み込む」で取り込めます。</p>
         <div class="row"><button type="button" class="btn" id="g-exp">記録を書き出す</button><label class="btn line" for="g-imp" style="cursor:pointer">記録を読み込む</label><input type="file" id="g-imp" accept="application/json,.json" class="vh"></div><p id="g-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></div>
       <div class="field" style="margin-top:20px"><span>記録を消す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">進み具合、解答、テストの結果、ノート、メモをすべて消します。${u ? "ログインの保存先の記録も消えます。" : ""}元に戻せません。</p>
         <button type="button" class="btn ghost" id="g-clr" style="color:var(--ng);border-color:#e7b9b0">${render.sure ? "本当にすべて消す" : "このブラウザの学習記録を消す"}</button></div></section>`;
     if (u) inviteBox($("#invite"));
+    if (u && A.client) A.client().then(sb => sb.rpc("org_seat_of_me")).then(({data}) => { if (data && data.length && $("#account")) $("#account").insertAdjacentHTML("beforeend",
+      `<p style="font-size:13px;margin:12px 0 0;padding:10px 12px;background:#f4f7fb;border-radius:8px">法人の受講者として登録されています（${data.map(o => esc(o.name)).join("、")}）。法人の担当者は、あなたの終えたステップの数・最後に学んだ日・模擬試験の最高点を見られます。解答やノートの中身は見られません。</p>`); }).catch(() => {});
     if ($("#g-mail")) $("#g-mail").onchange = async e => {
       const on = e.target.checked; e.target.disabled = true;
       try { const sb = await A.client(); const {error} = await sb.from("profiles").update({marketing_ok: on, marketing_at: new Date().toISOString()}).eq("id", u.id); if (error) throw error;
@@ -625,7 +628,7 @@ function pagePlan(){
     if (live) {
       box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
-        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + terms;
+        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
       inviteBox($("#invite"));
       $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
         try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };
@@ -652,6 +655,50 @@ function pagePlan(){
   if (A) A.onChange(() => render());
 }
 
+// ---- 法人の受講者（担当者の画面）。supabase/org.sql
+function pageOrg(){
+  const A = window.S2D.auth, box = $("#g-body"), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
+  const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
+  const NAMES = {sdb: "検定対策講座", marketer: "マーケッター講座", analysis: "解析エンジニア講座"};
+  const MSG = {ok: "足しました。", pending: "足しました。この方が同じメールアドレスで初めてログインしたときに、会員になります。", full: "席がいっぱいです。席を増やすときは、お問い合わせからご連絡ください。", already: "すでに登録されています。", bad_email: "メールアドレスの形を確かめてください。", not_admin: "この法人の担当者として登録されていません。"};
+  const total = O && O.chapters ? O.chapters.reduce((a, c) => a + (c.steps || []).filter(x => x.kind !== "test").length, 0) : 0;
+  async function render(){
+    if (!A || !A.user) { box.innerHTML = `<section class="panel"><h2>法人の受講者</h2><p>法人ライセンスの担当者の方は、お申し込みのときのメールアドレスでログインしてください。</p><a class="btn gold" href="${ROOT}login/?next=my/org/">ログインする</a></section>`; return; }
+    const sb = await A.client();
+    const {data: orgs, error} = await sb.rpc("org_mine");
+    if (error || !orgs || !orgs.length) { box.innerHTML = `<section class="panel"><h2>法人の受講者</h2><p>このメールアドレス（${esc(A.user.email)}）は、法人ライセンスの担当者として登録されていません。法人でのお申し込みは<a href="${ROOT}business/">法人の方へ</a>からどうぞ。</p></section>`; return; }
+    let html = "";
+    for (const o of orgs) {
+      const {data: rows} = await sb.rpc("org_progress", {p_org: o.id});
+      html += `<section class="panel"><h2>${esc(o.name)}（${NAMES[o.course] || esc(o.course)}）</h2>
+        <p style="margin:-4px 0 12px;font-size:13.5px">席 <b>${o.used}</b> / ${o.seats}　期限 ${day(o.ends_at)}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><input type="email" id="og-e-${o.id}" placeholder="受講者のメールアドレス" style="flex:1;min-width:220px"><button class="btn gold" data-add="${o.id}" type="button">受講者を足す</button></div>
+        <p id="og-m-${o.id}" role="status" style="font-size:13px;margin:8px 0 12px"></p>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>メールアドレス</th><th>状態</th><th class="r">終えたステップ</th><th>最後に学んだ日</th><th class="r">模擬試験の最高</th><th></th></tr></thead><tbody>
+        ${(rows || []).map(r => `<tr><td>${esc(r.email)}</td><td>${r.joined ? "受講中" : "ログイン待ち"}</td><td class="r num">${r.steps}${total && o.course === "sdb" ? " / " + total : ""}</td><td>${r.last_day ? esc(r.last_day) : "―"}</td><td class="r num">${r.best_mock != null ? r.best_mock + "問" : "―"}</td>
+          <td class="r"><button class="btn small line" data-rm="${o.id}" data-email="${esc(r.email)}" type="button">外す</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">まだ受講者がいません。上から足してください。</td></tr>`}
+        </tbody></table></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">見られるのは、終えたステップの数・最後に学んだ日・模擬試験の最高点だけです。解答やノートの中身は見られません。受講者の学習ページにも、担当者が進み具合を見られることを表示しています。外すと、その方は法人の会員でなくなります（学習の記録は本人に残ります）。</p></section>`;
+    }
+    box.innerHTML = html;
+    $$("[data-add]").forEach(b => b.onclick = async () => {
+      const id = +b.dataset.add, e = $("#og-e-" + id).value.trim(); if (!e) return;
+      b.disabled = true; const {data, error} = await sb.rpc("org_add", {p_org: id, p_email: e}); b.disabled = false;
+      const m = error ? "足せませんでした。時間をおいてもう一度お試しください。" : (MSG[data] || data);
+      if (!error && (data === "ok" || data === "pending")) await render();
+      const p = $("#og-m-" + id); if (p) p.textContent = m;
+    });
+    $$("[data-rm]").forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "本当に外す"; return; }
+      b.disabled = true; const {error} = await sb.rpc("org_remove", {p_org: +b.dataset.rm, p_email: b.dataset.email});
+      if (error) { b.disabled = false; toast("外せませんでした"); return; }
+      await render(); toast("外しました");
+    });
+  }
+  (A ? A.ready : Promise.resolve()).then(render);
+  if (A) A.onChange(() => render());
+}
+
 // ---- 独自資格の講座のホーム（my/marketer/、my/analysis/）。無料のサンプルの進み具合を出す
 function pageCert(){
   const el = $("#ch-sample"); if (!el) return;
@@ -668,7 +715,7 @@ function pageCert(){
 }
 
 ({top:pageTop, flow:pageFlow, course:pageCourse, cert:pageCert, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
-  sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings, plan:pagePlan}[PAGE] || (() => {}))();
+  sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings, plan:pagePlan, org:pageOrg}[PAGE] || (() => {}))();
 // スマホでメニューを開いたあと、リンクを押したら閉じる
 $$(".m-side a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("side-open")));
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("side-open"); });

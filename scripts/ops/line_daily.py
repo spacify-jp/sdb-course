@@ -46,6 +46,9 @@ def message(qs, n):
     parts.append(f"【今日の1問】{q['where']}より\n{q['q']}\n\n" +
                  "\n".join(f"{KEYS[i]}　{c}" for i, c in enumerate(q["choices"])))
     parts.append(f"答えは明日の朝にお送りします。すぐ確かめたい方は講座でどうぞ（無料）\n{SITE}{q['link']}")
+    # 週に1回（月曜）だけ、ご意見の案内を添える（毎日だとうるさいため）
+    if dt.datetime.now(JST).weekday() == 0:
+        parts.append(f"ご意見・ご感想も歓迎です。このトークにそのまま送るか、こちらからどうぞ（1分・名前不要）\n{SITE}feedback/?from=LINE")
     return "\n\n".join(parts)
 
 

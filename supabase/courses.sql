@@ -9,7 +9,7 @@
 -- 1. 契約の表に「講座」を足し、主キーを（人, 講座）にする
 alter table public.subscriptions add column if not exists course text not null default 'sdb';
 alter table public.subscriptions drop constraint if exists subscriptions_course_check;
-alter table public.subscriptions add constraint subscriptions_course_check check (course in ('sdb', 'marketer', 'analysis'));
+alter table public.subscriptions add constraint subscriptions_course_check check (course in ('sdb', 'marketer', 'analysis', 'advisor'));   -- advisor は有料顧問チャット（advisor.sql）
 do $$
 begin
   if exists (select 1 from pg_constraint where conname = 'subscriptions_pkey'

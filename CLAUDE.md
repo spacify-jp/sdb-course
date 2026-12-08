@@ -103,3 +103,11 @@
 
 - 10問力試し・章末テストの通し・模擬試験を解き終わると、`learn/engine.js` の `logAnswers` が選んだ選択肢と点数を Supabase の `answer_log` に送る（`supabase/answers.sql`。名前もだれの解答かも持たない）
 - 月1回、非公開のリポジトリの `ops/items/analyze.py` が正答率・識別力・誤答の選ばれ方を集計し、見直す問題を教材の見直しに回す
+
+## 業界別レポートと予約・待機リスト（2026-12-08）
+
+- ページは `scripts/reports.py`（`reports/`、`reports/<id>/` 無料の要約版、`reports/read/?id=`、`waitlist/?p=<商品>`）、画面は `assets/reports.js`。一覧は `data/reports.json`（{id, title, industry, lead, ready, price}）、要約版の本文は `data/reports/<id>-summary.html`（無料なので公開してよい）
+- 本文（有料）は Supabase の `course_files` に course='report'、name='report-<id>' で入れる。このリポジトリに置かない
+- 個人版：月額2,400円（講座キー report、Stripe の検索キー `report_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）と、1業界の買い切り（Supabase の `reports` 表の price、`ready=true` のものだけ。`stripe-webhook` が `report_purchases` に入れる）。表と関数は `supabase/reports.sql`
+- 予約・待機リスト：`supabase/waitlist.sql`。受け付ける商品は `data/waitlist.json`（{id, title, lead}）と report / report-<id>。人数は非公開のリポジトリが関門2の数字に使う
+- 利用規約は第14条の4

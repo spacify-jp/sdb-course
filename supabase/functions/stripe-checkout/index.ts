@@ -12,10 +12,12 @@ const PLANS: Record<string, Record<string, string>> = {
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
   analysis: { monthly: "analysis_monthly", yearly: "analysis_yearly" },
   advisor: { monthly: "advisor_monthly" },        // 有料顧問チャット（月額だけ）
+  report: { monthly: "report_monthly", buyout: "-" },   // 業界別レポート 個人版（月額。buyout は1業界の買い切りで、価格は reports 表から）
 };
 // 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額）
 const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string }> = {
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
+  report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },
 };
 async function ensurePrice(lookup: string) {
   const prices = await stripe("prices", new URLSearchParams({ "lookup_keys[]": lookup, active: "true" }), "GET");
@@ -74,13 +76,45 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c, ref } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref, item } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
     // 戻り先は、このサイトの中だけ
     const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
-      : "https://spacify-jp.github.io/sdb-course/" + (course === "advisor" ? "my/advisor/" : "my/plan/");
+      : "https://spacify-jp.github.io/sdb-course/" + (course === "advisor" ? "my/advisor/" : course === "report" ? "reports/" : "my/plan/");
+
+    // 業界別レポートの買い切り（1回払い）。レポートの一覧（reports 表）で受付中のものだけ
+    if (course === "report" && plan === "buyout") {
+      if (typeof item !== "string" || !/^[a-z0-9-]{2,30}$/.test(item)) return json({ error: "item" }, 400, origin);
+      const rep = await fetch(SB + "/rest/v1/reports?select=id,title,price,ready&id=eq." + item, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const r0 = Array.isArray(rep) && rep[0];
+      if (!r0 || !r0.ready) return json({ error: "item" }, 400, origin);
+      const had = await fetch(SB + "/rest/v1/report_purchases?select=report_id&user_id=eq." + user.id + "&report_id=eq." + item, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      if (Array.isArray(had) && had.length) return json({ error: "already" }, 409, origin);
+      const cs = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&user_id=eq." + user.id + "&stripe_customer_id=not.is.null", { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const q = new URLSearchParams({
+        mode: "payment",
+        "line_items[0][price_data][currency]": "jpy",
+        "line_items[0][price_data][unit_amount]": String(r0.price),
+        "line_items[0][price_data][tax_behavior]": "inclusive",
+        "line_items[0][price_data][product_data][name]": "業界別 衛星データ利活用レポート 個人版（買い切り）：" + r0.title,
+        "line_items[0][quantity]": "1",
+        success_url: base + "?done=" + item,
+        cancel_url: base + "?cancel=1",
+        client_reference_id: user.id,
+        "metadata[user_id]": user.id,
+        "metadata[kind]": "report_buyout",
+        "metadata[report_id]": item,
+        locale: "ja",
+        "custom_text[submit][message]":
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに読めます。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+      });
+      const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
+      if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
+      const s1 = await stripe("checkout/sessions", q);
+      return json({ url: s1.url }, 200, origin);
+    }
 
     // 2. この講座の会員なら、二重に申し込ませない（ほかの講座の契約があれば、Stripe の顧客はそれを使う）
     const rows = await fetch(SB + "/rest/v1/subscriptions?select=course,status,stripe_customer_id&user_id=eq." + user.id, {
@@ -110,7 +144,7 @@ Deno.serve(async (req) => {
     });
     // 友だちの紹介：紹介の番号が正しく、本人ではなく、どの講座も初めての申し込みなら、初回を560円引きにする
     // 有料顧問チャットには付けない
-    if (course !== "advisor" && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
+    if (course !== "advisor" && course !== "report" && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
       const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
       const referrer = Array.isArray(who) && who[0]?.id;
       if (referrer && referrer !== user.id) {

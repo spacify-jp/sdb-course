@@ -38,7 +38,7 @@ async function save(row: Record<string, unknown>) {
   if (!r.ok) throw new Error("保存できませんでした: " + r.status + " " + (await r.text()));
 }
 
-const COURSES = ["sdb", "marketer", "analysis", "advisor"];   // advisor は有料顧問チャット
+const COURSES = ["sdb", "marketer", "analysis", "advisor", "report"];   // advisor は有料顧問チャット、report は業界別レポート 個人版
 
 // 友だちの紹介：紹介した人の Stripe の残高に560円分を足す（次の請求から引かれる）
 const REF_CREDIT = 560;
@@ -111,7 +111,14 @@ Deno.serve(async (req) => {
   const ev = JSON.parse(body);
   try {
     const o = ev.data?.object || {};
-    if (ev.type === "checkout.session.completed" && o.mode === "subscription") {
+    if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "report_buyout") {
+      // 業界別レポートの買い切り：支払いが済んでいれば、読める記録を残す
+      const userId = o.client_reference_id || o.metadata?.user_id;
+      if (userId && o.payment_status === "paid" && /^[a-z0-9-]{2,30}$/.test(o.metadata?.report_id || "")) {
+        await sb("report_purchases?on_conflict=user_id,report_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+          body: JSON.stringify({ user_id: userId, report_id: o.metadata.report_id, stripe_session: o.id }) });
+      }
+    } else if (ev.type === "checkout.session.completed" && o.mode === "subscription") {
       const userId = o.client_reference_id || o.metadata?.user_id;
       if (userId && o.subscription) {
         const sub = await stripeGet("subscriptions/" + o.subscription);

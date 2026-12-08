@@ -26,3 +26,7 @@ alter table public.survey add constraint survey_kind_check check (kind in ('day7
 alter table public.survey drop constraint if exists survey_score_needed;
 alter table public.survey add constraint survey_score_needed check (kind = 'fb' or score is not null);
 grant insert (kind, score, comment, page) on public.survey to anon, authenticated;
+
+-- 2026-12-08：合格のあとの追跡（f3・f6・f12＝合格から3・6・12か月）。score は 1 通した、2 出したが通っていない、3 まだ出していない、4 仕事では使っていない
+alter table public.survey drop constraint if exists survey_kind_check;
+alter table public.survey add constraint survey_kind_check check (kind in ('day7','pass','fail','cancel','fb','f3','f6','f12'));

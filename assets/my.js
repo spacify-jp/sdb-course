@@ -150,6 +150,41 @@ function pageTop(){
       }));
     }));
   })();
+  // 合格のあとの追跡（北極星：社内で衛星データの企画を通した合格者の数）。合格から3・6・12か月のころに1回ずつ、1問だけ聞く
+  // 合格の日は、受験のあとの1問で「合格した」と答えた日と、独自資格の合格証の発行日。名前もメールも送らない
+  (async function(){
+    if (document.getElementById("d-survey")) return;
+    const dates = [];
+    const ex = DB.get("sdb-survey-exam-v1", null);
+    if (ex && ex.kind === "pass" && ex.at) dates.push(ex.at);
+    try {
+      const AU = window.S2D && S2D.auth;
+      if (AU) await AU.ready;
+      if (AU && AU.user) { const sb = await AU.client(); const {data} = await sb.from("certificates").select("issued_on").eq("revoked", false); (data || []).forEach(x => dates.push(x.issued_on)); }
+    } catch(e) {}
+    if (!dates.length) return;
+    const first = dates.sort()[0], since = Math.floor((Date.now() - new Date(first + "T00:00:00").getTime()) / 864e5);
+    const stage = since >= 365 ? 12 : since >= 180 ? 6 : since >= 90 ? 3 : 0;
+    const rec = DB.get("sdb-followup-v1", {});
+    if (!stage || rec["f" + stage] || document.getElementById("d-survey")) return;
+    const box = document.createElement("section"); box.className = "panel"; box.id = "d-survey"; box.style.marginTop = "14px";
+    const opts = [[1, "通した"], [2, "出したが、まだ通っていない"], [3, "まだ出していない"], [4, "仕事では使っていない"]];
+    box.innerHTML = `<div class="panel-h"><span>合格から${stage}か月、1問だけ教えてください</span></div><p style="margin:0 0 10px">この${stage}か月で、社内で衛星データを使う企画（稟議、予算の要求、試しの導入など）を通しましたか？（名前やメールアドレスは送りません）</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${opts.map(o => `<button class="btn line" data-fu="${o[0]}" type="button">${o[1]}</button>`).join("")}</div>
+      <textarea id="fu-c" maxlength="500" placeholder="よければ、どんな企画か・つまずいた所（任意。会社名は書かないでください）" style="width:100%;margin-top:10px;min-height:60px"></textarea>
+      <p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)"><a href="#" id="fu-no">答えない</a></p>`;
+    const at = $("#d-resume"); at.parentNode.insertBefore(box, at.nextSibling);
+    const mark = v => { rec["f" + stage] = v; DB.set("sdb-followup-v1", rec); };
+    $("#fu-no").addEventListener("click", e => { e.preventDefault(); mark({skip: today()}); box.remove(); });
+    box.querySelectorAll("[data-fu]").forEach(b => b.addEventListener("click", () => {
+      const score = +b.dataset.fu, comment = ($("#fu-c").value || "").trim().slice(0, 500) || null;
+      fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/survey", {method: "POST",
+        headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({kind: "f" + stage, score, comment, page: "my/"})})
+      .then(r => { if (!r.ok) throw 0; mark({score, at: today()}); box.innerHTML = `<p style="margin:0">ありがとうございます。${score === 1 ? "企画が通ったとのこと、おめでとうございます。" : ""}講座と教材の改善に使います。</p>`; })
+      .catch(() => toast("送れませんでした。時間をおいてもう一度お試しください"));
+    }));
+  })();
   // 合格した人の声（載せてよいと選んだ人だけ。メールアドレスは送らない）
   function voiceForm(box, score){
     box.innerHTML = `<div class="panel-h"><span>合格の体験を、これから受ける人に</span></div>

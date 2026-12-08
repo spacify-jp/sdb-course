@@ -65,8 +65,46 @@ def build(b, arts, acard):
         ("doc", "出典の一覧", "すべての数字と事実に出典を付けています"),
     ]
 
+    def thumb(kind):
+        """レポートの見た目のイメージ（中身は架空の図形で、さらにぼかしている。本文の文字や数字は入れない）"""
+        N, B, G, L, P = "#12314f", "#1f5f99", "#e0a21b", "#d6dfe9", "#eef2f7"
+        bar = lambda x, y, w, c=L, h=6: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{c}"/>'
+        if kind == "map":
+            g = ""
+            for i in range(4):
+                for j in range(2):
+                    x, y = 14 + i * 74, 22 + j * 52
+                    g += f'<rect x="{x}" y="{y}" width="66" height="44" rx="6" fill="#fff" stroke="{L}"/>' + bar(x + 6, y + 6, 34, B, 5)
+                    g += "".join(f'<rect x="{x + 6 + k * 20}" y="{y + 18}" width="16" height="9" rx="3" fill="{[G, B, N][k % 3]}" opacity=".55"/>' for k in range(3))
+                    g += "".join(f'<rect x="{x + 6 + k * 20}" y="{y + 30}" width="16" height="9" rx="3" fill="{L}"/>' for k in range(3))
+            body = bar(14, 8, 120, N, 7) + g
+        elif kind == "chart":
+            hs = [22, 30, 28, 40, 48, 58, 70, 84]
+            body = bar(14, 8, 110, N, 7) + f'<line x1="24" y1="122" x2="300" y2="122" stroke="{L}"/>' + "".join(
+                f'<rect x="{34 + i * 32}" y="{122 - h}" width="18" height="{h}" rx="3" fill="{B if i < 6 else G}"/>' for i, h in enumerate(hs)) + \
+                '<polyline points="43,96 75,90 107,92 139,80 171,72 203,62 235,50 267,36" fill="none" stroke="#b4432f" stroke-width="2.5"/>'
+        elif kind == "list":
+            rows = ""
+            for i in range(6):
+                y = 26 + i * 17
+                rows += f'<rect x="14" y="{y - 3}" width="292" height="15" fill="{P if i % 2 else "#fff"}"/>' + bar(20, y + 1, 70, B) + bar(100, y + 1, 110) + \
+                    f'<rect x="222" y="{y}" width="30" height="8" rx="4" fill="{["#1a7f52", G, "#b4432f"][i % 3]}" opacity=".7"/>' + bar(262, y + 1, 36)
+            body = bar(14, 8, 130, N, 7) + rows
+        elif kind == "yen":
+            body = bar(14, 8, 120, N, 7) + "".join(
+                bar(20, 30 + i * 16, 50) + f'<rect x="{90 + i * 14}" y="{28 + i * 16}" width="{70 + i * 18}" height="10" rx="5" fill="{G}" opacity=".75"/>' for i in range(4)) + \
+                "".join(f'<rect x="{18 + i * 74}" y="100" width="60" height="22" rx="6" fill="#fff" stroke="{B}"/>' + bar(26 + i * 74, 108, 44, L) +
+                        (f'<path d="M{80 + i * 74} 111 l10 0 m-4 -4 l4 4 l-4 4" stroke="{B}" stroke-width="2" fill="none"/>' if i < 3 else "") for i in range(4))
+        else:
+            body = bar(14, 8, 90, N, 7) + "".join(
+                f'<circle cx="22" cy="{31 + i * 13}" r="4" fill="{B}"/>' + bar(32, 28 + i * 13, 150 + (i * 37) % 110) + bar(32 + 160 + (i * 37) % 110 + 6, 28 + i * 13, 30, "#9cc0e4") for i in range(7))
+        return (f'<svg class="inc-img" viewBox="0 0 320 132" role="img" aria-label="レポートの見た目のイメージ（ぼかし入り）">'
+                f'<defs><filter id="bl-{kind}"><feGaussianBlur stdDeviation="2.2"/></filter></defs>'
+                f'<rect width="320" height="132" fill="{P}"/><g filter="url(#bl-{kind})">{body}</g>'
+                f'<rect x="232" y="104" width="80" height="20" rx="10" fill="{N}" opacity=".85"/><text x="272" y="118" text-anchor="middle" font-size="11" fill="#fff">イメージ</text></svg>')
+
     def includes_html():
-        items = "".join(f'<li><b>{esc(t)}</b><span>{esc(d)}</span></li>' for _, t, d in INCLUDES)
+        items = "".join(f'<li>{thumb(k)}<b>{esc(t)}</b><span>{esc(d)}</span></li>' for k, t, d in INCLUDES)
         return f"""<ul class="inc">{items}</ul>
 <p class="inc-ai"><b>約{REPORT_PAGES}ページ。あなたの AI へのインプットになります。</b>本文はテキストでも保存でき、ChatGPT や Claude などに読み込ませて、自社向けの企画や比較表づくりの下調べに使えます（ご自身の利用の範囲で。<a href="{{r}}terms/#report">利用規約 第14条の4</a>）。</p>"""
 
@@ -87,6 +125,7 @@ def build(b, arts, acard):
 .mm-label .tag{margin-right:8px}
 .inc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .inc li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.inc-img{display:block;width:100%;height:auto;aspect-ratio:320/132;border-radius:6px;margin:0 0 10px;border:1px solid var(--line)}
 .inc li b{display:block;margin-bottom:2px}
 .inc li span{font-size:13.5px;color:var(--muted)}
 .inc-ai{margin:14px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:#fff8e6;border-radius:6px;font-size:14.5px}

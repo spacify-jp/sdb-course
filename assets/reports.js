@@ -41,8 +41,23 @@
       if (!A().user) { el.innerHTML = `<p>読むには<a href="${ROOT}login/?next=reports/">ログイン</a>してください。</p>`; return; }
       try {
         const body = await A().loadPaid("report-" + id);   // 本文は運営者が書いた HTML（月額の会員か、買った人にだけ表の側で渡る）
-        el.innerHTML = `<p style="font-size:13px"><a href="${ROOT}reports/">← レポートの一覧</a></p><article class="prose report-body">${body}</article>
+        el.innerHTML = `<p class="row" style="font-size:13px;gap:12px;flex-wrap:wrap"><a href="${ROOT}reports/">← レポートの一覧</a><button class="btn line small" type="button" id="rp-txt">テキストで保存（AI に読ませる用）</button></p><article class="prose report-body">${body}</article>
           <p class="note" style="margin-top:24px">ご購入者・会員の方の個人での利用に限ります。社内で共有するときは<a href="${ROOT}business/#quote">法人版</a>をご利用ください。<a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a></p>`;
+        $("#rp-txt").onclick = () => {   // 本文をテキストにして保存する（本人の利用の範囲。規約 第14条の4）
+          const art = el.querySelector(".report-body");
+          const lines = [];
+          art.querySelectorAll("h1,h2,h3,h4,p,li,tr,figcaption,blockquote").forEach(n => {
+            if (n.closest("li") && n.tagName !== "LI") return;
+            const t = n.tagName === "TR" ? [...n.children].map(c => c.innerText.trim()).join(" | ") : n.innerText.trim();
+            if (!t) return;
+            const h = {H1: "# ", H2: "## ", H3: "### ", H4: "#### ", LI: "- "}[n.tagName] || "";
+            lines.push(h + t);
+          });
+          const txt = lines.join("\n\n") + "\n\n---\n出典：Satellite to Decision 業界別 衛星データ利活用レポート（" + id + "）。購入した本人の利用に限ります。\n";
+          const u = URL.createObjectURL(new Blob([txt], {type: "text/markdown;charset=utf-8"}));
+          const lk = document.createElement("a"); lk.href = u; lk.download = "report-" + id + ".md"; lk.click();
+          setTimeout(() => URL.revokeObjectURL(u), 2000);
+        };
       } catch(e) {
         el.innerHTML = `<p>このレポートは、個人版の会員か、このレポートを買った方が読めます。</p><p><a class="btn gold" href="${ROOT}reports/">個人版のお申し込みへ</a></p>`;
       }

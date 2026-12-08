@@ -1,0 +1,10 @@
+{"note": "「市場を読む」のトップで一部だけ見せる、業界をまたぐ衛星データの事業者の地図（順位なし・種類ごと）。各業界のレポートには、その業界の事業者の地図を全部入れる。出典は各社の公開情報（2026年12月時点）",
+ "groups": [
+  {"name": "打ち上げ", "show": ["SpaceX", "Rocket Lab", "三菱重工業"], "more": true},
+  {"name": "観測衛星（光学）", "show": ["Planet Labs", "Vantor（旧 Maxar Intelligence）", "アクセルスペース"], "more": true},
+  {"name": "観測衛星（SAR）", "show": ["ICEYE", "Synspective", "iQPS"], "more": true},
+  {"name": "公的な無償データ", "show": ["Copernicus（Sentinel）", "Landsat", "JAXA"], "more": true},
+  {"name": "データの購入窓口", "show": ["UP42", "SkyWatch"], "more": true},
+  {"name": "解析・プラットフォーム", "show": ["Google Earth Engine", "Esri", "Tellus"], "more": true},
+  {"name": "業界向けの解析サービス", "show": ["天地人", "Sagri", "Kayrros"], "more": true}
+ ]}

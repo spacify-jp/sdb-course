@@ -12,13 +12,15 @@ const PLANS: Record<string, Record<string, string>> = {
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
   analysis: { monthly: "analysis_monthly", yearly: "analysis_yearly" },
   advisor: { monthly: "advisor_monthly" },        // 有料顧問チャット（月額だけ）
-  report: { monthly: "report_monthly", buyout: "-" },   // 業界別レポート 個人版（月額。buyout は1業界の買い切りで、価格は reports 表から）
+  report: { monthly: "report_monthly", buyout: "-" },
+  pdf: { buyout: "-" },                            // 検定対策講座の本の PDF 版（買い切り1,980円。透かし入りで受け渡す）   // 業界別レポート 個人版（月額。buyout は1業界の買い切りで、価格は reports 表から）
 };
 // 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額）
 const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string }> = {
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
   report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },
 };
+const PDF_PRICE = 1980;   // PDF 版（税込）
 async function ensurePrice(lookup: string) {
   const prices = await stripe("prices", new URLSearchParams({ "lookup_keys[]": lookup, active: "true" }), "GET");
   if (prices.data?.length) return prices.data[0].id;
@@ -76,13 +78,42 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c, ref, item } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref, item, name } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
     // 戻り先は、このサイトの中だけ
     const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
       : "https://spacify-jp.github.io/sdb-course/" + (course === "advisor" ? "my/advisor/" : course === "report" ? "reports/" : "my/plan/");
+
+    // PDF 版（1回払い）。透かしに入れるお名前を受け取る。受け渡しは非公開のリポジトリの定期処理（supabase/shop.sql）
+    if (course === "pdf") {
+      const nm = typeof name === "string" ? name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40) : "";
+      if (!nm) return json({ error: "name" }, 400, origin);
+      const cs = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&user_id=eq." + user.id + "&stripe_customer_id=not.is.null", { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const pb = "https://spacify-jp.github.io/sdb-course/shop/pdf/";
+      const q = new URLSearchParams({
+        mode: "payment",
+        "line_items[0][price_data][currency]": "jpy",
+        "line_items[0][price_data][unit_amount]": String(PDF_PRICE),
+        "line_items[0][price_data][tax_behavior]": "inclusive",
+        "line_items[0][price_data][product_data][name]": "衛星データビジネスの基礎（サテライトデータビジネス検定 対策講座）PDF版",
+        "line_items[0][quantity]": "1",
+        success_url: pb + "?done=1",
+        cancel_url: pb + "?cancel=1",
+        client_reference_id: user.id,
+        "metadata[user_id]": user.id,
+        "metadata[kind]": "sdb_pdf",
+        "metadata[name]": nm,
+        locale: "ja",
+        "custom_text[submit][message]":
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、お名前と注文番号の透かしを入れた PDF を、多くの場合1時間以内にメールでお送りします。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+      });
+      const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
+      if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
+      const s2 = await stripe("checkout/sessions", q);
+      return json({ url: s2.url }, 200, origin);
+    }
 
     // 業界別レポートの買い切り（1回払い）。レポートの一覧（reports 表）で受付中のものだけ
     if (course === "report" && plan === "buyout") {

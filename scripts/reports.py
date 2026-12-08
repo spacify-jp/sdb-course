@@ -3,6 +3,7 @@
 - reports/            レポートの一覧と料金（個人版：月額2,400円か1業界の買い切り40,000円。法人版は見積り）
 - reports/<id>/       無料の要約版（data/reports/<id>-summary.html があるときだけ）
 - reports/read/?id=   本文を読む（月額の会員か、そのレポートを買った人。本文は Supabase の course_files にだけある）
+- shop/pdf/           検定対策講座の本の PDF 版（1,980円の買い切り。ログインして申し込み、透かし入りの PDF をメールとこのページで受け取る）
 - waitlist/?p=<id>    予約・待機リスト（開発線の「10〜30人で検証」。data/waitlist.json の商品だけ受け付ける）
 中身の一覧は data/reports.json と data/waitlist.json。レポートの本文はこのリポジトリに置かない。
 """
@@ -88,3 +89,22 @@ def build(b):
 </section></div>
 <script>window.WAITLIST = {json.dumps(items, ensure_ascii=False)};</script>"""
     pub_page(path, "予約・お知らせの登録", "準備中の商品ができたときにお知らせします。", body, extra_head='<meta name="robots" content="noindex">\n', page="waitlist", scripts=("assets/store.js", "assets/reports.js"))
+
+
+    # PDF 版の販売（受け渡しは supabase/shop.sql と非公開のリポジトリの ops/shop/）
+    path = "shop/pdf/index.html"; r = rel(path)
+    body = pagehead("PDF版　衛星データビジネスの基礎", "サテライトデータビジネス検定 対策講座の全11章と模擬試験を、1冊のPDFに。", ((r, "トップ"),), "PDF") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<p>この講座の全11章の本文・図・練習問題と、模擬試験・用語集を1冊にまとめたPDFです（約490ページ）。目次と、問題と答えのあいだを押して行き来できます。パソコン・タブレット・スマートフォンで読めます。</p>
+<table><tbody>
+<tr><th>価格</th><td>1,980円（税込・買い切り。自動の更新はありません）</td></tr>
+<tr><th>お届け</th><td>お支払いのあと、お名前と注文番号の透かしを各ページに入れたPDFを作り、メールでお送りします（多くの場合1時間以内）。このページからも、いつでもダウンロードし直せます</td></tr>
+<tr><th>使える範囲</th><td>購入した方ご本人が読むためのものです。複製・配布・共有はできません（<a href="{r}terms/#pdf">利用規約 第14条の5</a>）</td></tr>
+<tr><th>返品</th><td>デジタルの商品のため、お支払いのあとの返品はお受けしていません。ファイルが開けないなどの不具合は<a href="{r}contact/">お問い合わせ</a>から</td></tr>
+</tbody></table>
+<p>Web の講座（会員プラン 月額560円）なら、学習の記録・章末テスト・連続日数・音声などが使えます。紙の本と Kindle 版もあります。<a href="{r}book/">本のご案内</a></p>
+</div>
+<section class="panel" id="pdf-box" style="margin-top:18px"><p style="margin:0">読み込んでいます…</p></section>
+<p id="pdf-msg" role="status" style="font-size:13px;margin-top:10px"></p>
+</div>"""
+    pub_page(path, "PDF版　衛星データビジネスの基礎", "サテライトデータビジネス検定 対策講座の全11章と模擬試験を1冊のPDFに。1,980円の買い切り。", body, page="shop-pdf", scripts=scripts)

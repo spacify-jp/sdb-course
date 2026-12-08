@@ -67,3 +67,44 @@
     };
   }
 })();
+
+// PDF 版の販売（shop/pdf/）。ログインした人が申し込み、注文の一覧から透かし入りの PDF を取り直せる
+(function(){
+  if (document.body.dataset.page !== "shop-pdf") return;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const ROOT = document.body.dataset.root || "./", A = window.S2D && S2D.auth, q = new URLSearchParams(location.search);
+  const box = $("#pdf-box"), say = (t, bad) => { const p = $("#pdf-msg"); p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; };
+  if (!A) return;
+  (async () => {
+    await A.ready;
+    if (!A.user) { box.innerHTML = `<p style="margin:0 0 10px">お申し込みには、メールアドレスでのログインが要ります（パスワードは要りません）。</p><a class="btn gold" href="${ROOT}login/?next=shop/pdf/">ログインして申し込む</a>`; return; }
+    const sb = await A.client();
+    const {data: orders} = await sb.from("pdf_orders").select("order_no,status,file_path,created_at,name").order("created_at", {ascending: false});
+    const list = orders || [];
+    let html = "";
+    if (q.get("done") && !list.length) html += `<p style="margin:0 0 12px">お支払いありがとうございます。透かしを入れたPDFを作っています。できたらメールでお送りし、このページにも出ます（多くの場合1時間以内）。</p>`;
+    if (list.length) {
+      html += `<h3 style="margin:0 0 8px">ご注文</h3><ul style="margin:0 0 14px;padding-left:18px">` + list.map(o => `<li>${esc(o.order_no)}（${esc(o.created_at.slice(0, 10))}、${esc(o.name)} 様）　${o.status === "sent" && o.file_path ? `<button class="btn line" type="button" data-dl="${esc(o.file_path)}">ダウンロード</button>` : o.status === "pending" ? "作成中です。少しお待ちください" : "お問い合わせください"}</li>`).join("") + `</ul>`;
+    }
+    html += `<div class="field"><span>透かしに入れるお名前（40字まで）</span><input id="pdf-name" maxlength="40" autocomplete="name" style="width:100%" placeholder="例：佐藤 太郎"></div>
+      <p style="margin:12px 0 0"><button class="btn gold" id="pdf-buy" type="button">1,980円で購入する</button></p>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">ボタンを押すと Stripe のお支払いの画面に移ります。お名前は各ページの下の余白に「○○ 様 専用」と小さく入ります。</p>`;
+    box.innerHTML = html;
+    box.querySelectorAll("[data-dl]").forEach(b => b.onclick = async () => {
+      const {data, error} = await sb.storage.from("pdf-orders").createSignedUrl(b.dataset.dl, 600, {download: true});
+      if (error || !data) return say("ダウンロードの準備ができませんでした。時間をおいてもう一度お試しください。", true);
+      location.href = data.signedUrl;
+    });
+    $("#pdf-buy").onclick = async () => {
+      const name = $("#pdf-name").value.trim();
+      if (!name) return say("透かしに入れるお名前を書いてください。", true);
+      $("#pdf-buy").disabled = true; say("Stripe のお支払いの画面を開いています…");
+      try {
+        const {data, error} = await sb.functions.invoke("stripe-checkout", {body: {course: "pdf", plan: "buyout", name}});
+        if (error) throw error;
+        location.href = data.url;
+      } catch(e) { $("#pdf-buy").disabled = false; say("開けませんでした。時間をおいて、もう一度お試しください。", true); }
+    };
+  })();
+})();

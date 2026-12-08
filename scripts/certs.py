@@ -179,14 +179,14 @@ def build_exam(b):
 {_operator(c, data, esc)}
 </div><div><div style="position:sticky;top:84px">{_prereg(c, data, r, esc)}</div></div></div></div>"""
         b.pub_page(path, f"{c['cert']} 受験の申し込み", f"{c['cert']}の受験の申し込み。受験料はクレジットカードで一回払い。", body, "courses/",
-                   page="examapply", scripts=("assets/sync.js", "assets/cert.js"))
+                   page="examapply", scripts=("assets/store.js", "assets/sync.js", "assets/cert.js"))
     # 合格証の確認と表示
     path = "certificate/index.html"; r = b.rel(path)
     body = b.pagehead("合格証の確認", "Spacify合同会社が発行した、衛星データマーケッター検定〔仮〕と衛星データ解析実技検定の合格証を確かめられます。",
                       ((r, "トップ"),), "Certificate") + """
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div id="certificate"><noscript><p>確認には JavaScript を有効にしてください。</p></noscript></div></div>"""
     b.pub_page(path, "合格証の確認", "合格証の番号から、Spacify合同会社が発行した合格証かを確かめるページ。", body, "",
-               page="certificate", scripts=("assets/sync.js", "assets/cert.js"))
+               page="certificate", scripts=("assets/store.js", "assets/sync.js", "assets/cert.js"))
 
 
 def build_learn(b):

@@ -367,3 +367,7 @@ table.cmp tbody th{white-space:nowrap;background:var(--soft)}
 .listen-rate button{font:inherit;font-size:13px;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer}
 .listen-rate button[aria-pressed="true"]{background:#12314f;color:#fff;border-color:#12314f}
 .listen-credit{margin:8px 0 0;font-size:12px;color:var(--muted)}
+/* 解き直しのボタン（完了の印は消さず、選択と正誤の表示だけを消す） */
+.redo{margin:18px 0 0}
+.btn.redo-btn{color:var(--main);border-color:var(--main);font-weight:700}
+@media (max-width:600px){.btn.redo-btn{width:100%;min-height:52px}}

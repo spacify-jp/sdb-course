@@ -101,7 +101,7 @@
 
 ## 問題の分析（2026-12-08）
 
-- 10問力試し・章末テストの通し・模擬試験を解き終わると、`learn/engine.js` の `logAnswers` が選んだ選択肢と点数を Supabase の `answer_log` に送る（`supabase/answers.sql`。名前もだれの解答かも持たない）
+- 10問力試し・章末テストの通し・模擬試験を解き終わると、`learn/engine.js` の `logAnswers` が選んだ選択肢と点数を Supabase の `answer_log` に送る（`supabase/answers.sql`。名前もだれの解答かも持たない）。2回目からの解き直しは set_id の末尾に `:r` を付けて送り、分析では数えない
 - 月1回、非公開のリポジトリの `ops/items/analyze.py` が正答率・識別力・誤答の選ばれ方を集計し、見直す問題を教材の見直しに回す
 
 ## 業界別レポートと予約・待機リスト（2026-12-08）

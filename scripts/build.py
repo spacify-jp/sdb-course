@@ -813,21 +813,67 @@ def build_public(o, arts, vids):
 
     # このサイトについて
     path = "about/index.html"; r = rel(path)
-    body = pagehead("私たちについて", "衛星データを、自分で判断に使える人を増やすために。", ((r, "トップ"),), "About") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<h2>私たちが目指すこと</h2><p>衛星データは新しい分野です。社内に教えられる先輩がいないこともあれば、転職して社内研修の外でひとりで学ぶ人もいます。そして新しい分野では、できる人を見分ける物差しもほしくなります。{SITE_NAME} は、<b>先輩の代わり</b>、<b>自習の道筋</b>、<b>認定という物差し</b>の3つを、講座と練習問題と検定の準備で届けます。</p>
-<h2 id="policy">中立性の方針</h2><ol><li><b>特定の事業者を勧めません。</b>講座・記事・レポートで、特定の衛星会社や解析会社に誘導することはしません。</li><li><b>事業者からお金を受け取りません。</b>掲載料や紹介料はいただきません。</li><li><b>根拠を示します。</b>数字と事例には出典を付け、自分たちで分析した結果は、どうやって出したかも公開します。</li></ol>
-<h2 id="company">会社概要</h2><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table>
-<h2 id="course" style="margin-top:2.6em">検定対策講座について（非公式の注意書き）</h2>
+    # 私たちについて：軌道が回るヒーロー、衛星→データ→判断の流れ、アイコンのカード、数字、スクロールで現れる動き（about.css と about.js は下の文字列）
+    def aic(paths, accent=""):
+        return f'<svg class="ab-ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{paths}{accent}</svg>'
+    IC = {"sat": aic('<rect x="19" y="19" width="10" height="10" rx="1.5"/><path d="M19 24H8M29 24h11M8 18v12M40 18v12M24 19v-5M21 14h6"/>', '<circle cx="24" cy="38" r="3" fill="#e0a21b" stroke="none"/>'),
+          "data": aic('<rect x="8" y="8" width="32" height="32" rx="3"/><path d="M8 19h32M8 29h32M19 8v32M29 8v32"/>', '<rect x="29" y="19" width="11" height="10" fill="#e0a21b" stroke="none" opacity=".85"/>'),
+          "dec": aic('<path d="M10 38V24M20 38V16M30 38V26M40 38V10"/><path d="M6 40h38"/>', '<circle cx="40" cy="10" r="3.5" fill="#e0a21b" stroke="none"/>'),
+          "learn": aic('<path d="M6 16l18-8 18 8-18 8z"/><path d="M14 20v10c4 4 16 4 20 0V20"/>', '<circle cx="42" cy="28" r="3" fill="#e0a21b" stroke="none"/>'),
+          "path": aic('<circle cx="10" cy="38" r="4"/><circle cx="38" cy="10" r="4"/><path d="M14 38h10a6 6 0 0 0 0-12h-4a6 6 0 0 1 0-12h14" stroke-dasharray="3 4"/>', '<circle cx="38" cy="10" r="4" fill="#e0a21b" stroke="none"/>'),
+          "badge": aic('<circle cx="24" cy="20" r="11"/><path d="M17 29l-4 12 11-5 11 5-4-12"/>', '<path d="M19.5 20l3 3 6-6" stroke="#e0a21b"/>'),
+          "scale": aic('<path d="M24 8v32M14 40h20M10 14h28"/><path d="M10 14l-5 12h10zM38 14l-5 12h10z"/>', '<circle cx="24" cy="8" r="3" fill="#e0a21b" stroke="none"/>'),
+          "coin": aic('<circle cx="24" cy="24" r="15"/><path d="M13 35L35 13"/>', '<circle cx="24" cy="24" r="4" fill="#e0a21b" stroke="none"/>'),
+          "src": aic('<path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8M18 22h14M18 29h14M18 36h8"/>', '<circle cx="38" cy="38" r="5" fill="#e0a21b" stroke="none"/>')}
+    flow = [("sat", "Satellite", "衛星", "宇宙から、地球を毎日のように測っています。"),
+            ("data", "Data", "データ", "画像と数値を、目的に合わせて選び、読み解きます。"),
+            ("dec", "Decision", "判断", "業務の判断に使い、できないことも見きわめます。")]
+    flow_html = '<span class="ab-flow-line" aria-hidden="true"></span>'.join(
+        f'<div class="ab-step rv" style="--d:{k * 120}ms"><div class="ab-badge">{IC[ic]}</div><p class="ab-en">{en}</p><h3>{ja}</h3><p>{d}</p></div>' for k, (ic, en, ja, d) in enumerate(flow))
+    aims = [("learn", "学ぶ", "1ステップ約5分の本文と練習問題で、衛星データの基礎を順に身につける。"),
+            ("path", "続ける", "どこから、どの順に学ぶかを示し、ひとりでも最後まで進められるようにする。"),
+            ("badge", "示す", "検定の準備と独自の資格で、学んだことを外から見える形にする。")]
+    aims_html = "".join(f'<div class="ab-card rv" style="--d:{k * 100}ms"><div class="ab-badge">{IC[ic]}</div><h3>{h}</h3><p>{d}</p></div>' for k, (ic, h, d) in enumerate(aims))
+    pol = [("scale", "特定の事業者を勧めません", "講座・記事・レポートで、特定の衛星会社や解析会社に誘導することはしません。"),
+           ("coin", "事業者からお金を受け取りません", "掲載料や紹介料はいただきません。"),
+           ("src", "根拠を示します", "数字と事例には出典を付け、自分たちで分析した結果は、どうやって出したかも公開します。")]
+    pol_html = "".join(f'<li class="ab-pol rv" style="--d:{k * 100}ms"><div class="ab-badge sm">{IC[ic]}</div><div><b>{h}</b><p>{d}</p></div></li>' for k, (ic, h, d) in enumerate(pol))
+    nums = [(n["chapters"], "章", "検定対策講座"), (n["questions"], "問", "理解チェック・章末テスト・模擬試験"), (n["glossary"], "語", "用語集"), (2, "回", "模擬試験")]
+    nums_html = "".join(f'<div class="rv" style="--d:{k * 90}ms"><b class="ab-num" data-to="{v}">{v}</b><span class="ab-unit">{u}</span><p>{t}</p></div>' for k, (v, u, t) in enumerate(nums))
+    body = f"""<section class="ab-hero"><svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none">
+  <g class="ab-ring r1"><ellipse cx="400" cy="400" rx="360" ry="150" stroke="#59a5e0" stroke-opacity=".35" stroke-dasharray="2 8"/><circle cx="760" cy="400" r="7" fill="#e0a21b"/></g>
+  <g class="ab-ring r2"><ellipse cx="400" cy="400" rx="270" ry="112" stroke="#59a5e0" stroke-opacity=".5"/><circle cx="130" cy="400" r="4.5" fill="#fff"/></g>
+  <g class="ab-ring r3"><ellipse cx="400" cy="400" rx="180" ry="75" stroke="#59a5e0" stroke-opacity=".4" stroke-dasharray="1 6"/><circle cx="580" cy="400" r="3.5" fill="#9fd0ff"/></g>
+  <circle cx="400" cy="400" r="54" fill="#1f5f99" fill-opacity=".45"/><circle cx="400" cy="400" r="54" stroke="#59a5e0" stroke-opacity=".5"/></svg>
+  <div class="wrap"><div class="crumbs"><a href="{r}">トップ</a></div><p class="eyebrow">About</p>
+  <h1>衛星データを、<br>自分で判断に使える人を<br>増やすために。</h1>
+  <p class="ab-lead">{SITE_NAME} は、衛星データの講座と練習問題、検定の準備をまとめた学びの場所です。</p></div>
+  <span class="ab-stars" aria-hidden="true"></span></section>
+<section class="ab-sec"><div class="wrap"><p class="eyebrow rv">Our name</p><h2 class="rv">衛星から、判断まで。</h2>
+<p class="ab-sub rv">名前の Satellite to Decision には、衛星（Satellite）のデータを、仕事の判断（Decision）につなげる人を増やしたい、という思いを込めています。</p>
+<div class="ab-flow">{flow_html}</div></div></section>
+<section class="ab-sec alt"><div class="wrap"><p class="eyebrow rv">Mission</p><h2 class="rv">私たちが目指すこと</h2>
+<p class="ab-sub rv">衛星データは新しい分野です。身近に教わる人がいなくても、ひとりで学ぶことになっても、基礎を順に身につけ、学んだことを示せるようにしたいと考えています。</p>
+<div class="ab-cards">{aims_html}</div></div></section>
+<section class="ab-nums"><div class="wrap">{nums_html}</div></section>
+<section class="ab-sec" id="policy"><div class="wrap"><p class="eyebrow rv">Neutrality</p><h2 class="rv">中立性の方針</h2>
+<ol class="ab-pols">{pol_html}</ol></div></section>
+<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
+<div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
+<div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
+<h2 id="course">検定対策講座について（非公式の注意書き）</h2>
 <h3>非公式であること</h3><p>{COURSE_NAME}は、{SITE_NAME} が独自に作っています。サテライトデータビジネス検定を運営するサテライトデータビジネス委員会とは関係がなく、運営団体の公式教材・公認教材ではありません。運営団体から許諾や監修を受けたものでもありません。検定の名称は、この講座がどの試験の対策かを示すためにだけ使っています。</p>
 <h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
+<details class="ab-more"><summary>情報の時点・問題・記事・誤りの連絡・利用について</summary>
 <h3>情報の時点</h3><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
 <h3>問題について</h3><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
 <h3>特集記事と動画</h3><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>
 <h3>内容の誤りを見つけたら</h3><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
 <h3>この講座の利用について</h3><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
-</div></div>"""
-    pub_page(path, "私たちについて", "衛星データの、先輩の代わりに。社内に先輩がいない人の先輩の代わり、転職してひとりで学ぶ人の道筋、できることを示す物差し。Satellite to Decision が大切にしていることと、中立性の方針、会社概要。", body, "about/")
+</details>
+</div></div>
+<script src="{r}assets/about.js" defer></script>"""
+    pub_page(path, "私たちについて", "Satellite to Decision は、衛星データを自分で判断に使える人を増やすための学びの場所です。目指すこと、中立性の方針、会社概要。", body, "about/")
 
     # プライバシーポリシー
     path = "privacy/index.html"; r = rel(path)

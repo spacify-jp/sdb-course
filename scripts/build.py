@@ -711,6 +711,8 @@ def build_public(o, arts, vids):
  <div><div class="pic">{feat_pic(2)}</div><span class="no">02</span><h3>間違えた問題を出し直す</h3><p>問題復習で、間違えたままの問題だけを集めて解き直せます。章や問題数も選べます。</p></div>
  <div><div class="pic">{feat_pic(3)}</div><span class="no">03</span><h3>学習の記録が残る</h3><p>連続日数、章ごとの進み具合、テストの結果を学習レポートで見られます。</p></div>
 </div></div></section>
+<section class="sec" id="routes"><div class="wrap"><p class="eyebrow">Routes</p><h2>あなたの場面からの、学ぶ順番</h2><p class="sub">検定対策講座の章はシラバスの順ですが、どこから読んでもかまいません。3つの場面ごとに、おすすめの順番をまとめました。</p>
+{scene_routes(r)}</div></section>
 <section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
 <ol class="steps-h three">{subj}</ol>
 <p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
@@ -747,9 +749,11 @@ def build_public(o, arts, vids):
 <div class="panel" style="border-left:4px solid var(--gold)"><b>非公式の講座です。</b> Satellite to Decision が独自に作っている受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、公式の教材ではありません。合格を保証するものでもありません。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</div>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
 <ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
+<h2 style="font-size:20px;margin:34px 0 4px">場面ごとの学ぶ順番</h2><p style="margin:0 0 14px;color:var(--muted);font-size:14px">章はシラバスの順ですが、どこから読んでもかまいません。</p>
+{scene_routes(r)}
 <h2 style="font-size:20px;margin:34px 0 0">章の一覧</h2>
 {''.join(rows)}
-<h3 style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
+<h3 id="mock" style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
@@ -875,6 +879,31 @@ def feat_pic(n):
     return f'<svg viewBox="0 0 290 110" width="100%" height="110"><line x1="30" y1="90" x2="260" y2="90" stroke="#dfe5ec"/>{bars}<circle cx="252" cy="26" r="14" fill="#e0a21b"/><text x="252" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#2b1d00">4</text></svg>'
 
 
+# 講座の路線図：3つの場面ごとに、どの順に学ぶか（講座一覧と検定対策講座のページに出す）
+ROUTES = [("場面1　新しい分野", "先輩の代わり", "社内に教えられる先輩がいない方へ。仕事で使い始めるのに要る順に。",
+           [("learn/#quiz", "10問力試し", "無料"), ("learn/#ch05", "第5章 衛星データの種類と特性", "目的に合うデータを選ぶ"),
+            ("learn/#ch06", "第6章 制約と可能性", "できないことを知る"), ("learn/#ch07", "第7章 活用の事例", "2つの事例を比べる"),
+            ("learn/#ch09", "第9章 モデルと価格", "費用の桁をつかむ"), ("learn/#ch11", "第11章 プラットフォームと調達", "データを手に入れる"),
+            ("courses/marketer/", "次に：衛星データマーケッター講座", "買う判断と社内への説明")]),
+          ("場面2　転職", "自習の道筋", "社内研修の外で、ひとりで学ぶ方へ。業界の地図から入って、最後まで。",
+           [("career/", "宇宙業界で働きたい方へ", "仕事の地図・無料"), ("learn/#ch01", "第1〜2章", "無料"),
+            ("learn/#ch08", "第8章 宇宙産業の構造と市場", "どんな会社と仕事があるか"), ("career/#skills", "経験と仕事の対応表", "今のスキルが通用するか"),
+            ("courses/sdb/", "第3〜11章を順に", "章末テスト7割を目安に"), ("courses/analysis/", "技術の仕事なら：衛星データ解析エンジニア講座", "手を動かして示す")]),
+          ("場面3　評価の物差しがない", "認定という物差し", "できることを、外から見える形で示したい方へ。",
+           [("learn/#quiz", "10問力試し", "弱い科目を知る"), ("exam/", "試験情報と勉強法", "非公式のまとめ"),
+            ("courses/sdb/", "第1〜11章と章末テスト", "シラバスの6科目"), ("courses/sdb/#mock", "模擬試験2回", "50問・60分"),
+            ("exam/", "サテライトデータビジネス検定", "外部の検定・日程は公式サイトで"), ("courses/", "当社の独自資格", "マーケッター・解析実技")])]
+
+
+def scene_routes(r):
+    """3つの場面ごとの路線図"""
+    out = []
+    for name, role, lead, stops in ROUTES:
+        li = "".join(f'<li><a href="{r}{u}"><b>{esc(t)}</b><span>{esc(d)}</span></a></li>' for u, t, d in stops)
+        out.append(f'<div class="route"><p class="route-role">{esc(role)}</p><h3>{esc(name)}</h3><p>{esc(lead)}</p><ol>{li}</ol></div>')
+    return f'<div class="routes">{"".join(out)}</div>'
+
+
 def course_cards(r):
     """講座一覧。「検定対策」と「独自資格」の2つに分けて並べる"""
     return f"""<h3 class="cc-group">検定対策</h3><p class="cc-group-sub">サテライトデータビジネス検定の受験に向けた講座です。</p>
@@ -882,7 +911,7 @@ def course_cards(r):
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
 <div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 </div>
-<h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。いまは事前登録を受け付けています。</p>
+<h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
 
 

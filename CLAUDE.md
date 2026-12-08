@@ -98,3 +98,8 @@
 - 顧客の画面は `my/advisor/`、確認の画面は `advisor/desk/`（どちらも `assets/advisor.js`）。表と関数は `supabase/advisor.sql`（確認する人は `advisor_staff` に SQL Editor で入れる。メールアドレスはリポジトリに書かない）
 - 個人 月額9,800円・月3問（講座キー advisor、Stripe の検索キー `advisor_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）。法人は月額50,000円・月10問で、見積りから手で契約の行（plan = 'corporate'）を入れる
 - 受け渡しと下書きの決まりは、非公開のリポジトリの `ops/advisor/`
+
+## 問題の分析（2026-12-08）
+
+- 10問力試し・章末テストの通し・模擬試験を解き終わると、`learn/engine.js` の `logAnswers` が選んだ選択肢と点数を Supabase の `answer_log` に送る（`supabase/answers.sql`。名前もだれの解答かも持たない）
+- 月1回、非公開のリポジトリの `ops/items/analyze.py` が正答率・識別力・誤答の選ばれ方を集計し、見直す問題を教材の見直しに回す

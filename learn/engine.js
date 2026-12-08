@@ -209,7 +209,7 @@ function renderQuiz(){
   const last = load(QUIZ_KEY, null);
   $("#view").innerHTML = `<div class="eyebrow">CHECK</div><h1>10問力試し</h1>
     <div class="prose"><p class="lead">シラバスの6科目から${Q.length}問。答えると、科目ごとの結果と、どの章から始めるとよいかが出ます。目安は約5分です。</p>
-    <p>答えはこのブラウザの中だけに保存され、運営者には送られません。</p></div>
+    <p>結果はこのブラウザの中に保存されます。問題の改善のため、どの選択肢を選んだかだけを名前なしで集計に使います。</p></div>
     ${last ? `<p class="note">前回の結果：${last.n} / ${last.total} 問（${esc(last.at.slice(0,10))}）</p>` : ""}
     <div class="actions"><button class="btn warm" id="qz-go">始める</button><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
   $("#qz-go").onclick = quizQ;
@@ -231,6 +231,7 @@ function quizResult(){
   const rows = Q.map((q, i) => ({q, a:qz.picks[i], ok:!!(q.choices[qz.picks[i]] || {}).ok}));
   const n = rows.filter(r => r.ok).length;
   store(QUIZ_KEY, {n, total:Q.length, at:new Date().toISOString()});
+  logAnswers("quiz", "quiz", Q, i => qz.picks[i]);
   const bySj = COURSE.subjects.map(sj => { const r = rows.filter(x => x.q.subject === sj.no); return {sj, n:r.filter(x => x.ok).length, t:r.length}; }).filter(x => x.t);
   const weak = rows.filter(r => !r.ok).map(r => r.q.ch);
   const firstWeak = weak.map(id => COURSE.chapters.find(c => c.id === id)).find(c => c);
@@ -275,7 +276,7 @@ function renderMock(n){
     const rec = load(MOCK_KEY, {});
     $("#view").innerHTML = `<div class="eyebrow">MOCK EXAM</div><h1>${esc(em.title)}</h1>
       <div class="prose"><p class="lead">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>
-      <p>1回目で弱いところを見つけて章を復習し、2回目で仕上がりを確かめる使い方を想定しています。答えはこのブラウザの中だけに保存されます。</p></div>
+      <p>1回目で弱いところを見つけて章を復習し、2回目で仕上がりを確かめる使い方を想定しています。結果はこのブラウザの中に保存されます（問題の改善のため、選んだ選択肢だけを名前なしで集計に使います）。</p></div>
       <ol class="rev">${list.map((f, i) => { const r = rec["mock" + (i + 1)]; return `<li><b>第${i + 1}回</b>　${r ? `前回 ${r.n} / ${r.total} 問（${esc(r.at.slice(0, 10))}）` : "未受験"}
         <div class="actions"><a class="btn ${r ? "ghost" : "warm"}" href="#exam/${i + 1}">${r ? "もう一度解く" : "始める"}</a></div></li>`; }).join("")}</ol>
       <div class="actions"><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
@@ -326,6 +327,7 @@ function mockGrade(){
   const byCh = {}; rows.forEach(r => { const b = byCh[r.q.ch] = byCh[r.q.ch] || {n:0, t:0}; b.t++; if (r.ok) b.n++; });
   const weak = Object.entries(byCh).map(([id, b]) => ({c:COURSE.chapters.find(x => x.id === id), rate:b.n / b.t, ...b})).filter(x => x.c && x.rate < 0.7).sort((a, b) => a.rate - b.rate);
   const rec = load(MOCK_KEY, {}), prev = rec["mock" + mx.n]; rec["mock" + mx.n] = {n, total:Q.length, at:new Date().toISOString(), sec:used}; store(MOCK_KEY, rec);
+  logAnswers("mock", "mock" + mx.n, Q, i => mx.picks[i]);
   if (F()) setTimeout(() => { if (prev && n > prev.n) F().milestone(`<b>自己ベスト更新</b>　${prev.n} → ${n}問`); else if (n / Q.length >= 0.7) F().milestone(`<b>正答率70%を超えました</b>`); else F().toast("おつかれさまでした。見直す章から進めましょう", ""); }, 300);
   document.title = `${mx.m.title} 結果｜${FULL_TITLE()}`;
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${n} / ${Q.length} 問 正解（${Math.round(n / Q.length * 100)}%）</h1>
@@ -407,6 +409,16 @@ function nav2(i, canNext){
    ${last ? "" : `<button class="btn ${ch.steps[i + 1].kind === "test" ? "warm" : ""}" id="next">${canNext ? (ch.steps[i + 1].kind === "test" ? "章末テストへ →" : "次へ →") : "答えずに次へ"}</button>`}</div>`;
 }
 // ご意見を送る（受け口は1つ：feedback/ のページ。どこから来たかを付ける）
+// 問題の分析のため、解き終わった1回ぶんの選択を名前なしで送る（だれの解答かは送らない。失敗しても学習には影響しない）
+function logAnswers(kind, setId, qs, picks){
+  try {
+    const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : p, ok: p !== undefined && !!(q.choices[p] || {}).ok}; });
+    const score = items.filter(x => x.ok).length;
+    fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/answer_log", {method: "POST", keepalive: true,
+      headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+      body: JSON.stringify({course: CID, kind, set_id: setId, score, total: items.length, items})}).catch(() => {});
+  } catch (e) {}
+}
 function fbLine(where){
   return `<p class="note fb-line" style="margin-top:18px">講座への感想・要望・使いにくい所を、いつでもお寄せください。<a href="${ROOT}feedback/?from=${encodeURIComponent(where)}">ご意見を送る</a>（1分・名前もメールも不要）</p>`;
 }
@@ -546,6 +558,7 @@ function testResult(){
   st.wrong = Array.from(new Set(full ? wrong : st.wrong.filter(x => !rows.find(r => r.qi === x && r.ok))));
   const prevBest = st.best || 0;
   if (full) { t.last = n; st.best = Math.max(prevBest, n); }
+  if (full && justFinished) logAnswers("test", ch.id, t.list.map(qi => T[qi]), i => t.picks[t.list[i]]);
   complete("test"); save();
   const rate = Math.round(n / t.list.length * 100);
   if (justFinished && F()) {

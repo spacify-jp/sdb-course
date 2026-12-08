@@ -6,7 +6,11 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const S = n => `<span class="src">[${n}]</span>`;
 const KEYS = ["A","B","C","D"];
-const SUMMARY_KEY = "sdb-prep-summary-v1";
+// どの講座の学習画面か（learn/ は検定対策講座、learn/marketer/ などは独自資格の講座）
+const CID = document.body.dataset.course || "sdb";
+const SUMMARY_KEY = CID === "sdb" ? "sdb-prep-summary-v1" : `sdb-cert-${CID}-summary`;
+const UNIT = (window.COURSE && COURSE.unit) || "章";
+const PACE = (window.COURSE && COURSE.pace) || {sec: 72, text: "本番は約50問を60分で解くので、1問あたり約72秒です。"};   // 章の数え方（解析エンジニア講座は「回」）
 const FULL_TITLE = () => COURSE.subtitle ? `${COURSE.title}（${COURSE.subtitle}）` : COURSE.title;
 const chapters = {};      // 読み込み済みの章
 const mocks = {};         // 読み込み済みの模擬試験
@@ -17,7 +21,7 @@ const load = (k, d) => S2D.store.get(k, d);
 const store = (k, v) => S2D.store.set(k, v);
 // サイトの中の位置（学習画面は learn/ にある）
 const ROOT = document.body.dataset.root || "../";
-const HOME = ROOT + "my/";
+const HOME = ROOT + (CID === "sdb" ? "my/" : `my/${CID}/`);
 const COURSE_BASE = ROOT + "course/";
 const save = () => { store(ch.storageKey, st); saveSummary(); };
 function saveSummary(){
@@ -30,7 +34,7 @@ function saveSummary(){
 window.SDB = { $, esc, S, registerChapter: c => { chapters[c.id] = c; }, registerMock: m => { mocks[m.id] = m; }, complete: id => complete(id), rerender: () => route() };
 const F = () => window.FOCUS;
 let justQ = null, justTf = null, justT = null, justFinished = false;
-const LAST_KEY = "sdb-focus-last";
+const LAST_KEY = CID === "sdb" ? "sdb-focus-last" : `sdb-cert-${CID}-last`;
 
 // ---- 章ファイルの読み込み（script タグなので file:// でも動く） ----
 // 会員だけが読める原稿（第3〜11章・模擬試験）は、サイトに置かず、ログインした会員にだけ Supabase から渡す
@@ -38,7 +42,9 @@ function lockedErr(){ const e = new Error("locked"); e.locked = true; return e; 
 function loadPaid(name, done){
   const A = window.S2D && S2D.auth;
   if (!A) return Promise.reject(lockedErr());
-  return A.ready.then(() => { if (!A.member) throw lockedErr(); return A.loadPaid(name); })
+  // 原稿の名前は、検定対策講座は ch03 など、独自資格の講座は marketer-ch01 など（Supabase の course_files 表の name）
+  const isMember = () => CID === "sdb" ? A.member : A.isMemberOf(CID);
+  return A.ready.then(() => { if (!isMember()) throw lockedErr(); return A.loadPaid(CID === "sdb" ? name : `${CID}-${name}`); })
     .then(body => { (new Function(body))(); const r = done(); if (!r) throw new Error("not registered"); return r; });
 }
 function loadChapter(id){
@@ -73,7 +79,7 @@ function route(){
     if (want) { const j = want === "test" ? c.steps.findIndex(s => s.kind === "test") : c.steps.findIndex(s => s.id === want);
       if (j >= 0) { st.cur = j; if (want === "test" && st.test && st.test.phase !== "q") st.test.phase = "intro"; }
       history.replaceState(null, "", "#" + c.id); }
-    document.title = `第${c.no}章 ${c.title}｜${FULL_TITLE()}`;
+    document.title = `第${c.no}${UNIT} ${c.title}｜${FULL_TITLE()}`;
     remember();
     render(); window.scrollTo(0, 0);
   }).catch(e => { if (e && e.locked) renderLocked(COURSE.chapters.find(c => c.id === id)); else location.hash = ""; });
@@ -82,7 +88,7 @@ function route(){
 // ---- 会員でない人が、会員の章や模擬試験を開いたとき ----
 function renderLocked(meta, mock){
   const A = window.S2D && S2D.auth, inUser = A && A.user;
-  const title = mock ? "模擬試験" : `第${meta.no}章 ${meta.title}`;
+  const title = mock ? "模擬試験" : `第${meta.no}${UNIT} ${meta.title}`;
   document.title = `${title}｜${FULL_TITLE()}`;
   mockFrame(title);
   const back = encodeURIComponent("learn/" + location.hash);
@@ -90,11 +96,11 @@ function renderLocked(meta, mock){
     : `<p>この章で学ぶこと</p><ol class="lock-list">${(meta.sections || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
   $("#view").innerHTML = `<div class="eyebrow">${mock ? "MOCK EXAM" : "CHAPTER " + meta.no}</div><h1>${esc(mock ? "模擬試験" : meta.title)}</h1>
     <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${mock ? "模擬試験" : "この章"}は、会員プランで${mock ? "受けられ" : "読め"}ます</p>
-      <p>第3〜11章と模擬試験は、会員プラン（月額560円・年額4,000円、どちらも税込）の方が使えます。第1〜2章と10問力試しは、無料で使えます。</p>
+      <p>${COURSE.lockText || "第3〜11章と模擬試験は、会員プラン（月額560円・年額4,000円、どちらも税込）の方が使えます。第1〜2章と10問力試しは、無料で使えます。"}</p>
       ${inUser ? "" : `<p class="lock-note">すでに会員の方は、ログインすると続きから読めます。</p>`}
-      <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/">会員プランを見る</a></div></div>
+      <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/${CID === "sdb" ? "" : "?course=" + CID}">会員プランを見る</a></div></div>
     <div class="prose">${list}</div>
-    <div class="actions"><a class="btn ghost" href="#ch01">無料の第1章を読む</a><a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
+    <div class="actions">${CID === "sdb" ? `<a class="btn ghost" href="#ch01">無料の第1章を読む</a>` : COURSE.freeLink ? `<a class="btn ghost" href="${ROOT}${COURSE.freeLink[0]}">${esc(COURSE.freeLink[1])}</a>` : ""}<a class="btn ghost" href="${HOME}">← 講座トップへ</a></div>`;
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
@@ -139,12 +145,12 @@ function renderHome(){
 function resumeHTML(sum){
   const last = load(LAST_KEY, null), c = last && COURSE.chapters.find(x => x.id === last.id && x.file);
   if (c) { const s = sum[c.id] || {};
-    return `<span class="rlabel">続きから</span><b class="rtitle">第${c.no}章 ${esc(c.title)}</b>
+    return `<span class="rlabel">続きから</span><b class="rtitle">第${c.no}${UNIT} ${esc(c.title)}</b>
       <span class="rstep">${last.title ? `ステップ ${last.cur + 1}：${esc(last.title)}` : ""}</span>
       <div class="chprog"><div class="track"><div class="fill" style="width:${s.pct || 0}%"></div></div><span class="pct">${s.pct || 0}%</span></div>
       <a class="btn big" href="#${c.id}">${s.pct === 100 ? "復習する" : "続きを学ぶ"}</a>`; }
   const first = COURSE.chapters.find(x => x.file);
-  return `<span class="rlabel">はじめの一歩</span><b class="rtitle">${window.QUIZ ? "10問で今の力を確かめる" : `第${first.no}章 ${esc(first.title)}`}</b>
+  return `<span class="rlabel">はじめの一歩</span><b class="rtitle">${window.QUIZ ? "10問で今の力を確かめる" : `第${first.no}${UNIT} ${esc(first.title)}`}</b>
     <span class="rstep">${window.QUIZ ? "約5分。結果から、どの章から始めるとよいかを案内します。" : ""}</span>
     <a class="btn big" href="${window.QUIZ ? "#quiz" : "#" + first.id}">${window.QUIZ ? "10問力試しを始める" : "始める"}</a>`;
 }
@@ -175,7 +181,7 @@ function renderGlossary(){
   $("#prog").hidden = true; $("#nav").innerHTML = "";
   const chOf = id => COURSE.chapters.find(c => c.id === id) || {};
   const item = g => { const c = chOf(g.ch); return `<li class="gl" id="g-${encodeURIComponent(g.term)}" data-t="${esc(g.term + " " + g.summary)}"><b>${esc(g.term)}</b><p>${esc(g.summary)}</p>
-    <span class="gl-ch">${c.file ? `<a href="#${c.id}">第${c.no}章 ${esc(c.title)} で学ぶ →</a>` : `第${c.no}章 ${esc(c.title)}（準備中）`}</span></li>`; };
+    <span class="gl-ch">${c.file ? `<a href="#${c.id}">第${c.no}${UNIT} ${esc(c.title)} で学ぶ →</a>` : `第${c.no}${UNIT} ${esc(c.title)}（準備中）`}</span></li>`; };
   $("#view").innerHTML = `<div class="eyebrow">GLOSSARY</div><h1>用語集</h1>
     <div class="prose"><p class="lead">シラバスのキーワード${G.length}語を、一言で説明します。くわしくは各章で学べます。</p></div>
     <input class="gl-search" id="glq" type="search" placeholder="用語をさがす（例：SAR、軌道、補正）" aria-label="用語をさがす">
@@ -231,13 +237,13 @@ function quizResult(){
   const free = null;
   const rec = firstWeak ? `<p>まずは<b>第${firstWeak.no}章「${esc(firstWeak.title)}」</b>から始めるのがおすすめです。${firstWeak.file ? "" : "（この章は準備中です）"}</p>` : `<p>全問正解です。章末テストで、細かいところまで確かめましょう。</p>`;
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${n} / ${Q.length} 問 正解</h1>
-    <div class="prose">${rec}${free ? `<p>無料で全文を読める<a href="#${free.id}">第${free.no}章「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
+    <div class="prose">${rec}${free ? `<p>無料で全文を読める<a href="#${free.id}">第${free.no}${UNIT}「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
     <table class="qz-tbl"><thead><tr><th>科目</th><th>正解</th></tr></thead><tbody>${bySj.map(x => `<tr><td>科目${x.sj.no}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
       <details ${r.ok ? "" : "open"}><summary>解説</summary>
       <p>あなたの答え：${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
-      <p>${c.file ? `<a href="#${c.id}">第${c.no}章で学ぶ →</a>` : `第${c.no}章「${esc(c.title || "")}」で扱います（準備中）`}</p></details></li>`; }).join("")}</ol>
+      <p>${c.file ? `<a href="#${c.id}">第${c.no}${UNIT}で学ぶ →</a>` : `第${c.no}${UNIT}「${esc(c.title || "")}」で扱います（準備中）`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><button class="btn ghost" id="qz-again">もう一度解く</button><a class="btn" href="${HOME}">講座トップへ</a></div>`;
   $("#qz-again").onclick = () => { qz = {at:0, picks:{}}; quizQ(); };
   window.scrollTo(0, 0);
@@ -324,18 +330,23 @@ function mockGrade(){
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${n} / ${Q.length} 問 正解（${Math.round(n / Q.length * 100)}%）</h1>
     <p class="note">かかった時間 ${Math.floor(used / 60)}分${used % 60}秒</p>
     <table class="qz-tbl"><thead><tr><th>科目</th><th>正解</th><th>正答率</th></tr></thead><tbody>${bySj.map(x => `<tr><td>科目${x.sj.no}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td><td>${Math.round(x.n / x.t * 100)}%</td></tr>`).join("")}</tbody></table>
-    <div class="prose">${weak.length ? `<p>正答率が7割に届かなかった章です。低い順に見直すと効率よく伸ばせます。</p><ul>${weak.map(w => `<li>${w.c.file ? `<a href="#${w.c.id}">第${w.c.no}章「${esc(w.c.title)}」</a>` : `第${w.c.no}章「${esc(w.c.title)}」`}　${w.n} / ${w.t} 問</li>`).join("")}</ul>` : `<p>どの章も7割以上できています。間違えた問題の解説だけ確かめておきましょう。</p>`}</div>
+    <div class="prose">${weak.length ? `<p>正答率が7割に届かなかった章です。低い順に見直すと効率よく伸ばせます。</p><ul>${weak.map(w => `<li>${w.c.file ? `<a href="#${w.c.id}">第${w.c.no}${UNIT}「${esc(w.c.title)}」</a>` : `第${w.c.no}${UNIT}「${esc(w.c.title)}」`}　${w.n} / ${w.t} 問</li>`).join("")}</ul>` : `<p>どの章も7割以上できています。間違えた問題の解説だけ確かめておきましょう。</p>`}</div>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
       <details ${r.ok ? "" : "open"}><summary>解説</summary>
       ${r.a === undefined ? "<p>未回答</p>" : `<p>あなたの答え：${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>`}
       ${r.ok ? "" : `<p>正解：${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
-      <p>${c.file ? `<a href="#${c.id}">第${c.no}章で復習する →</a>` : `第${c.no || ""}章で扱います`}</p></details></li>`; }).join("")}</ol>
+      <p>${c.file ? `<a href="#${c.id}">第${c.no}${UNIT}で復習する →</a>` : `第${c.no || ""}${UNIT}で扱います`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><a class="btn ghost" href="#exam">模擬試験の一覧へ</a><a class="btn" href="${HOME}">講座トップへ</a></div>`;
   window.scrollTo(0, 0);
 }
 
 function renderFooter(){
   const f = $("#foot"); if (!f) return;
+  if (CID !== "sdb") {   // 独自資格の講座（運営は Spacify合同会社）
+    f.innerHTML = `<nav><a href="${HOME}">講座のホーム</a><a href="${ROOT}courses/${CID}/">資格と講座の紹介</a><a href="${ROOT}courses/${CID}/syllabus/">シラバス</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+    <p>${esc((COURSE.site || {}).operator || "")}</p>`;
+    return;
+  }
   f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}　検定の運営団体とは関係のない、非公式の対策講座です。</p>`;
 }
@@ -396,7 +407,7 @@ function nav2(i, canNext){
 // 誤りを知らせる（質問のページに、章とステップの番号を入れて開く）
 function reportLink(i){
   const s = ch.steps[i];
-  return `<p class="note" style="margin-top:14px"><a href="${ROOT}ask/?topic=study&ref=${encodeURIComponent(`第${ch.no}章 ${s.id}`)}">この内容の誤り・分かりにくい所を知らせる</a></p>`;
+  return `<p class="note" style="margin-top:14px"><a href="${ROOT}ask/?topic=study&ref=${encodeURIComponent(`第${ch.no}${UNIT} ${s.id}`)}">この内容の誤り・分かりにくい所を知らせる</a></p>`;
 }
 function bindNav2(i){ const p = $("#prev"), n = $("#next"); if (p) p.onclick = () => go(i - 1); if (n) n.onclick = () => { if (!checksOf(ch.steps[i]).length) complete(ch.steps[i].id); go(i + 1); }; }
 
@@ -428,7 +439,7 @@ function fillListen(dir, step){
 
 function render(){
   document.body.dataset.view = "chapter";
-  $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>第${ch.no}章 ${esc(ch.title)}</b>`;
+  $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>第${ch.no}${UNIT} ${esc(ch.title)}</b>`;
   $("#prog").hidden = false; $("#tocbtn").hidden = false;
   renderNav(); progress();
   const i = st.cur, s = ch.steps[i];
@@ -490,7 +501,7 @@ function renderTest(){
 function testIntro(){
   const prev = st.test && st.test.last, T = ch.test;
   $("#view").innerHTML = `<div class="eyebrow">章末テスト</div><h2>本番と同じ形で、${T.length}問</h2>
-   <div class="prose"><p class="lead">4択から1つ。本番は約50問を60分で解くので、1問あたり約72秒です。時間は目安として表示しますが、止まりません。</p>
+   <div class="prose"><p class="lead">4択から1つ。${PACE.text}時間は目安として表示しますが、止まりません。</p>
    <p>終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。</p></div>
    ${prev !== undefined && prev !== null ? `<p class="meta"><span>前回の結果：${prev} / ${T.length} 問</span></p>` : ""}
    <div class="actions"><button class="btn ghost" id="prev">← 前へ</button>
@@ -508,7 +519,7 @@ function testQ(){
   }).join("");
   const right = answered && q.choices[a].ok;
   $("#view").innerHTML = `<div class="tbar" aria-hidden="true"><i style="width:${Math.round(t.at / t.list.length * 100)}%"></i></div><div class="test-top"><div class="eyebrow">章末テスト　${t.at + 1} / ${t.list.length}</div>
-   <div class="pace" id="pace"><span>目安 72秒</span><span class="ring"><i id="ring"></i></span><span id="sec">72</span></div></div>
+   <div class="pace" id="pace"><span>目安 ${PACE.sec}秒</span><span class="ring"><i id="ring"></i></span><span id="sec">${PACE.sec}</span></div></div>
    <div class="q" style="margin-top:8px"><div class="q-head">問${t.at + 1} <span class="q-tag">${q.tag}</span></div>
    <p class="q-text">${esc(q.q)}</p><div class="choices">${btns}</div>
    ${answered ? `<div class="fb ${right ? "is-ok" : "is-ng"} ${justT === qi ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${right ? "正解" : "不正解"}</b><p class="why">${esc(q.choices[a].why)}</p></div>` : ""}</div>
@@ -516,8 +527,8 @@ function testQ(){
   document.querySelectorAll(".ch").forEach(b => b.onclick = () => { t.picks[qi] = +b.dataset.k; justT = qi; save(); if (F()) F().answered(!!q.choices[+b.dataset.k].ok); testQ(); justT = null; });
   if ($("#tnext")) $("#tnext").onclick = () => { if (t.at === t.list.length - 1) { t.phase = "done"; justFinished = true; } else t.at++; save(); renderTest(); window.scrollTo(0, 0); };
   if (!answered){
-    let left = 72; const ring = $("#ring"), sec = $("#sec"), pace = $("#pace");
-    timer = setInterval(() => { left--; sec.textContent = left >= 0 ? left : "+" + (-left); ring.style.width = Math.max(0, left / 72 * 100) + "%"; if (left < 0) pace.classList.add("over"); if (left < -600) clearInterval(timer); }, 1000);
+    let left = PACE.sec; const ring = $("#ring"), sec = $("#sec"), pace = $("#pace");
+    timer = setInterval(() => { left--; sec.textContent = left >= 0 ? left : "+" + (-left); ring.style.width = Math.max(0, left / PACE.sec * 100) + "%"; if (left < 0) pace.classList.add("over"); if (left < -600) clearInterval(timer); }, 1000);
   }
 }
 function testResult(){
@@ -555,6 +566,7 @@ function testResult(){
 function srcHTML(){
   const one = s => typeof s === "string" ? esc(s)
     : `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}${s.checked ? `（${esc(s.checked)} 確認）` : ""}`;
+  if (!(ch.sources || []).length) return `<p class="note">${esc(ch.sourceNote || "問題の場面はすべて架空です。")}</p>`;
   return `<p class="note"><b>出典</b><br>${ch.sources.map((s, k) => `[${k + 1}] ${one(s)}`).join("<br>")}<br>問題の場面はすべて架空です。</p>`; }
 
 // ---- 目次（ステップ一覧）は、読むあいだは閉じておき、必要なときだけ開く ----

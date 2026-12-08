@@ -21,7 +21,7 @@
 - 特集記事・動画のもとは旧サイトのリポジトリ。記事を直すときは旧サイトのリポジトリで直す（このリポジトリには記事を置かない）
 - 講座の誤りを直すときは、第1〜2章は `course/` の章ファイル、第3〜11章と模擬試験は非公開のリポジトリ spacify-jp/sdb-course-private を直す
 - ログインが要る機能（購入、Q&A、勉強仲間）は、まだ作らない
-- 独自資格の講座（衛星データマーケッター講座＝衛星データマーケッター検定〔仮〕、衛星データ解析エンジニア講座＝衛星データ解析実技検定 基礎級）は、紹介・シラバス・無料サンプル・事前登録だけを公開している。ページは `scripts/certs.py`、中身は `course/certs.json`。講座一覧は「検定対策」と「独自資格」の2つに分ける（`scripts/build.py` の `course_cards`）。運営は Spacify合同会社と書く
+- 独自資格の講座（衛星データマーケッター講座＝衛星データマーケッター検定〔仮〕、衛星データ解析エンジニア講座＝衛星データ解析実技検定 基礎級）は、2026-12-08 に公開した（講座は会員プラン、検定は受験の申し込みを受付中。試験の形式と日程は予定）。ページは `scripts/certs.py`、中身は `course/certs.json`。講座一覧は「検定対策」と「独自資格」の2つに分ける（`scripts/build.py` の `course_cards`）。運営は Spacify合同会社と書く
 - 独自資格の社外秘（問題プール、配点、会員向けの模擬試験、実技の正解など）と、もとの引き継ぎ資料は、非公開の spacify-jp/sdb-course-private の `certs/` にだけ置く。マーケッターの業界本の原稿はサイトに載せない
 - main に直接書き込まない。プルリクエストにする（最初の公開を除く）
 - 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` を `/sdb-course/` として配信して開く
@@ -52,9 +52,8 @@
 
 - 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
 - 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
-- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額560円・年額4,000円）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。マーケッターと解析は中身ができるまで `ready: false`（申し込みのボタンを出さない）
+- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額560円・年額4,000円）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
 - 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。マーケッターと解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
-- 受験料（マーケッター検定5,300円、解析実技検定 基礎級9,200円）の申し込みは、試験の日程と受け方が決まってから作る
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
 - 原稿を公開リポジトリ、旧サイト、記事に貼らない
@@ -72,3 +71,11 @@
 - 紹介：`supabase/referral.sql`（profiles.ref_code、referrals 表、`my_ref_code()`）。リンクは `?ref=<8文字>`。`assets/store.js` が `sdb-ref-v1` に60日覚え、申し込みのときに `stripe-checkout` へ渡す。初めての申し込みなら Stripe のクーポン `REF_FRIEND_560`（初回560円引き）。`stripe-webhook` が referrals に記録し、紹介した人の Stripe の残高に560円分を足す（会員でなければ会員になったときに足す）。決まりは利用規約の第14条の2
 - どのページにも `assets/store.js` を入れる（`scripts/build.py` の `write()`）。紹介の番号を覚えるため
 - 合格した人の声：`supabase/voices.sql`。受験のあとの1問で「合格した」かつ満足度4以上の人に、紹介してよいかを確かめて書いてもらう。載せるのは非公開のリポジトリの定期タスクが点検したものだけ（`data/voices.json`）。空ならトップに何も出ない
+
+## 独自資格の講座・受験・合格証（2026-12-08）
+
+- 学習画面：`learn/marketer/`・`learn/analysis/`（`scripts/certs.py` の `build_learn`）。`learn/engine.js` を共有し、`<body data-course>` で講座を分ける。目次は `course/certs/<講座>/course.js`（非公開のリポジトリの `scripts/certs_marketer.py`・`certs_analysis.py` が作る。原稿は入れない）。原稿は Supabase の `course_files` の `<講座>-chNN`（解析は `nbNN` と `common` も）
+- 受験：`supabase/exams.sql`（exam_rounds 回、exam_entries 申し込み、certificates 合格証、`verify_certificate()`、`issue_certificates(回)`）。支払いは Edge Function `exam`（`supabase/functions/exam/`。Stripe Checkout の一回払い。webhook は使わず、戻ってきたときに `confirm` で確かめて受験番号を付ける）
+- 画面は `assets/cert.js`：`courses/<講座>/exam/`（申し込み）、`my/exams/`（申し込みの一覧と受験票 `?ticket=`）、`certificate/?id=`（合格証の確認・英語版・バッジの PNG/SVG・LinkedIn）
+- 合格の出し方：SQL Editor で `update exam_entries set status='passed', score=… where …;` のあと `select issue_certificates('<回>');`。採点の基準などの社外秘は非公開のリポジトリにだけ置く
+- 返金の決まり（受験期間の7日前まで全額、中止・延期は全額）は仮。`scripts/certs.py` の `RULES` と特商法の表示（`scripts/build.py`）をそろえて直す

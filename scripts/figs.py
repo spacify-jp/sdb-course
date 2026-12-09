@@ -22,6 +22,10 @@
       alt: …
       items: […]
 
+絵の図（2026-12-09）：場面・道のり・年表・まわる図・大きな数字・層・絵つきカードは scripts/artkit.py の型
+（type: art-vs / art-road / art-timeline / art-cycle / art-bignum / art-layers / art-icons）。
+地球と軌道、断面など1枚ごとに描く絵は scripts/figart.py に関数を書き、type: custom, fn: <章>/<名前> で使う。
+
 本文には、図を置きたい段落のあいだに <!--fig:<図の名前>|<図の説明>--> と書く（learn/engine.js の inlineFigs）。
 """
 import argparse
@@ -33,6 +37,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import artkit as AK  # noqa: E402  絵の図の型（art-…）
+import figart as FA  # noqa: E402  手で描いた絵の図（type: custom, fn: 章/名前）
 
 
 def load_lib(kouza):
@@ -59,8 +66,21 @@ def render_all(spec_file, kouza, F):
     doc = yaml.safe_load(Path(spec_file).read_text(encoding="utf-8"))
     chap = doc["chapter"]
     out = {}
+    figs = dict(FA.FIGS)
+    local = Path(spec_file).resolve().parent / "figart_local.py"   # 会員の章の絵は非公開のリポジトリに置く
+    if local.exists():
+        import importlib.util
+        m = importlib.util.spec_from_file_location("figart_local", local)
+        mod = importlib.util.module_from_spec(m); m.loader.exec_module(mod)
+        figs.update(mod.FIGS)
     for raw in doc.get("figures", []):
         fig = resolve(raw, kouza)
+        if fig["type"] == "custom":   # 手で描いた絵の図（scripts/figart.py の FIGS）
+            out[f"{chap}/{raw['id']}.svg"] = figs[fig["fn"]]()
+            continue
+        if fig["type"].startswith("art-"):   # 絵の図の型（scripts/artkit.py）
+            out[f"{chap}/{raw['id']}.svg"] = AK.TYPES[fig["type"]](fig)
+            continue
         if fig["type"] not in F.TYPES:
             raise SystemExit(f"{spec_file}: 図の型 '{fig['type']}' は旧サイトの patterns/figures.md にありません")
         h, body = F.TYPES[fig["type"]](fig)

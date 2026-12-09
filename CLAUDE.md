@@ -168,6 +168,8 @@
 
 - 講座の図は、各ステップの本文の段落のあいだに `<!--fig:<図の名前>|<図の説明>-->` と書いて置く（1ステップに何枚でも。`learn/engine.js` の `inlineFigs`）。図の名前は章の `figures` に登録する。前からある `fig: [名前, 説明]` は本文の後ろに1枚出す
 - 図の中身は `course/figspec/chNN.yaml`（無料の章）。`python scripts/figs.py <旧サイトのクローン> course/figspec/chNN.yaml` で `course/figdata.js` に入る。描き方・型・色は旧サイトの `scripts/figures.py` と `patterns/figures.md` と同じ（年表は flow、対比は split、要点は cards、数字は bar）
+- 図の型は「絵の型」（2026-12-09 に全章を描き直し。左から右の流ればかりにしない）：`type: art-icons`（絵のカード）・`art-road`（曲がる道の手順）・`art-timeline`・`art-cycle`・`art-bignum`（大きな数字）・`art-layers`・`art-vs`（場面の絵の対比。`scene` に空・地面・絵）・`art-bar`・`art-range`・`art-scale`。描き方は `scripts/artkit.py`。地図・断面・軌道・場面など型に入らない図は、手で描く `type: custom, fn: chNN/名前`（無料の章は `scripts/figart.py`、会員の章は非公開のリポジトリの `course/figspec/figart_local.py`。figs.py が仕様と同じフォルダから読む）。内容に合わせて形を選び、カードと道ばかりにしない。古い型の仕様を絵の型に直すのは `scripts/art_convert.py`
+- 文字はスマホで読める大きさ（幅640に対して本文18px以上）。作ったら、文字の重なりを確かめる
 - 新しく図を書く前に、旧サイトの図の在庫（`data/figure_library.json`、`python scripts/figure_library.py <言葉>`）を探し、合うものは `from: <名前>/<図>` で使う（中身が本文と食い違う所だけ上書きする）
 - 図に入れる事実は、そのステップの本文にあるものだけ。数字の図には出どころを書く。会員の章の図の決まりと SVG は非公開のリポジトリに置く（`course/fig/`。upload.py が原稿と一緒に載せる）
 - 第1〜2章の図を足したら、英語版（`course/en/`、`assets/fig/en/`）の訳も足す

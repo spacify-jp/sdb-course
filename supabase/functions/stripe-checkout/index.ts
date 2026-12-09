@@ -16,11 +16,21 @@ const PLANS: Record<string, Record<string, string>> = {
   report: { monthly: "report_monthly", buyout: "-" },
   pdf: { buyout: "-" },                            // 検定対策講座の本の PDF 版（買い切り1,980円。透かし入りで受け渡す）   // 業界別レポート 個人版（月額。buyout は1業界の買い切りで、価格は reports 表から）
 };
-// 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額）
-const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string }> = {
+// 英語での販売（2026-12-09 決定：海外の消費税は Stripe Managed Payments に任せる。Stripe が販売者になり、各国の税の計算・申告・納付をする）
+// lang: "en" の申し込みだけ Managed Payments にする。日本語の申し込みは今までどおり（円・日本の消費税込み）
+// 受け付ける講座とプラン。英語の申し込みの画面は、英語の会員の章ができてから出す（それまでは使われない）
+const EN_PLANS: Record<string, Record<string, string>> = {
+  sdb: { monthly: "sdb_monthly_usd" },
+};
+const MANAGED_VERSION = "2025-03-31.basil";   // Managed Payments に要る API の版（この申し込みだけで使う）
+const COURSE_TAX_CODE = "txcd_20060358";      // On demand Online Courses - written material（Managed Payments の対象の税コード）
+// 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額。currency を省くと円）
+const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string; currency?: string; tax_code?: string }> = {
   sdb_monthly_780: { amount: 780, name: "サテライトデータビジネス検定 対策講座 会員プラン（月額）", interval: "month" },
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
   report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },
+  // 英語版（米ドル。金額はセント。各国の税は Managed Payments が価格の内側で計算する）
+  sdb_monthly_usd: { amount: 499, currency: "usd", tax_code: COURSE_TAX_CODE, name: "Satellite Data Business: An Introduction – Membership (monthly)", interval: "month" },
 };
 const PDF_PRICE = 1980;   // PDF 版（税込）
 const SDB_BUYOUT_PRICE = 3800;   // 検定対策講座の買い切り（税込。期間は購入日から1年。webhook が subscriptions に plan=buyout で入れる）
@@ -29,9 +39,11 @@ async function ensurePrice(lookup: string) {
   if (prices.data?.length) return prices.data[0].id;
   const a = AUTO_PRICES[lookup];
   if (!a) throw new Error("価格が見つかりません: " + lookup);
-  const prod = await stripe("products", new URLSearchParams({ name: a.name, "metadata[course]": lookup.split("_")[0] }));
+  const pp = new URLSearchParams({ name: a.name, "metadata[course]": lookup.split("_")[0] });
+  if (a.tax_code) pp.set("tax_code", a.tax_code);
+  const prod = await stripe("products", pp);
   const price = await stripe("prices", new URLSearchParams({
-    product: prod.id, currency: "jpy", unit_amount: String(a.amount), "recurring[interval]": a.interval,
+    product: prod.id, currency: a.currency || "jpy", unit_amount: String(a.amount), "recurring[interval]": a.interval,
     lookup_key: lookup, transfer_lookup_key: "true", tax_behavior: "inclusive",
   }));
   return price.id;
@@ -46,13 +58,13 @@ const cors = (origin: string) => ({
 const json = (body: unknown, status: number, origin: string) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 
-async function stripe(path: string, params?: URLSearchParams, method = "POST") {
+async function stripe(path: string, params?: URLSearchParams, method = "POST", version = "2024-06-20") {
   const key = Deno.env.get("STRIPE_SECRET_KEY");
   if (!key) throw new Error("STRIPE_SECRET_KEY が設定されていません");
   const url = "https://api.stripe.com/v1/" + path + (method === "GET" && params ? "?" + params : "");
   const r = await fetch(url, {
     method,
-    headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": "2024-06-20" },
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/x-www-form-urlencoded", "Stripe-Version": version },
     body: method === "GET" ? undefined : params,
   });
   const data = await r.json();
@@ -83,8 +95,39 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c, ref, item, name, code } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref, item, name, code, lang } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
+
+    // 英語の申し込み（Stripe Managed Payments）。紹介の割引と本の特典は付けない（円のクーポンのため）
+    if (lang === "en") {
+      const enLookup = EN_PLANS[course]?.[plan as string];
+      if (!enLookup) return json({ error: "plan" }, 400, origin);
+      const rowsE = await fetch(SB + "/rest/v1/subscriptions?select=course,status,plan,current_period_end&user_id=eq." + user.id, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const curE = (Array.isArray(rowsE) ? rowsE : []).find((x: any) => x.course === course);
+      if (curE && ["active", "trialing", "past_due"].includes(curE.status) && !(curE.current_period_end && new Date(curE.current_period_end) <= new Date())) return json({ error: "already" }, 409, origin);
+      const enBase = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : "https://spacify-jp.github.io/sdb-course/en/";
+      const pe = new URLSearchParams({
+        mode: "subscription",
+        "managed_payments[enabled]": "true",
+        "line_items[0][price]": await ensurePrice(enLookup),
+        "line_items[0][quantity]": "1",
+        success_url: enBase + "?done=1",
+        cancel_url: enBase + "?cancel=1",
+        client_reference_id: user.id,
+        "metadata[user_id]": user.id,
+        "metadata[course]": course,
+        "metadata[lang]": "en",
+        "subscription_data[metadata][user_id]": user.id,
+        "subscription_data[metadata][course]": course,
+        "subscription_data[metadata][lang]": "en",
+        locale: "en",
+        "custom_text[submit][message]": "Your membership renews automatically each month at the same price until you cancel. You can cancel at any time, and you will not be charged from the next renewal date. Stripe processes this payment as the merchant of record and handles applicable taxes.",
+      });
+      // 円の契約がある Stripe の顧客は、通貨が違うので使わない（メールアドレスで新しく作る）
+      if (user.email) pe.set("customer_email", user.email);
+      const se = await stripe("checkout/sessions", pe, "POST", MANAGED_VERSION);
+      return json({ url: se.url }, 200, origin);
+    }
     const lookup = PLANS[course][plan as string];
     if (!lookup) return json({ error: "plan" }, 400, origin);
     // 戻り先は、このサイトの中だけ

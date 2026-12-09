@@ -638,10 +638,10 @@ def art_vs(spec):
         c, pl, d = role(p.get("role"))
         out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{pw:.1f}" height="{sh + 56 + bh + 18:.1f}" rx="14" fill="{pl}"/>')
         out.append(scene(x, y, pw, sh, p.get("scene", {}), f'c-{spec.get("id","x")}-{k}'))
-        tl = wrap(p.get("title", ""), (pw - 20) / 21)
+        tl = wrap(p.get("title", ""), (pw - 20) / 21 - 1)
         small = len(tl) > 1
         if small:
-            tl = wrap(p.get("title", ""), (pw - 16) / 17)
+            tl = wrap(p.get("title", ""), (pw - 16) / 17 - 1.5)
         out.append(f'<rect x="{x:.1f}" y="{y + sh:.1f}" width="{pw:.1f}" height="46" fill="{c}"/>')
         if len(tl) == 1:
             out.append(text(x + pw / 2, y + sh + 30, tl[0], 17 if small else 21, "#ffffff", 700, "middle"))

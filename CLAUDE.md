@@ -161,3 +161,11 @@
 - 中身は `data/faq.json`（{q, a, cat?}。a は短い HTML、検定の公式サイトは `{official}`）。トップには先頭の6問（`scripts/build.py` の `FAQ_TOP`）、全部は `faq/`（分類 cat ごと。FAQPage の構造化データ付き）
 - 届いた問い合わせ（「AI に質問する」、ご意見）から、同じ質問が2件以上来たものを一般化して足す。根拠（講座の無料の章・用語集、決まりごと、規約・特商法、料金の決まり）があるものだけ。仕組みと決まりは非公開のリポジトリの `ops/faq/README.md`、動かすのは Claude の定期実行「よくある質問の見直し」（火・金）
 - 問い合わせの本文、名前、会社名を faq.json に写さない
+
+## 図解（2026-12-09）
+
+- 講座の図は、各ステップの本文の段落のあいだに `<!--fig:<図の名前>|<図の説明>-->` と書いて置く（1ステップに何枚でも。`learn/engine.js` の `inlineFigs`）。図の名前は章の `figures` に登録する。前からある `fig: [名前, 説明]` は本文の後ろに1枚出す
+- 図の中身は `course/figspec/chNN.yaml`（無料の章）。`python scripts/figs.py <旧サイトのクローン> course/figspec/chNN.yaml` で `course/figdata.js` に入る。描き方・型・色は旧サイトの `scripts/figures.py` と `patterns/figures.md` と同じ（年表は flow、対比は split、要点は cards、数字は bar）
+- 新しく図を書く前に、旧サイトの図の在庫（`data/figure_library.json`、`python scripts/figure_library.py <言葉>`）を探し、合うものは `from: <名前>/<図>` で使う（中身が本文と食い違う所だけ上書きする）
+- 図に入れる事実は、そのステップの本文にあるものだけ。数字の図には出どころを書く。会員の章の図の決まりと SVG は非公開のリポジトリに置く（`course/fig/`。upload.py が原稿と一緒に載せる）
+- 第1〜2章の図を足したら、英語版（`course/en/`、`assets/fig/en/`）の訳も足す

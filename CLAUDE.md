@@ -148,7 +148,9 @@
 
 ## 多言語（英語版。2026-12-08）
 
-- 英語版は「Satellite Data Business: An Introduction」として、入口だけを公開する：`en/`（紹介・待機リスト・ご意見・プライバシー）と `en/learn/`（第1〜2章、用語集、10問力試し）。会員の章の訳と英語での決済は、まだ作らない（英語で売る前に、海外の消費税の扱いを決める。候補は Stripe Managed Payments など、販売者として税を引き受ける仕組み）
+- 英語版は「Satellite Data Business: An Introduction」として、入口だけを公開する：`en/`（紹介・待機リスト・ご意見・プライバシー）と `en/learn/`（第1〜2章、用語集、10問力試し）。会員の章の訳と英語の申し込みの画面は、まだ作らない
+- 英語で売るときの海外の消費税は Stripe Managed Payments に任せる（2026-12-09 決定。Stripe が販売者になり、各国の税の計算・申告・納付をする。手数料は通常に3.5%上乗せ）。`stripe-checkout` に `lang: "en"` を渡すと、`managed_payments[enabled]=true`・米ドル・英語の申し込み画面になる（`EN_PLANS`、価格は `AUTO_PRICES` の `*_usd`、税コード `txcd_20060358`、API の版 `2025-03-31.basil` はこの申し込みだけ）。紹介の割引と本の特典は付けない。日本語の申し込みは今までどおり（円・Managed Payments は使わない）
+- 英語で売り始める前に：Stripe の管理画面で Managed Payments を有効にする（審査あり）、英語の利用規約・返金の方針、英語の会員の章、`en/` に申し込みのボタン
 - ページは `scripts/intl.py`。言語の一覧は `LANGS`（ready が False の言語は、メニューに「予定」と出すだけ）。予定：简体中文、한국어、Bahasa Indonesia、Tiếng Việt、ไทย
 - 文言：`i18n/<言語>.json`（ui＝学習画面の文言。キーは日本語の元の文。site＝入口のページ）。ビルドで `learn/i18n/<言語>.js` になる。`learn/engine.js` と `learn/focus.js` の画面の文言は `tr("日本語")` で包む（日本語の画面ではそのまま出る）。文言を足したら、各言語の ui にも足す
 - 教材の訳：`course/<言語>/`（course.js・glossary.js・chapters/）、図は `assets/fig/<言語>/`。日本語の第1〜2章・用語集を直したら、訳も直す。訳の決まりは `i18n/TRANSLATION-BRIEF.md`（回帰日数＝repeat cycle、再訪間隔＝revisit time など）

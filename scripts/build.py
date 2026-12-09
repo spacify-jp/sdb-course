@@ -176,7 +176,7 @@ def head(title, desc, r, extra=""):
 
 
 # ---------------------------------------------------------------- 公開側の枠
-BRAND_COPY = "衛星データの、先輩の代わりに。"   # 3つの場面（先輩の代わり・自習の道筋・認定という物差し）の全体の決め台詞
+BRAND_COPY = "衛星を軸に。"   # 全体の決め台詞（2026-12-09 佐藤さんの決定。前は「衛星データの、先輩の代わりに。」）
 LINE_URL = "https://line.me/R/ti/p/@690hrwei"   # LINE の記事の配信（友だち追加。火・金の朝）
 # 発信とトップの読者（2026-12-08 決定。正本は spacify-jp/eisei-kouza の patterns/persona.md）
 PERSONA = ("サテライトデータビジネス検定を受けようとしている社会人", "宇宙産業への転職を考えている人")
@@ -238,7 +238,7 @@ def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts
 def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
-    <p style="margin:14px 0 0;max-width:26em">社内に先輩がいない人の先輩の代わりに、転職してひとりで学ぶ人の道筋に、できることを示す物差しに。衛星データの講座と、検定の準備をまとめています。</p></div>
+    <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを示したいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
@@ -709,7 +709,7 @@ def build_public(o, arts, vids):
     body = f"""<section class="hero">{ORBIT}<div class="wrap">
   <div><p class="eyebrow">サテライトデータビジネス検定 対策講座（非公式）</p>
     <h1>社内に先輩がいなくても、<br>検定の範囲を<em>11章</em>で。</h1>
-    <p class="lead">衛星データの、先輩の代わりに。検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
+    <p class="lead">衛星を軸に。検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
     <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
     <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
   {hero_card()}
@@ -736,7 +736,7 @@ def build_public(o, arts, vids):
 </div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
-    pub_page("courses/index.html", "学ぶ：衛星データの入門・検定対策・宇宙業界の仕事入門", "衛星データの、先輩の代わりに。社内に先輩がいない方（衛星データ 入門・独学）、宇宙業界への転職を考えている方（無料の仕事入門）、できることを示す物差しがほしい方（サテライトデータビジネス検定の勉強法・対策、独自資格）の、場面ごとの学ぶ順番と講座一覧。第1〜2章と10問力試しは無料。", body, "courses/")
+    pub_page("courses/index.html", "学ぶ：衛星データの入門・検定対策・宇宙業界の仕事入門", "衛星を軸に。社内で聞ける人がいない方（衛星データ 入門・独学）、宇宙業界への転職を考えている方（無料の仕事入門）、できることを示す物差しがほしい方（サテライトデータビジネス検定の勉強法・対策、独自資格）の、場面ごとの学ぶ順番と講座一覧。第1〜2章と10問力試しは無料。", body, "courses/")
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -938,16 +938,16 @@ def feat_pic(n):
 
 
 # 講座の路線図：3つの場面ごとに、どの順に学ぶか（講座一覧と検定対策講座のページに出す）
-ROUTES = [("場面1　新しい分野", "先輩の代わり", "社内に教えられる先輩がいない方へ。仕事で使い始めるのに要る順に。",
+ROUTES = [("場面1　新しい分野", "社内で聞ける人がいない", "社内に教えられる先輩がいない方へ。仕事で使い始めるのに要る順に。",
            [("learn/#quiz", "10問力試し", "無料"), ("learn/#ch05", "第5章 衛星データの種類と特性", "目的に合うデータを選ぶ"),
             ("learn/#ch06", "第6章 制約と可能性", "できないことを知る"), ("learn/#ch07", "第7章 活用の事例", "2つの事例を比べる"),
             ("learn/#ch09", "第9章 モデルと価格", "費用の桁をつかむ"), ("learn/#ch11", "第11章 プラットフォームと調達", "データを手に入れる"),
             ("courses/marketer/", "次に：衛星データマーケッター講座", "買う判断と社内への説明")]),
-          ("場面2　転職", "自習の道筋", "社内研修の外で、ひとりで学ぶ方へ。業界の地図から入って、最後まで。",
+          ("場面2　転職", "ひとりで学ぶしかない", "社内研修の外で、ひとりで学ぶ方へ。業界の地図から入って、最後まで。",
            [("career/intro/", "宇宙業界の仕事入門", "無料・6ステップ"), ("learn/#ch01", "第1〜2章", "無料"),
             ("learn/#ch08", "第8章 宇宙産業の構造と市場", "どんな会社と仕事があるか"),
             ("courses/sdb/", "第3〜11章を順に", "章末テスト7割を目安に"), ("courses/analysis/", "技術の仕事なら：衛星データ解析エンジニア講座", "手を動かして示す")]),
-          ("場面3　評価の物差しがない", "認定という物差し", "できることを、外から見える形で示したい方へ。",
+          ("場面3　評価の物差しがない", "学んだことを示したい", "できることを、外から見える形で示したい方へ。",
            [("learn/#quiz", "10問力試し", "弱い科目を知る"), ("exam/", "試験情報と勉強法", "非公式のまとめ"),
             ("courses/sdb/", "第1〜11章と章末テスト", "シラバスの6科目"), ("courses/sdb/#mock", "模擬試験2回", "50問・60分"),
             ("exam/", "サテライトデータビジネス検定", "外部の検定・日程は公式サイトで"), ("courses/", "当社の独自資格", "マーケッター・解析実技")])]
@@ -999,7 +999,7 @@ def business_body(r):
     return f"""<div class="prose">
 <h2 id="scenes">こんな課題に</h2>
 <div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
-<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス：先輩の代わりに、何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
+<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス：何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
 <tr><th>異動や中途採用の人が、ひとりで学ぶしかない</th><td>1ステップ約5分の講座と練習問題、場面ごとの<a href="{r}courses/#routes">学ぶ順番</a>。通勤や昼休みにも進められます</td></tr>
 <tr><th>できる人を見分ける物差しがない</th><td>サテライトデータビジネス検定（外部の検定。この講座は非公式の対策）の準備と模擬試験の点、当社の独自資格（<a href="{r}courses/marketer/">マーケッター</a>・<a href="{r}courses/analysis/">解析実技</a>）の団体受験</td></tr>
 </tbody></table></div>
@@ -1358,7 +1358,7 @@ def build_brand(notices):
             (LINE_URL, "続ける", "ひとりでも続くように、LINE で火曜と金曜の朝に新しい記事を1本（無料）。火曜は衛星データのことを社内で聞ける人がいない方へ、金曜は会社の研修がなくひとりで学ぶ方へ、ニュースと活用事例を届けます。", "LINE で受け取る"),
             ("exam/", "示す", "学んだことを外から見える形に。サテライトデータビジネス検定の勉強法と過去問についての説明、当社の独自資格。", "試験情報と勉強法"),
             ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
-    write("index.html", head("", "衛星データの、先輩の代わりに。社内に先輩がいない新しい分野でも（衛星データ 入門・独学）、宇宙業界への転職で自分で学ぶときも、できることを示す物差し（サテライトデータビジネス検定の勉強法・対策）がほしいときも。非公式の対策講座、第1〜2章と10問力試しは無料。", r, intl.alternates()) + f"""<body class="brand">
+    write("index.html", head("", "衛星を軸に。社内で聞ける人がいない新しい分野でも（衛星データ 入門・独学）、宇宙業界への転職で自分で学ぶときも、できることを示す物差し（サテライトデータビジネス検定の勉強法・対策）がほしいときも。非公式の対策講座、第1〜2章と10問力試しは無料。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
   <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" onclick="document.body.classList.toggle('menu-open');this.setAttribute('aria-expanded',document.body.classList.contains('menu-open'))">{ico('menu')}メニュー</button>

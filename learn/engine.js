@@ -444,7 +444,7 @@ function logAnswers(kind, setId, qs, picks, retry){
 function redoBtn(id, label){
   return `<div class="redo"><button type="button" class="btn ghost redo-btn" id="${id}"><span aria-hidden="true">↺</span> ${label}</button></div>`;
 }
-// 結果を X と LINE で知らせる＋毎朝の1問（LINE）へ誘う。メールを使わずに、続けてもらうことと紹介を促す
+// 結果を X と LINE で知らせる＋LINE の記事の配信へ誘う。メールを使わずに、続けてもらうことと紹介を促す
 // ログインしていれば、リンクに本人の紹介の番号（?ref=）を付ける（紹介された人の初回が560円引き）
 const SITE = "https://spacify-jp.github.io/sdb-course/";
 function shareLine(msg){
@@ -461,7 +461,7 @@ function shareLine(msg){
   }, 0);
   return `<section class="share-box" style="margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff">
     <p style="margin:0 0 8px;font-weight:600">一緒に学ぶ人を誘う</p><div class="row" id="${id}" style="gap:8px;flex-wrap:wrap">${links(base)}</div>
-    <p style="margin:12px 0 0;font-size:14px">毎朝1問、LINE で解けます（無料・登録はボタン1つ）。<a class="btn small" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@690hrwei">LINE で毎朝1問を受け取る</a></p></section>`;
+    ${INTL ? "" : `<p style="margin:12px 0 0;font-size:14px">検定の範囲の話が、ニュースや活用事例でどう使われているか。新しい記事を LINE で週2回お届けします（無料・登録はボタン1つ）。<a class="btn small" target="_blank" rel="noopener" href="https://line.me/R/ti/p/@690hrwei">LINE で記事を受け取る</a></p>`}</section>`;
 }
 function fbLine(where){
   const url = INTL ? `${LROOT}?from=${encodeURIComponent(where)}#feedback` : `${ROOT}feedback/?from=${encodeURIComponent(where)}`;

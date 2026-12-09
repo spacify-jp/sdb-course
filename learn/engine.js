@@ -417,7 +417,10 @@ function q_ok(qid, k){ const s = ch.steps[st.cur]; const cks = checksOf(s); cons
 function bindChoices(qid, onAnswer){
   document.querySelectorAll(`#q-${qid} .ch`).forEach(b => b.onclick = () => { st.ans[qid] = +b.dataset.k; justQ = qid; save(); if (F()) F().answered(!!q_ok(qid, +b.dataset.k)); onAnswer && onAnswer(); });
 }
-function figure(f){ return f ? `<figure><img src="${(window.FIGDATA || {})[ch.figures[f[0]]] || ch.figures[f[0]]}" alt="${esc(f[1])}"><figcaption>${esc(f[1])}</figcaption></figure>` : ""; }
+function figure(f){ return f ? `<figure><img src="${(window.FIGDATA || {})[ch.figures[f[0]]] || ch.figures[f[0]]}" alt="${esc(f[1])}" loading="lazy"><figcaption>${esc(f[1])}</figcaption></figure>` : ""; }
+// 本文の中の図：段落のあいだに <!--fig:図の名前|説明--> と書くと、その位置に図を出す（1ステップに何枚でも置ける。図は ch.figures に登録する）
+// 古い学習画面では、ただのコメントとして無視される
+function inlineFigs(html){ return (html || "").replace(/<!--fig:([\w-]+)\|([^>]*?)-->/g, (m, k, cap) => ch.figures && ch.figures[k] ? figure([k, cap]) : ""); }
 function nav2(i, canNext){
   const last = i === ch.steps.length - 1;
   return `<div class="actions"><button class="btn ghost" id="prev" ${i === 0 ? "disabled" : ""}>${tr("← 前へ")}</button>
@@ -510,7 +513,7 @@ function render(){
   let html = `<div class="eyebrow">STEP ${i + 1} / ${ch.steps.length - 1}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
    ${listenSlot(ch, s)}
-   <div class="prose"><p class="lead">${esc(s.lead)}</p>${s.body || ""}</div>${figure(s.fig)}`;
+   <div class="prose"><p class="lead">${esc(s.lead)}</p>${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();

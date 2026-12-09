@@ -1433,6 +1433,12 @@ def build_brand_pages(notices):
     pub_page(path, "顧問チャットの確認", "有料顧問チャットの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
              page="advisor-desk", scripts=("assets/store.js", "assets/sync.js", "assets/advisor.js"))
 
+    # 運営の数字（運営の人＝advisor_staff だけ。会員数・売上・アクセス。数は supabase/metrics.sql の ops_dashboard）
+    path = "admin/index.html"; r = rel(path)
+    body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">運営の数字</h1><div id="dash" aria-live="polite"><p>読み込んでいます…</p></div></div>'
+    pub_page(path, "運営の数字", "運営の数字。", body, extra_head='<meta name="robots" content="noindex">\n',
+             page="ops-dash", scripts=("assets/store.js", "assets/sync.js", "assets/dash.js"))
+
     # Kindle 版の教科書への入口（YouTube の概要欄などから来る。data/book.json の kindle_url があれば Amazon へ送る）
     book = json.loads((ROOT / "data" / "book.json").read_text(encoding="utf-8")) if (ROOT / "data" / "book.json").exists() else {}
     path = "book/index.html"; r = rel(path)

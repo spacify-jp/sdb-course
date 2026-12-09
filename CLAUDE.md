@@ -169,3 +169,10 @@
 - 新しく図を書く前に、旧サイトの図の在庫（`data/figure_library.json`、`python scripts/figure_library.py <言葉>`）を探し、合うものは `from: <名前>/<図>` で使う（中身が本文と食い違う所だけ上書きする）
 - 図に入れる事実は、そのステップの本文にあるものだけ。数字の図には出どころを書く。会員の章の図の決まりと SVG は非公開のリポジトリに置く（`course/fig/`。upload.py が原稿と一緒に載せる）
 - 第1〜2章の図を足したら、英語版（`course/en/`、`assets/fig/en/`）の訳も足す
+
+## 運営の数字（2026-12-09）
+
+- 画面は `admin/`（noindex。`scripts/build.py`、画面は `assets/dash.js`）。見られるのは `advisor_staff` に入っている人だけ
+- 数は Supabase の `ops_dashboard()`（`supabase/metrics.sql`）。登録者・会員（講座×プラン）・購入・学習は、開いたときに表から数える。開くたびに今日の会員数の控えを `ops_metrics_daily`（source=db）に書く
+- 売上（Stripe）・訪問（Cloudflare）・LINE・X は、非公開のリポジトリの `ops/metrics/daily.py`（毎朝の guards）が前日の分を `ops_metrics_daily`（source=ext）に入れる
+- 名前・メールアドレスは出さない。数だけ

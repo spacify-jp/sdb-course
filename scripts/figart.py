@@ -243,6 +243,92 @@ def geo_delay():
     return svg(H, "静止衛星の中継の遅れ。地上から静止衛星を経て別の地上局に届くまでに、電波は少なくとも約7万2千km（高さの2倍）を走り、光の速さでも1回の中継で約0.24秒かかる。問いかけに返事が届くまで0.5秒ほどあく", "".join(b))
 
 
+def inclination_reach():
+    """軌道の傾きと、真下の点が届く緯度（第2章 s3）"""
+    H = 600
+    b = [t(24, 42, "傾きが大きいほど、北と南の遠くまで届く", 24, DEEP, 700),
+         t(24, 70, "地球を横から見た模式図。線は真下の点が届く緯度", 18, GRAY)]
+    cx, cy, R = 170, 320, 135
+    b.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="url(#earth)"/>')
+    b.append(f'<line x1="{cx-R-30}" y1="{cy}" x2="{cx+R+30}" y2="{cy}" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>')
+    b.append(t(cx - R - 28, cy - 8, "赤道", 18, DEEP, 700))
+    rows = [(35, GREEN, "TRMM 35度", "熱帯の雨を集中して測る"), (51.6, WARM, "ISS 約51.6度", "日本は通るが、\n北極圏は通らない"),
+            (82, MAIN, "太陽同期 98度前後", "極の近くを通り、\n地球全体の上へ")]
+    for k, (deg, col, name, sub) in enumerate(rows):
+        a = math.radians(deg)
+        y = cy - R * math.sin(a)
+        x = cx + R * math.cos(a)
+        yb = cy + R * math.sin(a)
+        b.append(f'<line x1="{cx - R*math.cos(a):.1f}" y1="{yb:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="4"/>')
+        b.append(f'<line x1="{cx - R*math.cos(a):.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="2.5" stroke-dasharray="6 5"/>')
+        b.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{col}" stroke="#ffffff" stroke-width="2"/>')
+        ly = 150 + (2 - k) * 120
+        b.append(f'<line x1="{x+8:.1f}" y1="{y:.1f}" x2="350" y2="{ly-6}" stroke="{col}" stroke-width="1.5"/>')
+        b.append(t(356, ly, name, 21, col if col != GREEN else "#2f6b2c", 700))
+        b.append(t(356, ly + 26, sub, 17, INK))
+    b.append(t(24, H - 50, "傾きが90度以下なら、真下の点が届く緯度の上限は傾きと同じ", 18, INK, 700))
+    b.append(t(24, H - 22, "（太陽同期軌道は98度前後。極の近くまで届く）", 17, GRAY))
+    return svg(H, "軌道の傾きと真下の点が届く緯度。TRMMは傾き35度で赤道の近くを集中して回る。ISSは約51.6度で北緯と南緯51.6度の間を行き来し、日本は通るが北極圏は通らない。太陽同期軌道は98度前後で極の近くを通り、地球全体の上を通る", "".join(b))
+
+
+def sso_vs_geo():
+    """静止軌道と太陽同期軌道の違い（第2章 s3）"""
+    H = 560
+    b = [t(24, 42, "合わせている相手が違う", 24, DEEP, 700)]
+    # 左：静止軌道（地球の自転に合わせる）
+    b.append(f'<rect x="20" y="64" width="292" height="380" rx="14" fill="{PALE}"/>')
+    b.append(f'<rect x="328" y="64" width="292" height="380" rx="14" fill="{WARM_PALE}"/>')
+    cx, cy = 166, 250
+    b.append(f'<circle cx="{cx}" cy="{cy}" r="58" fill="url(#earth)"/>')
+    b.append(f'<ellipse cx="{cx}" cy="{cy}" rx="120" ry="34" fill="none" stroke="{MAIN}" stroke-width="3.5"/>')
+    b.append(f'<path d="M{cx-30},{cy-70} A40,14 0 1,1 {cx+30},{cy-70}" fill="none" stroke="{DEEP}" stroke-width="3" marker-end="url(#ah)"/>')
+    b.append(t(cx, cy - 108, "地球の自転", 18, DEEP, 700, "middle"))
+    b.append(sat(cx + 112, cy + 14, 0.8, MAIN))
+    b.append(f'<line x1="{cx+104}" y1="{cy+20}" x2="{cx+50}" y2="{cy+18}" stroke="{WARM}" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#ah)"/>')
+    b.append(t(cx, 360, "静止軌道", 23, MAIN, 700, "middle"))
+    b.append(t(cx, 388, "赤道上空35,786km", 18, INK, 400, "middle"))
+    b.append(t(cx, 414, "いつも同じ場所の上", 18, INK, 700, "middle"))
+    # 右：太陽同期（太陽に合わせる）
+    sx, sy = 474, 250
+    b.append(f'<g transform="translate(360,120)">' + "".join(
+        f'<line x1="{28*math.cos(math.radians(a)):.0f}" y1="{28*math.sin(math.radians(a)):.0f}" x2="{38*math.cos(math.radians(a)):.0f}" y2="{38*math.sin(math.radians(a)):.0f}" stroke="{SUN}" stroke-width="4" stroke-linecap="round"/>'
+        for a in range(0, 360, 45)) + f'<circle r="20" fill="{SUN}"/></g>')
+    b.append(t(360, 182, "太陽", 18, "#8a5f00", 700, "middle"))
+    b.append(f'<circle cx="{sx}" cy="{sy}" r="58" fill="url(#earth)"/>')
+    b.append(f'<path d="M{sx},{sy} m0,-58 a58,58 0 0,1 0,116 z" fill="#0b1524" opacity="0.35"/>')
+    b.append(f'<ellipse cx="{sx}" cy="{sy}" rx="26" ry="96" fill="none" stroke="{WARM}" stroke-width="3.5" transform="rotate(-8 {sx} {sy})"/>')
+    b.append(sat(sx - 18, sy - 92, 0.7, WARM))
+    b.append(f'<line x1="392" y1="140" x2="440" y2="190" stroke="{SUN}" stroke-width="3" stroke-dasharray="5 5"/>')
+    b.append(t(sx, 360, "太陽同期軌道", 23, WARM_DEEP, 700, "middle"))
+    b.append(t(sx, 388, "高度およそ600〜800km", 18, INK, 400, "middle"))
+    b.append(t(sx, 414, "太陽との向きを保つ", 18, INK, 700, "middle"))
+    b.append(t(24, 486, "静止：いつ見ても同じ場所の上にいる", 19, MAIN, 700))
+    b.append(t(24, 516, "太陽同期：同じ緯度の上空を、毎回同じ地方時に通る", 19, WARM_DEEP, 700))
+    return svg(H, "静止軌道と太陽同期軌道の違い。静止軌道は赤道上空35,786kmで地球の自転に合わせ、いつも同じ場所の上にいる。太陽同期軌道は高度およそ600〜800kmで太陽に対する軌道面の向きを保ち、同じ緯度の上空を毎回同じ地方時に通る", "".join(b))
+
+
+def smallsat_sizes():
+    """小型衛星の分け方（第1章）"""
+    H = 420
+    b = [t(24, 42, "重さで分ける小型衛星（NASAの分け方）", 24, DEEP, 700),
+         t(24, 70, "180kg未満が小型衛星", 18, GRAY)]
+    gy = 260
+    b.append(f'<line x1="24" y1="{gy}" x2="616" y2="{gy}" stroke="{GRAY}" stroke-width="2"/>')
+    for x, s, name, w in ((96, 2.2, "ミニ衛星", "100〜180kg"), (250, 1.4, "マイクロ衛星", "10〜100kg"), (386, 0.85, "ナノ衛星", "1〜10kg")):
+        b.append(sat(x, gy - 22 * s - 10, s, MAIN))
+        b.append(t(x, gy + 36, name, 21, DEEP, 700, "middle"))
+        b.append(t(x, gy + 62, w, 19, INK, 400, "middle"))
+    # キューブサット
+    cx, cy = 548, gy - 40
+    b.append(f'<g transform="translate({cx},{cy})"><path d="M-22,-10 L0,-22 L22,-10 L0,2 Z" fill="#cfe0f2" stroke="{WARM}" stroke-width="2.5"/>'
+             f'<path d="M-22,-10 L-22,16 L0,28 L0,2 Z" fill="#9cc3ea" stroke="{WARM}" stroke-width="2.5"/><path d="M22,-10 L22,16 L0,28 L0,2 Z" fill="#7aa9d8" stroke="{WARM}" stroke-width="2.5"/></g>')
+    b.append(t(548, gy + 36, "キューブサット", 20, WARM_DEEP, 700, "middle"))
+    b.append(t(548, gy + 62, "10cm角が1単位", 17, INK, 400, "middle"))
+    b.append(f'<line x1="466" y1="110" x2="466" y2="{gy+70}" stroke="{WARM}" stroke-width="2" stroke-dasharray="6 6"/>')
+    b.append(t(24, H - 60, "キューブサットは重さではなく、形の規格", 19, WARM_DEEP, 700))
+    return svg(H, "NASAの小型衛星の分け方。180kg未満が小型衛星で、100〜180kgがミニ衛星、10〜100kgがマイクロ衛星、1〜10kgがナノ衛星。キューブサットは重さではなく、10cm角を1単位とする形の規格", "".join(b))
+
+
 FIGS = {
     "ch02/orbit-scale": orbit_scale,
     "ch02/optical-sar-scene": optical_sar_scene,
@@ -250,6 +336,9 @@ FIGS = {
     "ch02/qzss-eight": qzss_eight,
     "ch02/height-res": height_res,
     "ch02/geo-delay": geo_delay,
+    "ch02/inclination": inclination_reach,
+    "ch02/sso-vs-geo": sso_vs_geo,
+    "ch01/smallsat": smallsat_sizes,
 }
 
 if __name__ == "__main__":

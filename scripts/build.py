@@ -190,7 +190,10 @@ SCENES = [("新しい分野", "衛星データのことを、社内で聞ける�
            [("career/intro/", "無料の「宇宙業界の仕事入門」"), ("career/", "宇宙業界で働きたい方へ"), ("career/#skills", "経験と仕事の対応表")]),
           ("評価の物差しがない", "自分がどれだけできるかを、うまく示せない",
            "新しい分野では、どれだけ分かっているかを示す方法が限られます。サテライトデータビジネス検定の準備（この講座は非公式の対策講座です）と当社の独自資格で、学んだことを外から見える形にします。",
-           [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/", "独自資格の講座も見る")])]
+           [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/", "独自資格の講座も見る")]),
+          ("業界の事例", "担当業界の最新活用事例が少ない",
+           "衛星データの活用事例は増えていますが、自分の担当業界の新しい事例を探すのは手間がかかります。公開資料をもとに、業界ごとの活用事例とニュースを、出典つきで整理しています。",
+           [("articles/", "業界から事例を探す"), ("articles/all/", "新しい活用事例とニュース"), ("reports/", "業界別レポート")])]
 PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
 # 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
 COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), ("career/intro/", "宇宙業界の仕事入門", "無料")] + certs.menu(certs.load(ROOT))
@@ -1369,8 +1372,8 @@ def build_brand(notices):
   <p class="b-hero-cta"><a class="btn gold big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></p>
 </div></section>
 <section class="b-sec" id="for"><div class="in">
-  <p class="b-eyebrow">THREE SCENES</p><h2>3つの場面の、学ぶ場所です</h2>
-  <div class="b-for three">{''.join(f'<div><p class="b-scene">場面{i + 1}　{sc}</p><h3>{head}</h3><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for i, (sc, head, d, links) in enumerate(SCENES))}</div>
+  <p class="b-eyebrow">FOUR SCENES</p><h2>4つの場面の、学ぶ場所です</h2>
+  <div class="b-for four">{''.join(f'<div><p class="b-scene">場面{i + 1}　{sc}</p><h3>{head}</h3><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for i, (sc, head, d, links) in enumerate(SCENES))}</div>
 </div></section>
 <section class="b-sec" id="stance" style="padding-top:0"><div class="in">
   <p class="b-eyebrow">OUR STANCE</p><h2>私たちが、大切にしていること</h2>

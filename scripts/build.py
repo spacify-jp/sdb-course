@@ -982,20 +982,19 @@ def business_body(r):
     """法人の方へ：料金表と、見積り依頼のフォーム"""
     E = html.escape
     d = json.loads((ROOT / "data" / "business-prices.json").read_text(encoding="utf-8"))
-    note = {"sdb_license_monthly": "最低5席。受付中。担当者の画面で受講者を足し、進み具合を見られます",
-            "sdb_license": "最低5席。受付中",
+    note = {"sdb_license_monthly": "最低5席。席数・期間・使い方をうかがって、担当者がお見積もりします。担当者の画面で受講者を足し、進み具合を見られます",
+            "sdb_license": "最低5席。席数・期間・使い方をうかがって、担当者がお見積もりします",
             "exam_marketer": "試験の日程が決まりしだい受付", "exam_analysis": "試験の日程が決まりしだい受付",
-            "cert_license": "最低5席。講座の公開後に受付", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
+            "cert_license": "最低5席。担当者がお見積もりします", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
             "advisory": "月10問まで、3営業日以内に回答。3か月から",
-            "municipal_training": "講座ライセンス30席と研修キットつき。31人目からは講座ライセンス（年額）を足します。自治体の割引10%"}
+            "municipal_training": "講座ライセンス30席と研修キットつき。31人目からは個別にお見積もりします。自治体の割引10%"}
     def yen(v):
         return f"{v:,}円" if isinstance(v, int) else E(str(v))
     rows = "".join(f"<tr><td>{E(p['item'])}</td><td>{E(p['unit'])}</td><td style='text-align:right;white-space:nowrap'>{yen(p['price'])}</td><td>{E(note.get(p['sku'], ''))}</td></tr>" for p in d["price"])
-    seats = "、".join(f"{s['min']}席以上 {s['percent']}%引き" for s in d["seat_discount"])
     other = "".join(f"<li>{E(o['rule'])}：{E(o['detail'])}</li>" for o in d["other_discount"])
     terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"])
     opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
-                   for p in d["price"] if isinstance(p["price"], int))
+                   for p in d["price"] if isinstance(p["price"], int) or p["sku"] in ("sdb_license_monthly", "sdb_license", "cert_license"))
     return f"""<div class="prose">
 <h2 id="scenes">こんな課題に</h2>
 <div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
@@ -1011,14 +1010,14 @@ def business_body(r):
 <li><b>自治体向けの事例集</b>：<a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</li>
 <li><b>研修キット</b>：90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</li>
 </ul>
-<p>料金は1団体・1年で120,000円（税込・30人まで）。自治体の割引10%が付きます。31人目からは講座ライセンスを席の割引つきで足せます。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れてください。請求書払いに対応します。</p>
+<p>料金は1団体・1年で120,000円（税込・30人まで）。自治体の割引10%が付きます。31人目からは個別にお見積もりします。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れてください。請求書払いに対応します。</p>
 <h2>料金表（税込）</h2>
 <div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
-<h2>割引</h2><ul><li>講座ライセンスの席数：{seats}</li>{other}</ul>
+<h2>割引</h2><ul>{other}</ul>
 <h2>お支払いと条件</h2><ul>{terms}</ul>
 <p>講師の派遣や個別の調査（オーダーメイド）はお受けしていません。</p>
 <h2 id="quote">お見積もりの依頼</h2>
-<p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
+<p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。講座ライセンスは、席数・期間・使い方をうかがって担当者がお見積もりします（ご希望の席数を入れてください。期間や使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
 </div>
 <form class="form" id="qf" novalidate>
   <div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>

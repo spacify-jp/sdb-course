@@ -128,6 +128,23 @@ Deno.serve(async (req) => {
         await sb("pdf_orders?on_conflict=stripe_session", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
           body: JSON.stringify({ order_no: orderNo, user_id: userId, email, name: String(o.metadata?.name || email).slice(0, 40), amount: o.amount_total || 0, stripe_session: o.id }) });
       }
+    } else if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "sdb_buyout") {
+      // 検定対策講座の買い切り：支払いが済んでいれば、購入日から1年の会員にする（自動の更新なし）。
+      // 次回の試験日が出たら、試験日の90日後のほうが遅い人は SQL で期限を延ばす（CLAUDE.md）
+      const userId = o.client_reference_id || o.metadata?.user_id;
+      if (userId && o.payment_status === "paid") {
+        const end = new Date((o.created ? o.created * 1000 : Date.now()) + 365 * 864e5);
+        await save({ user_id: userId, course: "sdb", status: "active", plan: "buyout", current_period_end: end.toISOString(),
+          stripe_customer_id: typeof o.customer === "string" ? o.customer : o.customer?.id || null, stripe_subscription_id: null,
+          paused: false, past_due_since: null });
+        const by = o.metadata?.ref_by;
+        if (by && by !== userId) {
+          await sb("referrals?on_conflict=referred", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+            body: JSON.stringify({ referrer: by, referred: userId, course: "sdb" }) });
+          await payReferrer(by);
+        }
+        await payReferrer(userId);
+      }
     } else if (ev.type === "checkout.session.completed" && o.mode === "subscription") {
       const userId = o.client_reference_id || o.metadata?.user_id;
       if (userId && o.subscription) {
@@ -148,7 +165,12 @@ Deno.serve(async (req) => {
       const userId = o.metadata?.user_id;
       if (userId) {
         const sub = await stripeGet("subscriptions/" + o.id);       // 最新の状態を取り直す（順番が前後しても正しくなる）
-        await save(await withPastDue(fromSubscription(sub, userId)));
+        const row = fromSubscription(sub, userId);
+        // 期限内の買い切りの行は、前の月額の契約の知らせ（解約など）で上書きしない
+        const now0 = await sb("subscriptions?select=plan,current_period_end,stripe_subscription_id&user_id=eq." + userId + "&course=eq." + row.course);
+        const b = now0?.[0];
+        const keepBuyout = b && b.plan === "buyout" && b.current_period_end && new Date(b.current_period_end) > new Date() && b.stripe_subscription_id !== sub.id;
+        if (!keepBuyout) await save(await withPastDue(row));
       }
     }
     return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });

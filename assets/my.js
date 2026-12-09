@@ -532,7 +532,7 @@ function pageSettings(){
     const acct = u ? `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px"><b>${esc(u.email)}</b> でログインしています。学習の記録は、ほかの端末と同じになります${A.status === "error" ? "が、<b style=\"color:var(--ng)\">いまは保存できていません。通信を確かめてください。</b>" : "。"}</p>
         <button type="button" class="btn line" id="g-out">ログアウト</button><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">ログアウトすると、このブラウザの中の学習記録は消えます（保存先には残るので、ログインし直すと戻ります）。</p></section>`
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
-    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座の続きのご案内や、年額プランのご案内を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
+    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座の続きのご案内や、買い切りのご案内を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
     $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
@@ -602,7 +602,7 @@ async function inviteBox(el){
 const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
-  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 560, y: 4000, yNote: "月あたり約333円。試験まで続けて学ぶ方に", ready: true},
+  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 780, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
   marketer: {name: "衛星データマーケッター講座", short: "マーケッター講座", what: "講座の全章（要点と章末問題）", free: "模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
   analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（解説・ノートブック・演習・小テスト）", free: "サンプル問題（16問）とシラバス", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true}
 };
@@ -623,19 +623,21 @@ function pagePlan(){
   const tabs = `<nav class="plan-tabs" aria-label="講座">${Object.entries(PLAN_COURSES).map(([k, v]) =>
     `<a href="${ROOT}my/plan/${q(k)}"${k === course ? ' aria-current="page"' : ""}>${v.short}</a>`).join("")}</nav>`;
   const terms = `<section class="panel"><h2>お申し込みの前に（${C.name}）</h2><table class="plan-terms"><tbody>
-    <tr><th>料金</th><td>月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年（どちらも税込）</td></tr>
-    <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごと（年額は1年ごと）に、同じ日に自動で更新・お支払いとなります</td></tr>
+    <tr><th>料金</th><td>${C.buy ? `月額プラン ${yen(C.m)}／月、買い切り ${yen(C.buy)}（一回払い）` : `月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年`}（どちらも税込）</td></tr>
+    <tr><th>お支払いの時期</th><td>${C.buy ? `月額プランは、お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに同じ日に自動で更新・お支払いとなります。買い切りは、お申し込みのときに一回だけお支払いいただきます（自動の更新はありません）` : "お申し込みのときに初回分をお支払いいただき、以後は1か月ごと（年額は1年ごと）に、同じ日に自動で更新・お支払いとなります"}</td></tr>${C.buy ? `
+    <tr><th>買い切りの期間</th><td>${C.buyNote}。期間が終わったあとも使うときは、あらためてお申し込みください（<a href="${ROOT}terms/#buyout">利用規約 第14条の8</a>）</td></tr>` : ""}
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
     <tr><th>使い始め</th><td>お支払いが済むと、すぐに${C.what}が使えるようになります${C.soon || ""}</td></tr>
-    <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
+    <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません${C.buy ? "。買い切りは更新がないので、解約の手続きは要りません。お支払いのあとの返金はありません（二重の決済や当社の不具合のときを除く）" : ""}</td></tr>
     <tr><th>ほかの講座</th><td>会員プランは講座ごとです。ほかの講座の会員になっていても、この講座の会員向けの内容は使えません</td></tr>
     <tr><th>無料の範囲</th><td>${C.free}は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
-  const yearNote = course === "sdb" ? C.yNote : `月あたり約${yen(Math.round(C.y / 12))}。${C.yNote}`;
+  const yearNote = C.y ? `月あたり約${yen(Math.round(C.y / 12))}。${C.yNote}` : "";
   const btn = (plan, label) => open ? `<button type="button" class="btn gold" data-plan="${plan}">${label}</button>` : "";
   const cards = `<div class="plan-cards">
     <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(C.m)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${btn("monthly", "月額で申し込む")}</div>
-    <div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div></div>
+    ${C.buy ? `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>買い切り</h3><p class="plan-price">${yen(C.buy)}<small>（税込・一回払い）</small></p><p>${C.buyNote}。試験まで続けて学ぶ方に</p>${btn("buyout", "買い切りで申し込む")}</div>`
+      : `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div>`}</div>
     ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : ""}
     ${open ? "" : `<p class="soon-note" style="margin-top:14px">${C.ready ? "会員プランのお申し込みは、まもなく始まります。" : "この講座は準備中です。お申し込みは、講座の公開に合わせて始めます。"}それまでは${C.free}を無料でお使いください。</p>`}`;
   const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
@@ -662,24 +664,24 @@ function pagePlan(){
     box.innerHTML = tabs + `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
     let row = null;
     try { row = await myRow(); } catch(e) {}
-    const live = row && ["active", "trialing", "past_due"].includes(row.status);
+    const live = row && ["active", "trialing", "past_due"].includes(row.status) && !(row.plan === "buyout" && row.current_period_end && new Date(row.current_period_end) <= new Date());
     if (live && !(A.isMemberOf ? A.isMemberOf(course) : A.member)) A.refreshMember();
     if (live) {
-      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
-        <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? "次の更新日：" + day(row.current_period_end) : ""}</p>
-        <button type="button" class="btn line" id="pl-portal">契約の確認・解約</button><p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
+      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? (row.plan === "buyout" ? "使える期限：" + day(row.current_period_end) + "（自動の更新はありません。次回の検定の日程が出て、試験日の90日後のほうが遅ければ、その日まで延ばします）" : "次の更新日：" + day(row.current_period_end)) : ""}</p>
+        ${row.plan === "buyout" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
       inviteBox($("#invite"));
-      $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
+      if ($("#pl-portal").tagName === "BUTTON") $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
         try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };
       return;
     }
-    const ended = row && row.status === "canceled" ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
+    const ended = row && (row.status === "canceled" || row.plan === "buyout") ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
     const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
-    const bookBox = course === "sdb" && !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">本をお持ちの方：巻末の特典コード</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="16" value="${esc(bookCode())}" placeholder="例：BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">入れて申し込むと、最初の1か月が無料になります（初めての方。年額プランも1か月目が無料）</span></p>` : "";
+    const bookBox = course === "sdb" && !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">本をお持ちの方：巻末の特典コード</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="16" value="${esc(bookCode())}" placeholder="例：BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">入れて月額プランを申し込むと、最初の1か月が無料になります（初めての方。買い切りには使えません）</span></p>` : "";
     box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      const code = (($("#pl-code") || {}).value || "").trim().toUpperCase();
+      const code = b.dataset.plan === "buyout" ? "" : (($("#pl-code") || {}).value || "").trim().toUpperCase();
       try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode(), code}); location.href = d.url; }
       catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : e.message === "code" ? "特典コードが違うか、使えない申し込みです（初めての方だけ使えます）。コードを消して申し込むこともできます。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });

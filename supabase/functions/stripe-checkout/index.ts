@@ -8,7 +8,8 @@ const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => 
 const ALLOWED = ["https://spacify-jp.github.io", "http://localhost:8811"];
 // Stripe の価格の検索キー（lookup key）。講座ごとに月額と年額
 const PLANS: Record<string, Record<string, string>> = {
-  sdb: { monthly: "sdb_monthly", yearly: "sdb_yearly" },
+  // 検定対策講座：2026-12-09 から月額780円と買い切り3,800円。年額（sdb_yearly）の新しい受付は終了。月額の新しい価格は検索キーを分けた（前の560円の価格は既存の契約に残る）
+  sdb: { monthly: "sdb_monthly_780", buyout: "-" },
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
   analysis: { monthly: "analysis_monthly", yearly: "analysis_yearly" },
   advisor: { monthly: "advisor_monthly" },        // 有料顧問チャット（月額だけ）
@@ -17,10 +18,12 @@ const PLANS: Record<string, Record<string, string>> = {
 };
 // 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額）
 const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string }> = {
+  sdb_monthly_780: { amount: 780, name: "サテライトデータビジネス検定 対策講座 会員プラン（月額）", interval: "month" },
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
   report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },
 };
 const PDF_PRICE = 1980;   // PDF 版（税込）
+const SDB_BUYOUT_PRICE = 3800;   // 検定対策講座の買い切り（税込。期間は購入日から1年。webhook が subscriptions に plan=buyout で入れる）
 async function ensurePrice(lookup: string) {
   const prices = await stripe("prices", new URLSearchParams({ "lookup_keys[]": lookup, active: "true" }), "GET");
   if (prices.data?.length) return prices.data[0].id;
@@ -149,13 +152,49 @@ Deno.serve(async (req) => {
       return json({ url: s1.url }, 200, origin);
     }
 
+    // 検定対策講座の買い切り（1回払い）。今この講座の会員なら受けない。紹介の割引は初めての申し込みなら付ける。本の特典は月額だけ
+    if (course === "sdb" && plan === "buyout") {
+      if (typeof code === "string" && code.trim()) return json({ error: "code" }, 400, origin);
+      const rows0 = await fetch(SB + "/rest/v1/subscriptions?select=course,status,current_period_end,stripe_customer_id&user_id=eq." + user.id, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+      const list0 = Array.isArray(rows0) ? rows0 : [];
+      const cur0 = list0.find((x: any) => x.course === "sdb");
+      if (cur0 && ["active", "trialing", "past_due"].includes(cur0.status) && (!cur0.current_period_end || new Date(cur0.current_period_end) > new Date())) return json({ error: "already" }, 409, origin);
+      const q = new URLSearchParams({
+        mode: "payment",
+        "line_items[0][price_data][currency]": "jpy",
+        "line_items[0][price_data][unit_amount]": String(SDB_BUYOUT_PRICE),
+        "line_items[0][price_data][tax_behavior]": "inclusive",
+        "line_items[0][price_data][product_data][name]": "サテライトデータビジネス検定 対策講座 会員プラン（買い切り）",
+        "line_items[0][quantity]": "1",
+        success_url: base + "?done=1",
+        cancel_url: base + "?cancel=1",
+        client_reference_id: user.id,
+        "metadata[user_id]": user.id,
+        "metadata[kind]": "sdb_buyout",
+        "metadata[course]": "sdb",
+        locale: "ja",
+        "custom_text[submit][message]":
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに第3〜11章と模擬試験が使えます。使える期間はお支払いの日から1年間で、次回の検定の日程が出たら、試験日の90日後のほうが遅ければその日まで延ばします。デジタルの商品のため、お支払いのあとの返金はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+      });
+      if (typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list0.length === 0) {
+        const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
+        const referrer = Array.isArray(who) && who[0]?.id;
+        if (referrer && referrer !== user.id) { await coupon(); q.set("discounts[0][coupon]", REF_COUPON); q.set("metadata[ref_by]", referrer); }
+      }
+      const cus0 = cur0?.stripe_customer_id || list0.find((x: any) => x.stripe_customer_id)?.stripe_customer_id;
+      if (cus0) q.set("customer", cus0); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
+      const sb0 = await stripe("checkout/sessions", q);
+      return json({ url: sb0.url }, 200, origin);
+    }
+
     // 2. この講座の会員なら、二重に申し込ませない（ほかの講座の契約があれば、Stripe の顧客はそれを使う）
-    const rows = await fetch(SB + "/rest/v1/subscriptions?select=course,status,stripe_customer_id&user_id=eq." + user.id, {
+    const rows = await fetch(SB + "/rest/v1/subscriptions?select=course,status,plan,current_period_end,stripe_customer_id&user_id=eq." + user.id, {
       headers: { apikey: SR },
     }).then((r) => r.json());
     const list = Array.isArray(rows) ? rows : [];
     const cur = list.find((x: any) => x.course === course);
-    if (cur && ["active", "trialing", "past_due"].includes(cur.status)) return json({ error: "already" }, 409, origin);
+    const buyoutOver = cur?.plan === "buyout" && cur.current_period_end && new Date(cur.current_period_end) <= new Date();   // 期限の過ぎた買い切りは、もう一度申し込める
+    if (cur && ["active", "trialing", "past_due"].includes(cur.status) && !buyoutOver) return json({ error: "already" }, 409, origin);
     const customer = cur?.stripe_customer_id || list.find((x: any) => x.stripe_customer_id)?.stripe_customer_id;
 
     // 3. 価格を探して、申し込み画面を作る
@@ -189,7 +228,7 @@ Deno.serve(async (req) => {
     // 本の特典コード
     if (typeof code === "string" && code.trim()) {
       const cd = code.trim().toUpperCase();
-      if (!BOOK_CODES.has(cd) || course !== "sdb" || cur) return json({ error: "code" }, 400, origin);
+      if (!BOOK_CODES.has(cd) || course !== "sdb" || cur || plan !== "monthly") return json({ error: "code" }, 400, origin);
       p.set("subscription_data[trial_period_days]", "30");
       p.set("subscription_data[metadata][book]", cd);
       p.set("metadata[book]", cd);

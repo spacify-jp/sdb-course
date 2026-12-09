@@ -1,0 +1,233 @@
+# 第2章の図。事実は第2章の本文にあるものだけ。在庫（eisei-kouza の data/figure_library.json）にある図は from: で使う
+chapter: ch02
+figures:
+  # s1
+  - id: roles
+    type: cards
+    columns: 2
+    alt: 衛星の役目と、よく使う軌道。地球観測衛星は細かく撮るため低軌道が多い。気象衛星は同じ範囲を見続けるため静止軌道。測位衛星はGPSなら高度約20,200kmの中軌道。通信衛星は静止軌道か、低軌道に多数を並べる
+    items:
+      - title: 地球観測 → 低軌道が多い
+        text: 地面に近いので細かく撮れる
+      - title: 気象 → 静止軌道
+        text: 同じ範囲を途切れずに見続ける
+      - title: 測位 → 中軌道
+        text: GPSは高度約20,200km
+      - title: 通信 → 静止軌道か低軌道
+        text: 静止は見渡し、低軌道は多数で覆う
+  - id: optical-sar
+    from: common-optical-sar/optical-vs-sar
+    alt: 光学衛星とSAR衛星の違い。光学は太陽の光で撮り、人の目で見た景色に近く読み取りやすいが、雲に隠れた所や夜は撮れない。SARは自分で電波を出し、雲を通して夜でも撮れるが、見え方が写真と違うので読み取りに慣れが要る
+    left:
+      title: 光学衛星
+      items:
+        - 太陽の光を受けて撮る
+        - 人の目で見た景色に近い
+        - 雲に隠れた所と夜は撮れない
+    right:
+      title: SAR衛星
+      items:
+        - 自分で電波を出して測る
+        - 雲を通して、夜でも撮れる
+        - 写真と見え方が違い、慣れが要る
+    note: くわしくは第4章（センサの原理）と第5章（データの特性）
+  # s2
+  - id: periods
+    type: bar
+    alt: 1周にかかる時間。低軌道は約90分、GPS（中軌道）は約12時間、静止軌道は約1日（23時間56分）。高い軌道ほど長い
+    title: 1周にかかる時間（高い軌道ほど長い）
+    unit: 分
+    source: 第2章の本文（低軌道 約90分、GPS 約12時間、静止軌道 23時間56分4秒）
+    items:
+      - label: 低軌道
+        value: 90
+        note: 約90分
+      - label: 中軌道（GPS）
+        value: 720
+        note: 約12時間
+      - label: 静止軌道
+        value: 1436
+        note: 約1日
+  # s3
+  - id: inclination
+    type: scale
+    left: 赤道の近くだけ
+    right: 北極・南極の近くまで
+    alt: 軌道の傾きと、真下の点が届く緯度。TRMMは35度で赤道の近くを集中して回る。ISSは約51.6度で北緯と南緯51.6度の間。太陽同期軌道は98度前後で、極の近くを通る
+    items:
+      - title: TRMM 35度
+        text: 熱帯の雨を集中して測る
+      - title: ISS 約51.6度
+        text: 日本は通るが、北極圏は通らない
+      - title: 太陽同期 98度前後
+        text: 極の近くを通り、地球全体の上へ
+  - id: sso-vs-geo
+    type: split
+    link: vs
+    alt: 静止軌道と太陽同期軌道の違い。静止軌道は赤道上空35,786kmで地球の自転に合わせ、いつも同じ場所の上にいる。太陽同期軌道は高度およそ600〜800kmで太陽に対する軌道面の向きを保ち、同じ緯度の上空を毎回同じ地方時に通る
+    left:
+      title: 静止軌道
+      items:
+        - 合わせる相手：地球の自転
+        - 赤道上空35,786km
+        - いつも同じ場所の上にいる
+    right:
+      title: 太陽同期軌道
+      role: satellite
+      items:
+        - 合わせる相手：太陽
+        - 高度およそ600〜800km、約100分で1周
+        - 同じ緯度を、毎回同じ地方時に通る
+  # s4
+  - id: qzss
+    type: cards
+    columns: 2
+    alt: みちびきがGPSに足すもの。GPSと互換の信号で衛星の数を補う。日本の真上近くの高い空に長くいるので山や建物に遮られにくい。誤差を小さくする補正情報を送る。災害・危機管理通報を届ける
+    items:
+      - title: 衛星の数を補う
+        text: GPSと互換の信号
+      - title: 真上近くに長くいる
+        text: 山やビルに遮られにくい
+      - title: 補正情報を送る
+        text: サブメータ級とセンチメータ級
+      - title: 災害・危機管理通報
+        text: GPSにはない機能
+        role: human
+  - id: qzss-history
+    type: flow
+    legend: false
+    alt: みちびきの体制。2018年11月から4機体制。2025年12月にH3ロケット8号機の失敗で5号機を失う。2026年8月に7号機を打ち上げ、当面6機で運用。7機体制を目指す
+    steps:
+      - title: 2018年11月
+        text: 4機体制で運用
+      - title: 2025年12月
+        text: 5号機を失う
+        who: none
+      - title: 2026年8月
+        text: 7号機。当面6機で運用
+      - title: これから
+        text: 7機体制を目指す
+        who: human
+  # s5
+  - id: modes
+    from: common-optical-sar/tradeoff
+    alt: だいち2号の観測モードの引き換え。スポットライトは分解能1〜3mで幅25km、高分解能は3m・6m・10mで幅50〜70km、広域観測は100mか60mで幅350kmか490km
+    left: 細かい・狭い
+    right: 粗い・広い
+    items:
+      - title: スポットライト
+        text: 1〜3m、幅25km
+      - title: 高分解能
+        text: 3・6・10m、幅50〜70km
+      - title: 広域観測
+        text: 60・100m、幅350・490km
+  # s6
+  - id: repeat-vs-revisit
+    type: split
+    link: ≠
+    alt: 回帰日数と再訪間隔の読み分け。回帰日数は1機ごとの軌道で決まる数で、機数を増やしても短くならない。再訪間隔は衛星群として同じ地点を撮る間隔で、機数を増やしたりセンサを斜めに向けたりすると短くなる
+    left:
+      title: 回帰日数
+      items:
+        - 1機ごとの軌道の性質
+        - 機数を増やしても短くならない
+        - 例：Sentinel-2は1機10日
+    right:
+      title: 再訪間隔
+      items:
+        - 衛星群としての撮影の頻度
+        - 機数や斜め撮影で短くなる
+        - 例：Sentinel-2は2機で赤道5日
+  - id: revisit-bar
+    type: bar
+    alt: 同じ地点を撮る間隔。Sentinel-2は1機で10日、2機で5日。Landsat 9は1機で16日、Landsat 8と合わせて8日
+    title: 同じ地点を撮る間隔（機数を増やすと縮む）
+    unit: 日
+    source: 第2章の本文（Sentinel-2は赤道での値）
+    items:
+      - label: Sentinel-2（1機）
+        value: 10
+      - label: Sentinel-2（2機）
+        value: 5
+      - label: Landsat 9（1機）
+        value: 16
+      - label: Landsat 8・9（2機）
+        value: 8
+  # s7
+  - id: debris-count
+    type: bar
+    alt: ESAの2025年の報告。監視網で追跡している物体は約4万個、そのうち動いている衛星は約1万1千個。10cmより大きいデブリは5万個を超えると見積もられている（推計は灰色）。1cmより大きいものは120万個を超える
+    title: 軌道上の物体の数
+    unit: 個
+    source: ESAの報告（2025年）。10cm超は推計。1cm超は120万個を超えると見積もられている
+    items:
+      - label: 動いている衛星
+        value: 11000
+      - label: 追跡している物体
+        value: 40000
+      - label: 10cm超のデブリ（推計）
+        value: 50000
+        muted: true
+  - id: disposal
+    type: split
+    link: と
+    alt: 運用を終えた衛星の片づけ方。低軌道は軌道に残る期間を短くし、IADCのガイドラインでは長くても25年以内、FCCは2024年9月以降の打ち上げで5年。静止軌道は大気まで下ろすより燃料が少なくて済むので、静止軌道より上の軌道に移す
+    left:
+      title: 低軌道の衛星
+      items:
+        - 運用後、軌道に残る期間を短く
+        - IADCは長くても25年以内
+        - FCCは5年（2024年9月以降の打ち上げ）
+    right:
+      title: 静止軌道の衛星
+      role: satellite
+      items:
+        - 静止軌道より上の軌道へ移す
+        - 近地点を235km＋αだけ上げる
+        - 大気まで下ろすより燃料が少ない
+  - id: debris-rules
+    type: flow
+    legend: false
+    alt: デブリのルールの歩み。2002年にIADCのガイドライン、2007年に国連総会が低減ガイドラインを承認、2018年に日本の宇宙活動法が施行、2022年にFCCが5年の規則、2025年にIADCの第4版
+    steps:
+      - title: 2002年
+        text: IADCのガイドライン
+      - title: 2007年
+        text: 国連総会が承認
+      - title: 2018年
+        text: 宇宙活動法を施行
+        who: human
+      - title: 2022年
+        text: FCCが5年の規則
+      - title: 2025年
+        text: IADCの第4版
+  # s8
+  - id: ssa
+    type: cards
+    columns: 3
+    alt: JAXAの宇宙状況把握の仕組み。上齋原スペースガードセンターのレーダーが低軌道を受け持ち、高度650kmで10cm級を観測。美星スペースガードセンターの光学望遠鏡が静止軌道のあたりを観測。筑波宇宙センターの解析システムが軌道を計算し、接近や再突入を予測する
+    items:
+      - title: 上齋原
+        text: レーダー。低軌道、高度650kmで10cm級
+      - title: 美星
+        text: 光学望遠鏡。静止軌道のあたり
+      - title: 筑波
+        text: 解析。接近と再突入を予測
+        role: human
+  - id: user-impact
+    type: split
+    link: →
+    alt: 軌道の混雑がデータを使う側に及ぼすこと。衛星が壊れたりデブリを避けて軌道を変えたりすると、予定の撮影が抜けることがある。長く見続ける計画なら、後継機や予備の機体、運用後の片づけの計画を提供会社に聞いておく
+    left:
+      title: 起きること
+      role: none
+      items:
+        - 衛星が1機壊れる
+        - デブリを避けて軌道を変える
+        - 予定の撮影が抜ける
+    right:
+      title: 使う側が聞いておくこと
+      role: human
+      items:
+        - 後継機や予備の機体の考え
+        - 運用を終えたあとの片づけの計画

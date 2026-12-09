@@ -66,10 +66,17 @@ def render_all(spec_file, kouza, F):
     doc = yaml.safe_load(Path(spec_file).read_text(encoding="utf-8"))
     chap = doc["chapter"]
     out = {}
+    figs = dict(FA.FIGS)
+    local = Path(spec_file).resolve().parent / "figart_local.py"   # 会員の章の絵は非公開のリポジトリに置く
+    if local.exists():
+        import importlib.util
+        m = importlib.util.spec_from_file_location("figart_local", local)
+        mod = importlib.util.module_from_spec(m); m.loader.exec_module(mod)
+        figs.update(mod.FIGS)
     for raw in doc.get("figures", []):
         fig = resolve(raw, kouza)
         if fig["type"] == "custom":   # 手で描いた絵の図（scripts/figart.py の FIGS）
-            out[f"{chap}/{raw['id']}.svg"] = FA.FIGS[fig["fn"]]()
+            out[f"{chap}/{raw['id']}.svg"] = figs[fig["fn"]]()
             continue
         if fig["type"].startswith("art-"):   # 絵の図の型（scripts/artkit.py）
             out[f"{chap}/{raw['id']}.svg"] = AK.TYPES[fig["type"]](fig)

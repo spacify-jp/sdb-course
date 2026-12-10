@@ -22,6 +22,13 @@ const DRILL_EXTRA = [
   {term:"宇宙戦略基金", ch:"ch01", step:"s6", extra:true, summary:"JAXAに置いた基金から、民間企業やスタートアップ、大学などの技術開発・実証・商業化を最大10年間支える制度。政府は総額1兆円規模の支援をめざす。"},
   {term:"キューブサット", ch:"ch01", step:"s7", extra:true, summary:"10cm角の立方体を1単位（1U）とする決まった形の衛星。1999年に米国の2つの大学が考えた。NASAはナノ衛星の一種とする。"}
 ];
+// 読み方の補足：カードの言葉か説明にこの言葉があれば、裏に「読み方」を出す（音声解説の読みと同じ。2026-12-10 佐藤さんの指定）
+// 音声の読み替えは scripts/audio_readings.yaml。読みを足すときは両方に足す
+const READINGS = [
+  ["APRSAF", "エイピーアールエスエーエフ"], ["ESA", "イーサ"], ["ALOS", "エイロス"], ["L-4S", "ラムダよんエス"],
+  ["型式認定", "かたしきにんてい"], ["22形態", "にーにーけいたい"],
+];
+const yomi = g => READINGS.filter(([w]) => new RegExp(`(^|[^A-Za-z])${w.replace(/[-]/g, "\\-")}(?![A-Za-z])`).test(`${g.term} ${g.summary}`));
 const G = () => (window.GLOSSARY || []).filter(g => !DRILL_SKIP.has(g.term)).concat(DRILL_EXTRA);
 const gLink = g => g.extra ? `#${g.ch}/${g.step}` : `#glossary/${encodeURIComponent(g.term)}`;
 const CHS = () => COURSE.chapters.filter(c => c.kind !== "exam");
@@ -244,7 +251,7 @@ function cardShow(){
   if (!g) return cardsDone();
   const d = cdb(), c = chOf(g.ch), r = d.c[g.term];
   const front = d.dir === "d2t" ? `<p class="cd-def">${esc(mask(g))}</p><small>この説明に当てはまる言葉は？</small>` : `<p class="cd-term">${esc(g.term)}</p><small>どんな意味？</small>`;
-  const back = `<p class="cd-term">${esc(g.term)}</p><p class="cd-def">${esc(g.summary)}</p><a class="cd-link" href="#${c.id}/${g.step}">${chName(c.no)}　${esc(c.title)}で学ぶ →</a>`;
+  const back = `<p class="cd-term">${esc(g.term)}</p><p class="cd-def">${esc(g.summary)}</p>${yomi(g).length ? `<p class="cd-yomi">読み方：${yomi(g).map(([w, r]) => `${esc(w)}＝${esc(r)}`).join("、")}</p>` : ""}<a class="cd-link" href="#${c.id}/${g.step}">${chName(c.no)}　${esc(c.title)}で学ぶ →</a>`;
   $("#view").innerHTML = `<div class="dg-bar" aria-hidden="true"><i style="width:${Math.round(cs.at / cs.q.length * 100)}%"></i></div>
     <div class="eyebrow">${esc(cs.deck.t)}　${cs.at + 1} / ${cs.q.length}</div>
     <button class="cd-card ${cs.flip ? "flip" : ""}" id="cd-card" aria-live="polite"><span class="cd-tag">${r ? (known(r) ? "覚えた" : "学習中") : "はじめて"}・科目${c.subject}</span>

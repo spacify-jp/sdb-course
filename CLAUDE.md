@@ -82,6 +82,7 @@
 
 - 第1章だけ、ステップごとに本文を読み上げた MP3 を付けている（`assets/audio/ch01/`、長さと声の表記は `index.json`）。章に `audio: "assets/audio/chNN/"` があると、学習画面の各ステップに「音声で聞く」が出る
 - 作り方：`python scripts/make_audio.py <章> <声の名前> <旧サイトのクローン>`。声と仕組みは旧サイトの動画と同じ（Style-Bert-VITS2、`video/voices.yaml`）。読み方の直しは `scripts/audio_readings.yaml`（講座だけ）→ 旧サイトの `video/readings.yaml` の順
+- 読み方が特殊な言葉（佐藤さんが決めたもの）は、暗記カードの裏にも「読み方」として出す（`learn/drill.js` の `READINGS`）。`scripts/audio_readings.yaml` と両方に足す（2026-12-10）
 - 声は 阿井田茂（YouTube の活用事例の動画で一番多い男性の声）
 - 会員の章の音声は、公開リポジトリに置かない（原稿と同じ扱い。広げるときは置き場を決める）
 - 本文を直したら、そのステップの音声も作り直す（`ONLY_STEPS=s3` で1つだけ作れる）

@@ -10,7 +10,7 @@ readings:
   - {from: "H-IIA", to: "エイチツーエー"}
   - {from: "H-II", to: "エイチツー"}
   - {from: "H3", to: "エイチスリー"}
-  - {from: "L-4S", to: "エルよんエス"}
+  - {from: "L-4S", to: "ラムダよんエス"}
   - {from: "N-I", to: "エヌワン"}
   - {from: "QPS", to: "キューピーエス"}
   - {from: "USGS", to: "ユーエスジーエス"}
@@ -28,6 +28,12 @@ readings:
   - {from: "COPUOS", to: "コプオス"}
   - {from: "ERTS-1", to: "アーツワン"}
   - {from: "ERS-1", to: "イーアールエスワン"}
+  # 2026-12-10 佐藤さんの指定（暗記カードの読み方の補足 learn/drill.js の READINGS とそろえる）
+  - {from: "APRSAF", to: "エイピーアールエスエーエフ"}
+  - {from: "ESA", to: "イーサ"}
+  - {from: "ALOS", to: "エイロス"}
+  - {from: "型式", to: "かたしき"}
+  - {from: "22形態", to: "にーにーけいたい"}
   - {from: "kg", to: "キログラム"}
   - {from: "([0-9])U", to: "\\1ユー", regex: true}
   - {from: "([0-9.]) ?m(?![a-zA-Z²])", to: "\\1メートル", regex: true}

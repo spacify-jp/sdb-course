@@ -140,10 +140,88 @@
         ${pages ? `<section class="panel"><h2>よく見られたページ（${md(lastExt.day)}）</h2><table class="dash-t"><tbody>${pages}</tbody></table></section>` : ""}
         ${refs ? `<section class="panel"><h2>どこから来たか（${md(lastExt.day)}）</h2><table class="dash-t"><tbody>${refs}</tbody></table></section>` : ""}
       </div>
+      ${channelsHtml()}
       ${table}
       <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・訪問・LINE・X は、毎朝7時半の集計が前日の分を入れます。</p>`;
     box.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { days = +b.dataset.days; paint(); }));
     bindTips(rows, defs);
+    bindManual();
+  }
+
+  // ---- 発信ごとの数字（2026-12-10。supabase/channels.sql の ops_channels） ----
+  const SRC = {x: "X", youtube: "YouTube", note: "note", line: "LINE", google: "Google の検索", yahoo: "Yahoo! の検索", bing: "Bing の検索",
+    ai: "AI（ChatGPT など）", eisei: "旧サイト", book: "本（Kindle・紙・PDF）", mail: "メール", udemy: "Udemy", facebook: "Facebook",
+    linkedin: "LinkedIn", instagram: "Instagram", direct: "直接（ブックマーク・アプリの中など）", other: "その他のサイト", unknown: "不明（経路を覚える前の人）"};
+  const MANUAL = [
+    ["kdp_units", "Kindle・紙の本の冊数（KDP）", "冊"], ["kdp_yen", "KDP のロイヤリティ", "円"], ["kenp_pages", "Kindle Unlimited の既読ページ", "ページ"],
+    ["note_paid_n", "note の有料記事が売れた件数", "件"], ["note_paid_yen", "note の有料記事の売上", "円"], ["note_pv", "note の閲覧数（週）", "回"],
+    ["yt_ctr", "YouTube のクリック率（Studio、週）", "%"], ["consult_offline", "サイトの外から来た法人の相談（メールなど）", "件"]
+  ];
+  let ch = null, chErr = "";
+  const mondayOf = d => { const x = new Date(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+  function channelsHtml(){
+    if (!ch) return chErr ? `<section class="panel"><h2>発信ごとの数字</h2><p class="dc-note">${esc(chErr)}</p></section>` : "";
+    const keys = [...new Set([...Object.keys(ch.d28 || {}), ...Object.keys(ch.members_by_src || {})])];
+    const v = (w, s, k) => ((ch[w] || {})[s] || {})[k] || 0;
+    keys.sort((a, b) => (v("d28", b, "visits") + v("d28", b, "signups") * 10) - (v("d28", a, "visits") + v("d28", a, "signups") * 10));
+    const cell = (s, k) => `<td class="n">${num(v("d7", s, k))}<small> / ${num(v("d28", s, k))}</small></td>`;
+    const rows = keys.map(s => `<tr><td>${esc(SRC[s] || s)}</td>${cell(s, "visits")}${cell(s, "quiz")}${cell(s, "signups")}${cell(s, "members")}<td class="n">${num((ch.members_by_src || {})[s] || 0)}</td></tr>`).join("")
+      || `<tr><td colspan="6">まだありません（supabase/channels.sql を実行した日から数えます）</td></tr>`;
+    const last = lastExtRow(), e = last ? last.ext : {};
+    const x7 = e.x7 || {}, yt = (e.youtube || {}).ja || {}, nt = e.note || {};
+    const chan = `<table class="dash-t"><thead><tr><th>発信</th><th>出した数</th><th>見られた数</th><th>サイトへ</th><th>ファン</th></tr></thead><tbody>
+      <tr><td>X（7日）</td><td class="n">${num(x7.posts)}本</td><td class="n">表示 ${num(x7.impressions)}</td><td class="n">URL ${num(x7.link_clicks)}・プロフ ${num(x7.profile_clicks)}</td><td class="n">${num(e.x_followers)}</td></tr>
+      <tr><td>YouTube 日本語（28日）</td><td class="n">${num(yt.videos)}本</td><td class="n">再生 ${num(yt.views_28d)}・検索 ${num(yt.search_28d)}</td><td class="n">外部 ${num(yt.ext_url_28d)}</td><td class="n">${num(yt.subscribers)}<small>（+${num(yt.gained_28d)}）</small></td></tr>
+      <tr><td>note（累計）</td><td class="n">${num(nt.note_count)}本</td><td class="n">スキ ${num(nt.likes)}${nt.pv != null ? `・閲覧 ${num(nt.pv)}` : ""}</td><td class="n">—</td><td class="n">${num(nt.followers)}</td></tr>
+      <tr><td>LINE</td><td class="n">火・金</td><td class="n">—</td><td class="n">—</td><td class="n">${num((e.line || {}).followers)}<small>（ブロック ${num((e.line || {}).blocks)}）</small></td></tr></tbody></table>`;
+    const wk = ch.week && ch.week.data;
+    const VERD = {keep: "続ける", watch: "様子を見る", swap: "入れ替え候補", fix: "行き先を直す", none: "まだ判断しない"};
+    const week = wk ? `<section class="panel dash-wide"><h2>週の判定（${md(ch.week.day)}）</h2><p class="dc-note">${esc(wk.summary || "")}</p><table class="dash-t"><thead><tr><th>発信</th><th>判定</th><th>理由</th></tr></thead><tbody>
+      ${(wk.channels || []).map(c => `<tr><td>${esc(SRC[c.src] || c.src)}</td><td><b>${esc(VERD[c.verdict] || c.verdict)}</b></td><td>${esc(c.why || "")}</td></tr>`).join("")}</tbody></table></section>` : "";
+    const mon = mondayOf(new Date());
+    const man = ch.manual || [];
+    const manRows = man.slice(0, 8).map(r => `<tr><td>${md(r.day)}〜</td>${MANUAL.map(([k]) => `<td class="n">${num(r.data[k])}</td>`).join("")}</tr>`).join("");
+    const form = `<section class="panel" id="manual"><h2>手で入れる数（週に1回、月曜に先週の分）</h2>
+      <p class="dc-note">Kindle（KDP のレポート）と note の有料記事の売上は、自動で取れません。週の始まりの日を選んで、分かる項目だけ入れてください。空の項目は今の値のままです。</p>
+      <form id="man-f" class="man-f"><label>週の始まり（月曜）<input type="date" name="day" value="${mondayOf(new Date(Date.now() - 7 * 864e5))}" max="${mon}"></label>
+      ${MANUAL.map(([k, l, u]) => `<label>${esc(l)}<span><input type="number" step="any" min="0" name="${k}" inputmode="decimal"> ${u}</span></label>`).join("")}
+      <button class="btn gold" type="submit">入れる</button> <span id="man-msg" role="status" class="dc-note"></span></form>
+      ${manRows ? `<div class="dash-scroll"><table class="dash-t"><thead><tr><th>週</th>${MANUAL.map(([, l]) => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${manRows}</tbody></table></div>` : ""}</section>`;
+    return `<h2 class="dash-h">発信ごとの数字</h2>
+      <div class="dash-cols">
+        <section class="panel dash-wide"><h2>どの発信から来た人が、どこまで進んだか</h2>
+          <div class="dash-scroll"><table class="dash-t"><thead><tr><th>はじめて来た経路</th><th class="n">来た人</th><th class="n">力試し</th><th class="n">登録</th><th class="n">会員に</th><th class="n">今の会員</th></tr></thead><tbody>${rows}</tbody></table></div>
+          <p class="dc-note">左が7日、右の小さい数が28日。「来た人」ははじめて来たブラウザの数、「力試し」は10問力試しを解き終わった回数（解き直しは数えない）。経路は、リンクの utm_source（LINE は ?from=LINE）か、どのサイトから来たかで決めます。見積りの依頼 ${num(ch.quotes.d7)}件 / ${num(ch.quotes.d28)}件、解約 ${num(ch.canceled.d7)}件 / ${num(ch.canceled.d28)}件。</p></section>
+        <section class="panel dash-wide"><h2>発信の側の数（${last ? md(last.day) : "—"}）</h2>${chan}<p class="dc-note">毎朝の集計が、X の数字・旧サイトのリポジトリの YouTube と note の控えから入れます。</p></section>
+        ${week}
+      </div>${form}`;
+  }
+  function lastExtRow(){ return data ? [...data.days].reverse().find(r => r.ext) : null; }
+  function bindManual(){
+    const f = document.getElementById("man-f"); if (!f) return;
+    f.addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const fd = new FormData(f), body = {}, msg = document.getElementById("man-msg");
+      MANUAL.forEach(([k]) => { const s = String(fd.get(k) || "").trim(); if (s !== "") body[k] = Number(s); });
+      if (!Object.keys(body).length) { msg.textContent = "入れる数がありません"; return; }
+      msg.textContent = "入れています…";
+      try {
+        const {error} = await (await A.client()).rpc("ops_manual_put", {p_day: fd.get("day"), p_data: body});
+        if (error) throw error;
+        msg.textContent = "入れました";
+        await loadChannels(); paint();
+      } catch(e) { msg.textContent = "入れられませんでした：" + String(e && e.message || e); }
+    });
+  }
+  async function loadChannels(){
+    try {
+      const {data: d, error} = await (await A.client()).rpc("ops_channels");
+      if (error) throw error;
+      ch = d; chErr = "";
+    } catch(e) {
+      ch = null;
+      chErr = /ops_channels|function/.test(String(e && e.message || e)) ? "発信ごとの数を返す仕組みがまだ Supabase にありません（supabase/channels.sql を SQL Editor で実行してください）。" : "発信ごとの数を読み込めませんでした。";
+    }
   }
 
   async function render(){
@@ -152,7 +230,7 @@
     try {
       const {data: d, error} = await (await A.client()).rpc("ops_dashboard", {p_days: 90});
       if (error) throw error;
-      data = d; paint();
+      data = d; await loadChannels(); paint();
     } catch(e) {
       const m = String(e && e.message || e);
       box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中：${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした：" + esc(m)}</p></section>`;

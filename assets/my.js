@@ -19,6 +19,8 @@ const ICON = {
   review: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
   chart: '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
+  diag: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+  cards: '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/>',
   note: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
   sticky: '<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/>',
   quiz: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
@@ -219,7 +221,8 @@ function pageTop(){
     ${ch.length ? `<div style="display:grid;gap:8px">${ch.map(chalHTML).join("")}</div>` : `<p class="empty">すべてのチャレンジを達成しました。</p>`}`;
   // 学習ツール
   const tools = [["review", "問題復習", ROOT + "my/review/", true], ["search", "用語検索", ROOT + "my/search/"], ["chart", "学習レポート", ROOT + "my/summary/"],
-    ["note", "マイノート", ROOT + "my/note/"], ["sticky", "メモ", ROOT + "my/sticky/"], ["quiz", "10問力試し", ROOT + "learn/#quiz"]];
+    ["note", "マイノート", ROOT + "my/note/"], ["sticky", "メモ", ROOT + "my/sticky/"], ["quiz", "10問力試し", ROOT + "learn/#quiz"],
+    ["diag", "弱点診断", ROOT + "learn/#diag"], ["cards", "暗記カード", ROOT + "learn/#cards"]];
   $("#d-tools").innerHTML = tools.map(([i, t, u, hot]) => `<a class="tile" href="${u}">${hot ? '<span class="hot">人気</span>' : ""}<span class="ic">${ico(i)}</span>${t}</a>`).join("");
   // 試験情報
   const mk = mocks();
@@ -288,6 +291,8 @@ function pageCourse(){
     if (cur === "mock") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と見直す章が出ます。</p>
       <div style="display:grid;gap:10px">${EXAM.mocks.map((m, i) => { const r = mk[m.id]; return `<div class="panel row between"><div><b>${esc(m.title)}${lockTag(EXAM)}</b><div style="font-size:13px;color:var(--muted)">${m.count}問・${m.minutes}分　${r ? `前回 ${r.n} / ${r.total} 問（${Math.round(r.n / r.total * 100)}%・${fmtDate(r.at)}）` : "未受験"}</div></div><a class="btn ${r ? "line" : "gold"}" href="${ROOT}learn/#exam/${i + 1}">${r ? "もう一度解く" : "受ける"}</a></div>`; }).join("")}</div>`;
     if (cur === "more") html = `<div style="display:grid;gap:10px"><div class="panel row between"><div><b>10問力試し</b><div style="font-size:13px;color:var(--muted)">6科目から10問・約5分。${qz ? `前回 ${qz.n} / ${qz.total} 問（${fmtDate(qz.at)}）` : "どの章から始めるとよいかが分かります"}</div></div><a class="btn" href="${ROOT}learn/#quiz">${qz ? "もう一度" : "始める"}</a></div>
+      <div class="panel row between"><div><b>弱点診断（詳細版）</b><div style="font-size:13px;color:var(--muted)">11章それぞれから約30問・10分。弱い章と、次に読む章・ステップが分かります</div></div><a class="btn line" href="${ROOT}learn/#diag">診断する</a></div>
+      <div class="panel row between"><div><b>暗記カード</b><div style="font-size:13px;color:var(--muted)">用語集のキーワードを、覚えた度合いに合わせて出し直します（登録者向け・無料）</div></div><a class="btn line" href="${ROOT}learn/#cards">開く</a></div>
       <div class="panel row between"><div><b>用語集（${O.glossary.length}語）</b><div style="font-size:13px;color:var(--muted)">シラバスのキーワードを一言で説明します</div></div><a class="btn line" href="${ROOT}learn/#glossary">開く</a></div>
       <div class="panel row between"><div><b>用語検索</b><div style="font-size:13px;color:var(--muted)">用語集と本文の見出しから探します</div></div><a class="btn line" href="${ROOT}my/search/">探す</a></div></div>`;
     $("#c-body").innerHTML = `<section class="panel"><nav class="tabs" style="margin:-6px 0 16px" aria-label="コース">${tabs.map(([k, t]) => `<button type="button" data-k="${k}" aria-selected="${k === cur}">${t}</button>`).join("")}</nav>${html}</section>`;

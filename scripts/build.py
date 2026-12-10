@@ -1321,6 +1321,7 @@ def build_learn():
 <script src="focus.js"></script>
 <script src="{r}course/figdata.js"></script>
 <script src="engine.js"></script>
+<script src="drill.js"></script>
 </body>
 </html>
 """)

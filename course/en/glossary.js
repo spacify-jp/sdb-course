@@ -44,6 +44,7 @@ window.GLOSSARY = [
   {term:"Social challenges", ch:"ch07", step:"s1", summary:"Problems that society as a whole needs to tackle, such as food, disaster prevention, infrastructure and the environment. Satellites help by giving an overview of wide areas."},
   {term:"Food security", ch:"ch07", step:"s2", summary:"The challenge of supplying food reliably. Satellites give early information on crop growth and rainfall in major producing regions."},
   {term:"National security", ch:"ch07", step:"s4", summary:"The defense of a country. Satellites are used, for example, to track ships at sea (maritime domain awareness)."},
+  {term:"AIS", ch:"ch07", step:"s4", summary:"Automatic Identification System: ships broadcast their position and name by radio. Only certain ships must carry it (larger ships and passenger ships), and the master may switch it off when pirates or other threats make it unsafe, so watching the ships themselves with satellites such as SAR adds real value."},
   {term:"Infrastructure", ch:"ch07", step:"s5", summary:"Facilities that support daily life and industry, such as roads, bridges, tunnels, water and sewer systems, and ports."},
   {term:"Aging infrastructure", ch:"ch07", step:"s5", summary:"Facilities getting old. The number of road bridges more than 50 years old is expected to rise sharply."},
   {term:"Declining birthrate and aging population", ch:"ch07", step:"s5", summary:"Fewer children and more elderly people. This is part of why satellites are used to make up for a shortage of people for inspections and checks."},

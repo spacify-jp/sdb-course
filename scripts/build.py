@@ -190,9 +190,9 @@ SCENES = [("新しい分野", "衛星データのことを、社内で聞ける�
           ("転職", "会社の研修がないので、ひとりで学ぶしかない",
            "宇宙業界への転職を考えていると、社内の研修には頼れません。業界の仕事の地図と、今の経験との対応表、最後まで進める学ぶ順番を用意しました。",
            [("career/intro/", "無料の「宇宙業界の仕事入門」"), ("career/", "宇宙業界で働きたい方へ"), ("career/#skills", "経験と仕事の対応表")]),
-          ("評価の物差しがない", "自分がどれだけできるかを、うまく示せない",
-           "新しい分野では、どれだけ分かっているかを示す方法が限られます。サテライトデータビジネス検定の準備（この講座は非公式の対策講座です）と当社の独自資格で、学んだことを外から見える形にします。",
-           [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/", "独自資格の講座も見る")]),
+          ("評価の物差しがない", "名刺や履歴書に書いて、知識の水準を伝えたい",
+           "新しい分野では、どれだけ分かっているかを、名刺や履歴書で伝える方法が限られます。外部のサテライトデータビジネス検定の準備（この講座は非公式の対策講座です）に加えて、当社の独自資格の合格者は、名刺や履歴書に「SD認定」と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。",
+           [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/#certs", "独自資格（SD認定）を見る")]),
           ("業界の事例", "担当業界の最新活用事例が少ない",
            "衛星データの活用事例は増えていますが、自分の担当業界の新しい事例を探すのは手間がかかります。公開資料をもとに、業界ごとの活用事例とニュースを、出典つきで整理しています。",
            [("articles/", "業界から事例を探す"), ("articles/all/", "新しい活用事例とニュース"), ("reports/", "業界別レポート")])]
@@ -240,7 +240,7 @@ def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts
 def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
-    <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを示したいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
+    <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを名刺や履歴書に書きたいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
@@ -910,7 +910,7 @@ def build_public(o, arts, vids):
         f'<div class="ab-step rv" style="--d:{k * 120}ms"><div class="ab-badge">{IC[ic]}</div><p class="ab-en">{en}</p><h3>{ja}</h3><p>{d}</p></div>' for k, (ic, en, ja, d) in enumerate(flow))
     aims = [("learn", "学ぶ", "1ステップ約5分の本文と練習問題で、衛星データの基礎を順に身につける。"),
             ("path", "続ける", "どこから、どの順に学ぶかを示し、ひとりでも最後まで進められるようにする。"),
-            ("badge", "示す", "検定の準備と独自の資格で、学んだことを外から見える形にする。")]
+            ("badge", "示す", "検定の準備と独自の資格（SD認定）で、学んだことを名刺や履歴書に書ける形にする。")]
     aims_html = "".join(f'<div class="ab-card rv" style="--d:{k * 100}ms"><div class="ab-badge">{IC[ic]}</div><h3>{h}</h3><p>{d}</p></div>' for k, (ic, h, d) in enumerate(aims))
     pol = [("scale", "特定の事業者を勧めません", "講座・記事・レポートで、特定の衛星会社や解析会社に誘導することはしません。"),
            ("coin", "事業者からお金を受け取りません", "掲載料や紹介料はいただきません。"),
@@ -1017,10 +1017,10 @@ ROUTES = [("場面1　新しい分野", "社内で聞ける人がいない", "�
            [("career/intro/", "宇宙業界の仕事入門", "無料・6ステップ"), ("learn/#ch01", "第1〜2章", "無料"),
             ("learn/#ch08", "第8章 宇宙産業の構造と市場", "どんな会社と仕事があるか"),
             ("courses/sdb/", "第3〜11章を順に", "章末テスト7割を目安に"), ("courses/analysis/", "技術の仕事なら：衛星データ解析エンジニア講座", "手を動かして示す")]),
-          ("場面3　評価の物差しがない", "学んだことを示したい", "できることを、外から見える形で示したい方へ。",
+          ("場面3　評価の物差しがない", "名刺や履歴書に書きたい", "学んだことを、名刺や履歴書に書いて伝えたい方へ。",
            [("learn/#quiz", "10問力試し", "弱い科目を知る"), ("exam/", "試験情報と勉強法", "非公式のまとめ"),
             ("courses/sdb/", "第1〜11章と章末テスト", "シラバスの6科目"), ("courses/sdb/#mock", "模擬試験2回", "50問・60分"),
-            ("exam/", "サテライトデータビジネス検定", "外部の検定・日程は公式サイトで"), ("courses/", "当社の独自資格", "マーケッター・解析実技")])]
+            ("exam/", "サテライトデータビジネス検定", "外部の検定・日程は公式サイトで"), ("courses/#certs", "当社の独自資格（SD認定）", "名刺・履歴書に書ける")])]
 
 
 def scene_routes(r):
@@ -1044,7 +1044,7 @@ def course_cards(r):
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
 <div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li>{f'<li class="cc-audio">音声版解説あり（{"・".join(f"第{n}章" for n in audio_chapters())}）。移動中も耳で</li>' if audio_chapters() else ""}</ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 </div>
-<h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
+<h3 class="cc-group" id="certs">独自資格（SD認定）</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。合格者は、名刺や履歴書に「SD認定」と書けます（サテライトデータビジネス検定とは別のものです）。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
 
 
@@ -1455,9 +1455,40 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
          '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
 
 
-def news_items(notices, n=None):
+# お知らせの分類（news/ のタブ）。data/notices.json の cat、記事は kind（news・cases）から決める
+NEWS_CATS = [("site", "講座・サイトの更新"), ("cases", "活用事例"), ("news", "業界ニュース")]
+NEWS_CAT_NAME = dict(NEWS_CATS)
+NEWS_PER_KIND = 10
+NEWS_EXTRA = []  # news/ にだけ出す記事（main() が入れる）
+
+
+def news_cat(x):
+    return x.get("cat") or {"cases": "cases", "news": "news"}.get(x.get("akind", ""), "site")
+
+
+def news_items(notices, n=None, tagged=False):
     items = notices[:n] if n else notices
-    return "".join(f'<li><time>{esc(x["date"].replace("-", "."))}</time><a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>' for x in items)
+    out = []
+    for x in items:
+        c = news_cat(x)
+        tag = f'<span class="b-newscat c-{c}">{NEWS_CAT_NAME[c]}</span>' if tagged else ""
+        out.append(f'<li data-cat="{c}"><time>{esc(x["date"].replace("-", "."))}</time>{tag}<a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>')
+    return "".join(out)
+
+
+def news_tabs(items):
+    """お知らせのタブ。?cat=<分類> で開いた状態を残す。JS が無くても、全部が並ぶ。"""
+    counts = {c: sum(1 for x in items if news_cat(x) == c) for c, _ in NEWS_CATS}
+    tabs = [("all", "すべて", len(items))] + [(c, t, counts[c]) for c, t in NEWS_CATS if counts[c]]
+    btns = "".join(f'<a role="tab" href="?cat={c}" data-cat="{c}" aria-selected="{"true" if c == "all" else "false"}">{t}<small>{k}</small></a>' for c, t, k in tabs)
+    js = """<script>(function(){var nav=document.querySelector('.b-newstabs'),list=document.querySelector('.b-newslist');if(!nav||!list)return;
+function show(c,push){var ok=nav.querySelector('[data-cat="'+c+'"]');if(!ok)c='all';
+nav.querySelectorAll('[role=tab]').forEach(function(a){a.setAttribute('aria-selected',a.dataset.cat===c?'true':'false')});
+list.querySelectorAll('li').forEach(function(li){li.hidden=c!=='all'&&li.dataset.cat!==c});
+if(push){var u=new URL(location.href);if(c==='all')u.searchParams.delete('cat');else u.searchParams.set('cat',c);history.replaceState(null,'',u)}}
+nav.addEventListener('click',function(e){var a=e.target.closest('[role=tab]');if(!a)return;e.preventDefault();show(a.dataset.cat,true)});
+show(new URLSearchParams(location.search).get('cat')||'all',false)})();</script>"""
+    return f'<nav class="b-newstabs" role="tablist" aria-label="お知らせの分類">{btns}</nav>', js
 
 
 def build_brand(notices):
@@ -1471,7 +1502,7 @@ def build_brand(notices):
               ("ひとりで学べるようにすること", "答えを代わりに出すのではなく、社内に聞ける人がいなくても、転職してひとりでも、自分で判断できる基礎を身につけ、学んだことを示せるようにすることを目指します。")]
     does = [("courses/sdb/", "学ぶ", "サテライトデータビジネス検定の対策講座（非公式・全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
             (LINE_URL, "続ける", "ひとりでも続くように、LINE で火曜と金曜の朝に新しい記事を1本（無料）。火曜は衛星データのことを社内で聞ける人がいない方へ、金曜は会社の研修がなくひとりで学ぶ方へ、ニュースと活用事例を届けます。", "LINE で受け取る"),
-            ("exam/", "示す", "学んだことを外から見える形に。サテライトデータビジネス検定の勉強法と過去問についての説明、当社の独自資格。", "試験情報と勉強法"),
+            ("exam/", "示す", "学んだことを、名刺や履歴書に書ける形に。サテライトデータビジネス検定の勉強法と過去問についての説明と、当社の独自資格（合格者は「SD認定」と書けます）。", "試験情報と勉強法"),
             ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
     write("index.html", head("", "衛星を軸に。社内で聞ける人がいない新しい分野でも（衛星データ 入門・独学）、宇宙業界への転職で自分で学ぶときも、できることを示す物差し（サテライトデータビジネス検定の勉強法・対策）がほしいときも。非公式の対策講座、第1〜2章と10問力試しは無料。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
@@ -1517,8 +1548,10 @@ def build_brand(notices):
 def build_brand_pages(notices):
     # お知らせ
     path = "news/index.html"; r = rel(path)
-    body = pagehead("お知らせ", "講座の公開や、新しい記事のお知らせです。", ((r, "トップ"),), "News") + \
-        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><ul class="b-newslist">{news_items(notices).replace("{r}", r)}</ul></div>'
+    items = sorted(notices + NEWS_EXTRA, key=lambda x: x["date"], reverse=True)
+    tabs, js = news_tabs(items)
+    body = pagehead("お知らせ", "講座・サイトの更新と、新しい活用事例・業界ニュースの記事のお知らせです。", ((r, "トップ"),), "News") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{tabs}<ul class="b-newslist">{news_items(items, tagged=True).replace("{r}", r)}</ul></div>{js}'
     pub_page(path, "お知らせ", "Satellite to Decision のお知らせ。", body, "news/")
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
@@ -1763,7 +1796,11 @@ def main():
         build_videos(vids)
         # 新しい記事を、お知らせにも少しだけ出す
         for a in arts[:3]:
-            notices.append({"date": a["date"], "kind": "新着記事", "title": a["title"], "url": a["url"]})
+            notices.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
+        # お知らせのページ（news/）には、活用事例と業界ニュースを、それぞれ新しい順に NEWS_PER_KIND 本まで並べる
+        for k in ("cases", "news"):
+            for a in [a for a in arts[3:] if a["kind"] == k][:NEWS_PER_KIND - sum(1 for b in arts[:3] if b["kind"] == k)]:
+                NEWS_EXTRA.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
     else:
         print("記事の取り込み元がありません：", CONTENT)
         write("assets/articles.js", "window.ARTICLES = [];\n")

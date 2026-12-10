@@ -1,4 +1,4 @@
-"""独自資格（衛星データマーケッター、衛星データ解析実技）の公開ページを作る。build.py から呼ぶ。
+"""独自資格（衛星データビジネス活用、衛星データ解析実技）の公開ページを作る。build.py から呼ぶ。
 
 もとのデータは course/certs.json（紹介文、シラバス、試験の予定、無料のサンプル問題）。
 社外秘の資料（問題プール、配点、会員向けの模擬試験など）は、非公開の spacify-jp/sdb-course-private の certs/ にだけある。
@@ -183,7 +183,7 @@ def build_exam(b):
                    page="examapply", scripts=("assets/store.js", "assets/sync.js", "assets/cert.js"))
     # 合格証の確認と表示
     path = "certificate/index.html"; r = b.rel(path)
-    body = b.pagehead("合格証の確認", "Spacify合同会社が発行した、衛星データマーケッター検定〔仮〕と衛星データ解析実技検定の合格証を確かめられます。",
+    body = b.pagehead("合格証の確認", "Spacify合同会社が発行した、衛星データビジネス活用検定〔仮〕と衛星データ解析実技検定の合格証を確かめられます。",
                       ((r, "トップ"),), "Certificate") + """
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div id="certificate"><noscript><p>確認には JavaScript を有効にしてください。</p></noscript></div></div>"""
     b.pub_page(path, "合格証の確認", "合格証の番号から、Spacify合同会社が発行した合格証かを確かめるページ。", body, "",

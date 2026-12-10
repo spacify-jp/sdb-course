@@ -80,7 +80,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | Edge Functions | `stripe-checkout`（申し込み画面を作る）、`stripe-portal`（解約・支払い方法の画面）、`stripe-webhook`（Stripe の知らせ）。3つとも「Verify JWT with legacy secret」はオフ（中でログインや署名を確かめる）。もとは `supabase/functions/` |
 | Edge Functions → Secrets | `STRIPE_SECRET_KEY`（Stripe の秘密の鍵）、`STRIPE_WEBHOOK_SECRET`（知らせの署名の鍵） |
 
-会員の判定は講座ごと（sdb＝検定対策講座、marketer＝マーケッター講座、analysis＝解析エンジニア講座。`subscriptions` は人×講座で1行）。契約が有効で一時停止していない人。契約の期間が切れても2日までは有効、支払いの遅れは遅れ始めてから7日まで有効。
+会員の判定は講座ごと（sdb＝検定対策講座、marketer＝ビジネス活用講座、analysis＝解析エンジニア講座。`subscriptions` は人×講座で1行）。契約が有効で一時停止していない人。契約の期間が切れても2日までは有効、支払いの遅れは遅れ始めてから7日まで有効。
 
 ### Stripe（https://dashboard.stripe.com）
 
@@ -88,7 +88,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 |---|---|
 | 商品 | 「サテライトデータビジネス検定 対策講座 会員」（prod_Vkti8aIWm8VEKQ） |
 | 価格 | 月額780円（検索キー `sdb_monthly_780`。無ければ stripe-checkout が作る）、買い切り3,800円（一回払い。その場で価格を作る）。どちらも税込。前の月額560円（`sdb_monthly`）と年額4,000円（`sdb_yearly`）は、すでにある契約のためだけに残す（新しい受付はしない） |
-| 商品（マーケッター講座） | 「衛星データマーケッター講座 会員」。月額1,980円（`marketer_monthly`）、年額19,800円（`marketer_yearly`）。税込 |
+| 商品（ビジネス活用講座） | 「衛星データビジネス活用講座 会員」。月額1,980円（`marketer_monthly`）、年額19,800円（`marketer_yearly`）。税込 |
 | 商品（解析エンジニア講座） | 「衛星データ解析エンジニア講座 会員」。月額3,980円（`analysis_monthly`）、年額39,800円（`analysis_yearly`）。税込 |
 | Webhook（イベントの送信先） | 「sdb-course-membership」→ `https://zwzmcagvyjtxgtvegcxn.supabase.co/functions/v1/stripe-webhook`。イベント：checkout.session.completed、customer.subscription.created / updated / deleted |
 | カスタマーポータル | 解約：請求期間の終了時。支払い方法の更新・請求書の表示：可。プランの切り替え：不可。一時停止：可（アカウント全体の設定。一時停止中はサイトの側で会員として扱わない） |

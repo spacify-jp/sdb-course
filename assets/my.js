@@ -617,7 +617,7 @@ const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
   sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 780, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
-  marketer: {name: "衛星データマーケッター講座", short: "マーケッター講座", what: "講座の全章（要点と章末問題）", free: "模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
+  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "講座の全章（要点と章末問題）", free: "模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
   analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（解説・ノートブック・演習・小テスト）", free: "サンプル問題（16問）とシラバス", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true}
 };
 function pagePlan(){
@@ -717,7 +717,7 @@ function pagePlan(){
 function pageOrg(){
   const A = window.S2D.auth, box = $("#g-body"), esc = t => String(t == null ? "" : t).replace(/[<>&"]/g, "");
   const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
-  const NAMES = {sdb: "検定対策講座", marketer: "マーケッター講座", analysis: "解析エンジニア講座"};
+  const NAMES = {sdb: "検定対策講座", marketer: "ビジネス活用講座", analysis: "解析エンジニア講座"};
   const MSG = {ok: "足しました。", pending: "足しました。この方が同じメールアドレスで初めてログインしたときに、会員になります。", full: "席がいっぱいです。席を増やすときは、お問い合わせからご連絡ください。", already: "すでに登録されています。", bad_email: "メールアドレスの形を確かめてください。", not_admin: "この法人の担当者として登録されていません。"};
   const total = O && O.chapters ? O.chapters.reduce((a, c) => a + (c.steps || []).filter(x => x.kind !== "test").length, 0) : 0;
   async function render(){

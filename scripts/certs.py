@@ -196,42 +196,5 @@ def build_learn(b):
         cid = c["id"]
         if not (b.ROOT / "course" / "certs" / cid / "course.js").exists():
             continue
-        path = f"learn/{cid}/index.html"; r = b.rel(path)
-        b.write(path, f"""<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{b.esc(c['course'])}｜{b.SITE_NAME}</title>
-<meta name="robots" content="noindex">
-<link rel="icon" href="{r}assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../app.css">
-</head>
-<body data-root="{r}" data-course="{cid}">
-<header class="bar">
-  <div class="bar-in">
-    <button class="tocbtn" id="tocbtn" type="button" aria-controls="nav" aria-expanded="false" hidden><span class="burger" aria-hidden="true"></span>目次</button>
-    <div class="crumb" id="crumb"></div>
-    <div class="streak" id="streak" aria-label="連続学習日数"></div>
-    <a class="acct" href="{r}login/" data-acct>ログイン</a>
-  </div>
-  <div class="prog" id="prog" aria-label="進み具合" hidden>
-    <ol class="segs" id="segs"></ol>
-    <div class="pmeta"><span class="pct" id="pct">0%</span><span id="left"></span></div>
-    <div class="fill" id="fill" hidden></div>
-  </div>
-</header>
-<div class="scrim" id="scrim" hidden></div>
-<div class="wrap">
-  <nav class="steps" id="nav" aria-label="ステップ"></nav>
-  <main><div class="card" id="view"></div></main>
-</div>
-<footer class="foot" id="foot"></footer>
-<script src="{r}assets/store.js"></script>
-<script src="{r}assets/sync.js"></script>
-<script src="{r}course/certs/{cid}/course.js"></script>
-<script src="../focus.js"></script>
-<script src="../engine.js"></script>
-</body>
-</html>
-""")
+        b.learn_shell(f"learn/{cid}/index.html", c["course"], cid, f"course/certs/{cid}/course.js")
+

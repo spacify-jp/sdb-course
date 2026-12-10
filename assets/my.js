@@ -772,7 +772,31 @@ function pageCert(){
   if (DB.onChange) DB.onChange(k => { if (k === key) paint(); });
 }
 
-({top:pageTop, flow:pageFlow, course:pageCourse, cert:pageCert, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
+// ---------------------------------------------------------------- 宇宙業界の仕事入門（無料。my/career/）
+// 目次は course/career/course.js、記録は学習画面（learn/career/）と同じキー（scripts/career_intro.py の STORAGE_KEY）
+function pageCareer(){
+  const box = $("#career-steps"); if (!box || !window.COURSE) return;
+  const key = box.dataset.key, C = window.COURSE.chapters[0];
+  const go = (sid) => ROOT + "learn/career/#ch01" + (sid ? "/" + sid : "");
+  const paint = () => {
+    const st = DB.get(key, {}) || {}, done = st.done || {};
+    const ids = C.sections.map((_, i) => "s" + (i + 1));
+    const n = ids.filter(id => done[id]).length, pct = Math.round(n / ids.length * 100);
+    const cur = st.cur !== undefined && ids[st.cur] && (n || st.cur) ? ids[st.cur] : null;
+    const btn = n === ids.length ? `<a class="btn line" href="${go("s1")}">はじめから見直す</a>`
+      : cur ? `<a class="btn gold" href="${go(cur)}">続きから：ステップ${ids.indexOf(cur) + 1}</a>`
+      : `<a class="btn gold" href="${go("s1")}">ステップ1から始める</a>`;
+    box.innerHTML = `<p style="margin:0 0 12px;font-size:14px;color:var(--muted)">全${ids.length}ステップ　進み具合 <b>${pct}%</b>${n === ids.length ? "　すべて終えました" : ""}</p>
+      <p style="margin:0 0 12px">${btn}</p>
+      <ol class="cert-chs">${C.sections.map((t, i) => { const ok = !!done[ids[i]];
+        return `<li><a href="${go(ids[i])}"><span class="no">ステップ${i + 1}</span><b>${esc(t)}</b>
+          <span class="bar"><i style="width:${ok ? 100 : 0}%"></i></span><span class="pct">${ok ? "済" : "約" + ((C.minutes || [])[i] || 10) + "分"}</span></a></li>`; }).join("")}</ol>`;
+  };
+  paint();
+  if (DB.onChange) DB.onChange(k => { if (k === key) paint(); });
+}
+
+({top:pageTop, flow:pageFlow, course:pageCourse, cert:pageCert, career:pageCareer, summary:pageSummary, review:pageReview, search:pageSearch, note:pageNote,
   sticky:pageSticky, challenge:pageChallenge, notice:pageNotice, settings:pageSettings, plan:pagePlan, org:pageOrg}[PAGE] || (() => {}))();
 // スマホでメニューを開いたあと、リンクを押したら閉じる
 $$(".m-side a").forEach(a => a.addEventListener("click", () => document.body.classList.remove("side-open")));

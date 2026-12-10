@@ -39,7 +39,7 @@ const out = {
   chapters: COURSE.chapters.map(meta => {
     const c = chapters[meta.id];
     const base = {id: meta.id, no: meta.no, title: meta.title, subject: meta.subject, kind: meta.kind || "chapter",
-      sections: meta.sections, keywords: meta.keywords, paid: !!meta.paid};
+      sections: meta.sections, keywords: meta.keywords, paid: !!meta.paid, audio: !!meta.audio};
     if (meta.kind === "exam") return Object.assign(base, {mocks: (meta.mocks || []).map(f => {
       const id = path.basename(f, ".js"), m = mocks[id];
       if (!m) { if (!cache[id]) throw new Error("原稿も控えもない: " + id); return cache[id]; }

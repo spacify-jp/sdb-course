@@ -950,3 +950,21 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .dash-t .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dash-raw{margin:0 0 12px}.dash-raw summary{cursor:pointer;font-size:14px}.dash-scroll{overflow-x:auto}
 @media (max-width:520px){.dash-charts{grid-template-columns:1fr}}
+
+/* ---------------------------------------------------------------- 音声解説のワッペン（scripts/build.py の audio_badge、assets/my.js） */
+.audio-badge{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;align-items:center;gap:12px;margin:18px 0 14px;padding:10px 18px 10px 12px;border:2px dashed var(--gold);border-radius:999px;background:#fffaf0;color:var(--navy,#12314f);text-decoration:none;transform:rotate(-2deg);box-shadow:0 0 0 4px #fffaf0,0 6px 16px rgba(18,49,79,.12);line-height:1.35}
+.audio-badge:hover{transform:rotate(0);text-decoration:none}
+.audio-badge .ab-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e0a21b}
+.audio-badge .ab-ico svg{width:26px;height:26px;fill:none;stroke:#12314f;stroke-width:2;stroke-linecap:round}
+.audio-badge .ab-ico svg rect{fill:#12314f}
+.audio-badge .ab-txt{display:flex;flex-direction:column}
+.audio-badge b{font-size:16px;color:#12314f}
+.audio-badge .ab-txt>span{font-size:14px;font-weight:700;color:#1f5f99}
+.audio-badge small{font-size:11.5px;color:var(--muted)}
+.audio-badge.small{margin:14px 0 0;padding:6px 14px 6px 8px;gap:8px;transform:none;box-shadow:none}
+.audio-badge.small .ab-ico{width:34px;height:34px}.audio-badge.small .ab-ico svg{width:20px;height:20px}
+.audio-badge.small b{font-size:14px}.audio-badge.small .ab-txt>span{font-size:12.5px}
+.hero .audio-badge{margin-top:22px}
+.audio-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#12314f;background:#fdf0d2;white-space:nowrap}
+.audio-tag::before{content:"🎧";font-size:10px;margin-right:3px}
+.cc-audio::marker{content:"🎧 "}

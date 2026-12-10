@@ -623,6 +623,24 @@ def counts(o):
             "steps": steps, "hours": round(minutes / 60), "glossary": len(o["glossary"])}
 
 
+def audio_chapters():
+    """音声解説のある章の番号（course/course.js の章に audio: があるもの）"""
+    js = (ROOT / "course" / "course.js").read_text(encoding="utf-8")
+    return [int(m.group(1)) for m in re.finditer(r'\{ id: "ch\d+", no: (\d+),[^\n]*\baudio: "', js)]
+
+
+def audio_badge(o=None, r="", small=False):
+    """音声解説のワッペン（講座系のページに貼る）。音声のある章だけを書く。無ければ出さない"""
+    nos = audio_chapters()
+    if not nos:
+        return ""
+    which = "・".join(f"第{n}章" for n in nos)
+    cls = "audio-badge small" if small else "audio-badge"
+    return (f'<a class="{cls}" href="{r}learn/#ch{nos[0]:02d}" title="{which}は、各ステップの本文を音声でも聞けます">'
+            '<span class="ab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></span>'
+            f'<span class="ab-txt"><b>音声版解説あり</b><span>移動中も耳で楽々</span><small>{which}・1ステップ約3〜4分</small></span></a>')
+
+
 def hero_card():
     segs = "".join(f'<i class="{c}"></i>' for c in ["d", "d", "d", "c", "", "", "", "", "", "t"])
     return f"""<div class="hero-card" aria-hidden="true">
@@ -711,6 +729,7 @@ def build_public(o, arts, vids):
     <h1>社内に先輩がいなくても、<br>検定の範囲を<em>11章</em>で。</h1>
     <p class="lead">衛星を軸に。検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
     <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
+    {audio_badge(o, r)}
     <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
   {hero_card()}
 </div></section>
@@ -757,6 +776,7 @@ def build_public(o, arts, vids):
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
 <div>
+{audio_badge(o, r)}
 <div class="panel" style="border-left:4px solid var(--gold)"><b>非公式の講座です。</b> Satellite to Decision が独自に作っている受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、公式の教材ではありません。合格を保証するものでもありません。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</div>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
 <ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
@@ -770,7 +790,8 @@ def build_public(o, arts, vids):
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
 <dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
-<p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p></div></div>
+<p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p>
+{audio_badge(o, r, small=True)}</div></div>
 </div></div>"""
     pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の非公式の対策講座（勉強法・対策）。社内に先輩がいなくても、ひとりでも、シラバスの6科目を11章・500問・模擬試験2回で。場面ごとの学ぶ順番つき。第1〜2章は無料。", body, "courses/")
 
@@ -972,7 +993,7 @@ def course_cards(r):
 <h3 class="cc-group">検定対策</h3><p class="cc-group-sub">サテライトデータビジネス検定の受験に向けた講座です。</p>
 <div class="courses">
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
-<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li></ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
+<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li>{f'<li class="cc-audio">音声版解説あり（{"・".join(f"第{n}章" for n in audio_chapters())}）。移動中も耳で</li>' if audio_chapters() else ""}</ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 </div>
 <h3 class="cc-group">独自資格</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""

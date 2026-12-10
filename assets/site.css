@@ -970,19 +970,26 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 @media (max-width:520px){.dash-charts{grid-template-columns:1fr}}
 
 /* ---------------------------------------------------------------- 音声解説のワッペン（scripts/build.py の audio_badge、assets/my.js） */
-.audio-badge{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;align-items:center;gap:12px;margin:18px 0 14px;padding:10px 18px 10px 12px;border:2px dashed var(--gold);border-radius:999px;background:#fffaf0;color:var(--navy,#12314f);text-decoration:none;transform:rotate(-2deg);box-shadow:0 0 0 4px #fffaf0,0 6px 16px rgba(18,49,79,.12);line-height:1.35}
-.audio-badge:hover{transform:rotate(0);text-decoration:none}
-.audio-badge .ab-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#e0a21b}
-.audio-badge .ab-ico svg{width:26px;height:26px;fill:none;stroke:#12314f;stroke-width:2;stroke-linecap:round}
+.audio-badge{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;align-items:center;gap:12px;margin:0;padding:8px 18px 8px 10px;border:2px dashed var(--gold);border-radius:999px;background:#fffaf0;color:var(--navy,#12314f);text-decoration:none;box-shadow:0 4px 12px rgba(18,49,79,.08);line-height:1.35;transition:background .15s,border-color .15s}
+.audio-badge:hover{background:#fff3d6;border-style:solid;text-decoration:none}
+.audio-badge .ab-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e0a21b}
+.audio-badge .ab-ico svg{width:24px;height:24px;fill:none;stroke:#12314f;stroke-width:2;stroke-linecap:round}
 .audio-badge .ab-ico svg rect{fill:#12314f}
-.audio-badge .ab-txt{display:flex;flex-direction:column}
-.audio-badge b{font-size:16px;color:#12314f}
-.audio-badge .ab-txt>span{font-size:14px;font-weight:700;color:#1f5f99}
-.audio-badge small{font-size:11.5px;color:var(--muted)}
-.audio-badge.small{margin:14px 0 0;padding:6px 14px 6px 8px;gap:8px;transform:none;box-shadow:none}
-.audio-badge.small .ab-ico{width:34px;height:34px}.audio-badge.small .ab-ico svg{width:20px;height:20px}
-.audio-badge.small b{font-size:14px}.audio-badge.small .ab-txt>span{font-size:12.5px}
-.hero .audio-badge{margin-top:22px}
+.audio-badge .ab-txt{display:flex;flex-direction:column;min-width:0}
+.audio-badge b{display:block;margin:0;font-size:15px;line-height:1.4;color:#12314f}
+.audio-badge .ab-txt>span{font-size:13px;font-weight:700;color:#1f5f99}
+.audio-badge small{display:block;font-size:11.5px;color:var(--muted)}
+.audio-badge.small{padding:5px 14px 5px 6px;gap:8px;box-shadow:none}
+.audio-badge.small .ab-ico{width:32px;height:32px}.audio-badge.small .ab-ico svg{width:19px;height:19px}
+.audio-badge.small b{font-size:13.5px}.audio-badge.small .ab-txt>span{font-size:12px}.audio-badge.small small{font-size:11px}
+/* 置き場所ごと：トップのヒーローはボタンのすぐ下。講座ページはPCでは右の欄（ボタンの下）だけ、スマホでは本文の頭。学習ページは「続きから」の中と、コースの説明の横 */
+.hero .audio-badge{margin-top:18px;box-shadow:none}
+.audio-badge.sp-only{margin-bottom:4px}
+@media (min-width:1081px){.audio-badge.sp-only{display:none}}
+.side-badge{margin-top:14px;display:flex;justify-content:center}
+.resume .audio-badge{margin-top:12px}
+.ab-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 16px}
+.ab-row p{margin:0;font-size:13.5px;color:var(--muted)}
 .audio-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#12314f;background:#fdf0d2;white-space:nowrap}
 .audio-tag::before{content:"🎧";font-size:10px;margin-right:3px}
 .cc-audio::marker{content:"🎧 "}

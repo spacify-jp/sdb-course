@@ -16,11 +16,11 @@ const EXAM = O.chapters.find(c => c.kind === "exam") || {mocks: []};
 const lockTag = c => c && c.paid ? `<span class="lock-tag" title="会員プランで使えます">会員</span>` : "";
 // 音声解説（course.js の章に audio: があるもの）。章の一覧の印と、講座のページのワッペン
 const audioTag = c => c && c.audio ? `<span class="audio-tag" title="各ステップの本文を音声でも聞けます">音声</span>` : "";
-function audioBadge(){
+function audioBadge(small){
   const nos = CHS.filter(c => c.audio).map(c => c.no);
   if (!nos.length) return "";
   const which = nos.map(n => `第${n}章`).join("・");
-  return `<a class="audio-badge" href="${ROOT}learn/#ch${String(nos[0]).padStart(2, "0")}" title="${which}は、各ステップの本文を音声でも聞けます"><span class="ab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></span><span class="ab-txt"><b>音声版解説あり</b><span>移動中も耳で楽々</span><small>${which}・1ステップ約3〜4分</small></span></a>`;
+  return `<a class="audio-badge${small ? " small" : ""}" href="${ROOT}learn/#ch${String(nos[0]).padStart(2, "0")}" title="${which}は、各ステップの本文を音声でも聞けます"><span class="ab-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/></svg></span><span class="ab-txt"><b>音声版解説あり</b><span>移動中も耳で楽々</span><small>${which}・1ステップ約3〜4分</small></span></a>`;
 }
 const learn = (id, step) => ROOT + "learn/#" + id + (step ? "/" + step : "");
 const ICON = {
@@ -111,7 +111,7 @@ function pageTop(){
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>はじめの一歩</small><b>まず10問で、今の力を確かめる</b><div class="rs">6科目から10問・約5分。結果から、どの章から始めるとよいかが分かります。</div></div>
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
-  $("#d-resume").insertAdjacentHTML("beforeend", audioBadge());
+  { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
   // 1問アンケート（学び始めて7日以上・3日以上学んだ人に1回だけ。名前もメールも送らない）
   (function(){
     const v0 = focus(), ds = Object.keys(v0.days).sort(), done = DB.get("sdb-survey-v1", null);
@@ -291,7 +291,7 @@ function pageCourse(){
   function render(){
     const progs = CHS.map(c => ({c, ...chProg(c)})), mk = mocks(), qz = quizRec();
     let html = "";
-    if (cur === "text") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本文を読んで、理解チェックに答えながら進めます。</p>${audioBadge()}<div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th>科目</th><th style="width:22%">進み具合</th><th class="r">読む目安</th><th></th></tr></thead><tbody>
+    if (cur === "text") html = `<div class="ab-row"><p>本文を読んで、理解チェックに答えながら進めます。</p>${audioBadge(true)}</div><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th>科目</th><th style="width:22%">進み具合</th><th class="r">読む目安</th><th></th></tr></thead><tbody>
       ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}${audioTag(p.c)}</td><td style="white-space:nowrap">科目${p.c.subject}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.n} / ${p.total}</span></td>
         <td class="r num">約${p.c.steps.reduce((a, s) => a + s.min, 0)}分</td><td class="r"><a class="btn small ${p.n ? "line" : ""}" href="${learn(p.c.id)}">${p.pct === 100 ? "復習" : p.n ? "続きから" : "始める"}</a></td></tr>`).join("")}</tbody></table></div>`;
     if (cur === "test") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">各章の章末テスト（本番と同じ4択・10問）だけを解きます。7割を目安にしてください。</p><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th class="r">問題</th><th class="r">前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th></th></tr></thead><tbody>

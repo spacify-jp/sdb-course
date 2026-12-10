@@ -1,7 +1,7 @@
 """絵の図の部品と型（scripts/figart.py と scripts/figs.py から使う）。
 - 部品（アイコン）：旧サイトの scripts/icons.py の30種に、講座で要るもの（ロケット、地上局、書類、船、工場など）を足す
 - 型（type）：art-icons（絵つきカード）、art-road（道のり）、art-timeline（年表）、art-cycle（まわる図）、
-  art-bignum（大きな数字）、art-layers（層）、art-vs（場面の絵で比べる）
+  art-bignum（大きな数字）、art-layers（層）、art-vs（場面の絵で比べる）、art-koma（コマ割り。手順の標準の図解）
 スマホで読めるよう、幅 640 に対して本文の文字は 18px 以上。
 """
 import math
@@ -734,5 +734,194 @@ def art_scale(spec):
     return svg(y + 14, spec.get("alt", ""), "".join(out) + f)
 
 
+# ---- コマ割り（2026-12-10。標準の図解。決まりは docs/figure-standard.md） ----
+KSEA, KSEA2, KLAND, KCREAM, KNIGHT = "#cfe3f5", "#a9cbea", "#efe6d2", "#fbf6ec", "#1f3c5e"
+KOMA_BG = {"sea": KSEA, "sky": "#f4f8fc", "land": KLAND, "cream": KCREAM, "night": KNIGHT, "plain": "#f3f6fa"}
+
+
+def k_ship(x, y, s=1.0, col=DEEP):
+    return (f'<g transform="translate({x:.1f},{y:.1f}) scale({s})"><path d="M-26,0 L28,0 L20,11 L-20,11 z" fill="{col}"/>'
+            f'<rect x="-14" y="-12" width="20" height="12" rx="2" fill="#fff" stroke="{col}" stroke-width="2.5"/><rect x="-6" y="-20" width="6" height="8" fill="{col}"/></g>')
+
+
+def k_patrol(x, y, s=1.0):
+    return (f'<g transform="translate({x:.1f},{y:.1f}) scale({s})"><path d="M-30,0 L32,0 L24,13 L-24,13 z" fill="#ffffff" stroke="{DEEP}" stroke-width="2.5"/>'
+            f'<path d="M-30,5 L30,5" stroke="{WARM}" stroke-width="4"/>'
+            f'<path d="M-16,0 L-16,-14 L10,-14 L16,0 z" fill="#fff" stroke="{DEEP}" stroke-width="2.5"/><rect x="-10" y="-10" width="16" height="5" fill="{MAIN}"/>'
+            f'<line x1="-4" y1="-14" x2="-4" y2="-26" stroke="{DEEP}" stroke-width="2.5"/><circle cx="-4" cy="-27" r="3" fill="{WARM}"/></g>')
+
+
+def k_notebook(x, y, s=1.0):
+    return (f'<g transform="translate({x:.1f},{y:.1f}) scale({s})">'
+            f'<rect x="-34" y="-26" width="68" height="52" rx="4" fill="#fff" stroke="{DEEP}" stroke-width="2.5"/>'
+            f'<line x1="0" y1="-26" x2="0" y2="26" stroke="{DEEP}" stroke-width="2"/>'
+            f'<path d="M-28,-14 h22 M-28,-4 h22 M-28,6 h16" stroke="{GRAY}" stroke-width="2.5"/>'
+            f'<path d="M6,10 Q14,-16 28,-8" fill="none" stroke="{WARM}" stroke-width="3" stroke-dasharray="4 3"/>'
+            f'<g transform="translate(26,4) rotate(40)"><rect x="-4" y="-26" width="8" height="30" fill="{WARM}"/><path d="M-4,4 L4,4 L0,12 z" fill="{DEEP}"/></g></g>')
+
+
+def k_clock(x, y, r=14, col=DEEP):
+    return (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" stroke="{col}" stroke-width="2.5"/>'
+            f'<path d="M{x:.1f},{y-r*0.6:.1f} L{x:.1f},{y:.1f} L{x+r*0.5:.1f},{y+r*0.2:.1f}" stroke="{col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
+
+
+def k_hatch(pid):
+    return (f'<defs><pattern id="{pid}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+            f'<rect width="10" height="10" fill="{WARM_PALE}" fill-opacity="0.75"/><line x1="0" y1="0" x2="0" y2="10" stroke="{WARM}" stroke-width="3" stroke-opacity="0.45"/></pattern></defs>')
+
+
+def k_label(x, y, s, fill, halo, anchor="middle", size=17):
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="800" fill="{fill}" text-anchor="{anchor}" '
+            f'stroke="{halo}" stroke-width="5" stroke-linejoin="round" paint-order="stroke">{escape(s)}</text>')
+
+
+# コマの中の絵（x, y, w, h はコマの絵の範囲。it は items の1つ。mark はコマの中の印の言葉）
+def kp_gap(x, y, w, h, it, pid):
+    """地図の手薄な所：左に陸、いつもの見回りの点線、右に斜線の空白"""
+    out = [k_hatch(pid + "h"), f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{KSEA}"/>',
+           f'<path d="M{x},{y} L{x+w*0.28:.1f},{y} Q{x+w*0.38:.1f},{y+h*0.4:.1f} {x+w*0.24:.1f},{y+h*0.62:.1f} Q{x+w*0.16:.1f},{y+h*0.8:.1f} {x+w*0.28:.1f},{y+h} L{x},{y+h} z" fill="{KLAND}"/>',
+           f'<path d="M{x+w*0.3:.1f},{y+h*0.25:.1f} Q{x+w*0.55:.1f},{y+h*0.1:.1f} {x+w*0.62:.1f},{y+h*0.35:.1f} Q{x+w*0.66:.1f},{y+h*0.62:.1f} {x+w*0.36:.1f},{y+h*0.7:.1f}" fill="none" stroke="{WARM_DEEP}" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>',
+           f'<ellipse cx="{x+w*0.76:.1f}" cy="{y+h*0.55:.1f}" rx="{w*0.18:.1f}" ry="{h*0.24:.1f}" fill="url(#{pid}h)" stroke="{WARM}" stroke-width="3" stroke-dasharray="8 6"/>']
+    if it.get("mark"):
+        out.append(k_label(x + w * 0.76, y + h * 0.92, it["mark"], WARM_DEEP, KSEA))
+    return "".join(out)
+
+
+def kp_measure(x, y, w, h, it, pid):
+    """大きさ比べ：大きい船と小さい船に物差し"""
+    bx, sx, gy = x + w * 0.32, x + w * 0.76, y + h * 0.66
+    bar = lambda x1, x2: (f'<path d="M{x1:.1f},{gy+22:.1f} L{x2:.1f},{gy+22:.1f} M{x1:.1f},{gy+14:.1f} L{x1:.1f},{gy+30:.1f} M{x2:.1f},{gy+14:.1f} L{x2:.1f},{gy+30:.1f}" stroke="{WARM}" stroke-width="3"/>')
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#f4f8fc"/>', k_ship(bx, gy, 1.5), k_ship(sx, gy + 6, 0.7),
+           bar(bx - 40, bx + 42), bar(sx - 18, sx + 20)]
+    if it.get("mark"):
+        out.append(k_label(x + w * 0.5, y + h * 0.2, it["mark"], WARM_DEEP, "#f4f8fc"))
+    return "".join(out)
+
+
+def kp_match(x, y, w, h, it, pid):
+    """画像の点と、位置の信号の照らし合わせ：信号のない点を丸で囲む"""
+    cx, cy = x + w / 2, y + h * 0.5
+    dots = [(-0.34, -0.14), (-0.08, -0.3), (0.22, -0.2), (0.36, 0.1), (-0.2, 0.16), (0.06, -0.02)]
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{KNIGHT}"/>']
+    for i, (dx, dy) in enumerate(dots):
+        px, py = cx + dx * w, cy + dy * h
+        out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="5" fill="#ffffff"/>')
+        if i != 5:
+            out.append(f'<rect x="{px-11:.1f}" y="{py-11:.1f}" width="22" height="22" fill="none" stroke="#9cc3ee" stroke-width="2.5"/>')
+    px, py = cx + dots[5][0] * w, cy + dots[5][1] * h
+    out.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="20" fill="none" stroke="{WARM}" stroke-width="4"/>')
+    if it.get("mark"):
+        out.append(k_label(px, py + 44, it["mark"], "#ffd3bf", KNIGHT))
+    if it.get("key"):
+        out.append(text(x + 12, y + h - 12, "□ " + it["key"], 15, "#c7dcf3", 700))
+    return "".join(out)
+
+
+def kp_go(x, y, w, h, it, pid):
+    """確かめに行く：船（人）から、丸で囲んだ相手へ点線の矢印"""
+    gy = y + h * 0.66
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{KSEA}"/>',
+           f'<rect x="{x}" y="{gy:.1f}" width="{w}" height="{h-(gy-y):.1f}" fill="{KSEA2}" opacity="0.5"/>',
+           k_patrol(x + w * 0.2, gy, 1.2),
+           f'<path d="M{x+w*0.34:.1f},{gy-14:.1f} Q{x+w*0.55:.1f},{gy-h*0.42:.1f} {x+w*0.74:.1f},{gy-18:.1f}" fill="none" stroke="{WARM}" stroke-width="4" stroke-dasharray="10 7" marker-end="url(#ah)"/>',
+           k_ship(x + w * 0.84, gy, 0.9), f'<circle cx="{x+w*0.84:.1f}" cy="{gy-4:.1f}" r="30" fill="none" stroke="{WARM}" stroke-width="3"/>']
+    if it.get("mark"):
+        out.append(k_label(x + w * 0.54, y + h * 0.17, it["mark"], DEEP, KSEA))
+    return "".join(out)
+
+
+def kp_log(x, y, w, h, it, pid):
+    """記録して見直す：ノートと時計"""
+    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{KCREAM}"/>',
+           k_notebook(x + w * 0.38, y + h * 0.56, 1.3), k_clock(x + w * 0.76, y + h * 0.5, 22)]
+    if it.get("mark"):
+        out.append(k_label(x + w * 0.5, y + h * 0.17, it["mark"], WARM_DEEP, KCREAM))
+    return "".join(out)
+
+
+KOMA_ART = {"gap": kp_gap, "measure": kp_measure, "match": kp_match, "go": kp_go, "log": kp_log}
+
+
+def k_rows(items):
+    """並べ方：wide のコマは1段を占める。ほかは2つずつ（余りは1つで1段）"""
+    rows, cur = [], []
+    for i, it in enumerate(items):
+        if it.get("wide"):
+            if cur:
+                rows.append(cur); cur = []
+            rows.append([i])
+        else:
+            cur.append(i)
+            if len(cur) == 2:
+                rows.append(cur); cur = []
+    if cur:
+        rows.append(cur)
+    return rows
+
+
+def art_koma(spec):
+    """コマ割り：場面の絵をコマに入れて並べる（標準の図解）。
+    items: [{title, text, role, art|scene|icons, mark, key, wide}]、rows（任意。[[0,1],[2],[3,4]] のように番号は0から）、
+    loop（任意。最後のコマに出す「次の回は①から」など）、legend（既定は出す）。"""
+    items = spec["items"]
+    top, y = head(spec)
+    out = [top]
+    roles = []
+    for it in items:
+        r = it.get("role", "satellite")
+        if r not in roles:
+            roles.append(r)
+    names = {"human": "人・現地", "satellite": "衛星・解析", "none": "そのほか", "gold": "お金", "green": "自然"}
+    if spec.get("legend", True) and len(roles) > 1:
+        lx = 24
+        for r in roles:
+            c = role(r)[0]
+            lab = (spec.get("legend_names") or {}).get(r, names.get(r, r))
+            out.append(f'<circle cx="{lx+8}" cy="{y+4}" r="8" fill="{c}"/>' + text(lx + 22, y + 10, lab, 16, INK, 700))
+            lx += 22 + units(lab) * 16 + 26
+        y += 30
+    rows = spec.get("rows") or k_rows(items)
+    G, X0, X1 = 12, 20, W - 20
+    PH = spec.get("art_height", 150)
+    for row in rows:
+        n = len(row)
+        pw = (X1 - X0 - G * (n - 1)) / n
+        caps = []
+        for i in row:
+            it = items[i]
+            tl = wrap(it.get("title", ""), (pw - 60) / 20)
+            xl = wrap(it.get("text", ""), (pw - 60) / 17) if it.get("text") else []
+            caps.append((tl, xl))
+        ch = max(18 + len(tl) * 25 + len(xl) * 22 + 6 for tl, xl in caps)
+        ch = max(ch, 64)
+        for k, i in enumerate(row):
+            it = items[i]
+            x = X0 + k * (pw + G)
+            c, pl, d = role(it.get("role"))
+            pid = f'k-{spec.get("id", "x")}-{i}'
+            out.append(f'<clipPath id="{pid}"><rect x="{x:.1f}" y="{y:.1f}" width="{pw:.1f}" height="{PH}"/></clipPath><g clip-path="url(#{pid})">')
+            if it.get("art"):
+                out.append(KOMA_ART[it["art"]](x, y, pw, PH, it, pid))
+            elif it.get("scene"):
+                out.append(scene(x, y, pw, PH, it["scene"], pid + "s"))
+            else:   # 絵の名前だけ：薄い地に大きく並べる
+                out.append(scene(x, y, pw, PH, {"sky": "plain", "ground": "none", "icons": it.get("icons", [])}, pid + "s"))
+            if spec.get("loop") and i == len(items) - 1:
+                out.append(k_label(x + pw - 12, y + 26, spec["loop"], WARM_DEEP, "#ffffff", "end", 15))
+            out.append("</g>")
+            tl, xl = caps[k]
+            cy = y + PH
+            out.append(f'<rect x="{x:.1f}" y="{cy:.1f}" width="{pw:.1f}" height="{ch}" fill="#ffffff"/><line x1="{x:.1f}" y1="{cy:.1f}" x2="{x+pw:.1f}" y2="{cy:.1f}" stroke="{DEEP}" stroke-width="2"/>')
+            out.append(f'<circle cx="{x+26:.1f}" cy="{cy+ch/2:.1f}" r="15" fill="{c}"/>' + text(x + 26, cy + ch / 2 + 6, str(i + 1), 17, "#ffffff", 800, "middle"))
+            ty = cy + (ch - (len(tl) * 25 + len(xl) * 22)) / 2 + 18
+            out.append(text(x + 52, ty, tl, 20, DEEP, 800, lh=1.25))
+            if xl:
+                out.append(text(x + 52, ty + len(tl) * 25 - 2, xl, 17, INK, 400, lh=1.29))
+            out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{pw:.1f}" height="{PH + ch}" fill="none" stroke="{DEEP}" stroke-width="3"/>')
+        y += PH + ch + G
+    f, y = foot(spec, y + 2)
+    return svg(y + 14, spec.get("alt", ""), "".join(out) + f)
+
+
 TYPES = {"art-bar": art_bar, "art-range": art_range, "art-scale": art_scale, "art-icons": art_icons, "art-road": art_road, "art-timeline": art_timeline, "art-cycle": art_cycle,
-         "art-bignum": art_bignum, "art-layers": art_layers, "art-vs": art_vs}
+         "art-bignum": art_bignum, "art-layers": art_layers, "art-vs": art_vs, "art-koma": art_koma}

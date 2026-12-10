@@ -21,8 +21,9 @@
 - 特集記事・動画のもとは旧サイトのリポジトリ。記事を直すときは旧サイトのリポジトリで直す（このリポジトリには記事を置かない）
 - 講座の誤りを直すときは、第1〜2章は `course/` の章ファイル、第3〜11章と模擬試験は非公開のリポジトリ spacify-jp/sdb-course-private を直す
 - ログインが要る機能（購入、Q&A、勉強仲間）は、まだ作らない
-- 独自資格の講座（衛星データマーケッター講座＝衛星データマーケッター検定〔仮〕、衛星データ解析エンジニア講座＝衛星データ解析実技検定 基礎級）は、2026-12-08 に公開した（講座は会員プラン、検定は受験の申し込みを受付中。試験の形式と日程は予定）。ページは `scripts/certs.py`、中身は `course/certs.json`。講座一覧は「検定対策」と「独自資格」の2つに分ける（`scripts/build.py` の `course_cards`）。運営は Spacify合同会社と書く
-- 独自資格の社外秘（問題プール、配点、会員向けの模擬試験、実技の正解など）と、もとの引き継ぎ資料は、非公開の spacify-jp/sdb-course-private の `certs/` にだけ置く。マーケッターの業界本の原稿はサイトに載せない
+- 独自資格の講座（衛星データビジネス活用講座＝衛星データビジネス活用検定〔仮〕、衛星データ解析エンジニア講座＝衛星データ解析実技検定 基礎級）は、2026-12-08 に公開した（講座は会員プラン、検定は受験の申し込みを受付中。試験の形式と日程は予定）。ページは `scripts/certs.py`、中身は `course/certs.json`。講座一覧は「検定対策」と「独自資格」の2つに分ける（`scripts/build.py` の `course_cards`）。運営は Spacify合同会社と書く
+- 2026-12-10 に「衛星データマーケッター」を「衛星データビジネス活用」に改名した（佐藤さんの指示。講座＝衛星データビジネス活用講座、検定＝衛星データビジネス活用検定〔仮〕、合格者の名乗り＝SD認定 衛星データビジネス活用、略称＝ビジネス活用講座、英語＝Satellite Data Business Application）。中の名前（講座キー `marketer`、URL の `courses/marketer/`・`my/marketer/`・`learn/marketer/`、Stripe の検索キー `marketer_*`、合格証の番号の頭 SDM、記録のキー `sdb-cert-marketer-…`）は、今までの契約と記録が切れないよう変えない。外部の「サテライトデータビジネス検定」と取り違えられないよう、並べて書くときは当社独自のものだと添える
+- 独自資格の社外秘（問題プール、配点、会員向けの模擬試験、実技の正解など）と、もとの引き継ぎ資料は、非公開の spacify-jp/sdb-course-private の `certs/` にだけ置く。ビジネス活用講座の業界本の原稿はサイトに載せない
 - main に直接書き込まない。プルリクエストにする（最初の公開を除く）
 - 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` を `/sdb-course/` として配信して開く
 
@@ -34,7 +35,7 @@
 - 無料の「宇宙業界の仕事入門」（場面2 の入口。6ステップ、`career/intro/`）は `scripts/career_intro.py`。2026-12-10 から、検定対策講座と同じ学習画面で学ぶ：`learn/career/`（ステップ）、`my/career/`（学習ページの上のタブ「仕事入門（無料）」）、目次と章は `course/career/` にビルドで作る。ログインは要らない。前のステップのページ `career/intro/s1〜s6/` は学習画面へ転送する（`?from=`・`utm_` を渡す）。中身（本文・練習問題・説明させる問い・出典）も同じファイル。8原則に合わせ、数字は出典を開いて確かめたものだけ。約束（転職・合格・年収）はしない
 - 場面3 の物差しは、サテライトデータビジネス検定（外部の検定）と当社の独自資格。当社が検定を認定するように読める書き方はしない
 - 「非公式の講座です」「運営団体とは関係ありません」といった注意書きは、サイトのどこにも置かない（2026-12-10 佐藤さんの決定。フッター・利用規約・特商法・FAQ・学習画面・英語版も含めて外した）。そのかわり、公式・公認・監修と読める書き方もしない。最新の日程・範囲は検定の公式サイトへリンクする
-- 場面3 の見出しは「名刺や履歴書に書いて、知識の水準を伝えたい」、路線図では「名刺や履歴書に書きたい」（2026-12-10 佐藤さんの指示）。当社の独自資格の合格者は、名刺や履歴書に「SD認定」（SD＝Satellite to Decision）と書ける（例：「SD認定 衛星データマーケッター」「SD認定 衛星データ解析実技 基礎級」。`course/certs.json` の `sdTitle`）。SD認定と書くときは、当社独自の認定で、サテライトデータビジネス検定とは別のものだと同じ文脈で添える
+- 場面3 の見出しは「名刺や履歴書に書いて、知識の水準を伝えたい」、路線図では「名刺や履歴書に書きたい」（2026-12-10 佐藤さんの指示）。当社の独自資格の合格者は、名刺や履歴書に「SD認定」（SD＝Satellite to Decision）と書ける（例：「SD認定 衛星データビジネス活用」「SD認定 衛星データ解析実技 基礎級」。`course/certs.json` の `sdTitle`）。SD認定と書くときは、当社独自の認定で、サテライトデータビジネス検定とは別のものだと同じ文脈で添える
 
 - 発信（X・note・YouTube・LINE）と、サイトのトップの見出し・最初の導線は、次の2人に向ける。正本は spacify-jp/eisei-kouza の `patterns/persona.md`
   1. **サテライトデータビジネス検定を受けようとしている社会人**（主軸）→ 10問力試し、`exam/`（試験情報と勉強法）、無料の第1章
@@ -74,8 +75,8 @@
 
 - 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
 - 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
-- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額780円・買い切り3,800円。買い切りは subscriptions に plan='buyout'、期限は購入日から1年。次回の試験日が出たら `update subscriptions set current_period_end = greatest(current_period_end, <試験日>+90日) where course='sdb' and plan='buyout';` で延ばす）、マーケッター講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
-- 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。マーケッターと解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
+- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額780円・買い切り3,800円。買い切りは subscriptions に plan='buyout'、期限は購入日から1年。次回の試験日が出たら `update subscriptions set current_period_end = greatest(current_period_end, <試験日>+90日) where course='sdb' and plan='buyout';` で延ばす）、ビジネス活用講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
+- 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。ビジネス活用講座と解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
 - 原稿を公開リポジトリ、旧サイト、記事に貼らない

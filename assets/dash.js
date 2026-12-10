@@ -12,7 +12,7 @@
   const num = n => n == null ? "—" : Number(n).toLocaleString("ja-JP");
   const yen = n => n == null ? "—" : Number(n).toLocaleString("ja-JP") + "円";
   const md = s => { const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
-  const COURSE = {sdb: "検定対策", marketer: "マーケッター", analysis: "解析エンジニア", advisor: "顧問チャット", report: "業界別レポート"};
+  const COURSE = {sdb: "検定対策", marketer: "ビジネス活用", analysis: "解析エンジニア", advisor: "顧問チャット", report: "業界別レポート"};
   const PLAN = {monthly: "月額", yearly: "年額", buyout: "買い切り", org: "法人の受講者", corporate: "法人"};
   let days = 30, data = null;
 

@@ -1,4 +1,4 @@
--- 独自資格の検定（衛星データマーケッター検定〔仮〕、衛星データ解析実技検定 基礎級）の申し込み・受験票・合格証（2026-12-08）
+-- 独自資格の検定（衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級）の申し込み・受験票・合格証（2026-12-08）
 -- Supabase の SQL Editor で実行する。何度実行してもよい。schema.sql と courses.sql のあとに実行する。
 --
 -- ・exam_rounds：試験の回（いつ、いくらで受けられるか）。誰でも読める。運営がここで受付を開け閉めする
@@ -13,7 +13,7 @@
 create table if not exists public.exam_rounds (
   id text primary key,                         -- 例 marketer-2027s
   cert text not null check (cert in ('marketer', 'analysis')),
-  title text not null,                         -- 例 衛星データマーケッター検定〔仮〕 第1回
+  title text not null,                         -- 例 衛星データビジネス活用検定〔仮〕 第1回
   fee integer not null,                        -- 受験料（税込・円）
   prefix text not null,                        -- 受験番号の頭（例 M1）
   window_text text not null default '',        -- 受験期間の案内（決まるまでは「決まりしだいお知らせします」）
@@ -27,7 +27,7 @@ grant select on public.exam_rounds to anon, authenticated;
 grant all on public.exam_rounds to service_role;
 
 insert into public.exam_rounds (id, cert, title, fee, prefix, window_text) values
-  ('marketer-2027s', 'marketer', '衛星データマーケッター検定〔仮〕 第1回', 5300, 'M1', '2027年夏の予定（3週間の受験期間の中で、好きな日時に受けられます。日程は決まりしだいお知らせします）'),
+  ('marketer-2027s', 'marketer', '衛星データビジネス活用検定〔仮〕 第1回', 5300, 'M1', '2027年夏の予定（3週間の受験期間の中で、好きな日時に受けられます。日程は決まりしだいお知らせします）'),
   ('analysis-2027a', 'analysis', '衛星データ解析実技検定 基礎級 第1回', 9200, 'A1', '日程は決まりしだいお知らせします')
 on conflict (id) do nothing;
 
@@ -63,7 +63,7 @@ create table if not exists public.certificates (
   entry_id uuid unique references public.exam_entries (id) on delete set null,
   user_id uuid references auth.users (id) on delete set null,
   cert text not null,
-  title text not null,                         -- 資格の名前（例 衛星データマーケッター〔仮〕）
+  title text not null,                         -- 資格の名前（例 衛星データビジネス活用〔仮〕）
   title_en text not null,
   name text not null,
   name_en text not null default '',
@@ -96,7 +96,7 @@ begin
            where e.round_id = p_round and e.status = 'passed'
              and not exists (select 1 from public.certificates c where c.entry_id = e.id)
            order by e.seq loop
-    if r.cert = 'marketer' then pre := 'SDM'; t := '衛星データマーケッター〔仮〕'; te := 'Satellite Data Marketer (provisional)';
+    if r.cert = 'marketer' then pre := 'SDM'; t := '衛星データビジネス活用〔仮〕'; te := 'Satellite Data Business Application (provisional)';
     else pre := 'SDA'; t := '衛星データ解析実技検定 基礎級'; te := 'Satellite Data Analysis Practical Certification, Basic Level'; end if;
     y := to_char(now() at time zone 'Asia/Tokyo', 'YYYY');
     select count(*) + 1 into k from public.certificates where id like pre || '-' || y || '-%';

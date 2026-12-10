@@ -1,4 +1,4 @@
-// 独自資格（衛星データマーケッター、衛星データ解析実技）の、学習ページと検定の画面。
+// 独自資格（衛星データビジネス活用、衛星データ解析実技）の、学習ページと検定の画面。
 // ・my/marketer/・my/analysis/（data-page="cert"）：講座の章の一覧と進み具合、検定の申し込みへの案内
 // ・courses/<講座>/exam/（data-page="examapply"）：検定の申し込み（受験料は Stripe の一回払い。Edge Function "exam"）
 // ・my/exams/（data-page="exams"）：申し込みの一覧、受験票、合格証
@@ -18,10 +18,10 @@ const A = () => window.S2D && S2D.auth;
 // 資格ごとの文面（合格証とバッジ）。運営：Spacify合同会社
 const CERTS = {
   marketer: {
-    exam: "衛星データマーケッター検定〔仮〕", course: "衛星データマーケッター講座", short: "マーケッター", badgeLines: ["衛星データ", "マーケッター"],
-    title: "衛星データマーケッター〔仮〕", titleEn: "Satellite Data Marketer (provisional)",
-    body: name => `あなたは衛星データマーケッター検定〔仮〕に合格し、衛星データを買う前から使い始めるまでの判断を、自ら行う知識と力を有することを証します。`,
-    bodyEn: name => `This is to certify that ${name} has passed the Satellite Data Marketer examination (provisional name), and has demonstrated the knowledge and ability to make sound decisions on acquiring and applying satellite data, from defining needs to procurement and internal approval.`,
+    exam: "衛星データビジネス活用検定〔仮〕", course: "衛星データビジネス活用講座", short: "ビジネス活用", badgeLines: ["衛星データ", "ビジネス活用"],
+    title: "衛星データビジネス活用〔仮〕", titleEn: "Satellite Data Business Application (provisional)",
+    body: name => `あなたは衛星データビジネス活用検定〔仮〕に合格し、衛星データを買う前から使い始めるまでの判断を、自ら行う知識と力を有することを証します。`,
+    bodyEn: name => `This is to certify that ${name} has passed the Satellite Data Business Application examination (provisional name), and has demonstrated the knowledge and ability to make sound decisions on acquiring and applying satellite data, from defining needs to procurement and internal approval.`,
     badge: "衛星データの基礎、市場と制度、分野別の使い方、調達と商流、社内説明（稟議・予算要求）とPoCの進め方について、民間と政府・自治体の両方の立場から判断できることを示します。",
     criteria: "選択式のオンライン試験で、合格基準を満たすこと",
     color: "#1f5f99", mark: "M"
@@ -155,7 +155,7 @@ async function pageExams(){
       <td>${esc(ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}
       ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
       : `<p>まだ申し込みはありません。</p>`}
-    <p style="margin:12px 0 0;font-size:14px"><a href="${ROOT}courses/marketer/exam/">衛星データマーケッター検定〔仮〕に申し込む</a>　<a href="${ROOT}courses/analysis/exam/">衛星データ解析実技検定 基礎級に申し込む</a></p></section>
+    <p style="margin:12px 0 0;font-size:14px"><a href="${ROOT}courses/marketer/exam/">衛星データビジネス活用検定〔仮〕に申し込む</a>　<a href="${ROOT}courses/analysis/exam/">衛星データ解析実技検定 基礎級に申し込む</a></p></section>
     <section class="panel"><h2>合格証とデジタルバッジ</h2>
     ${certs.length ? `<ul class="cert-list">${certs.map(c => `<li><a href="${ROOT}certificate/?id=${encodeURIComponent(c.id)}">${esc(c.title)}（${esc(c.id)}、${day(c.issued_on)}）</a></li>`).join("")}</ul>`
       : `<p style="margin:0;color:var(--muted)">合格すると、ここに合格証とデジタルバッジが並びます。</p>`}</section>`;

@@ -439,9 +439,13 @@ function logAnswers(kind, setId, qs, picks, retry){
   try {
     const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : p, ok: p !== undefined && !!(q.choices[p] || {}).ok}; });
     const score = items.filter(x => x.ok).length;
-    fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/answer_log", {method: "POST", keepalive: true,
+    const row = {course: CID, kind, set_id: setId, score, total: items.length, items};
+    const src = (load("sdb-src-v1", null) || {}).s;   // はじめて来たときの経路（x・youtube など）。発信ごとの数字に使う
+    const send = r => fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/answer_log", {method: "POST", keepalive: true,
       headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
-      body: JSON.stringify({course: CID, kind, set_id: setId, score, total: items.length, items})}).catch(() => {});
+      body: JSON.stringify(r)});
+    // src の列がまだ無い（supabase/metrics.sql を実行する前）ときは、src を外して送り直す
+    (src ? send(Object.assign({src}, row)).then(res => { if (!res.ok) return send(row); }) : send(row)).catch(() => {});
   } catch (e) {}
 }
 // 解き直しのボタン（スマホでは横いっぱい。親指で押しやすいよう、問題のすぐ下や結果のすぐ上に置く）

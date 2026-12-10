@@ -38,4 +38,38 @@
   try { const m = location.search.match(/[?&]ref=([0-9a-f]{8})(?:&|$)/); if (m) store.set("sdb-ref-v1", {c: m[1], at: Date.now()}); } catch(e) {}
   // 本の巻末の特典コード（?code=BOOK1M）。会員プランの申し込みのときに使う。60日のあいだ覚えておく
   try { const m = location.search.match(/[?&]code=([A-Za-z0-9]{4,16})(?:&|$)/); if (m) store.set("sdb-code-v1", {c: m[1].toUpperCase(), at: Date.now()}); } catch(e) {}
+  // はじめて来たときの入口（どの発信から来たか）。発信ごとの数字（運営の数字の画面 admin/）に使う。2026-12-10
+  // ・覚えるのは「x」「youtube」のような経路の名前と、最初に開いたページの場所だけ。個人を見分ける情報は作らない
+  // ・最初の1回だけ、経路の名前を Supabase の first_visits に送る（数を数えるため。だれの訪問かは持たない）
+  // ・ログインした人は、学習記録と一緒に保存される（"sdb-" で始まるので）。登録・会員の経路を数えるのに使う
+  try {
+    if (!store.get("sdb-src-v1", null) && !/^\/[^/]+\/(admin|advisor)\//.test(location.pathname)) {
+      const q = new URLSearchParams(location.search);
+      const KNOWN = {line: "line", x: "x", twitter: "x", youtube: "youtube", yt: "youtube", note: "note", kindle: "book", book: "book", pdf: "book", mail: "mail", email: "mail", udemy: "udemy"};
+      const clean = v => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
+      let src = clean(q.get("utm_source")) || KNOWN[clean(q.get("from"))] || (q.get("code") ? "book" : "");
+      if (!src) {
+        let host = "", path = "";
+        try { const u = new URL(document.referrer); host = u.hostname.replace(/^www\.|^m\./, ""); path = u.pathname; } catch(e) {}
+        const own = host === location.hostname && path.split("/")[1] === location.pathname.split("/")[1];
+        src = !host || own ? (/\bLine\//.test(navigator.userAgent) ? "line" : "direct")
+          : /(^|\.)(t\.co|x\.com|twitter\.com)$/.test(host) ? "x"
+          : /(^|\.)(youtube\.com|youtu\.be)$/.test(host) ? "youtube"
+          : /(^|\.)note\.(com|mu)$/.test(host) ? "note"
+          : /(^|\.)line\.(me|naver\.jp)$/.test(host) ? "line"
+          : /(^|\.)(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com)$/.test(host) ? "ai"
+          : /(^|\.)google\./.test(host) ? "google"
+          : /(^|\.)yahoo\./.test(host) ? "yahoo"
+          : /(^|\.)bing\.com$/.test(host) ? "bing"
+          : /(^|\.)(facebook\.com|instagram\.com|linkedin\.com|lnkd\.in)$/.test(host) ? host.split(".").slice(-2)[0].replace("lnkd", "linkedin")
+          : host === location.hostname && path.split("/")[1] === "eisei-kouza" ? "eisei"
+          : "other";
+      }
+      const land = location.pathname.split("/").slice(2, 4).filter(Boolean).join("/").slice(0, 40) || "top";
+      store.set("sdb-src-v1", {s: src, l: land, at: Date.now()});
+      fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/first_visits", {method: "POST", keepalive: true,
+        headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+        body: JSON.stringify({src, landing: land})}).catch(() => {});
+    }
+  } catch(e) {}
 })();

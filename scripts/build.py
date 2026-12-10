@@ -269,7 +269,8 @@ COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my
 
 
 # 学習ページの上の帯：講座のタブ（講座ごとに進み具合を分けて持つ。検定対策講座以外は scripts/certs.py）
-LEARN_COURSES = [("sdb", "my/", "検定対策講座"), ("marketer", "my/marketer/", "マーケッター講座"), ("analysis", "my/analysis/", "解析エンジニア講座")]
+# 宇宙業界の仕事入門（無料。scripts/career_intro.py）も、同じ学習画面の講座の1つとして並べる
+LEARN_COURSES = [("sdb", "my/", "検定対策講座"), ("career", "my/career/", "仕事入門（無料）"), ("marketer", "my/marketer/", "マーケッター講座"), ("analysis", "my/analysis/", "解析エンジニア講座")]
 
 
 def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"):
@@ -310,6 +311,50 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 <footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　検定の運営団体とは関係のない、非公式の対策講座です。</span></footer>
 <script>document.addEventListener("click", e => document.querySelectorAll("details.m-menu[open]").forEach(d => {{ if (!d.contains(e.target)) d.open = false; }}));</script>
 {js}</body></html>
+""")
+
+
+def learn_shell(path, title, course, course_js, base=""):
+    """検定対策講座以外の学習画面（learn/<講座>/）の枠。中身の表示は learn/engine.js（data-course で講座を分ける）。
+    base：無料の章のファイルの置き場（course.js の chapters[].file の前に付く。会員の章だけの講座は空）"""
+    r = rel(path)
+    write(path, f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{esc(title)}｜{SITE_NAME}</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="{r}assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{r}learn/app.css">
+</head>
+<body data-root="{r}" data-course="{course}"{f' data-base="{base}"' if base else ""}>
+<header class="bar">
+  <div class="bar-in">
+    <button class="tocbtn" id="tocbtn" type="button" aria-controls="nav" aria-expanded="false" hidden><span class="burger" aria-hidden="true"></span>目次</button>
+    <div class="crumb" id="crumb"></div>
+    <div class="streak" id="streak" aria-label="連続学習日数"></div>
+    <a class="acct" href="{r}login/" data-acct>ログイン</a>
+  </div>
+  <div class="prog" id="prog" aria-label="進み具合" hidden>
+    <ol class="segs" id="segs"></ol>
+    <div class="pmeta"><span class="pct" id="pct">0%</span><span id="left"></span></div>
+    <div class="fill" id="fill" hidden></div>
+  </div>
+</header>
+<div class="scrim" id="scrim" hidden></div>
+<div class="wrap">
+  <nav class="steps" id="nav" aria-label="ステップ"></nav>
+  <main><div class="card" id="view"></div></main>
+</div>
+<footer class="foot" id="foot"></footer>
+<script src="{r}assets/store.js"></script>
+<script src="{r}assets/sync.js"></script>
+<script src="{r}{course_js}"></script>
+<script src="{r}learn/focus.js"></script>
+<script src="{r}learn/engine.js"></script>
+</body>
+</html>
 """)
 
 

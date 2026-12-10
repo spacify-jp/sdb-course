@@ -1,4 +1,8 @@
-"""無料の「宇宙業界の仕事入門」（場面2 転職＝自習の道筋の入口）。career/intro/ と career/intro/s1〜s6/ を作る。
+"""無料の「宇宙業界の仕事入門」（場面2 転職＝自習の道筋の入口）。
+
+作るもの：career/intro/（紹介のページ）、learn/career/（検定対策講座と同じ学習画面。2026-12-10 から）、
+my/career/（学習ページのホーム。上の講座のタブ「仕事入門（無料）」）、course/career/（目次と章のデータ）。
+前のステップのページ career/intro/s1〜s6/ は、学習画面へ転送する（?from= や utm_ をそのまま渡す）。
 
 決まり（eisei-kouza の patterns/persona.md の8原則）：
 - 1ステップ10分前後。練習問題（4択）と「自分の言葉で説明してください」の問いを毎回入れる
@@ -7,6 +11,7 @@
 - 用語は前のステップで出た言葉だけで説明する。会員の章の原稿は写さない（章の題名と、どの章で学ぶかを示すだけ）
 """
 import html
+import json
 
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -132,13 +137,48 @@ STEPS = [
 ]
 
 
-def _checks(sid, qs):
-    out = []
-    for k, (q, opts, ans, why) in enumerate(qs, 1):
-        li = "".join(f"<li>{'アイウエ'[i]}　{esc(o)}</li>" for i, o in enumerate(opts))
-        out.append(f'<div class="ci-q"><p class="ci-qt"><b>問{k}</b>　{esc(q)}</p><ol class="ci-opts">{li}</ol>'
-                   f'<details><summary>答えと解説を見る</summary><p><b>正解：{"アイウエ"[ans]}</b>　{esc(why)}</p></details></div>')
-    return "".join(out)
+# 練習問題の、正解でない選択肢の解説（学習画面では、選んだ選択肢ごとに理由を出す）。並びは選択肢の順（正解を除く）。中身は各ステップの本文にあることだけ
+WRONG = {
+ ("s1", 0): ["「つくる」は、衛星や機器を設計し、組み立て、試験する仕事です。データを扱う仕事の多くは、その先の流れにあります。",
+             "「打ち上げる」は、ロケットで衛星を宇宙に運ぶ仕事です。データを売る・解析する・使う仕事は、その先にあります。",
+             "衛星データの仕事は、業界の流れの外にあるわけではありません。おもに「受け取る」と「使う」の側にあります。"],
+ ("s1", 1): ["2020年の市場規模は4.0兆円です。8.0兆円は、2030年代の早期に目指す数字です。",
+             "計画の目標は、市場規模の数字です。どの会社がどれだけ人を採るかを示すものではありません。",
+             "このステップで紹介した目標は、衛星の数ではなく、市場規模（4.0兆円から8.0兆円へ）です。"],
+ ("s2", 0): ["表の「要る知識」には、どちらの仕事にもプログラミングは挙がっていません。共通するのは、課題とデータの組み合わせを考えることです。",
+             "ロケットの設計は「打ち上げる」の側の仕事で、衛星データの営業や解析の仕事ではありません。",
+             "衛星の組み立ては「つくる」の側の、技術の仕事です。"],
+ ("s2", 1): ["地上局の開発と運用は、技術の仕事です。",
+             "データを整える前処理は、解析の側の技術の仕事です。",
+             "衛星の試験は、衛星をつくる側の技術の仕事です。"],
+ ("s3", 0): ["営業の仕事で、衛星を組み立てることはありません。提案の中身になるのは、データの種類や価格です。",
+             "ロケットは「打ち上げる」の側の話で、衛星データの営業の提案には直接使いません。",
+             "歴史だけでは、お客さんに「どのデータで、いくらで」を提案できません。"],
+ ("s3", 1): ["表は目安です。表にない経験の人は、「誰を相手に、何を決める仕事をしてきたか」を書き出し、ステップ2の表と見比べます。",
+             "会社や職種によって、仕事の中身も求められることも違います。表は考える手がかりにとどまります。",
+             "表は学ぶ知識の目安で、採用を約束するものではありません。"],
+ ("s4", 0): ["SARの衛星は、雲を通して撮れます。ただし、画像は写真とは見え方が違います。",
+             "地上局は、衛星と通信してデータを受け取る施設です。雲の下が写るかどうかとは関係しません。",
+             "太陽の光を使う光学の衛星は、雲の下を撮れません。梅雨の時期は特に注意が要ります。"],
+ ("s4", 1): ["撮りたい日に撮れるとは限りません。引き受ける前に、撮れる間隔と天候の影響を確かめます。",
+             "要望がかなうかを決めるのは、その場所を撮れる間隔と天候です。ロケットの打ち上げ日ではありません。",
+             "同じ場所を撮れる間隔は、衛星の軌道と数で決まります。衛星の重さでは確かめられません。"],
+ ("s5", 0): ["好きなニュースだけでは、学ぶ範囲が偏ります。範囲の目安には、6科目をひと通り含むシラバスが使いやすいです。",
+             "ロケットの設計図は、衛星データの仕事の基礎を学ぶ範囲の目安にはなりません。",
+             "求人票は仕事を知る手がかりになりますが、学ぶ範囲をひと通り示すものではありません。"],
+ ("s5", 1): ["読み返すことは、練習問題を解くことや、日をあけて繰り返すことより、効果が低いとされています。",
+             "線を引くことも、効果が高いとされる方法には入っていません。",
+             "一度にまとめて学ぶより、日をあけて繰り返すほうが、効果が高いとされています。"],
+ ("s6", 0): ["合格は材料の1つです。合格だけで採用が決まるものではありません。",
+             "この講座は、年収などの結果を約束しません。合格は、基礎を学んだことを示す材料の1つです。",
+             "合格は、宇宙業界で働くための条件ではありません。学んだことの示し方の1つです。"],
+ ("s6", 1): ["年号の暗記は、手を動かせることを示す材料になりません。",
+             "集めるだけでは、何を確かめたかを説明できません。小さな分析をして結果を説明すると、手を動かせることを示せます。",
+             "応募の回数は、手を動かせることを示しません。"],
+}
+SOURCES = [METI, DUNLOSKY, USGS]   # 学習画面では、章全体で通し番号にする
+CID = "career"
+STORAGE_KEY = "sdb-career-ch01-v1"   # 学習画面の記録（learn/engine.js）。進み具合の控えは sdb-cert-career-summary、続きの位置は sdb-cert-career-last
 
 
 def build(b):
@@ -146,7 +186,7 @@ def build(b):
     n = len(STEPS)
     # 入口
     path = "career/intro/index.html"; r = b.rel(path)
-    rows = "".join(f'<li><a href="{r}career/intro/{sid}/"><b>ステップ{i}　{esc(t)}</b><span>{esc(lead)}（約{m}分）</span></a></li>'
+    rows = "".join(f'<li><a href="{r}learn/career/#ch01/{sid}"><b>ステップ{i}　{esc(t)}</b><span>{esc(lead)}（約{m}分）</span></a></li>'
                    for i, (sid, t, m, lead, *_rest) in enumerate(STEPS, 1))
     body = b.pagehead(TITLE, LEAD, ((r, "トップ"), (f"{r}career/", "宇宙業界で働きたい方へ")), "Free course") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
@@ -157,24 +197,88 @@ def build(b):
 <li>「どのデータで、誰の、どんな課題を解きたいか」を1文で言える</li></ul>
 <h2>ステップ</h2></div>
 <div class="routes one"><div class="route"><ol>{rows}</ol></div></div>
-<div class="prose"><p style="margin-top:24px">無料・登録なしで読めます。終えたら、検定対策講座の<a href="{r}learn/#ch01">無料の第1〜2章</a>に進んでください。</p>
+<div class="prose"><p style="margin-top:24px">無料・登録なしで学べます。検定対策講座と同じ学習画面で、進み具合が残り、練習問題はその場で答え合わせができます。ログインすると、ほかの端末でも続きから学べます。終えたら、検定対策講座の<a href="{r}learn/#ch01">無料の第1〜2章</a>に進んでください。</p>
 <p style="font-size:13px;color:var(--muted)">この講座は、サテライトデータビジネス検定を運営する委員会とは関係のない非公式の講座です。合格や転職の結果を保証するものではなく、特定の会社への就職をあっせんするものでもありません。</p></div>
-<p style="margin-top:20px"><a class="btn gold" href="{r}career/intro/s1/">ステップ1から始める（無料）</a></p></div>"""
+<p style="margin-top:20px"><a class="btn gold" href="{r}learn/career/#ch01/s1">学習画面でステップ1から始める（無料）</a>　<a class="btn line" href="{r}my/career/">学習ページで進み具合を見る</a></p></div>"""
     b.pub_page(path, f"{TITLE}（無料）", "宇宙業界への転職を考えている方の無料ミニ講座。業界の地図、仕事の種類、今の経験との対応表、衛星データでできないこと、自習の道筋、学んだことの示し方を6ステップで。", body, "courses/")
-    # 各ステップ
-    for i, (sid, t, m, lead, text, qs, explain, srcs, deeper) in enumerate(STEPS, 1):
+    # 各ステップの古いアドレス（career/intro/s1/ など）は、学習画面へ転送する。
+    # store.js を先に読んで、はじめて来た人の経路（?from=・utm_source・参照元）を覚えてから移る。?from= などは転送先にも渡す
+    for sid, t, *_rest in STEPS:
         path = f"career/intro/{sid}/index.html"; r = b.rel(path)
-        src = "".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(nm)}</a></li>' for nm, u in srcs)
-        prev = f'<a class="btn line" href="{r}career/intro/{STEPS[i-2][0]}/">← ステップ{i-1}</a>' if i > 1 else f'<a class="btn line" href="{r}career/intro/">← 講座の入口</a>'
-        nxt = f'<a class="btn gold" href="{r}career/intro/{STEPS[i][0]}/">ステップ{i+1}へ →</a>' if i < n else f'<a class="btn gold" href="{r}learn/#ch01">無料の第1章へ進む →</a>'
-        body = b.pagehead(t, f"ステップ{i} / {n}　約{m}分", ((r, "トップ"), (f"{r}career/", "宇宙業界で働きたい方へ"), (f"{r}career/intro/", TITLE)), "Free course") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<p class="ci-lead"><b>{esc(lead)}</b></p>
-{text}
-<h2>練習問題</h2>{_checks(sid, qs)}
-<h2>自分の言葉で説明してください</h2><p>{esc(explain[0])}</p>
-<details><summary>答えの例を見る</summary><p>{esc(explain[1])}</p></details>
-<p style="margin-top:22px">もっと深く学ぶ：検定対策講座の<a href="{r}{deeper[1]}">{esc(deeper[0])}</a></p>
-{f'<h2>出典</h2><ol class="ci-src">{src}</ol>' if src else ''}
-</div><p class="row" style="margin-top:28px;gap:10px;display:flex;flex-wrap:wrap">{prev}{nxt}</p></div>"""
-        b.pub_page(path, f"{t}｜{TITLE}", f"宇宙業界の仕事入門（無料） ステップ{i}：{lead}", body, "courses/")
+        to = f"{r}learn/career/"
+        b.write(path, f"""<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>{esc(t)}｜{TITLE}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://spacify-jp.github.io/sdb-course/career/intro/">
+<script src="{r}assets/store.js"></script>
+<script>location.replace("{to}" + location.search + "#ch01/{sid}");</script>
+<noscript><meta http-equiv="refresh" content="0;url={to}#ch01/{sid}"></noscript>
+</head>
+<body><p>{TITLE}は、学習画面に移りました。<a href="{to}#ch01/{sid}">こちらから開いてください</a>。</p></body>
+</html>
+""")
+    build_learn(b)
+
+
+def _js(v):
+    return json.dumps(v, ensure_ascii=False, indent=1)
+
+
+def _body(text, srcs):
+    """本文を学習画面の形に：表は table.cmp（スマホで行をカードにする）、出典の番号は章の通し番号に"""
+    text = text.replace('<div class="scroll-x"><table>', '<table class="cmp">').replace("</table></div>", "</table>")
+    for k, src in enumerate(srcs, 1):
+        text = text.replace(f"[{k}]", f'<span class="src">[{SOURCES.index(src) + 1}]</span>')
+    return text
+
+
+def build_learn(b):
+    """検定対策講座と同じ学習画面（learn/engine.js）で学ぶ：learn/career/（ステップ）と my/career/（学習ページのホーム）。
+    中身はこのファイルの STEPS から作る（無料なので、サイトに置いてよい）"""
+    rl = b.rel("learn/career/index.html")
+    steps = []
+    for i, (sid, t, m, lead, text, qs, explain, srcs, deeper) in enumerate(STEPS, 1):
+        checks = []
+        for k, (q, opts, ans, why) in enumerate(qs):
+            wr = iter(WRONG[(sid, k)])
+            checks.append({"id": f"career-{sid}-{k + 1}", "tag": "易" if k == 0 else "中", "q": q,
+                           "choices": [dict(t=o, ok=True, why=why) if j == ans else dict(t=o, why=next(wr)) for j, o in enumerate(opts)]})
+        last = i == len(STEPS)
+        after = (f'<h3>自分の言葉で説明してください</h3><p>{esc(explain[0])}</p>'
+                 f'<details class="explain"><summary>答えの例を見る</summary><p>{esc(explain[1])}</p></details>'
+                 f'<p class="note" style="margin-top:10px">書いた答えは、学習ページの<a href="{rl}my/note/">マイノート</a>に残しておくと、面接の準備に使えます。</p>'
+                 f'<p>もっと深く学ぶ：検定対策講座の<a href="{rl}{deeper[1]}">{esc(deeper[0])}</a></p>')
+        if last:
+            after += (f'<p>おつかれさまでした。次は、検定対策講座の無料の第1〜2章で、宇宙開発の流れと衛星の種類・軌道を学びます。</p>'
+                      f'<p><a class="btn warm" href="{rl}learn/#ch01">無料の第1章へ進む →</a></p>')
+        steps.append({"id": sid, "title": t, "min": m, "fig": None, "lead": lead, "body": _body(text, srcs), "checks": checks, "after": after})
+    chapter = {"id": "ch01", "no": 1, "title": TITLE, "skill": "", "storageKey": STORAGE_KEY, "steps": steps, "test": [],
+               "sources": [{"t": nm, "url": u} for nm, u in SOURCES]}
+    b.write("course/career/ch01.js", "// 宇宙業界の仕事入門（無料）。scripts/career_intro.py が作る\nSDB.registerChapter(" + _js(chapter) + ");\n")
+    course = {"title": TITLE, "subtitle": "無料・登録なし", "single": True, "lead": LEAD,
+              "disclaimer": "<b>無料のミニ講座です。</b>サテライトデータビジネス検定を運営する委員会とは関係のない非公式の講座で、合格や転職の結果を保証するものではなく、特定の会社への就職をあっせんするものでもありません。",
+              "site": {"operator": "運営：Spacify合同会社（Satellite to Decision）　無料のミニ講座"},
+              "subjects": [{"no": 1, "title": TITLE, "goal": "業界の地図の中で、自分の経験と学ぶ順番を言える"}],
+              "chapters": [{"id": "ch01", "no": 1, "subject": 1, "title": TITLE, "file": "ch01.js",
+                            "sections": [t for _, t, *_r in STEPS], "minutes": [m for _, _, m, *_r in STEPS]}]}
+    b.write("course/career/course.js", "// 宇宙業界の仕事入門（無料）の目次。scripts/career_intro.py が作る\nwindow.COURSE = " + _js(course) + ";\n")
+    b.learn_shell("learn/career/index.html", TITLE, CID, "course/career/course.js", base="course/career/")
+    # 学習ページのホーム（上の講座のタブ「仕事入門」から開く）。中身は assets/my.js の pageCareer
+    path = "my/career/index.html"; r = b.rel(path)
+    body = f"""<div class="m-cols"><div>
+<section class="panel"><h2>{TITLE}</h2>
+<p style="margin:-4px 0 12px">宇宙産業への転職を考えている方の、無料のミニ講座です。業界の地図、仕事の種類、今の経験との対応、できないこと、学ぶ順番、学んだことの示し方を、6つのステップで。各ステップに練習問題と、自分の言葉で説明する問いがあります。</p>
+<div id="career-steps" data-key="{STORAGE_KEY}"></div></section>
+</div><div>
+<section class="panel"><h2>この講座で、できるようになること</h2><ul class="cert-list" style="font-size:14px">
+<li>宇宙業界の流れの中で、働きたい場所を言える</li><li>今の経験と、近い仕事、足りない知識を分けて言える</li>
+<li>衛星データでできないことを、理由とあわせて説明できる</li><li>「どのデータで、誰の、どんな課題を解きたいか」を1文で言える</li></ul></section>
+<section class="panel"><h2>説明の答えを残す</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">各ステップの「自分の言葉で説明してください」の答えは、マイノートに書いておくと、面接の準備に使えます。</p>
+<a class="btn line" style="width:100%" href="{r}my/note/">マイノートを開く</a></section>
+<section class="panel"><h2>次に学ぶ</h2><ul class="cert-list" style="font-size:14px">
+<li><a href="{r}learn/#ch01">検定対策講座の無料の第1〜2章</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ（経験と仕事の対応表）</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li></ul></section>
+</div></div>"""
+    b.member_page(path, "career", TITLE, body, course=CID, scripts=("course/career/course.js",))

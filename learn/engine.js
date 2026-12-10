@@ -18,6 +18,8 @@ const UNIT = (window.COURSE && COURSE.unit) || "章";
 const PACE = (window.COURSE && COURSE.pace) || {sec: 72, text: "本番は約50問を60分で解くので、1問あたり約72秒です。"};   // 章の数え方（解析エンジニア講座は「回」）
 const FULL_TITLE = () => COURSE.subtitle ? (INTL ? `${COURSE.title} (${COURSE.subtitle})` : `${COURSE.title}（${COURSE.subtitle}）`) : COURSE.title;
 const chName = no => INTL ? `${UNIT} ${no}` : `第${no}${UNIT}`;
+// 章が1つだけの講座（宇宙業界の仕事入門。course.js の single: true）は、「第1章」を付けずに章の題名だけを出す
+const chLabel = c => COURSE.single ? c.title : `${chName(c.no)} ${c.title}`;
 const chapters = {};      // 読み込み済みの章
 const mocks = {};         // 読み込み済みの模擬試験
 let ch = null, st = null, timer = null;
@@ -35,7 +37,7 @@ const save = () => { store(ch.storageKey, st); saveSummary(); };
 function saveSummary(){
   const sum = load(SUMMARY_KEY, {});
   const n = ch.steps.length, d = ch.steps.filter(s => st.done[s.id]).length;
-  sum[ch.id] = {pct: Math.round(d / n * 100), last: st.test && st.test.last, total: ch.test.length};
+  sum[ch.id] = {pct: Math.round(d / n * 100), last: st.test && st.test.last, total: (ch.test || []).length};
   store(SUMMARY_KEY, sum);
 }
 
@@ -90,7 +92,7 @@ function route(){
     if (want) { const j = want === "test" ? c.steps.findIndex(s => s.kind === "test") : c.steps.findIndex(s => s.id === want);
       if (j >= 0) { st.cur = j; if (want === "test" && st.test && st.test.phase !== "q") st.test.phase = "intro"; }
       history.replaceState(null, "", "#" + c.id); }
-    document.title = `${chName(c.no)} ${c.title}${SEP}${FULL_TITLE()}`;
+    document.title = `${chLabel(c)}${SEP}${FULL_TITLE()}`;
     remember();
     render(); window.scrollTo(0, 0);
   }).catch(e => { if (e && e.locked) renderLocked(COURSE.chapters.find(c => c.id === id)); else if (INTL) renderHome(); else location.hash = ""; });
@@ -365,6 +367,11 @@ function renderFooter(){
     <p>${esc((COURSE.site || {}).operator || "")}　${tr("検定の運営団体とは関係のない、非公式の講座です。")}</p>`;
     return;
   }
+  if (CID === "career") {   // 宇宙業界の仕事入門（無料）
+    f.innerHTML = `<nav><a href="${HOME}">講座のホーム</a><a href="${ROOT}career/intro/">講座の紹介</a><a href="${ROOT}career/">宇宙業界で働きたい方へ</a><a href="${ROOT}learn/#ch01">検定対策講座の無料の第1章</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}feedback/?from=宇宙業界の仕事入門">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+    <p>${esc((COURSE.site || {}).operator || "")}</p>`;
+    return;
+  }
   if (CID !== "sdb") {   // 独自資格の講座（運営は Spacify合同会社）
     f.innerHTML = `<nav><a href="${HOME}">講座のホーム</a><a href="${ROOT}courses/${CID}/">資格と講座の紹介</a><a href="${ROOT}courses/${CID}/syllabus/">シラバス</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}</p>`;
@@ -478,7 +485,7 @@ function fbLine(where){
 // 誤りを知らせる（質問のページに、章とステップの番号を入れて開く）
 function reportLink(i){
   const s = ch.steps[i];
-  const ref = encodeURIComponent(`${chName(ch.no)} ${s.id}`);
+  const ref = encodeURIComponent(`${COURSE.single ? ch.title : chName(ch.no)} ${s.id}`);
   return `<p class="note" style="margin-top:14px"><a href="${INTL ? `${LROOT}?from=${ref}#feedback` : `${ROOT}ask/?topic=study&ref=${ref}`}">${tr("この内容の誤り・分かりにくい所を知らせる")}</a></p>`;
 }
 function bindNav2(i){ const p = $("#prev"), n = $("#next"); if (p) p.onclick = () => go(i - 1); if (n) n.onclick = () => { if (!checksOf(ch.steps[i]).length) complete(ch.steps[i].id); go(i + 1); }; }
@@ -511,14 +518,16 @@ function fillListen(dir, step){
 
 function render(){
   document.body.dataset.view = "chapter";
-  $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>${chName(ch.no)} ${esc(ch.title)}</b>`;
+  $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>${esc(COURSE.single ? (ch.steps[st.cur] || {}).title || ch.title : chLabel(ch))}</b>`;
   $("#prog").hidden = false; $("#tocbtn").hidden = false;
   renderNav(); progress();
   const i = st.cur, s = ch.steps[i];
+  // 章末テストの無い章（宇宙業界の仕事入門）もあるので、ステップの数はテストを除いて数える
+  const NS = ch.steps.filter(x => x.kind !== "test").length;
   // 有料サイトでは、買っていない章の無料ステップ以外を購入の案内に差し替える（assets/buy.js）
   if (window.SDB_HOOKS && SDB_HOOKS.locked && SDB_HOOKS.locked(ch, s)) return SDB_HOOKS.renderLocked(ch, s, i);
   if (s.kind === "test") return renderTest();
-  let html = `<div class="eyebrow">STEP ${i + 1} / ${ch.steps.length - 1}</div><h2>${esc(s.title)}</h2>
+  let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
    ${listenSlot(ch, s)}
    <div class="prose"><p class="lead">${esc(s.lead)}</p>${inlineFigs(s.body)}</div>${figure(s.fig)}`;
@@ -526,13 +535,15 @@ function render(){
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();
   if (s.kind === "tf") html += tfHTML(s);
+  // 練習問題のあとに出す本文（「自分の言葉で説明してください」の問いなど）
+  if (s.after) html += `<div class="prose after">${s.after}</div>`;
   const canNext = cks.every((_, k) => st.ans[checkId(s, k)] !== undefined);
   // 解き直し：画面の上の選択と正誤だけを消す。ステップの完了と進み具合はそのまま（1回目の学習は済んでいるため）
   const anyAns = cks.some((_, k) => st.ans[checkId(s, k)] !== undefined) || (s.kind === "tf" && Object.keys(st.tf).length > 0);
   if (anyAns) html += redoBtn("redo", cks.length + (s.kind === "tf" ? s.tf.length : 0) > 1 ? tr("答えを消して、問題を解き直す") : tr("答えを消して、解き直す"));
-  html += nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${chName(ch.no)}の最後`) : "");
+  html += nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${COURSE.single ? ch.title : chName(ch.no)}の最後`) : "");
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
-  if (i === ch.steps.length - 2) html += srcHTML();
+  if (i === NS - 1) html += srcHTML();
   $("#view").innerHTML = html;
   cks.forEach((_, k) => bindChoices(checkId(s, k), () => { if (cks.every((_, j) => st.ans[checkId(s, j)] !== undefined)) complete(s.id); const y = window.scrollY; render(); window.scrollTo(0, y); }));
   if (s.kind === "sim" && ch.interactive) ch.interactive.bind();

@@ -125,7 +125,11 @@
   "今日の目標": "Today's goal",
   "日": "d",
   "連続 {n}日 学習": "{n}-day study streak",
-  "できたら知らせてもらう": "Get notified"
+  "できたら知らせてもらう": "Get notified",
+  "連続学習日数": "Study streak",
+  "{n}日": "{n} days",
+  "1ステップ以上進めた日が、何日続いているかです。今日まだ学んでいなくても、昨日まで続いていれば数えます。": "The number of days in a row on which you finished at least one step. If you studied yesterday, the streak still counts even before you study today.",
+  "金色の丸は、今日もう学んだ印です。": "A gold dot means you have already studied today."
  },
  "site": {
   "brand": "Satellites at the core.",

@@ -186,7 +186,8 @@ a.course-card:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08
 .tabs .n{font-weight:400;color:var(--faint);margin-left:4px;font-size:12.5px}
 
 /* 記事本文 */
-.article{padding:34px 0 64px}
+/* 左右の余白は .narrow の 20px を使う（padding の一括指定で左右を0に消していた。2026-12-10） */
+.article{padding-top:34px;padding-bottom:64px}
 .article .hero-img{border-radius:var(--r2);overflow:hidden;border:1px solid var(--line);margin:0 0 24px}
 .article .hero-img img{display:block;width:100%;height:auto}
 .article h1{font-size:clamp(22px,3vw,30px);line-height:1.5;margin:10px 0 10px}
@@ -972,3 +973,8 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .audio-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#12314f;background:#fdf0d2;white-space:nowrap}
 .audio-tag::before{content:"🎧";font-size:10px;margin-right:3px}
 .cc-audio::marker{content:"🎧 "}
+
+/* 申し込みのボタンを並べる欄（業界のページのレポート）。スマホでは1列に積み、長い文言は折り返す（2026-12-10） */
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.acts .note{flex-basis:100%;margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+@media (max-width:640px){.acts{flex-direction:column;align-items:stretch}.btn{white-space:normal;text-align:center}}

@@ -35,7 +35,7 @@ def build(b):
         if it.get("ready"):
             acts.append(f'<button class="btn gold" type="button" data-buy="{esc(it["id"])}">この業界を買い切り（{it.get("price", 40000):,}円）</button>')
             acts.append(f'<a class="btn line" href="{r}reports/read/?id={esc(it["id"])}">本文を読む（購入済み・会員の方）</a>')
-        rows.append(f'<section class="panel" style="margin-top:14px"><h3 style="margin:0 0 6px">{esc(it["title"])}</h3>'
+        rows.append(f'<section class="panel" id="r-{esc(it["id"])}" style="margin-top:14px"><h3 style="margin:0 0 6px">{esc(it["title"])}</h3>'
                     f'<p style="margin:0 0 10px;color:var(--muted)">{esc(it.get("lead", ""))}{"" if it.get("ready") else "（制作中）"}</p>'
                     f'<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{"".join(acts)}</p></section>')
     any_ready = any(it.get("ready") for it in reps.get("items", []))
@@ -43,7 +43,7 @@ def build(b):
     body = pagehead("業界別 衛星データ利活用レポート", "業界ごとに、衛星データの使い道と市況を、出典つきでまとめたレポートです。", ((r, "トップ"),), "Reports") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
 <p>保険・インフラ・農業・自治体など、業界ごとに「衛星データで何がわかり、どの判断に使えるか」と、主な事業者・価格の目安・導入の進め方を、公開情報から出典つきでまとめます。特定の事業者をすすめることはしません（<a href="{r}about/#policy">中立性の方針</a>）。</p>
-<table><thead><tr><th>版</th><th>料金（税込）</th><th>中身</th></tr></thead><tbody>
+<table id="plans"><thead><tr><th>版</th><th>料金（税込）</th><th>中身</th></tr></thead><tbody>
 <tr><td>無料の要約版</td><td>無料</td><td>各業界の要点（8ページほど）</td></tr>
 <tr><td>個人版（月額）</td><td>月額2,400円</td><td>公開中のレポートをすべて読めます。自動で更新され、いつでも解約できます</td></tr>
 <tr><td>個人版（買い切り）</td><td>1業界 40,000円</td><td>その業界のレポートを期限なく読めます</td></tr>
@@ -66,15 +66,19 @@ def build(b):
             continue
         path = f"reports/{it['id']}/index.html"; r = rel(path)
         body = pagehead(f"{it['title']}（無料の要約版）", it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界別レポート")), "Report") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><article class="prose">{f.read_text(encoding="utf-8")}</article>
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><p style="margin:0 0 18px"><a class="btn line" href="{r}reports/read/?id={esc(it['id'])}&amp;sample=1">見出しごとに区切った、読みやすい画面で読む</a></p><article class="prose">{f.read_text(encoding="utf-8")}</article>
 <section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">全文（市況の一覧、価格の目安、導入の進め方、出典の一覧）は個人版で読めます。社内で共有したいときは法人版をどうぞ。</p>
 <p class="row" style="gap:8px;flex-wrap:wrap;margin:0"><a class="btn gold" href="{r}reports/">個人版・法人版を見る</a><a class="btn line" href="{r}feedback/?from=report-{esc(it['id'])}">このレポートへのご意見</a></p></section></div>"""
         pub_page(path, f"{it['title']}（無料の要約版）", it.get("lead", ""), body, page="reports", scripts=scripts)
+        b.write(f"reports/{it['id']}/body.html", f.read_text(encoding="utf-8"))   # 読む画面（reports/read/?sample=1）で使う
 
-    # 本文を読む
-    path = "reports/read/index.html"; r = rel(path)
-    body = f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div id="rp-read" aria-live="polite"><p>読み込んでいます…</p></div></div>'
-    pub_page(path, "レポートを読む", "業界別 衛星データ利活用レポート", body, extra_head='<meta name="robots" content="noindex">\n', page="report-read", scripts=scripts)
+    # 本文を読む（2026-12-10 から、検定対策講座と同じ学習画面の形。本文を見出し（h2）ごとのステップに分ける。assets/report-read.js）
+    # 白の背景で出し、連続学習日数は出さない。?sample=1 なら、無料の要約版（reports/<id>/body.html）を同じ画面で読む
+    import json as _json
+    meta = {it["id"]: {"title": it["title"], "summary": (b.ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists()} for it in reps.get("items", [])}
+    b.write("reports/read/reports.js", "// 自動で作る（scripts/reports.py）\nwindow.REPORTS = " + _json.dumps(meta, ensure_ascii=False) + ";\n")
+    b.learn_shell("reports/read/index.html", "レポートを読む", "report", "reports/read/reports.js",
+                  tail=["assets/report-read.js"], streak=False, theme="light")
 
     # 予約・待機リスト
     items = {w["id"]: w for w in wl.get("items", [])}

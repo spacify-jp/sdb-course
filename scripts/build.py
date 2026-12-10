@@ -1455,9 +1455,40 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
          '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
 
 
-def news_items(notices, n=None):
+# お知らせの分類（news/ のタブ）。data/notices.json の cat、記事は kind（news・cases）から決める
+NEWS_CATS = [("site", "講座・サイトの更新"), ("cases", "活用事例"), ("news", "業界ニュース")]
+NEWS_CAT_NAME = dict(NEWS_CATS)
+NEWS_PER_KIND = 10
+NEWS_EXTRA = []  # news/ にだけ出す記事（main() が入れる）
+
+
+def news_cat(x):
+    return x.get("cat") or {"cases": "cases", "news": "news"}.get(x.get("akind", ""), "site")
+
+
+def news_items(notices, n=None, tagged=False):
     items = notices[:n] if n else notices
-    return "".join(f'<li><time>{esc(x["date"].replace("-", "."))}</time><a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>' for x in items)
+    out = []
+    for x in items:
+        c = news_cat(x)
+        tag = f'<span class="b-newscat c-{c}">{NEWS_CAT_NAME[c]}</span>' if tagged else ""
+        out.append(f'<li data-cat="{c}"><time>{esc(x["date"].replace("-", "."))}</time>{tag}<a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>')
+    return "".join(out)
+
+
+def news_tabs(items):
+    """お知らせのタブ。?cat=<分類> で開いた状態を残す。JS が無くても、全部が並ぶ。"""
+    counts = {c: sum(1 for x in items if news_cat(x) == c) for c, _ in NEWS_CATS}
+    tabs = [("all", "すべて", len(items))] + [(c, t, counts[c]) for c, t in NEWS_CATS if counts[c]]
+    btns = "".join(f'<a role="tab" href="?cat={c}" data-cat="{c}" aria-selected="{"true" if c == "all" else "false"}">{t}<small>{k}</small></a>' for c, t, k in tabs)
+    js = """<script>(function(){var nav=document.querySelector('.b-newstabs'),list=document.querySelector('.b-newslist');if(!nav||!list)return;
+function show(c,push){var ok=nav.querySelector('[data-cat="'+c+'"]');if(!ok)c='all';
+nav.querySelectorAll('[role=tab]').forEach(function(a){a.setAttribute('aria-selected',a.dataset.cat===c?'true':'false')});
+list.querySelectorAll('li').forEach(function(li){li.hidden=c!=='all'&&li.dataset.cat!==c});
+if(push){var u=new URL(location.href);if(c==='all')u.searchParams.delete('cat');else u.searchParams.set('cat',c);history.replaceState(null,'',u)}}
+nav.addEventListener('click',function(e){var a=e.target.closest('[role=tab]');if(!a)return;e.preventDefault();show(a.dataset.cat,true)});
+show(new URLSearchParams(location.search).get('cat')||'all',false)})();</script>"""
+    return f'<nav class="b-newstabs" role="tablist" aria-label="お知らせの分類">{btns}</nav>', js
 
 
 def build_brand(notices):
@@ -1517,8 +1548,10 @@ def build_brand(notices):
 def build_brand_pages(notices):
     # お知らせ
     path = "news/index.html"; r = rel(path)
-    body = pagehead("お知らせ", "講座の公開や、新しい記事のお知らせです。", ((r, "トップ"),), "News") + \
-        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px"><ul class="b-newslist">{news_items(notices).replace("{r}", r)}</ul></div>'
+    items = sorted(notices + NEWS_EXTRA, key=lambda x: x["date"], reverse=True)
+    tabs, js = news_tabs(items)
+    body = pagehead("お知らせ", "講座・サイトの更新と、新しい活用事例・業界ニュースの記事のお知らせです。", ((r, "トップ"),), "News") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{tabs}<ul class="b-newslist">{news_items(items, tagged=True).replace("{r}", r)}</ul></div>{js}'
     pub_page(path, "お知らせ", "Satellite to Decision のお知らせ。", body, "news/")
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
@@ -1763,7 +1796,11 @@ def main():
         build_videos(vids)
         # 新しい記事を、お知らせにも少しだけ出す
         for a in arts[:3]:
-            notices.append({"date": a["date"], "kind": "新着記事", "title": a["title"], "url": a["url"]})
+            notices.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
+        # お知らせのページ（news/）には、活用事例と業界ニュースを、それぞれ新しい順に NEWS_PER_KIND 本まで並べる
+        for k in ("cases", "news"):
+            for a in [a for a in arts[3:] if a["kind"] == k][:NEWS_PER_KIND - sum(1 for b in arts[:3] if b["kind"] == k)]:
+                NEWS_EXTRA.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
     else:
         print("記事の取り込み元がありません：", CONTENT)
         write("assets/articles.js", "window.ARTICLES = [];\n")

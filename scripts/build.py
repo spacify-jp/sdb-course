@@ -97,6 +97,8 @@ ICONS = {
     "chart": '<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',
     "review": '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/>',
     "search": '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+    "diag": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/>',
+    "cards": '<rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/>',
     "note": '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>',
     "sticky": '<path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/>',
     "flag": '<path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/>',
@@ -257,7 +259,8 @@ def pagehead(title, lead="", crumbs=(), eyebrow=""):
 # ---------------------------------------------------------------- 学習側の枠
 SIDE = [
     [("my/", "home", "講座トップ", ""), ("my/flow/", "flow", "学習フロー", ""), ("my/course/", "book", "コース", "")],
-    [("my/summary/", "chart", "学習レポート", ""), ("my/review/", "review", "問題復習", "hot"), ("my/search/", "search", "用語検索", "")],
+    [("my/summary/", "chart", "学習レポート", ""), ("my/review/", "review", "問題復習", "hot"), ("my/search/", "search", "用語検索", ""),
+     ("learn/#diag", "diag", "弱点診断", ""), ("learn/#cards", "cards", "暗記カード", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
     [("my/plan/", "user", "会員プラン", ""), ("my/advisor/", "mail", "顧問チャット", "")],
@@ -274,7 +277,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
     me = str(Path(path).parent).replace("\\", "/") + "/"
     side = "".join('<div class="grp">' + "".join(
         f'<a href="{r}{u}"{" aria-current=\"page\"" if u == me else ""}>{ico(i)}<span>{t}</span>{"<span class=\"hot\">人気</span>" if b == "hot" else ""}</a>'
-        for u, i, t, b in g) + "</div>" for g in SIDE)
+        for u, i, t, b in g if course == "sdb" or not u.startswith("learn/")) + "</div>" for g in SIDE)
     ctabs = ""
     if tabs:
         ctabs = (f'<div class="course-tabs"><div class="ct-name"><i>{ico("book")}</i>{COURSE_NAME}</div><nav aria-label="講座の中の案内">'

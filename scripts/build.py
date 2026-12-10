@@ -825,7 +825,6 @@ def build_public(o, arts, vids):
 <div class="m-cols wide-side">
 <div>
 {audio_badge(o, r)}
-<div class="panel" style="border-left:4px solid var(--gold)"><b>非公式の講座です。</b> Satellite to Decision が独自に作っている受験対策講座です。検定を運営するサテライトデータビジネス委員会とは関係がなく、公式の教材ではありません。合格を保証するものでもありません。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</div>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
 <ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
 <h2 style="font-size:20px;margin:34px 0 4px">場面ごとの学ぶ順番</h2><p style="margin:0 0 14px;color:var(--muted);font-size:14px">章はシラバスの順ですが、どこから読んでもかまいません。</p>
@@ -834,9 +833,11 @@ def build_public(o, arts, vids):
 {''.join(rows)}
 <h3 id="mock" style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
+
+<p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">サテライトデータビジネス検定の主催：サテライトデータビジネス委員会（この講座は、委員会とは関係のない非公式の対策講座です）。最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p>
 {audio_badge(o, r, small=True)}</div></div>
@@ -938,10 +939,9 @@ def build_public(o, arts, vids):
 <section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
 <div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
 <div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
-<h2 id="course">検定対策講座について（非公式の注意書き）</h2>
+<details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>
 <h3>非公式であること</h3><p>{COURSE_NAME}は、{SITE_NAME} が独自に作っています。サテライトデータビジネス検定を運営するサテライトデータビジネス委員会とは関係がなく、運営団体の公式教材・公認教材ではありません。運営団体から許諾や監修を受けたものでもありません。検定の名称は、この講座がどの試験の対策かを示すためにだけ使っています。</p>
 <h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
-<details class="ab-more"><summary>情報の時点・問題・記事・誤りの連絡・利用について</summary>
 <h3>情報の時点</h3><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
 <h3>問題について</h3><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
 <h3>特集記事と動画</h3><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>

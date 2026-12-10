@@ -5,13 +5,35 @@
 (function(){
 const D = window.SDB; if (!D) return;
 const {$, esc, KEYS, load, store, ROOT, HOME, chName} = D;
-const G = () => window.GLOSSARY || [];
+// 暗記カードと診断に使う言葉：用語集から、だれでも分かる一般的な言葉を除き、第1章の本文に出る専門の言葉を足す（2026-12-10 佐藤さんの指示）
+// 足す言葉の説明は、第1章の本文に書いてあることだけ。本文を直したら、ここも合わせる
+const DRILL_SKIP = new Set(["各国宇宙機関", "国際協力", "防衛", "官民連携", "打ち上げコスト"]);
+const DRILL_EXTRA = [
+  {term:"COPUOS", ch:"ch01", step:"s3", extra:true, summary:"国連宇宙空間平和利用委員会。1959年の国連総会の決議で常設の委員会になり、ここでの議論から宇宙条約などの条約が生まれた。"},
+  {term:"リモートセンシング原則（国連決議41/65）", ch:"ch01", step:"s3", extra:true, summary:"国連総会が採択した、宇宙からの地球のリモートセンシングの原則。観測された国は自国のデータを差別なく妥当な費用で手に入れられ、災害の情報はできるだけ早く渡すことを求める。"},
+  {term:"ISS政府間協定", ch:"ch01", step:"s3", extra:true, summary:"1998年に15か国の政府が署名した、ISSの設計・開発・運用・利用の枠組み。裁判の管轄や知的財産も扱い、全体の取りまとめは米国。"},
+  {term:"JAXA", ch:"ch01", step:"s1", extra:true, summary:"宇宙航空研究開発機構。2003年10月にISAS（宇宙科学研究所）、NAL（航空宇宙技術研究所）、NASDA（宇宙開発事業団）の3機関が統合して発足した。"},
+  {term:"ランドサット", ch:"ch01", step:"s4", extra:true, summary:"1972年の1号（ERTS-1）から続く米国の陸域観測の計画。1980年代の民営化で値段が上がり、2008年に全アーカイブを無償で配る方針になった。"},
+  {term:"コペルニクス計画", ch:"ch01", step:"s4", extra:true, summary:"欧州の地球観測の計画。センチネル衛星のデータを、2013年に示した方針で誰でも無償で使える。最初の衛星は2014年のセンチネル1A。"},
+  {term:"国際災害チャータ", ch:"ch01", step:"s4", extra:true, summary:"大きな災害のとき、各国の認定された防災機関などの要請を受けて、加盟する宇宙機関が観測データを無償で出し合う枠組み。2000年に始まり、JAXAは2005年に加盟。"},
+  {term:"センチネルアジア", ch:"ch01", step:"s4", extra:true, summary:"2006年にAPRSAFの取り組みとして発足。被災国の防災機関の要請で、アジア太平洋の参加機関が被災地を撮り、被害を推定した図などを共有する。事務局はJAXA。"},
+  {term:"COTS", ch:"ch01", step:"s5", extra:true, summary:"NASAがISSへ物資を運ぶ機体の民間開発を支えた仕組み。細かな要求を決めずに目標を示し、決めた節目を達成するたびに決まった額を払った。"},
+  {term:"J-SPARC", ch:"ch01", step:"s6", extra:true, summary:"宇宙イノベーションパートナーシップ。JAXAが2018年に始めた、企業と一緒に事業化をめざして技術開発と実証を進めるプログラム。"},
+  {term:"宇宙戦略基金", ch:"ch01", step:"s6", extra:true, summary:"JAXAに置いた基金から、民間企業やスタートアップ、大学などの技術開発・実証・商業化を最大10年間支える制度。政府は総額1兆円規模の支援をめざす。"},
+  {term:"キューブサット", ch:"ch01", step:"s7", extra:true, summary:"10cm角の立方体を1単位（1U）とする決まった形の衛星。1999年に米国の2つの大学が考えた。NASAはナノ衛星の一種とする。"}
+];
+const G = () => (window.GLOSSARY || []).filter(g => !DRILL_SKIP.has(g.term)).concat(DRILL_EXTRA);
+const gLink = g => g.extra ? `#${g.ch}/${g.step}` : `#glossary/${encodeURIComponent(g.term)}`;
 const CHS = () => COURSE.chapters.filter(c => c.kind !== "exam");
 const chOf = id => COURSE.chapters.find(c => c.id === id) || {};
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const crumb = t => { $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>${esc(t)}</b>`; document.title = `${t}｜${COURSE.title}`; };
+// 左上の題名（暗記カード・弱点診断）を押すと、その道具のトップへ戻る。同じ #cards のままでも戻れるよう、hashchange に頼らず直接描く
+const crumb = (t, home) => { $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a>${home ? `<a href="${home[0]}" id="crumb-tool"><b>${esc(t)}</b></a>` : `<b>${esc(t)}</b>`}`; document.title = `${t}｜${COURSE.title}`;
+  const a = $("#crumb-tool"); if (a) a.onclick = e => { e.preventDefault(); history.replaceState(null, "", home[0]); home[1](); }; };
+const toCardsTop = () => { cs = null; history.replaceState(null, "", "#cards"); renderCards("#cards"); };
+const toDiagTop = () => { dg = null; history.replaceState(null, "", "#diag"); renderDiag(); };
 const top = () => window.scrollTo(0, 0);
 // 用語集の説明から、その言葉そのもの（と括弧の中の略語）を伏せる。答えが問題文に出ないように
 function mask(g){
@@ -44,7 +66,7 @@ function buildDiag(){
 }
 
 function renderDiag(){
-  crumb("弱点診断（詳細版）");
+  crumb("弱点診断（詳細版）", ["#diag", toDiagTop]);
   const rec = load(DIAG_KEY, null), last = rec && rec.last;
   const quizAnswers = new Set((window.QUIZ || []).map(q => (q.choices.find(c => c.ok) || {}).t));
   const n = (window.QUIZ || []).length + CHS().reduce((a, c) => a + Math.min(PER_CH, G().filter(g => g.ch === c.id && !quizAnswers.has(g.term)).length), 0);
@@ -97,7 +119,7 @@ function finishDiag(){
 const level = r => r == null ? "na" : r < 0.5 ? "weak" : r < 0.8 ? "mid" : "good";
 const LV = {weak: "弱点", mid: "もう一歩", good: "得意", na: "未出題"};
 function diagResult(res, prev){
-  crumb("弱点診断の結果");
+  crumb("弱点診断の結果", ["#diag", toDiagTop]);
   const rate = id => res.by[id] ? res.by[id][0] / res.by[id][1] : null;
   const prate = id => prev && prev.by && prev.by[id] ? prev.by[id][0] / prev.by[id][1] : null;
   const chs = CHS();
@@ -120,7 +142,7 @@ function diagResult(res, prev){
     <ul class="dg-map">${chs.map(c => { const r = rate(c.id), lv = level(r); return `<li class="${lv}"><a href="${r == null ? "#" + c.id : firstStep(c)}"><span class="dg-no">${c.no}</span><span class="dg-t">${esc(c.title)}</span><span class="dg-meter"><i style="width:${r == null ? 0 : Math.round(r * 100)}%"></i></span><span class="dg-lv">${LV[lv]}${r == null ? "" : `　${res.by[c.id][0]}/${res.by[c.id][1]}`}${arrow(c)}</span></a></li>`; }).join("")}</ul>
     <p class="dg-small">弱点＝5割未満、もう一歩＝8割未満、得意＝8割以上。1章あたり2〜3問なので、目安として見てください。${prev ? "↑↓は前回との差（ポイント）です。" : ""}</p></section>
     <section class="dg-sec"><h2>科目ごと</h2><table class="qz-tbl"><thead><tr><th>科目</th><th>正解</th></tr></thead><tbody>${bySj.map(x => `<tr><td>科目${x.sj.no}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table></section>
-    ${missWords.length ? `<section class="dg-sec"><h2>覚え直す言葉（${missWords.length}語）</h2><ul class="dg-words">${missWords.map(t => { const g = G().find(x => x.term === t) || {}; return `<li><a href="#glossary/${encodeURIComponent(t)}"><b>${esc(t)}</b></a><span>${esc(g.summary || "")}</span></li>`; }).join("")}</ul>
+    ${missWords.length ? `<section class="dg-sec"><h2>覚え直す言葉（${missWords.length}語）</h2><ul class="dg-words">${missWords.map(t => { const g = G().find(x => x.term === t) || {}; return `<li><a href="${gLink(g)}"><b>${esc(t)}</b></a><span>${esc(g.summary || "")}</span></li>`; }).join("")}</ul>
       <div class="dg-next"><b>この${missWords.length}語を、暗記カードで覚え直す</b><span>間違えた言葉だけを束にして出します。覚えた度合いに合わせて、忘れかけたころにもう一度出ます（無料の登録で使えます）。</span><a class="btn warm" href="#cards/miss">暗記カードで覚える</a></div></section>` : ""}
     ${qWrong.length ? `<section class="dg-sec"><h2>間違えた基本問題</h2><ol class="rev">${qWrong.map(x => `<li><span class="mk ng">✕</span>${esc(x.q)}<p class="dg-small">正解：${esc(x.ans || "")}${x.pick ? `　あなたの答え：${esc(x.pick)}` : "　（分からない）"}　<a href="#${x.ch}">${chName(chOf(x.ch).no)}で学ぶ →</a></p></li>`).join("")}</ol></section>` : ""}
     <div class="actions"><button class="btn ghost" id="dg-again">もう一度診断する</button><a class="btn ghost" href="#quiz">10問力試し</a><a class="btn" href="${HOME}">マイページへ</a></div>`;
@@ -140,7 +162,7 @@ const known = r => r && r.b >= 2;
 const nextBox = r => Math.min(5, Math.max(2, (r ? r.b : 0) + 1));
 
 function renderCards(hash){
-  crumb("暗記カード");
+  crumb("暗記カード", ["#cards", toCardsTop]);
   const A = window.S2D && S2D.auth;
   $("#view").innerHTML = `<div class="eyebrow">FLASHCARDS</div><h1>暗記カード</h1><p class="note">確かめています…</p>`;
   const go = u => u ? cardsHome((hash.match(/^#cards\/(\w+)/) || [])[1]) : cardsGate();
@@ -244,9 +266,10 @@ function cardsDone(){
   $("#view").innerHTML = `<div class="eyebrow">DONE</div><h1>おつかれさまでした</h1>
     <div class="cd-stats"><div><b>${r.good}</b><span>覚えた</span></div><div><b>${r.hard}</b><span>あいまい</span></div><div><b>${r.again}</b><span>まだ</span></div></div>
     <p>${esc(deck.t)}を1回まわしました。${dueLeft ? `今日の復習が、あと${dueLeft}枚あります。` : "今日の復習は終わりです。「覚えた」のカードは、日をあけてもう一度出ます。"}</p>
-    <div class="actions">${dueLeft ? `<button class="btn warm" id="cd-due">今日の復習を続ける</button>` : ""}<button class="btn ghost" id="cd-more">同じ束をもう1回</button><a class="btn ghost" href="#cards">束の一覧へ</a></div>` + D.fbLine("暗記カード");
+    <div class="actions">${dueLeft ? `<button class="btn warm" id="cd-due">今日の復習を続ける</button>` : ""}<button class="btn ghost" id="cd-more">同じ束をもう1回</button><button class="btn ghost" id="cd-list">束の一覧へ</button></div>` + D.fbLine("暗記カード");
   const b = $("#cd-due"); if (b) b.onclick = () => startCards("due");
   $("#cd-more").onclick = () => startCards(deck.id);
+  $("#cd-list").onclick = toCardsTop;
   history.replaceState(null, "", "#cards");
   top();
 }

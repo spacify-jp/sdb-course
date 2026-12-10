@@ -49,7 +49,7 @@ def build(b):
 <tr><td>個人版（買い切り）</td><td>1業界 40,000円</td><td>その業界のレポートを期限なく読めます</td></tr>
 <tr><td>法人版（社内公開可）</td><td>140,000円から・お見積り</td><td>社内で共有してよい版です。<a href="{r}business/#quote">お見積りの依頼</a>から</td></tr>
 </tbody></table>
-<p style="font-size:13px;color:var(--muted)">会社の経費で申し込む方へ：見積書・請求書・領収書を出せます（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。法人版は請求書払いもできます。</p>
+<p style="font-size:13px;color:var(--muted)">会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。法人版は請求書払いもできます。</p>
 {f'<p class="row" style="gap:8px;flex-wrap:wrap"><button class="btn gold" type="button" data-sub="monthly">個人版を月額2,400円で読む</button></p>' if any_ready else ""}
 <p id="rp-msg" role="status" style="font-size:13px"></p>
 </div>
@@ -101,7 +101,7 @@ def build(b):
 <tr><th>価格</th><td>1,980円（税込・買い切り。自動の更新はありません）</td></tr>
 <tr><th>お届け</th><td>お支払いのあと、お名前と注文番号の透かしを各ページに入れたPDFを作り、メールでお送りします（多くの場合1時間以内）。このページからも、いつでもダウンロードし直せます</td></tr>
 <tr><th>使える範囲</th><td>購入した方ご本人が読むためのものです。複製・配布・共有はできません（<a href="{r}terms/#pdf">利用規約 第14条の5</a>）。社内で共有するときは<a href="{r}business/#services">社内共有ライセンス</a>をご覧ください</td></tr>
-<tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書を出せます（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</td></tr>
+<tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</td></tr>
 <tr><th>返品</th><td>デジタルの商品のため、お支払いのあとの返品はお受けしていません。ファイルが開けないなどの不具合は<a href="{r}contact/">お問い合わせ</a>から</td></tr>
 </tbody></table>
 <p>Web の講座（会員プラン 月額780円、買い切り3,800円）なら、学習の記録・章末テスト・連続日数・音声などが使えます。紙の本と Kindle 版もあります。<a href="{r}book/">本のご案内</a></p>

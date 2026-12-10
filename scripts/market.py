@@ -43,7 +43,7 @@ def build(b, arts, acard):
             return "gold", "レポートあり"
         if it:
             return "gray", "レポート制作中"
-        return "line", "レポート予定"
+        return "line", "レポート打ち上げ準備中"
 
     def teaser(iid):
         return _j(b.ROOT, f"reports/{iid}-teaser.json", None)
@@ -62,7 +62,6 @@ def build(b, arts, acard):
         ("chart", "市場の大きさと動き", "公的な統計と各社の発表から、業界での使われ方と伸びを数字で"),
         ("list", "使い道と事例の一覧", "どの判断に使えるか、国内外の事例を、効果と限界まで"),
         ("yen", "価格の目安と調達の進め方", "データの価格の幅、発注の流れ、社内で通すときの注意点"),
-        ("doc", "出典の一覧", "すべての数字と事実に出典を付けています"),
     ]
 
     def thumb(kind):
@@ -112,6 +111,13 @@ def build(b, arts, acard):
 .ind-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ind{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:16px 16px 14px;text-decoration:none;color:var(--ink)}
 .ind:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08)}
+div.ind{position:relative}
+.ind .ind-link{color:inherit;text-decoration:none}
+.ind .ind-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+div.ind:hover b{color:var(--main)}
+.ind .meta{flex-wrap:wrap}
+.btn-report{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:var(--r);background:#d9640a;color:#fff;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.btn-report:hover{background:#b85206;color:#fff}
 .ind .jsic{font-size:12px;color:var(--muted)}
 .ind b{font-size:17px}
 .ind p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.6;flex:1}
@@ -141,8 +147,12 @@ def build(b, arts, acard):
     cards = []
     for i in inds:
         tg, st = status(i["id"])
-        cards.append(f'<a class="ind" href="{r}articles/industry/{i["id"]}/"><span class="jsic">大分類 {esc(i["jsic"])}</span><b>{esc(i["name"])}</b>'
-                     f'<p>{esc(i["lead"])}</p><span class="meta"><span>活用事例 {len(cases[i["id"]])}件</span><span class="tag {tg}">{st}</span></span></a>')
+        rp = reps.get(i["id"])
+        # レポートがある業界は、バッジの代わりにレポートへ飛ぶボタン（2026-12-10）。カード全体は業界のページへのリンクのまま
+        side = (f'<a class="btn-report" href="{r}reports/{esc(i["id"])}/">レポートを観る</a>' if rp and rp.get("ready")
+                else f'<span class="tag {tg}">{st}</span>')
+        cards.append(f'<div class="ind"><span class="jsic">大分類 {esc(i["jsic"])}</span><b><a class="ind-link" href="{r}articles/industry/{i["id"]}/">{esc(i["name"])}</a></b>'
+                     f'<p>{esc(i["lead"])}</p><span class="meta"><span>活用事例 {len(cases[i["id"]])}件</span>{side}</span></div>')
     newsc = "".join(acard(a, r) for a in news[:6])
     body = css + pagehead("市場を読む", "社内に先輩がいなくても、他社の使い方から学べます。衛星データが、どの業界の、どの判断に使われているか。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。", ((r, "トップ"),), "Market") + f"""
 <section class="sec"><div class="wrap">

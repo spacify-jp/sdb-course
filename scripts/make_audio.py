@@ -8,6 +8,10 @@
 
 できるもの：assets/audio/<章のid>/<ステップのid>.mp3 と assets/audio/<章のid>/index.json（長さと声の表記）
 会員の章（第3章以降）の音声は、公開リポジトリに置かない（原稿と同じ扱い）。
+
+作る前の確かめ（声のモデルは要らない）：
+  python scripts/make_audio.py --check <章のid> [eisei-kouza のクローン] [原稿のファイル]
+  読み替えを当てたあとの台本に残る英字の言葉（読みが未登録のもの）を出す。読みを決めたら scripts/audio_readings.yaml に足す
 """
 import json
 import os
@@ -51,14 +55,37 @@ def speakable(t, rows):
     return t
 
 
+def narration(ch, src=""):
+    return json.loads(subprocess.run(["node", str(ROOT / "scripts" / "narration.mjs"), ch] + ([src] if src else []),
+                                     capture_output=True, text=True, check=True).stdout)
+
+
+def check(ch, ek, src=""):
+    """読み替えを当てたあとの台本に残る英字の言葉を、出てくる回数とステップと一緒に出す"""
+    rows = readings(ek)
+    left = {}
+    for s in narration(ch, src):
+        for t in s["parts"]:
+            for w in re.findall(r"[A-Za-z][A-Za-z0-9\-]*", speakable(t, rows)):
+                left.setdefault(w, []).append(s["step"])
+    if not ek.exists():
+        print("（旧サイトのクローンを渡していないので、講座の表 scripts/audio_readings.yaml だけで確かめています）")
+    if not left:
+        print("読みが未登録の英字の言葉はありません")
+    for w, steps in sorted(left.items(), key=lambda x: -len(x[1])):
+        print(f"{w}\t{len(steps)}回\t{','.join(sorted(set(steps)))}")
+
+
 def main():
+    if sys.argv[1] == "--check":
+        return check(sys.argv[2], Path(sys.argv[3]).resolve() if len(sys.argv) > 3 else Path("/nonexistent"),
+                     sys.argv[4] if len(sys.argv) > 4 else "")
     ch, voice_name, ek = sys.argv[1], sys.argv[2], Path(sys.argv[3]).resolve()
     src = sys.argv[4] if len(sys.argv) > 4 else ""
     voices = {v["name"]: v for v in yaml.safe_load((ek / "video" / "voices.yaml").read_text(encoding="utf-8"))["voices"]}
     voice = voices[voice_name]
     rows = readings(ek)
-    steps = json.loads(subprocess.run(["node", str(ROOT / "scripts" / "narration.mjs"), ch] + ([src] if src else []),
-                                      capture_output=True, text=True, check=True).stdout)
+    steps = narration(ch, src)
     out_dir = ROOT / "assets" / "audio" / ch
     out_dir.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="audio-"))

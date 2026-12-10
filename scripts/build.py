@@ -1435,6 +1435,7 @@ def build_learn():
 <script src="focus.js"></script>
 <script src="{r}course/figdata.js"></script>
 <script src="engine.js"></script>
+<script src="readings.js"></script>
 <script src="drill.js"></script>
 </body>
 </html>
@@ -1731,6 +1732,14 @@ def build_login():
              extra_head='<meta name="robots" content="noindex">\n', page="login", scripts=("assets/store.js", "assets/sync.js", "assets/login.js"))
 
 
+def write_readings():
+    """音声の読み替え表（scripts/audio_readings.yaml）のうち card: true の言葉を、暗記カードの「読み方」に渡す（learn/readings.js）。
+    読み方のもとは yaml の1か所だけ。音声（make_audio.py）とカード（learn/drill.js）が同じ表を見る"""
+    rows = (yaml.safe_load((ROOT / "scripts" / "audio_readings.yaml").read_text(encoding="utf-8")) or {}).get("readings", [])
+    cards = [[str(r.get("word", r["from"])), str(r.get("say", r["to"]))] for r in rows if isinstance(r, dict) and r.get("card")]
+    (OUT / "learn" / "readings.js").write_text("window.SDB_READINGS = " + json.dumps(cards, ensure_ascii=False) + ";\n", encoding="utf-8")
+
+
 def main():
     global VARS
     if OUT.exists():
@@ -1738,6 +1747,7 @@ def main():
     OUT.mkdir()
     for d in ("assets", "course", "learn"):
         shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
+    write_readings()
     (OUT / "assets" / "icon.svg").write_text(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'), encoding="utf-8")
     notices = json.loads((ROOT / "data" / "notices.json").read_text(encoding="utf-8"))
     o = build_outline()

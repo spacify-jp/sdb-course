@@ -1,5 +1,8 @@
 # 講座の音声解説だけで使う読み替え（旧サイトの video/readings.yaml より先に当てる）。字幕や本文は元のまま。
 # 形は video/readings.yaml と同じ。聞いて読み違いを見つけたら、ここに1行足す。
+# card: true を付けた行は、暗記カードの裏にも「読み方」として出る（build.py が learn/readings.js に書き出す）。
+#   カードでの見せ方を変えたいときは word（言葉）と say（読み）を付ける。無ければ from と to をそのまま出す。
+# 新しい章の音声を作る前に python scripts/make_audio.py --check <章> で、読みが未登録の英字の言葉を確かめる。
 readings:
   - {from: "スペースX", to: "スペースエックス"}
   - {from: "ISS", to: "アイエスエス"}
@@ -10,7 +13,7 @@ readings:
   - {from: "H-IIA", to: "エイチツーエー"}
   - {from: "H-II", to: "エイチツー"}
   - {from: "H3", to: "エイチスリー"}
-  - {from: "L-4S", to: "ラムダよんエス"}
+  - {from: "L-4S", to: "ラムダよんエス", card: true}
   - {from: "N-I", to: "エヌワン"}
   - {from: "QPS", to: "キューピーエス"}
   - {from: "USGS", to: "ユーエスジーエス"}
@@ -28,12 +31,12 @@ readings:
   - {from: "COPUOS", to: "コプオス"}
   - {from: "ERTS-1", to: "アーツワン"}
   - {from: "ERS-1", to: "イーアールエスワン"}
-  # 2026-12-10 佐藤さんの指定（暗記カードの読み方の補足 learn/drill.js の READINGS とそろえる）
-  - {from: "APRSAF", to: "エイピーアールエスエーエフ"}
-  - {from: "ESA", to: "イーサ"}
-  - {from: "ALOS", to: "エイロス"}
-  - {from: "型式", to: "かたしき"}
-  - {from: "22形態", to: "にーにーけいたい"}
+  # 2026-12-10 佐藤さんの指定（card: true は暗記カードにも出る）
+  - {from: "APRSAF", to: "エイピーアールエスエーエフ", card: true}
+  - {from: "ESA", to: "イーサ", card: true}
+  - {from: "ALOS", to: "エイロス", card: true}
+  - {from: "型式", to: "かたしき", card: true, word: "型式認定", say: "かたしきにんてい"}
+  - {from: "22形態", to: "にーにーけいたい", card: true}
   - {from: "kg", to: "キログラム"}
   - {from: "([0-9])U", to: "\\1ユー", regex: true}
   - {from: "([0-9.]) ?m(?![a-zA-Z²])", to: "\\1メートル", regex: true}

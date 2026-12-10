@@ -18,9 +18,9 @@ const ch = chapters[id];
 if (!ch) throw new Error("章が見つかりません: " + id);
 
 const text = h => String(h || "")
-  .replace(/<(li)[^>]*>/g, "。").replace(/<\/(p|li|h\d|dt|dd|tr)>/g, "。")
+  .replace(/<(li)[^>]*>/g, "。").replace(/<\/(p|li|h\d|dt|dd|tr)>/g, "。").replace(/<\/(td|th)>/g, "、")
   .replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-  .replace(/\[\d+\]/g, "").replace(/\s+/g, " ").replace(/。\s*。+/g, "。").trim();
+  .replace(/\[\d+\]/g, "").replace(/\s+/g, " ").replace(/、\s*。/g, "。").replace(/。\s*。+/g, "。").trim();
 const split = t => t.split(/(?<=[。！？])/).map(s => s.trim()).filter(s => s && s !== "。")
   .flatMap(s => s.length <= 90 ? [s] : s.split(/(?<=、)/).reduce((a, x) => { if (a.length && (a[a.length - 1] + x).length <= 70) a[a.length - 1] += x; else a.push(x); return a; }, []));
 

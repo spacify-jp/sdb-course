@@ -314,12 +314,15 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 """)
 
 
-def learn_shell(path, title, course, course_js, base=""):
+def learn_shell(path, title, course, course_js, base="", tail=None, streak=True, theme=""):
     """検定対策講座以外の学習画面（learn/<講座>/）の枠。中身の表示は learn/engine.js（data-course で講座を分ける）。
-    base：無料の章のファイルの置き場（course.js の chapters[].file の前に付く。会員の章だけの講座は空）"""
+    base：無料の章のファイルの置き場（course.js の chapters[].file の前に付く。会員の章だけの講座は空）
+    tail：focus.js と engine.js の代わりに読むスクリプト（レポートを読む画面は、本文を受け取ってから engine.js を読む）
+    streak：連続学習日数を出すか。theme："light" なら、端末が暗い表示でも白の背景にする"""
     r = rel(path)
+    js = "".join(f'<script src="{r}{x}"></script>\n' for x in ([course_js] if course_js else []) + list(tail or ["learn/focus.js", "learn/engine.js"]))
     write(path, f"""<!doctype html>
-<html lang="ja">
+<html lang="ja"{f' data-theme="{theme}"' if theme else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -333,7 +336,7 @@ def learn_shell(path, title, course, course_js, base=""):
   <div class="bar-in">
     <button class="tocbtn" id="tocbtn" type="button" aria-controls="nav" aria-expanded="false" hidden><span class="burger" aria-hidden="true"></span>目次</button>
     <div class="crumb" id="crumb"></div>
-    <div class="streak" id="streak" aria-label="連続学習日数"></div>
+    {'<div class="streak" id="streak" aria-label="連続学習日数"></div>' if streak else ""}
     <a class="acct" href="{r}login/" data-acct>ログイン</a>
   </div>
   <div class="prog" id="prog" aria-label="進み具合" hidden>
@@ -350,10 +353,7 @@ def learn_shell(path, title, course, course_js, base=""):
 <footer class="foot" id="foot"></footer>
 <script src="{r}assets/store.js"></script>
 <script src="{r}assets/sync.js"></script>
-<script src="{r}{course_js}"></script>
-<script src="{r}learn/focus.js"></script>
-<script src="{r}learn/engine.js"></script>
-</body>
+{js}</body>
 </html>
 """)
 

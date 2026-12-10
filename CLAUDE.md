@@ -138,6 +138,7 @@
 
 - ページは `scripts/reports.py`（`reports/`、`reports/<id>/` 無料の要約版、`reports/read/?id=`、`waitlist/?p=<商品>`）、画面は `assets/reports.js`。一覧は `data/reports.json`（{id, title, industry, lead, ready, price}）、要約版の本文は `data/reports/<id>-summary.html`（無料なので公開してよい）
 - 本文（有料）は Supabase の `course_files` に course='report'、name='report-<id>' で入れる。このリポジトリに置かない
+- 本文を読む画面 `reports/read/?id=` は、検定対策講座と同じ学習画面（`learn/engine.js`）の形（2026-12-10）。`assets/report-read.js` が本文を見出し（h2）ごとのステップに分け、白の背景で出す（連続学習日数は出さない）。レポートの本文は h2 で章を区切って書く。`?sample=1` で無料の要約版（`reports/<id>/body.html`）を同じ画面で読める
 - 個人版：月額2,400円（講座キー report、Stripe の検索キー `report_monthly`。無ければ stripe-checkout が作る。紹介の割引は付けない）と、1業界の買い切り（Supabase の `reports` 表の price、`ready=true` のものだけ。`stripe-webhook` が `report_purchases` に入れる）。表と関数は `supabase/reports.sql`
 - 予約・待機リスト：`supabase/waitlist.sql`。受け付ける商品は `data/waitlist.json`（{id, title, lead}）と report / report-<id>。人数は非公開のリポジトリが関門2の数字に使う
 - 利用規約は第14条の4

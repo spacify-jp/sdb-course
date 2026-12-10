@@ -112,6 +112,25 @@ function updateChip(){
   el.innerHTML = `<span class="flame" aria-hidden="true"></span><b>${s.n}</b>${tr("日")}`;
   el.title = tr("連続 {n}日 学習", {n: s.n});
   el.classList.toggle("lit", s.todayDone);
+  // 押すと、何の数字かの補足を出す（2026-12-10 佐藤さんの指示。「1日」だけでは何か分からない）
+  if (!el.dataset.tip) {
+    el.dataset.tip = "1"; el.setAttribute("role", "button"); el.tabIndex = 0; el.setAttribute("aria-expanded", "false");
+    const open = () => {
+      let tip = document.getElementById("streak-tip");
+      if (tip) { tip.remove(); el.setAttribute("aria-expanded", "false"); return; }
+      const n = streak().n, r = el.getBoundingClientRect();
+      tip = document.createElement("div"); tip.id = "streak-tip"; tip.className = "streak-tip"; tip.setAttribute("role", "tooltip");
+      tip.innerHTML = `<b>${tr("連続学習日数")}：${tr("{n}日", {n})}</b><p>${tr("1ステップ以上進めた日が、何日続いているかです。今日まだ学んでいなくても、昨日まで続いていれば数えます。")}</p><p>${tr("金色の丸は、今日もう学んだ印です。")}</p>`;
+      tip.style.top = (r.bottom + 8) + "px";
+      const w = Math.min(300, innerWidth - 16);   // 画面の端からはみ出さないよう、左右に8pxあける
+      tip.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";
+      document.body.appendChild(tip); el.setAttribute("aria-expanded", "true");
+    };
+    el.addEventListener("click", e => { e.stopPropagation(); open(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    document.addEventListener("click", () => { const t = document.getElementById("streak-tip"); if (t) { t.remove(); el.setAttribute("aria-expanded", "false"); } });
+    addEventListener("scroll", () => { const t = document.getElementById("streak-tip"); if (t) { t.remove(); el.setAttribute("aria-expanded", "false"); } }, {passive: true});
+  }
 }
 window.FOCUS = FOCUS;
 document.addEventListener("DOMContentLoaded", updateChip);

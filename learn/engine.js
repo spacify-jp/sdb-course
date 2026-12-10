@@ -21,6 +21,8 @@ const chName = no => INTL ? `${UNIT} ${no}` : `第${no}${UNIT}`;
 // 章が1つだけの講座（宇宙業界の仕事入門。course.js の single: true）は、「第1章」を付けずに章の題名だけを出す
 const chLabel = c => COURSE.single ? c.title : `${chName(c.no)} ${c.title}`;
 const chapters = {};      // 読み込み済みの章
+// ページの側で先に用意した章（買ったあとのレポートを読む画面 reports/read/ は、本文を見出しで区切って1章にする。assets/report-read.js）
+(window.SDB_PRELOAD || []).forEach(c => { chapters[c.id] = c; });
 const mocks = {};         // 読み込み済みの模擬試験
 let ch = null, st = null, timer = null;
 
@@ -31,7 +33,7 @@ const store = (k, v) => S2D.store.set(k, v);
 const ROOT = document.body.dataset.root || "../";
 // 日本語以外の学習画面は、講座トップを学習画面の中（#）に出し、言語のトップ（LROOT）に説明・ご意見・プライバシーを置く
 const LROOT = ROOT + LANG + "/";
-const HOME = INTL ? "#" : ROOT + (CID === "sdb" ? "my/" : `my/${CID}/`);
+const HOME = INTL ? "#" : ROOT + ((window.COURSE && COURSE.home) || (CID === "sdb" ? "my/" : `my/${CID}/`));
 const COURSE_BASE = ROOT + (document.body.dataset.base || "course/");
 const save = () => { store(ch.storageKey, st); saveSummary(); };
 function saveSummary(){
@@ -367,6 +369,7 @@ function renderFooter(){
     <p>${esc((COURSE.site || {}).operator || "")}　${tr("検定の運営団体とは関係のない、非公式の講座です。")}</p>`;
     return;
   }
+  if (COURSE.footer) { f.innerHTML = COURSE.footer; return; }   // ページの側で決めるフッター（レポート）
   if (CID === "career") {   // 宇宙業界の仕事入門（無料）
     f.innerHTML = `<nav><a href="${HOME}">講座のホーム</a><a href="${ROOT}career/intro/">講座の紹介</a><a href="${ROOT}career/">宇宙業界で働きたい方へ</a><a href="${ROOT}learn/#ch01">検定対策講座の無料の第1章</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}feedback/?from=宇宙業界の仕事入門">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}</p>`;
@@ -393,7 +396,7 @@ function progress(){
   $("#segs").querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.i));
 }
 function renderNav(){
-  $("#nav").innerHTML = `<a class="nav-i home" href="${HOME}"><span class="dot">←</span><span class="t">${tr("講座トップ")}</span></a><div class="navlabel">${tr("ステップ")}</div>` + ch.steps.map((s, i) =>
+  $("#nav").innerHTML = `<a class="nav-i home" href="${HOME}"><span class="dot">←</span><span class="t">${COURSE.homeLabel || tr("講座トップ")}</span></a><div class="navlabel">${tr("ステップ")}</div>` + ch.steps.map((s, i) =>
     `<button class="nav-i ${st.done[s.id] ? "done" : ""} ${s.kind === "test" ? "test" : ""}" data-i="${i}" ${i === st.cur ? 'aria-current="step"' : ""}>
       <span class="dot">${st.done[s.id] ? "✓" : (s.kind === "test" ? "T" : i + 1)}</span><span class="t">${esc(s.title)}</span></button>`).join("");
   $("#nav").querySelectorAll("button.nav-i").forEach(b => b.onclick = () => go(+b.dataset.i));
@@ -527,10 +530,12 @@ function render(){
   // 有料サイトでは、買っていない章の無料ステップ以外を購入の案内に差し替える（assets/buy.js）
   if (window.SDB_HOOKS && SDB_HOOKS.locked && SDB_HOOKS.locked(ch, s)) return SDB_HOOKS.renderLocked(ch, s, i);
   if (s.kind === "test") return renderTest();
+  // 読むだけの章（レポート）は、開いたステップを読んだことにする
+  if (COURSE.markOnView && !st.done[s.id]) { st.done[s.id] = true; save(); progress(); renderNav(); }
   let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
    ${listenSlot(ch, s)}
-   <div class="prose"><p class="lead">${esc(s.lead)}</p>${inlineFigs(s.body)}</div>${figure(s.fig)}`;
+   <div class="prose">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();
@@ -665,6 +670,7 @@ function testResult(){
 function srcHTML(){
   const one = s => typeof s === "string" ? esc(s)
     : `${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a>` : esc(s.t)}${s.checked ? tr("（{d} 確認）", {d: esc(s.checked)}) : ""}`;
+  if (ch.noSources) return "";
   if (!(ch.sources || []).length) return `<p class="note">${esc(ch.sourceNote || tr("問題の場面はすべて架空です。"))}</p>`;
   return `<p class="note"><b>${tr("出典")}</b><br>${ch.sources.map((s, k) => `[${k + 1}] ${one(s)}`).join("<br>")}<br>${tr("問題の場面はすべて架空です。")}</p>`; }
 

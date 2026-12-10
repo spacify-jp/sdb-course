@@ -1,0 +1,13 @@
+chapter: sample
+figures:
+- id: patrol-steps
+  type: art-koma
+  title: 海の見張りの5つの手順
+  alt: 海の見張りの5つの手順。1 空白を決める（回りにくい海域）、2 撮影を決める（船の大きさで選ぶ）、3 検出と照合（位置の信号と比べる）、4 巡視を向ける（確かめる船を決める）、5 記録して直す（範囲と時刻を見直す）。3だけが衛星・解析で、ほかは人・現地
+  loop: 次の回は①から
+  items:
+  - {title: 空白を決める, text: 回りにくい海域, role: human, art: gap, mark: ここが手薄}
+  - {title: 撮影を決める, text: 船の大きさで選ぶ, role: human, art: measure, mark: どの船まで写したい？}
+  - {title: 検出と照合, text: 位置の信号と比べる, role: satellite, art: match, mark: 信号のない船, key: 位置の信号, wide: true}
+  - {title: 巡視を向ける, text: 確かめる船を決める, role: human, art: go, mark: この船だけ見に行く}
+  - {title: 記録して直す, text: 範囲と時刻を見直す, role: human, art: log}

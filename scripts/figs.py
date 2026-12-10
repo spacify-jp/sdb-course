@@ -24,6 +24,7 @@
 
 絵の図（2026-12-09）：場面・道のり・年表・まわる図・大きな数字・層・絵つきカードは scripts/artkit.py の型
 （type: art-vs / art-road / art-timeline / art-cycle / art-bignum / art-layers / art-icons）。
+手順・流れの図の標準は art-koma（コマ割り。決まりは docs/figure-standard.md）。
 地球と軌道、断面など1枚ごとに描く絵は scripts/figart.py に関数を書き、type: custom, fn: <章>/<名前> で使う。
 
 本文には、図を置きたい段落のあいだに <!--fig:<図の名前>|<図の説明>--> と書く（learn/engine.js の inlineFigs）。
@@ -67,12 +68,14 @@ def render_all(spec_file, kouza, F):
     chap = doc["chapter"]
     out = {}
     figs = dict(FA.FIGS)
+    AK.KOMA_ART.update(getattr(FA, "KOMA", {}))   # コマ割りの絵（art: 名前）を足す
     local = Path(spec_file).resolve().parent / "figart_local.py"   # 会員の章の絵は非公開のリポジトリに置く
     if local.exists():
         import importlib.util
         m = importlib.util.spec_from_file_location("figart_local", local)
         mod = importlib.util.module_from_spec(m); m.loader.exec_module(mod)
         figs.update(mod.FIGS)
+        AK.KOMA_ART.update(getattr(mod, "KOMA", {}))
     for raw in doc.get("figures", []):
         fig = resolve(raw, kouza)
         if fig["type"] == "custom":   # 手で描いた絵の図（scripts/figart.py の FIGS）

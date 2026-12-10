@@ -1,6 +1,6 @@
 # sdb-course
 
-サテライトデータビジネス検定 対策講座（非公式）のサイト。運営：Satellite to Decision（Spacify合同会社）。
+サテライトデータビジネス検定 対策講座のサイト。運営：Satellite to Decision（Spacify合同会社）。
 
 - 公開先：https://spacify-jp.github.io/sdb-course/
 - 作業のルール（Claude 向け）：CLAUDE.md

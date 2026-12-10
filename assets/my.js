@@ -600,7 +600,7 @@ async function inviteBox(el){
     const {data: code, error} = await sb.rpc("my_ref_code"); if (error || !code) throw error || 0;
     const {count} = await sb.from("referrals").select("id", {count: "exact", head: true});
     const url = "https://spacify-jp.github.io/sdb-course/?ref=" + code;
-    const text = "サテライトデータビジネス検定の対策講座（非公式）。第1〜2章と10問力試しは無料で学べます。このリンクから会員になると、初回が560円引きになります";
+    const text = "サテライトデータビジネス検定の対策講座。第1〜2章と10問力試しは無料で学べます。このリンクから会員になると、初回が560円引きになります";
     el.innerHTML = `<section class="panel" id="invite-box"><h2>友だちを招待する</h2>
       <p style="margin:-4px 0 10px;font-size:13.5px">このリンクから友だちが初めて会員になると、<b>友だちは初回のお支払いが560円引き</b>、<b>あなたには560円分の割引</b>（次のお支払いから引かれます。会員でないときは、会員になったときに付きます）。</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input id="inv-url" readonly value="${url}" style="flex:1;min-width:220px" onclick="this.select()"><button type="button" class="btn" id="inv-copy">コピー</button>

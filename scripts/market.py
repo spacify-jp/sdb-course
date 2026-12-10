@@ -182,8 +182,12 @@ def build(b, arts, acard):
         tg, st = status(iid)
         price = (rp or {}).get("price", 40000)
         if rp and rp.get("ready"):
-            acts = (f'<a class="btn gold" href="{r}reports/">この業界のレポートを読む（月額2,400円か、買い切り{price:,}円）</a>'
-                    f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（購入済み・会員の方）</a>')
+            # 目的ごとにボタンを分ける（1つのボタンに料金を全部書くと、スマホで画面からはみ出していた。2026-12-10）
+            acts = (f'<a class="btn gold" href="{r}reports/#plans">月額プランで読む（月額2,400円）</a>'
+                    f'<a class="btn gold" href="{r}reports/#r-{esc(iid)}">この業界だけ買い切る（{price:,}円）</a>'
+                    f'<a class="btn line" href="{r}business/#quote">法人プランの見積もりを依頼する</a>'
+                    f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（購入済み・会員の方）</a>'
+                    '<p class="note">料金はすべて税込です。月額プランは公開中のレポートをすべて読めて、いつでも解約できます。法人プランは社内で共有できる版です。</p>')
         else:
             acts = (f'<a class="btn gold" href="{r}waitlist/?p=report-{esc(iid)}">できたら知らせてもらう（予約）</a>'
                     f'<a class="btn line" href="{r}reports/">料金を見る</a>')
@@ -220,7 +224,7 @@ def build(b, arts, acard):
 {pts}{mp}
 <h3 style="font-size:16px;margin:18px 0 8px">レポートの中身</h3>
 {includes_html().replace("{r}", r)}
-<p class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0 0">{acts}</p>
+<div class="acts">{acts}</div>
 </div>
 </div></section>
 <section class="sec alt"><div class="wrap">

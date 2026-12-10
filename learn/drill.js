@@ -156,6 +156,9 @@ const CARD_KEY = "sdb-cards-v1";
 const BOX_DAYS = [0, 1, 3, 7, 14, 30];   // 箱の番号ごとに、次に出すまでの日数（まだ＝箱0、あいまい＝箱1、覚えた＝箱2以上）
 const ROUND = 20;                         // 1回に出す枚数
 let cs = null;
+// ログインしなくても使える束（note などで紹介する無料の範囲。無料の第1〜2章と同じ科目1・2）。ほかの束は無料登録で使える
+const FREE_DECKS = ["s1", "s2"];
+let guest = false;
 const cdb = () => Object.assign({c: {}, dir: "t2d"}, load(CARD_KEY, {}) || {});
 const saveC = d => store(CARD_KEY, d);
 const known = r => r && r.b >= 2;
@@ -165,21 +168,22 @@ function renderCards(hash){
   crumb("暗記カード", ["#cards", toCardsTop]);
   const A = window.S2D && S2D.auth;
   $("#view").innerHTML = `<div class="eyebrow">FLASHCARDS</div><h1>暗記カード</h1><p class="note">確かめています…</p>`;
-  const go = u => u ? cardsHome((hash.match(/^#cards\/(\w+)/) || [])[1]) : cardsGate();
+  const go = u => { guest = !u; cardsHome((hash.match(/^#cards\/(\w+)/) || [])[1]); };
   if (!A || !A.ready) return go(null);
   A.ready.then(go, () => go(null));
   top();
 }
 
-function cardsGate(){
-  const next = encodeURIComponent("learn/#cards");
+function cardsGate(deckId){
+  const next = encodeURIComponent("learn/#cards" + (deckId ? "/" + deckId : ""));
   const sample = shuffle(G()).slice(0, 3);
   $("#view").innerHTML = `<div class="eyebrow">FLASHCARDS</div><h1>暗記カード</h1>
     <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>暗記カードは、登録した方が使えます（無料）</p>
       <p>シラバスのキーワード${G().length}語を、表に言葉・裏に一言の説明のカードにしました。「覚えた」「まだ」を押すと、忘れかけたころにもう一度出ます。弱点診断で間違えた言葉だけを束にすることもできます。</p>
       <p>登録はメールアドレスだけ（パスワードは要りません）。会員プランに入らなくても使えます。登録すると、学習の記録がほかの端末とも同じになります。</p>
-      <div class="actions"><a class="btn warm" href="${ROOT}login/?next=${next}">無料で登録・ログインする</a><a class="btn ghost" href="#glossary">用語集を見る</a></div></div>
+      <div class="actions"><a class="btn warm" href="${ROOT}login/?next=${next}">無料で登録・ログインする</a><button class="btn ghost" id="cd-back">登録なしで使える束へ戻る</button></div></div>
     <div class="cd-sample" aria-label="カードの例">${sample.map(g => `<div class="cd-mini"><b>${esc(g.term)}</b><span>${esc(g.summary)}</span></div>`).join("")}</div>`;
+  $("#cd-back").onclick = toCardsTop;
   top();
 }
 
@@ -200,9 +204,12 @@ function decks(d){
 function cardsHome(want){
   const d = cdb(), L = decks(d), all = G();
   const nKnown = all.filter(g => known(d.c[g.term])).length, nSeen = all.filter(g => d.c[g.term]).length;
-  if (want && L.some(x => x.id === want && x.list.length)) return startCards(want);
-  const btn = x => `<button class="cd-deck ${x.list.length ? "" : "empty"}" data-id="${x.id}" ${x.list.length ? "" : "disabled"}><b>${esc(x.t)}</b><span>${x.d ? esc(x.d) + "・" : ""}${x.list.length}枚${x.subj ? `（覚えた ${x.list.filter(g => known(d.c[g.term])).length}）` : ""}</span></button>`;
+  const locked = x => guest && !FREE_DECKS.includes(x.id);
+  if (want && L.some(x => x.id === want && x.list.length)) return locked({id: want}) ? cardsGate(want) : startCards(want);
+  const btn = x => `<button class="cd-deck ${x.list.length ? "" : "empty"} ${locked(x) ? "locked" : guest ? "free" : ""}" data-id="${x.id}" ${x.list.length ? "" : "disabled"}><b>${locked(x) ? "🔒 " : ""}${esc(x.t)}${guest && !locked(x) ? `<em class="cd-free">登録なしで使えます</em>` : ""}</b><span>${x.d ? esc(x.d) + "・" : ""}${x.list.length}枚${x.subj ? `（覚えた ${x.list.filter(g => known(d.c[g.term])).length}）` : ""}${locked(x) ? "・無料登録で使えます" : ""}</span></button>`;
+  const freeN = L.filter(x => FREE_DECKS.includes(x.id)).reduce((a, x) => a + x.list.length, 0);
   $("#view").innerHTML = `<div class="eyebrow">FLASHCARDS</div><h1>暗記カード</h1>
+    ${guest ? `<div class="dg-next"><b>${L.filter(x => FREE_DECKS.includes(x.id)).map(x => esc(x.t.replace(/　.*/, ""))).join("と")}の束（${freeN}枚）は、登録なしで使えます</b><span>シラバスのキーワードを、表に言葉・裏に一言の説明のカードにしました。ほかの科目の束、今日の復習、弱点診断で間違えた言葉の束は、無料の登録（メールアドレスだけ）で使えます。登録すると、記録がほかの端末とも同じになります。</span><a class="btn ghost" href="${ROOT}login/?next=${encodeURIComponent("learn/#cards")}">無料で登録・ログインする</a></div>` : ""}
     <div class="cd-stats"><div><b>${nKnown}</b><span>覚えた</span></div><div><b>${nSeen - nKnown}</b><span>学習中</span></div><div><b>${all.length - nSeen}</b><span>まだ見ていない</span></div></div>
     <div class="dg-meter big"><i style="width:${Math.round(nKnown / all.length * 100)}%"></i></div>
     <div class="cd-dir" role="radiogroup" aria-label="カードの向き"><span>表に出すもの</span>
@@ -215,11 +222,12 @@ function cardsHome(want){
     <p class="dg-small">「まだ」は今日のうちにもう一度、「あいまい」は明日、「覚えた」は3日後・7日後・14日後・30日後と、覚えた度合いに合わせて間をあけて出します。キーボードでは、スペースでめくり、1・2・3で答えられます。</p>
     <div class="actions"><a class="btn ghost" href="#diag">弱点診断（詳細版）</a><a class="btn ghost" href="#glossary">用語集</a><a class="btn ghost" href="${HOME}">マイページへ</a></div>`;
   document.querySelectorAll('input[name="dir"]').forEach(r => r.onchange = () => { const x = cdb(); x.dir = r.value; saveC(x); });
-  document.querySelectorAll(".cd-deck").forEach(b => b.onclick = () => startCards(b.dataset.id));
+  document.querySelectorAll(".cd-deck").forEach(b => b.onclick = () => locked({id: b.dataset.id}) ? cardsGate(b.dataset.id) : startCards(b.dataset.id));
   top();
 }
 
 function startCards(id){
+  if (guest && !FREE_DECKS.includes(id)) return cardsGate(id);
   const d = cdb(), deck = decks(d).find(x => x.id === id);
   if (!deck || !deck.list.length) return cardsHome();
   const t = today();
@@ -265,8 +273,9 @@ function cardsDone(){
   const d = cdb(), dueLeft = G().filter(g => d.c[g.term] && d.c[g.term].due <= today()).length;
   $("#view").innerHTML = `<div class="eyebrow">DONE</div><h1>おつかれさまでした</h1>
     <div class="cd-stats"><div><b>${r.good}</b><span>覚えた</span></div><div><b>${r.hard}</b><span>あいまい</span></div><div><b>${r.again}</b><span>まだ</span></div></div>
-    <p>${esc(deck.t)}を1回まわしました。${dueLeft ? `今日の復習が、あと${dueLeft}枚あります。` : "今日の復習は終わりです。「覚えた」のカードは、日をあけてもう一度出ます。"}</p>
-    <div class="actions">${dueLeft ? `<button class="btn warm" id="cd-due">今日の復習を続ける</button>` : ""}<button class="btn ghost" id="cd-more">同じ束をもう1回</button><button class="btn ghost" id="cd-list">束の一覧へ</button></div>` + D.fbLine("暗記カード");
+    <p>${esc(deck.t)}を1回まわしました。${dueLeft && !guest ? `今日の復習が、あと${dueLeft}枚あります。` : (guest ? "" : "今日の復習は終わりです。") + "「覚えた」のカードは、日をあけてもう一度出ます。"}</p>
+    <div class="actions">${dueLeft && !guest ? `<button class="btn warm" id="cd-due">今日の復習を続ける</button>` : ""}<button class="btn ghost" id="cd-more">同じ束をもう1回</button><button class="btn ghost" id="cd-list">束の一覧へ</button></div>`
+    + (guest ? `<div class="dg-next"><b>ほかの科目の束も使うには</b><span>科目3〜6の束と、忘れかけた言葉だけを出す「今日の復習」は、無料の登録（メールアドレスだけ）で使えます。</span><a class="btn warm" href="${ROOT}login/?next=${encodeURIComponent("learn/#cards")}">無料で登録する</a></div>` : "") + D.fbLine("暗記カード");
   const b = $("#cd-due"); if (b) b.onclick = () => startCards("due");
   $("#cd-more").onclick = () => startCards(deck.id);
   $("#cd-list").onclick = toCardsTop;

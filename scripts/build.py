@@ -1026,7 +1026,8 @@ def scene_routes(r):
     """3つの場面ごとの路線図"""
     out = []
     for k, (name, role, lead, stops) in enumerate(ROUTES, 1):
-        li = "".join(f'<li><a href="{r}{u}"><b>{esc(t)}</b><span>{esc(d)}</span></a></li>' for u, t, d in stops)
+        # 説明の一覧なのでリンクにしない（2026-12-11 佐藤さんの指示）。u は見直しのための控え
+        li = "".join(f'<li><b>{esc(t)}</b><span>{esc(d)}</span></li>' for u, t, d in stops)
         out.append(f'<div class="route" id="route-{k}"><p class="route-role">{esc(role)}</p><h3>{esc(name)}</h3><p>{esc(lead)}</p><ol>{li}</ol></div>')
     return f'<div class="routes">{"".join(out)}</div>'
 

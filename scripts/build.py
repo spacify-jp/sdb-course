@@ -768,7 +768,7 @@ def build_public(o, arts, vids):
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書を出せます（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p></div></div>
 </div></div>"""
@@ -987,14 +987,45 @@ def business_body(r):
             "exam_marketer": "試験の日程が決まりしだい受付", "exam_analysis": "試験の日程が決まりしだい受付",
             "cert_license": "最低5席。担当者がお見積もりします", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
             "advisory": "月10問まで、3営業日以内に回答。3か月から",
-            "municipal_training": "講座ライセンス30席と研修キットつき。31人目からは個別にお見積もりします。自治体の割引10%"}
+            "municipal_training": "講座ライセンス30席と研修キットつき。31人目からは個別にお見積もりします。自治体の割引10%",
+            # 2026-12-10 追加。価格は未定のため個別見積もり（見積りの依頼は担当者に回る）
+            "slide_kit": "PowerPoint。社名・図・文を直して、社内の説明に使えます。社外への配布・販売はできません",
+            "template_review": "テンプレート3種と、貴社が書いた1文書への添削（コメントつきで返却）",
+            "pdf_corp": "社内の共有フォルダや研修で配れます。社外への配布はできません",
+            "study_pack": "講師なしで社内の方が進められる、60〜90分の勉強会の台本・スライド・ワークシート・確認テスト",
+            "corp_training": "オンライン（訪問はご相談）。内容と時間は業務の場面に合わせます。毎月の受付数に限りがあります",
+            "retainer": "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談。毎月の受付数に限りがあります",
+            "vendor_selection": "要件の整理、比べる観点と比較表、問い合わせの文案。決めるのは貴社です。事業者から紹介料は受け取りません",
+            "poc_review": "PoCの計画書への書面のコメントと、60分の打ち合わせ"}
+    svc = {p["sku"]: p for p in d["price"]}
+    def card(sku, what, link=""):
+        p = svc[sku]
+        return (f"<tr><th>{E(p['item'])}</th><td>{what}{link}</td>"
+                f"<td style='white-space:nowrap'>{yen(p['price'])}<br><span style='font-size:12.5px;color:var(--muted)'>{E(p['unit'])}</span></td></tr>")
+    def group(h, rows):
+        return f"<h3>{h}</h3><div class=\"scroll-x\"><table style=\"display:table;table-layout:fixed;min-width:560px\"><colgroup><col style=\"width:31%\"><col><col style=\"width:9.5em\"></colgroup><thead><tr><th>サービス</th><th>中身</th><th>料金（税込）</th></tr></thead><tbody>{rows}</tbody></table></div>"
     def yen(v):
         return f"{v:,}円" if isinstance(v, int) else E(str(v))
     rows = "".join(f"<tr><td>{E(p['item'])}</td><td>{E(p['unit'])}</td><td style='text-align:right;white-space:nowrap'>{yen(p['price'])}</td><td>{E(note.get(p['sku'], ''))}</td></tr>" for p in d["price"])
     other = "".join(f"<li>{E(o['rule'])}：{E(o['detail'])}</li>" for o in d["other_discount"])
+    services = (
+        group("上司や関係部署に、衛星データのことを説明しなければならない",
+              card("slide_kit", "衛星データでできること・できないこと、光学とSARの違い、データの選び方と費用の考え方を、社内の説明に使えるスライドにまとめた素材です。社名を入れ、図や文を直して使えます（社内での利用に限ります）")
+              + card("template_review", "衛星データを使う社内の提案書、データや事業者の比較表、発注仕様書のテンプレートです。貴社が書いたものを添削し、抜けやすい点（撮影の頻度、雲、納期、ライセンスの範囲など）にコメントを付けて返します"))
+        + group("同僚にも学ばせたいが、社内に教えられる人がいない",
+                "<tr><th>チームライセンス</th><td>検定対策講座と独自資格の講座を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます。料金は下の料金表の「講座ライセンス」です</td>"
+                "<td style='white-space:nowrap'>個別にお見積もり<br><span style='font-size:12.5px;color:var(--muted)'>1席・1か月か1年</span></td></tr>"
+                + card("pdf_corp", "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れるライセンスです（個人版は購入した本人だけが読めます）", f'（<a href="{r}shop/pdf/">PDF版について</a>）')
+                + card("study_pack", "講師がいなくても、社内の方が進行役になって開ける勉強会のセットです。60〜90分の台本、説明用のスライド、ワークシート、確認テスト10問（解説つき）が入ります")
+                + card("corp_training", "衛星データの実務に携わる講師が、貴社の業務の場面に合わせて行う研修です。オンラインで行います（訪問はご相談ください）"))
+        + group("導入やPoCが始まったが、進め方を判断する物差しがない",
+                card("retainer", "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談を組み合わせた顧問です。質問の回数を決めて使うなら、下の料金表の「有料の顧問チャット（法人）」もあります")
+                + card("vendor_selection", "衛星データや解析の事業者を選ぶときに、要件の整理、比べる観点と比較表、問い合わせの文案づくり、届いた提案の読み比べを手伝います。決めるのは貴社です。特定の事業者を勧めることはなく、事業者から紹介料などのお金は受け取りません", f'（<a href="{r}about/#policy">中立性の方針</a>）')
+                + card("poc_review", "PoC（試しの導入）の計画書を読み、目的と評価の指標、データの選び方、期間と費用、衛星データでできないことの扱いについて、書面でコメントを返し、60分の打ち合わせでご説明します"))
+    )
     terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"])
     opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
-                   for p in d["price"] if isinstance(p["price"], int) or p["sku"] in ("sdb_license_monthly", "sdb_license", "cert_license"))
+                   for p in d["price"])
     return f"""<div class="prose">
 <h2 id="scenes">こんな課題に</h2>
 <div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
@@ -1003,6 +1034,10 @@ def business_body(r):
 <tr><th>できる人を見分ける物差しがない</th><td>サテライトデータビジネス検定（外部の検定。この講座は非公式の対策）の準備と模擬試験の点、当社の独自資格（<a href="{r}courses/marketer/">マーケッター</a>・<a href="{r}courses/analysis/">解析実技</a>）の団体受験</td></tr>
 </tbody></table></div>
 <p>{SITE_NAME} の講座、独自資格の団体受験、レポートは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+<p><b>見積書・請求書・領収書に対応しています。</b>請求書払い（銀行振込）もできます。<a href="#paperwork">くわしく</a></p>
+<h2 id="services">法人向けのサービス</h2>
+<p>部署やチームの困りごとに合わせて選べます。下のサービスは、内容と量をうかがってから個別にお見積もりします。<a href="#quote">お見積もりの依頼</a>で品目に数を入れるか、ご要望の欄に書いてください。どのサービスも {SITE_NAME}（Spacify合同会社）が独自に行うもので、サテライトデータビジネス検定の運営団体とは関係ありません。</p>
+{services}
 <h2 id="municipal">自治体の職員研修パッケージ</h2>
 <p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
 <ul>
@@ -1015,16 +1050,23 @@ def business_body(r):
 <div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
 <h2>割引</h2><ul>{other}</ul>
 <h2>お支払いと条件</h2><ul>{terms}</ul>
-<p>講師の派遣や個別の調査（オーダーメイド）はお受けしていません。</p>
+<p>個別の調査（受託調査）はお受けしていません。研修は<a href="#services">法人研修</a>をご覧ください。</p>
+<h2 id="paperwork">見積書・請求書・領収書</h2>
+<ul>
+<li><b>見積書</b>：下の<a href="#quote">お見積もりの依頼</a>から。料金表にある品目は、表のとおりの見積書をメールでお送りします。個別にお見積もりする品目は、担当者が内容を確かめてからお送りします</li>
+<li><b>請求書</b>：請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</li>
+<li><b>領収書</b>：カードでも振込でも、宛名入りの領収書（PDF）をお送りします</li>
+</ul>
+<p>稟議や経費精算で決まった書式（宛名、但し書き、発行日など）があるときは、ご要望の欄に書いてください。個人で申し込んだ会員プランやPDF版を会社の経費にするときも、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から見積書・領収書をご依頼いただけます。</p>
 <h2 id="quote">お見積もりの依頼</h2>
-<p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。講座ライセンスは、席数・期間・使い方をうかがって担当者がお見積もりします（ご希望の席数を入れてください。期間や使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
+<p>品目と数を入れて送ると、料金表のとおりのお見積書を、ご入力のメールアドレスにお送りします。講座ライセンスと、個別にお見積もりするサービスは、席数・期間・使い方をうかがって担当者がお見積もりします（ご希望の席数を入れてください。期間や使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
 </div>
 <form class="form" id="qf" novalidate>
   <div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>
   <div class="f"><label for="q-org">種類</label><select id="q-org"><option value="company">会社</option><option value="municipality">自治体</option><option value="university">大学</option><option value="kosen">高専</option><option value="other">その他の団体</option></select></div>
   <div class="f"><label for="q-name">ご担当者のお名前<span class="opt">任意</span></label><input type="text" id="q-name" autocomplete="name" maxlength="100"></div>
   <div class="f" data-need="email"><label for="q-email">メールアドレス（会社・団体のもの）<span class="req">必須</span></label><input type="email" id="q-email" autocomplete="email" maxlength="200"><p class="help">お見積書はこのアドレスに送ります。会社・団体のメールアドレスでお願いします。</p><p class="err">メールアドレスの形を確かめてください。</p></div>
-  <fieldset class="f" style="border:0;padding:0"><legend>品目と数（席・人・業界・か月）</legend>{opts}<p class="help">顧問チャットは「か月」、レポートは「業界の数」を入れてください。</p></fieldset>
+  <fieldset class="f" style="border:0;padding:0"><legend>品目と数（席・人・業界・か月・件・回）</legend>{opts}<p class="help">顧問チャットと顧問契約は「か月」、レポートは「業界の数」を入れてください。個別にお見積もりする品目は、おおよその数でかまいません。</p></fieldset>
   <div class="f"><label><input type="checkbox" id="q-annual"> 顧問チャットを年払いにする（12か月分を10か月分で）</label></div>
   <div class="f"><label for="q-pay">お支払い</label><select id="q-pay"><option value="invoice">請求書払い</option><option value="card">カード</option></select></div>
   <div class="f"><label for="q-msg">ご要望・ご質問<span class="opt">任意</span></label><textarea id="q-msg" maxlength="4000"></textarea></div>
@@ -1200,7 +1242,7 @@ def contact_form(r):
   <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
   <div class="f"><label for="c-tel">電話番号<span class="opt">任意</span></label><input type="tel" id="c-tel" autocomplete="tel" maxlength="30"></div>
   <div class="f"><label for="c-kind">お問い合わせの種類</label><select id="c-kind">
-    <option>検定の対策講座について</option><option>講座の内容の誤りのご指摘</option><option>会社や部署での利用、研修</option><option>資格の講座（準備中）について</option><option>特集記事・動画について</option><option>取材、講演、掲載</option><option selected>その他</option></select></div>
+    <option>検定の対策講座について</option><option>講座の内容の誤りのご指摘</option><option>会社や部署での利用、研修</option><option>資格の講座（準備中）について</option><option>特集記事・動画について</option><option>取材、講演、掲載</option><option value="見積書・請求書・領収書のご依頼" data-k="paperwork">見積書・請求書・領収書のご依頼</option><option selected>その他</option></select></div>
   <div class="f" data-need="1"><label for="c-body">お問い合わせの内容<span class="req">必須</span></label><textarea id="c-body" maxlength="4000"></textarea><p class="help">講座の誤りのご指摘は、章とステップの番号を添えていただけると助かります。</p><p class="err">内容を入れてください。</p></div>
   <div class="hp" aria-hidden="true"><label for="c-web">この欄は空のままにしてください</label><input type="text" id="c-web" tabindex="-1" autocomplete="off"></div>
   <div class="f agree" data-need="agree"><input type="checkbox" id="c-agree"><label for="c-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
@@ -1215,6 +1257,8 @@ def contact_form(r):
   var POST = "{FORM}/formResponse";
   var F = {{name:"entry.2005620554", email:"entry.1045781291", tel:"entry.1166974658", body:"entry.839337160"}};
   var form = document.getElementById("cf"), $ = function(id){{ return document.getElementById(id); }};
+  var k0 = new URLSearchParams(location.search).get("kind"), o0 = k0 && form.querySelector('#c-kind option[data-k="' + k0.replace(/[^a-z]/g, "") + '"]');
+  if (o0) {{ o0.selected = true; $("c-body").placeholder = "お申し込みのメールアドレス、買ったもの（例：検定対策講座の買い切り）、宛名、必要な書類（見積書・請求書・領収書）を書いてください"; }}
   function check(){{ var good = true; form.querySelectorAll(".f[data-need]").forEach(function(box){{ var need = box.getAttribute("data-need"), el = box.querySelector("input,textarea");
     var v = el.type === "checkbox" ? el.checked : el.value.trim(); var ok = need === "email" ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) : !!v;
     box.classList.toggle("bad", !ok); if (!ok && good) {{ el.focus(); good = false; }} }}); return good; }}
@@ -1407,9 +1451,9 @@ def build_brand_pages(notices):
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
-    body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座、独自資格の団体受験、職員研修、レポートを、部署や団体でまとめて使えます。", ((r, "トップ"),), "For Organizations") + \
+    body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座のチームライセンス、勉強会と研修、説明用の資料、顧問とPoCの相談まで、部署や団体でまとめて使えます。見積書・請求書・領収書に対応します。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
-    pub_page(path, "法人の方へ：衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署の研修に。異動・中途採用の方の自習に。できる人を見分ける物差しに。検定対策講座の講座ライセンス、独自資格の団体受験、自治体の職員研修、レポート。", body, "business/")
+    pub_page(path, "法人の方へ：衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/")
 
     # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
     path = "ask/index.html"; r = rel(path)
@@ -1473,7 +1517,8 @@ def build_brand_pages(notices):
 <tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}。検定を運営するサテライトデータビジネス委員会とは関係のない、非公式の講座です）、有料顧問チャット、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、衛星データマーケッター講座、衛星データ解析エンジニア講座、衛星データマーケッター検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
 <tr><th>販売価格</th><td>会員プラン（講座ごと。どれも税込）<br>{COURSE_NAME}：月額プラン 780円／月（本の特典コードで初めて申し込んだ方は、最初の30日が無料。<a href="{r}terms/#book">利用規約 第14条の7</a>）、または買い切り 3,800円（一回払い。利用期間は<a href="{r}terms/#buyout">利用規約 第14条の8</a>のとおり。年額プランの新しい受付は終了しました）<br>衛星データマーケッター講座：月額プラン 1,980円／月、年額プラン 19,800円／年<br>衛星データ解析エンジニア講座：月額プラン 3,980円／月、年額プラン 39,800円／年<br>有料顧問チャット：月額 9,800円／月（税込。1か月に3問まで）<br>受験料（一回払い・税込）<br>衛星データマーケッター検定〔仮〕：5,300円<br>衛星データ解析実技検定 基礎級：9,200円<br>業界別 衛星データ利活用レポート 個人版（税込）：月額 2,400円／月（自動更新）、または1業界の買い切り 40,000円（一回払い）。法人版は個別のお見積り<br>PDF版「衛星データビジネスの基礎」（税込）：1,980円（一回払い）</td></tr>
 <tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
-<tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）</td></tr>
+<tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）。法人のお申し込みは、請求書払い（銀行振込）もできます（<a href="{r}business/#paperwork">法人の方へ</a>）</td></tr>
+<tr><th>見積書・請求書・領収書</th><td>個人のお申し込みでも、ご依頼があれば宛名入りの見積書・請求書・領収書（PDF）をメールでお送りします。<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください</td></tr>
 <tr><th>支払時期</th><td>申し込みのときに最初の料金をお支払いいただきます。その後は、契約が続くかぎり、月額プランは1か月ごと、年額プランは1年ごとに、同じカードへ自動で請求します。検定対策講座の買い切り・受験料・業界別レポートの買い切り・PDF版は、申し込みのときに一回だけお支払いいただきます</td></tr>
 <tr><th>提供時期</th><td>会員プランは、決済が終わると、すぐにその講座の会員向けの内容を使えます。有料顧問チャットは、決済が終わるとすぐに質問を送れます。回答は、質問を受け取ってから3営業日以内にお送りします。受験料は、決済が終わると受験番号と受験票を発行し、試験は当社がお知らせする受験期間に受けていただきます。業界別レポートは、決済が終わるとすぐに読めます。PDF版は、決済のあと、お名前と注文番号の透かしを入れたファイルを作り、メールと購入のページでお渡しします（多くの場合1時間以内）</td></tr>
 <tr><th>契約の期間と自動更新</th><td>月額プランと有料顧問チャットは1か月、年額プラン（すでに契約中の方）は1年ごとに自動で更新します。解約しないかぎり続きます。検定対策講座の買い切りは自動で更新しません。使える期間は購入日から1年間で、次回の検定の日程が発表されたあとは「次回の試験日の90日後」と比べて遅い日までです</td></tr>

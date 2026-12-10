@@ -41,7 +41,7 @@ def _prereg(c, data, r, esc):
 <p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>
 <p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。お申し込み後の返金はできません。日程は決まりしだいお知らせします</span></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}courses/{c['id']}/exam/">受験を申し込む</a></p>
-<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
+<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ：見積書・請求書・領収書を出せます（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
 
 
 def _head(b, c, r, title, lead, here):

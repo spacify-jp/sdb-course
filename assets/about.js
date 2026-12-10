@@ -1,4 +1,6 @@
 // 私たちについて：スクロールで現れる動きと、数字のカウントアップ（動きを減らす設定の人には動かさない）
+// #course で来たら、注意書きの折りたたみを開く
+(function () { var d = document.getElementById("course"); if (d && location.hash === "#course") d.open = true; })();
 (function () {
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var els = document.querySelectorAll(".rv");

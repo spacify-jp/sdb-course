@@ -5,9 +5,9 @@ window.COURSE = {
   lang: "en",
   unit: "Chapter",
   title: "Satellite Data Business: An Introduction",
-  subtitle: "Independent course · Satellite to Decision",
+  subtitle: "Satellite to Decision",
   lead: "Learn the basics of using satellite data in business, from the history of space and satellite orbits to sensors, markets, law and data platforms. Chapters 1–2, the glossary and the 10-question check are free in English; the later chapters are in preparation in English.",
-  disclaimer: "<b>This is an independent course.</b> It is made by Satellite to Decision (run by Spacify LLC, Japan). It is based on the syllabus of Japan's Satellite Data Business Certification (January 20, 2026 edition), but it is not affiliated with the certification's organizer and is not official material. The certification exam itself is held in Japanese. Facts are as of the time of writing. For the latest information, see the <a href=\"https://sdba-kentei.studio.site/\" target=\"_blank\" rel=\"noopener\">official certification site (Japanese)</a>.",
+  disclaimer: "Made by Satellite to Decision (run by Spacify LLC, Japan), based on the syllabus of Japan's Satellite Data Business Certification (January 20, 2026 edition). The certification exam itself is held in Japanese. Facts are as of the time of writing. For the latest information, see the <a href=\"https://sdba-kentei.studio.site/\" target=\"_blank\" rel=\"noopener\">official certification site (Japanese)</a>.",
   site: {
     operator: "Satellite to Decision",
     officialUrl: "https://sdba-kentei.studio.site/",

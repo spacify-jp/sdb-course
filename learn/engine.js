@@ -366,7 +366,7 @@ function renderFooter(){
   const f = $("#foot"); if (!f) return;
   if (INTL) {   // 日本語以外の学習画面
     f.innerHTML = `<nav><a href="#">${tr("講座トップ")}</a><a href="#glossary">${tr("用語集")}</a><a href="#quiz">${tr("10問力試し")}</a><a href="${LROOT}">${tr("このサイトについて")}</a><a href="${LROOT}#feedback">${tr("ご意見を送る")}</a><a href="${LROOT}#privacy">${tr("プライバシーポリシー")}</a><a href="${ROOT}" lang="ja">日本語</a></nav>
-    <p>${esc((COURSE.site || {}).operator || "")}　${tr("検定の運営団体とは関係のない、非公式の講座です。")}</p>`;
+    <p>${esc((COURSE.site || {}).operator || "")}</p>`;
     return;
   }
   if (COURSE.footer) { f.innerHTML = COURSE.footer; return; }   // ページの側で決めるフッター（レポート）
@@ -380,8 +380,8 @@ function renderFooter(){
     <p>${esc((COURSE.site || {}).operator || "")}</p>`;
     return;
   }
-  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="#diag">弱点診断</a><a href="#cards">暗記カード</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}feedback/">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
-    <p>${esc((COURSE.site || {}).operator || "")}　検定の運営団体とは関係のない、非公式の対策講座です。</p>`;
+  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="#diag">弱点診断</a><a href="#cards">暗記カード</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて</a><a href="${ROOT}feedback/">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+    <p>${esc((COURSE.site || {}).operator || "")}</p>`;
 }
 renderFooter();
 

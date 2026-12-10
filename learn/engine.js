@@ -39,7 +39,7 @@ function saveSummary(){
   store(SUMMARY_KEY, sum);
 }
 
-window.SDB = { $, esc, S, registerChapter: c => { chapters[c.id] = c; }, registerMock: m => { mocks[m.id] = m; }, complete: id => complete(id), rerender: () => route() };
+window.SDB = { $, esc, S, KEYS, load, store, ROOT, HOME, chName, shareLine: m => shareLine(m), fbLine: w => fbLine(w), registerChapter: c => { chapters[c.id] = c; }, registerMock: m => { mocks[m.id] = m; }, complete: id => complete(id), rerender: () => route() };
 const F = () => window.FOCUS;
 let justQ = null, justTf = null, justT = null, justFinished = false;
 const LAST_KEY = INTL ? `sdb-${LANG}-last` : CID === "sdb" ? "sdb-focus-last" : `sdb-cert-${CID}-last`;
@@ -77,6 +77,9 @@ function route(){
   if (pg) { location.replace(INTL ? LROOT + "#" + pg : ROOT + (pg === "external" ? "privacy/#external" : pg + "/")); return; }
   if (/^#glossary/.test(location.hash)) return renderGlossary();
   if (location.hash === "#quiz") return renderQuiz();
+  // ほかのファイルが足す画面（learn/drill.js の弱点診断・暗記カード）。[正規表現, 表示する関数] の並び
+  const extra = (window.SDB_ROUTES || []).find(([re]) => re.test(location.hash));
+  if (extra && !INTL && CID === "sdb") { document.body.dataset.view = "home"; $("#prog").hidden = true; $("#nav").innerHTML = ""; return extra[1](location.hash); }
   if (/^#buy\//.test(location.hash) && window.SDB_HOOKS && SDB_HOOKS.buy) return SDB_HOOKS.buy(decodeURIComponent(location.hash.slice(5)));
   const mk = location.hash.match(/^#exam(?:\/(\d+))?$/);
   if (mk) return renderMock(mk[1] ? +mk[1] : 0);
@@ -195,7 +198,7 @@ function renderGlossary(){
     <input class="gl-search" id="glq" type="search" placeholder="${tr("用語をさがす（例：SAR、軌道、補正）")}" aria-label="${tr("用語をさがす")}">
     ${COURSE.subjects.map(sj => { const list = G.filter(g => chOf(g.ch).subject === sj.no); return list.length ? `<section class="gl-sec"><h2><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span> ${esc(sj.title)}</h2><ul class="gl-list">${list.map(item).join("")}</ul></section>` : ""; }).join("")}
     <p class="note" id="gl-none" hidden>${tr("見つかりませんでした。")}</p>
-    <div class="actions"><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a><a class="btn warm" href="#quiz">${tr("10問力試し")}</a></div>`;
+    <div class="actions"><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a><a class="btn warm" href="#quiz">${tr("10問力試し")}</a>${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<a class="btn ghost" href="#cards">暗記カードで覚える</a>` : ""}</div>`;
   $("#glq").oninput = e => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     document.querySelectorAll(".gl").forEach(li => { const hit = !q || li.dataset.t.toLowerCase().includes(q); li.hidden = !hit; if (hit) n++; });
     document.querySelectorAll(".gl-sec").forEach(sec => sec.hidden = !sec.querySelector(".gl:not([hidden])"));
@@ -255,6 +258,7 @@ function quizResult(){
       <p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
       ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">${tr("{ch}で学ぶ →", {ch: chName(c.no)})}</a>` : tr("{ch}「{t}」で扱います（準備中）", {ch: chName(c.no), t: esc(c.title || "")})}</p></details></li>`; }).join("")}</ol>
+    ${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<div class="dg-next"><b>章ごとの弱点まで知りたいときは</b><span>弱点診断（詳細版）は、11章それぞれから出題して、弱い章と、次に読む章・ステップを順番に出します（約30問・10分・無料）。</span><a class="btn warm" href="#diag">弱点診断（詳細版）へ</a></div>` : ""}
     <div class="actions"><button class="btn ghost" id="qz-again">${tr("もう一度解く")}</button><a class="btn" href="${HOME}">${tr("講座トップへ")}</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", (INTL ? "" : shareLine(`サテライトデータビジネス検定の10問力試し、${n}/${Q.length}問正解でした。無料で試せます`)) + fbLine("10問力試しの結果"));
   $("#qz-again").onclick = $("#qz-again2").onclick = () => { qz = {at:0, picks:{}}; quizQ(); window.scrollTo(0, 0); };
@@ -366,7 +370,7 @@ function renderFooter(){
     <p>${esc((COURSE.site || {}).operator || "")}</p>`;
     return;
   }
-  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}feedback/">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
+  f.innerHTML = `<nav><a href="${HOME}">マイページ</a><a href="#glossary">用語集</a><a href="#quiz">10問力試し</a><a href="#diag">弱点診断</a><a href="#cards">暗記カード</a><a href="${ROOT}my/guide/">操作ガイド</a><a href="${ROOT}about/#course">このサイトについて（非公式の注意書き）</a><a href="${ROOT}feedback/">ご意見を送る</a><a href="${ROOT}terms/">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}legal/">特定商取引法に基づく表示</a><a href="${ROOT}contact/">お問い合わせ</a></nav>
     <p>${esc((COURSE.site || {}).operator || "")}　検定の運営団体とは関係のない、非公式の対策講座です。</p>`;
 }
 renderFooter();

@@ -1004,3 +1004,135 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 @media (min-width:1081px){.sp-cta{display:none}}
 .plan-cta{margin-top:18px;border-color:#e0a21b}
 .plan-cta-btns{display:flex;gap:8px;flex-wrap:wrap;margin:0}.plan-cta-btns .btn{flex:1 1 200px}
+
+/* ---------- 法人の方へ（business/。2026-12-11 にランディングページの形へ） ---------- */
+.bz-kicker{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.12em;color:var(--gold-ink)}
+.bz-small{font-size:13px;color:var(--muted)}
+.bz-ic{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--main-soft);color:var(--main);flex:none}
+.bz-ic .ico{width:24px;height:24px}
+.bz-hero .wrap{padding-top:56px;padding-bottom:60px}
+.bz-hero h1{font-size:clamp(27px,4vw,42px)}
+.bz-chips{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13.5px;color:#d7e1ec}
+.bz-chips li{display:flex;align-items:center;gap:6px}
+.bz-chips .ico{width:17px;height:17px;color:var(--gold);stroke-width:2.4}
+.bz-dash{background:#fff;color:var(--ink);border-radius:var(--r2);box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden}
+.bz-dash-bar{background:var(--band2);color:var(--band-muted);font-size:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.bz-dash-bar b{color:#fff}
+.bz-dash table{width:100%;border-collapse:collapse;font-size:13px}
+.bz-dash th{font-size:11.5px;color:var(--muted);text-align:left;font-weight:700;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.bz-dash td{padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.bz-dash td small{color:var(--muted);margin-left:6px;font-size:11.5px}
+.bz-bar{display:inline-block;width:70px;height:7px;border-radius:4px;background:var(--line2);vertical-align:middle;overflow:hidden}
+.bz-bar i{display:block;height:100%;background:var(--sky)}
+.bz-dash-note{margin:0;padding:10px 14px 12px;font-size:11.5px;color:var(--muted)}
+/* 課題のカード */
+.bz-pains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.bz-pain{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:20px;text-decoration:none;color:var(--ink);transition:box-shadow .15s,border-color .15s}
+.bz-pain:hover{border-color:#b9cde2;box-shadow:0 8px 24px rgba(18,49,79,.09);color:var(--ink)}
+.bz-pain b{font-size:16px;line-height:1.55}
+.bz-pain .bz-p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.bz-pain .bz-go{margin-top:auto;font-size:13.5px;font-weight:700;color:var(--main);display:flex;align-items:center;gap:4px}
+.bz-pain .bz-go .ico{width:16px;height:16px}
+/* サービス */
+.bz-block{margin-top:30px;scroll-margin-top:80px}
+.bz-bh{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.bz-no{font-size:28px;font-weight:700;color:var(--gold);line-height:1;padding-top:2px;font-variant-numeric:tabular-nums}
+.bz-bh h3{margin:0;font-size:20px;line-height:1.4}
+.bz-bh p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.bz-svcs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#tell .bz-svcs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bz-svc{background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:18px;display:flex;flex-direction:column;gap:8px}
+.bz-svc h4{margin:0;font-size:15.5px;line-height:1.5}
+.bz-svc p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.75}
+.bz-price{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bz-price b{font-size:20px;color:var(--band);font-variant-numeric:tabular-nums;line-height:1.2}
+.bz-price b small{font-size:13px;margin-left:1px}
+.bz-price span{font-size:12px;color:var(--muted)}
+/* 担当者の画面・信頼 */
+.bz-split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:start}
+.bz-checks{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.bz-checks li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.bz-checks .ico{color:var(--ok);stroke-width:2.6;margin-top:3px}
+.bz-trust{display:grid;gap:14px}
+.bz-trust>div{background:var(--page);border-radius:var(--r2);padding:18px 18px 18px 76px;position:relative}
+.bz-trust .bz-ic{position:absolute;left:18px;top:18px;background:#fff}
+.bz-trust b{font-size:15.5px}
+.bz-trust p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.bz-trust .bz-price{margin-top:10px}
+/* 自治体 */
+.bz-muni{background:#fff;border:2px solid var(--gold);border-radius:14px;padding:28px}
+.bz-muni-h{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.bz-muni-h h2{margin:0}
+.bz-muni-h .bz-ic{background:var(--gold-soft);color:var(--gold-ink)}
+.bz-muni-list{list-style:none;margin:18px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bz-muni-list li{background:var(--soft);border-radius:var(--r2);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.bz-muni-list span{font-size:13.5px;color:var(--muted)}
+.bz-muni-foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.bz-muni-foot .bz-price{margin:0;padding:0;border:0;justify-content:flex-start}
+.bz-muni-foot .btn{margin-left:auto}
+/* 導入の流れ */
+.bz-flow{margin-top:24px}
+/* 料金 */
+.bz-pricegrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+.bz-plist{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:var(--r2)}
+.bz-plist li{display:flex;justify-content:space-between;gap:16px;padding:13px 18px;border-bottom:1px solid var(--line2)}
+.bz-plist li:last-child{border-bottom:0}
+.bz-plist b{display:block;font-size:14.5px;line-height:1.5}
+.bz-plist span{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.bz-plist em{font-style:normal;font-weight:700;font-size:16px;color:var(--band);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bz-plist em small{font-size:12px}
+.bz-side{display:grid;gap:14px}
+.bz-side h3{margin:0 0 8px;font-size:15.5px}
+.bz-side ul{margin:0;padding-left:1.2em;font-size:13.5px;line-height:1.8}
+.bz-side .bz-small{margin:10px 0 0}
+/* 見積り */
+.bz-quote{background:var(--band);position:relative}
+.bz-qcard{background:#fff;border-radius:14px;padding:32px;max-width:900px;margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.bz-qh h2{margin:0 0 8px;font-size:clamp(21px,2.6vw,26px)}
+.bz-qh p{margin:0 0 20px;color:var(--muted);font-size:14px}
+.bz-qcard .form{max-width:none;margin:0}
+.bz-qrow{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.bz-items{border:1px solid var(--line)!important;border-radius:var(--r2);padding:14px 16px!important}
+.bz-items legend{font-weight:700;font-size:14px;padding:0 6px}
+.bz-qis{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:6px}
+.bz-qi{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)}
+.bz-qi label{font-weight:400!important;font-size:13.5px;line-height:1.5}
+.bz-qi label small{display:block;color:var(--faint);font-size:11.5px}
+.bz-qi input{width:72px;flex:none;padding:6px 8px;border:1px solid #c9d3de;border-radius:var(--r);text-align:right}
+.bz-sticky{display:none}
+.bz-swipe{display:none;font-size:12px;color:var(--muted);margin:-6px 0 8px}
+#scenes,#services,#admin,#municipal,#flow,#price,#quote,#paperwork{scroll-margin-top:70px}
+@media (max-width:1000px){
+  .bz-pains{grid-template-columns:1fr 1fr}
+  .bz-svcs,#tell .bz-svcs{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .bz-split,.bz-pricegrid{grid-template-columns:1fr}
+  .bz-muni-list{grid-template-columns:1fr}
+  .bz-qrow,.bz-qis{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .bz-hero .wrap{padding-top:36px;padding-bottom:40px}
+  .bz-hero .cta .btn{flex:1 1 100%}
+  .bz-pains,.bz-svcs,#tell .bz-svcs{grid-template-columns:1fr}
+  .bz-pain{flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;padding:16px}
+  .bz-pain b{flex:1;min-width:0;font-size:15.5px}
+  .bz-pain .bz-p,.bz-pain .bz-go{flex-basis:100%}
+  .bz-dash table{font-size:12px}
+  .bz-dash th{white-space:normal;font-size:11px;padding:8px 6px 6px;line-height:1.4}
+  .bz-dash td{padding:9px 6px}
+  .bz-dash td small{display:block;margin:2px 0 0}
+  .bz-bar{width:48px}
+  .bz-svcs,#tell .bz-svcs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:0 20px 8px;scrollbar-width:none}
+  .bz-svcs::-webkit-scrollbar{display:none}
+  .bz-svc{flex:0 0 82%;scroll-snap-align:center}
+  .bz-swipe{display:block}
+  .bz-muni,.bz-qcard{padding:20px 16px}
+  .bz-muni-foot .btn{margin-left:0;width:100%}
+  .bz-plist li{padding:12px 14px}
+  .bz-sticky{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;min-height:50px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(90px);transition:transform .2s}
+  .bz-sticky.on{transform:none}
+  .pub-foot{padding-bottom:80px}
+}
+.bz-plist li>div{flex:1;min-width:0}
+@media (max-width:640px){.bz-plist em{white-space:normal;text-align:right;max-width:6.5em;font-size:15px;line-height:1.4}}

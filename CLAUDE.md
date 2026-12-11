@@ -208,5 +208,6 @@
 
 - 「どの発信から来た人が、10問力試し → 無料登録 → 会員まで進んだか」を経路（src）ごとに数える。表と関数は `supabase/channels.sql`（first_visits、answer_log.src、`ops_channels()`、手で入れる数の `ops_manual_put()`）
 - 経路は `assets/store.js` が、はじめて来たときに1回だけ決めて `sdb-src-v1` に覚える：`utm_source` → `?from=LINE` など → 参照元のサイト（t.co＝x、youtube、note、google、ai、旧サイト＝eisei など）→ direct。発信のリンクには、参照元が残らない所（LINE・メール・PDF・アプリ）だけ `?from=` か `utm_source=` を付ける
+- 2026-12-11 から、どの記事・動画・入口から来たかも覚える（`sdb-src-v1` の `c`、first_visits の campaign）。`utm_campaign`（＋`utm_content`。`:` でつなぐ）、無ければ `?from=` のくわしい名前（line-welcome、yt-old-qr など）。`?from=yt-…` は youtube、`?from=line-…` は line、`utm_source=kindle` は book にそろえる。画面は `admin/` の「どの記事・動画から来たか（28日）」。channels.sql を直したら SQL Editor でもう一度実行する（列が無いあいだは、store.js が列なしで送り直す）
 - 画面は `admin/` の「発信ごとの数字」（`assets/dash.js`）。Kindle（KDP）と note の有料記事の売上は自動で取れないので、同じ画面の「手で入れる数」に週1回入れる
 - 週の判定（続ける・様子を見る・入れ替え候補・行き先を直す）は、非公開のリポジトリの `ops/metrics/weekly.py`（月曜）が作り、`ops_metrics_daily` の source='week' に入れる

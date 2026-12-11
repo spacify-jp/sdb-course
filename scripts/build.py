@@ -825,6 +825,7 @@ def build_public(o, arts, vids):
 <div class="m-cols wide-side">
 <div>
 {audio_badge(o, r, extra="sp-only")}
+<p class="sp-cta"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">無料の第1章から</a></p>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
 <ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
 <h2 style="font-size:20px;margin:34px 0 4px">場面ごとの学ぶ順番</h2><p style="margin:0 0 14px;color:var(--muted);font-size:14px">章はシラバスの順ですが、どこから読んでもかまいません。</p>
@@ -833,12 +834,17 @@ def build_public(o, arts, vids):
 {''.join(rows)}
 <h3 id="mock" style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
+<div class="panel plan-cta" id="apply"><h3 style="margin:0 0 6px;font-size:17px">第3〜11章と模擬試験2回は、会員プランで</h3>
+<p style="margin:0 0 12px;font-size:14px">月額780円か、買い切り3,800円（どちらも税込）。月額はいつでも解約でき、買い切りは自動で更新しません。第1〜2章と10問力試しは、登録なしで無料です。</p>
+<p class="plan-cta-btns"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">先に無料の第1章を読む</a></p></div>
 
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
 <dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
-<p style="margin:16px 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
+<p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
+<p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
+<p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p>
 <div class="side-badge">{audio_badge(o, r, small=True)}</div></div></div>
 </div></div>"""

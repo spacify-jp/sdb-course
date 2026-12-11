@@ -192,9 +192,20 @@
         <section class="panel dash-wide"><h2>どの発信から来た人が、どこまで進んだか</h2>
           <div class="dash-scroll"><table class="dash-t"><thead><tr><th>はじめて来た経路</th><th class="n">来た人</th><th class="n">力試し</th><th class="n">登録</th><th class="n">会員に</th><th class="n">今の会員</th></tr></thead><tbody>${rows}</tbody></table></div>
           <p class="dc-note">左が7日、右の小さい数が28日。「来た人」ははじめて来たブラウザの数、「力試し」は10問力試しを解き終わった回数（解き直しは数えない）。経路は、リンクの utm_source（LINE は ?from=LINE）か、どのサイトから来たかで決めます。見積りの依頼 ${num(ch.quotes.d7)}件 / ${num(ch.quotes.d28)}件、解約 ${num(ch.canceled.d7)}件 / ${num(ch.canceled.d28)}件。</p></section>
+        ${campHtml()}
         <section class="panel dash-wide"><h2>発信の側の数（${last ? md(last.day) : "—"}）</h2>${chan}<p class="dc-note">毎朝の集計が、X の数字・旧サイトのリポジトリの YouTube と note の控えから入れます。</p></section>
         ${week}
       </div>${form}`;
+  }
+  // 記事・動画・入口ごと（2026-12-11。リンクの utm_campaign と utm_content、?from= のくわしい名前）
+  function campHtml(){
+    const L = ch.campaigns;
+    if (!Array.isArray(L)) return `<section class="panel dash-wide"><h2>どの記事・動画から来たか</h2><p class="dc-note">数える仕組みがまだ Supabase にありません（supabase/channels.sql を SQL Editor でもう一度実行してください）。</p></section>`;
+    const rows = L.map(r => `<tr><td>${esc(SRC[r.src] || r.src)}</td><td style="word-break:break-all">${esc(r.c)}</td><td class="n">${num(r.visits || 0)}</td><td class="n">${num(r.signups || 0)}</td><td class="n">${num(r.members || 0)}</td></tr>`).join("")
+      || `<tr><td colspan="5">まだありません（channels.sql を実行した日から数えます）</td></tr>`;
+    return `<section class="panel dash-wide"><h2>どの記事・動画から来たか（28日）</h2>
+      <div class="dash-scroll"><table class="dash-t"><thead><tr><th>経路</th><th>記事・動画・入口</th><th class="n">来た人</th><th class="n">登録</th><th class="n">今の会員</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="dc-note">名前は、リンクに付けた utm_campaign（動画や記事のフォルダの名前）と utm_content（top＝冒頭・説明欄の一番上、footer＝記事の最後、qr＝動画の画面の QR など）。?from= のくわしい名前（line-welcome、yt-old-qr など）もここに出ます。はじめて来たときの1回だけを数えます。「今の会員」は、その経路で来た人のうち、いま会員の人の数です。</p></section>`;
   }
   function lastExtRow(){ return data ? [...data.days].reverse().find(r => r.ext) : null; }
   function bindManual(){

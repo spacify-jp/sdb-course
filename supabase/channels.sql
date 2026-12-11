@@ -21,7 +21,9 @@ create table if not exists public.first_visits (
 create index if not exists first_visits_at on public.first_visits (created_at);
 alter table public.first_visits enable row level security;
 revoke all on public.first_visits from anon, authenticated;
-grant insert (src, landing) on public.first_visits to anon, authenticated;
+-- 2026-12-11：どの記事・動画・入口から来たか（utm_campaign＋utm_content、または ?from= のくわしい名前）
+alter table public.first_visits add column if not exists campaign text check (campaign is null or campaign ~ '^[a-z0-9_.:-]{1,80}$');
+grant insert (src, landing, campaign) on public.first_visits to anon, authenticated;
 grant all on public.first_visits to service_role;
 drop policy if exists "first_visits_insert" on public.first_visits;
 create policy "first_visits_insert" on public.first_visits for insert to anon, authenticated with check (true);
@@ -74,8 +76,25 @@ begin
       and s.status in ('active', 'trialing', 'past_due') and coalesce(s.plan, '') not in ('org', 'corporate')
       join usrc u on u.id = s.user_id
   ),
-  agg as (select n, src, jsonb_object_agg(k, c) v from (select n, src, k, count(*) c from rows group by 1, 2, 3) t group by 1, 2)
+  agg as (select n, src, jsonb_object_agg(k, c) v from (select n, src, k, count(*) c from rows group by 1, 2, 3) t group by 1, 2),
+  -- 記事・動画・入口ごと（28日。2026-12-11）。登録と会員は、その人の学習記録（sdb-src-v1 の c）から
+  ucamp as (
+    select u.id, u.created_at, coalesce(p.value ->> 's', 'unknown') src, p.value ->> 'c' camp
+      from auth.users u join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1' where p.value ->> 'c' is not null),
+  crow as (
+    select f.src, f.campaign camp, 'visits' k from public.first_visits f
+     where f.campaign is not null and f.created_at > now() - interval '28 days'
+    union all
+    select u.src, u.camp, 'signups' from ucamp u where u.created_at > now() - interval '28 days'
+    union all
+    select u.src, u.camp, 'members' from ucamp u join public.subscriptions s on s.user_id = u.id
+      and s.status in ('active', 'trialing', 'past_due') and coalesce(s.plan, '') not in ('org', 'corporate')
+  ),
+  cagg as (select src, camp, jsonb_object_agg(k, c) v, sum(c) filter (where k = 'visits') vis, sum(c) filter (where k <> 'visits') conv
+             from (select src, camp, k, count(*) c from crow group by 1, 2, 3) t group by 1, 2)
   select jsonb_build_object(
+    'campaigns', coalesce((select jsonb_agg(jsonb_build_object('src', src, 'c', camp) || v order by coalesce(conv, 0) desc, coalesce(vis, 0) desc)
+                             from (select * from cagg order by coalesce(conv, 0) desc, coalesce(vis, 0) desc limit 60) t), '[]'::jsonb),
     'd7', coalesce((select jsonb_object_agg(src, v) from agg where n = 7), '{}'::jsonb),
     'd28', coalesce((select jsonb_object_agg(src, v) from agg where n = 28), '{}'::jsonb),
     'members_by_src', coalesce((select jsonb_object_agg(src, c) from (

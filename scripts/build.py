@@ -151,7 +151,7 @@ CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.m
 
 # 検索エンジン向け（2026-12-12）。サイトの正しいアドレス、Search Console の確認の値（佐藤さんが画面で受け取った content の値を入れる。空なら出さない）
 SITE_URL = "https://spacify-jp.github.io/sdb-course/"
-GSC_VERIFY = ""
+GSC_VERIFY = "a4SV6wyBAg3hw4Fu0qIQ3b7ls80b3n0jLf1ifas1jP0"
 SITEMAP_SKIP = ("certificate/", "ask/rate/", "waitlist/", "reports/read/")   # 中身が ?id= などで決まる画面は sitemap に入れない
 SITEMAP = []   # write() が、検索に出してよいページ（noindex でない .html）を集める。main() の最後に sitemap.xml にする
 

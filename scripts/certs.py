@@ -150,6 +150,16 @@ def build_member(b):
         b.member_page(path, "cert", c["course"], body, course=cid, scripts=sc)
     # 検定の申し込みの一覧・受験票・合格証
     b.member_page("my/exams/index.html", "exams", "検定と合格証", '<div id="exams"></div>', scripts=("assets/cert.js",))
+    # 本試験を受ける画面（ほかのメニューを出さない。監視は自前の録画型。assets/exam-take.js）
+    path = "my/exams/take/index.html"; r = b.rel(path)
+    b.write(path, b.head("検定を受ける", "独自資格の本試験を受ける画面。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member exam-take" data-page="examtake" data-root="{r}">
+<header class="take-head"><div class="in"><b>{b.SITE_NAME}</b><span>検定の試験画面</span></div></header>
+<main class="take-main"><div id="take"><p style="color:var(--muted)">読み込んでいます…</p><noscript><p>受験には JavaScript を有効にしてください。</p></noscript></div></main>
+<script src="{r}assets/store.js"></script>
+<script src="{r}assets/sync.js"></script>
+<script src="{r}assets/exam-take.js"></script>
+</body></html>
+""")
 
 
 RULES = [

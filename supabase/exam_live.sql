@@ -182,6 +182,7 @@ begin
   return n;
 end $$;
 revoke all on function public.exam_grade_expired() from public, anon, authenticated;
+grant execute on function public.exam_grade_expired() to service_role;
 
 -- 本人が自分の受験の状態を見る（点数は出さない）
 create or replace function public.exam_my_sitting(p_entry uuid)

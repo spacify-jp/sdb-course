@@ -153,12 +153,17 @@ async function pageExams(){
   box.innerHTML = paidNote + `<section class="panel"><h2>検定の申し込み</h2>
     ${list.length ? `<table class="plan-terms"><tbody>${list.map(x => `<tr><th>${esc(R(x.round_id).title || x.round_id)}</th>
       <td>${esc(ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}
-      ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
+      ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>${canTake(x, R(x.round_id)) ? ` <a class="btn gold small" href="${ROOT}my/exams/take/?entry=${x.id}">受験する</a>` : ""}` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
       : `<p>まだ申し込みはありません。</p>`}
     <p style="margin:12px 0 0;font-size:14px"><a href="${ROOT}courses/marketer/exam/">衛星データビジネス活用検定〔仮〕に申し込む</a>　<a href="${ROOT}courses/analysis/exam/">衛星データ解析実技検定 基礎級に申し込む</a></p></section>
     <section class="panel"><h2>合格証とデジタルバッジ</h2>
     ${certs.length ? `<ul class="cert-list">${certs.map(c => `<li><a href="${ROOT}certificate/?id=${encodeURIComponent(c.id)}">${esc(c.title)}（${esc(c.id)}、${day(c.issued_on)}）</a></li>`).join("")}</ul>`
       : `<p style="margin:0;color:var(--muted)">合格すると、ここに合格証とデジタルバッジが並びます。</p>`}</section>`;
+}
+// 受験期間の中で、支払い済み（受験の途中も含む）なら「受験する」を出す。受けられるかの最後の判断はサーバー（exam_start）
+function canTake(x, r){
+  const now = Date.now();
+  return x.status === "paid" && r.starts_at && r.ends_at && r.minutes && now >= Date.parse(r.starts_at) && now <= Date.parse(r.ends_at);
 }
 function renderTicket(box, t, r){
   const K = CERTS[t.cert] || {};

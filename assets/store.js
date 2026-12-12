@@ -42,8 +42,34 @@
   // ・覚えるのは「x」「youtube」のような経路の名前と、最初に開いたページの場所、リンクに付けた記事・動画の名前（utm_campaign）だけ。個人を見分ける情報は作らない
   // ・最初の1回だけ、経路の名前を Supabase の first_visits に送る（数を数えるため。だれの訪問かは持たない）
   // ・ログインした人は、学習記録と一緒に保存される（"sdb-" で始まるので）。登録・会員の経路を数えるのに使う
+  // ・機械のアクセス（検索エンジンやリンクの安全確認の巡回、自動のブラウザ）は数えない（2026-12-12）。
+  //   自動のブラウザの印（navigator.webdriver・Headless・bot などの名乗り）があれば送らない。
+  //   人の操作（タップ・クリック・キー・スクロール）が1回あってから送る。操作の前に離れた人は、次に来て操作したときに数える（p＝まだ送っていない）
+  const isBot = () => { try { return !!navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|fetch|scan|python|curl|wget|facebookexternalhit|embedly|quora|bingpreview|google-inspectiontool|chrome-lighthouse/i.test(navigator.userAgent || "") || !navigator.languages || navigator.languages.length === 0; } catch(e) { return true; } };
+  const sendVisit = body => {
+    // campaign の列がまだ無い Supabase では断られるので、そのときは列なしで送り直す
+    const post = b => fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/first_visits", {method: "POST", keepalive: true,
+      headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
+      body: JSON.stringify(b)});
+    return (body.campaign ? post(body).then(r => { if (!r.ok) return post({src: body.src, landing: body.landing}); }) : post(body)).catch(() => {});
+  };
+  const visitWhenHuman = () => {
+    if (isBot()) return;
+    const EV = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"];
+    const go = () => {
+      EV.forEach(e => removeEventListener(e, go, true));
+      const v = store.get("sdb-src-v1", null);
+      if (!v || !v.p) return;
+      const {p, ...rest} = v;
+      store.set("sdb-src-v1", rest);
+      sendVisit(v.c ? {src: v.s, landing: v.l, campaign: v.c} : {src: v.s, landing: v.l});
+    };
+    EV.forEach(e => addEventListener(e, go, {capture: true, passive: true}));
+  };
   try {
-    if (!store.get("sdb-src-v1", null) && !/^\/[^/]+\/(admin|advisor)\//.test(location.pathname)) {
+    const cur = store.get("sdb-src-v1", null);
+    if (cur && cur.p) visitWhenHuman();
+    else if (!cur && !/^\/[^/]+\/(admin|advisor)\//.test(location.pathname)) {
       const q = new URLSearchParams(location.search);
       const KNOWN = {line: "line", x: "x", twitter: "x", youtube: "youtube", yt: "youtube", note: "note", kindle: "book", book: "book", pdf: "book", mail: "mail", email: "mail", udemy: "udemy"};
       const clean = v => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
@@ -75,13 +101,8 @@
           : "other";
       }
       const land = location.pathname.split("/").slice(2, 4).filter(Boolean).join("/").slice(0, 40) || "top";
-      store.set("sdb-src-v1", c ? {s: src, l: land, c, at: Date.now()} : {s: src, l: land, at: Date.now()});
-      // campaign の列がまだ無い Supabase では断られるので、そのときは列なしで送り直す
-      const send = body => fetch("https://zwzmcagvyjtxgtvegcxn.supabase.co/rest/v1/first_visits", {method: "POST", keepalive: true,
-        headers: {apikey: "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", "Content-Type": "application/json", Prefer: "return=minimal"},
-        body: JSON.stringify(body)});
-      (c ? send({src, landing: land, campaign: c}).then(r => { if (!r.ok) return send({src, landing: land}); })
-         : send({src, landing: land})).catch(() => {});
+      store.set("sdb-src-v1", c ? {s: src, l: land, c, at: Date.now(), p: 1} : {s: src, l: land, at: Date.now(), p: 1});
+      visitWhenHuman();
     }
   } catch(e) {}
 })();

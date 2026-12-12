@@ -65,7 +65,9 @@ begin
     select u.id, u.created_at, coalesce(p.value ->> 's', 'unknown') src
       from auth.users u left join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1'),
   rows as (
+    -- 来た人は 2026-12-13 から（それより前は機械の巡回が混じっていて、人と見分けられない。assets/store.js が人の操作のあとに送るようにした日）
     select w.n, f.src, 'visits' k from w join public.first_visits f on f.created_at > now() - make_interval(days => w.n)
+      and f.created_at >= timestamptz '2026-12-13 00:00+09'
     union all
     select w.n, coalesce(a.src, 'unknown'), case when a.kind = 'quiz' then 'quiz' else 'finish' end
       from w join public.answer_log a on a.created_at > now() - make_interval(days => w.n) and a.set_id not like '%:r'
@@ -83,7 +85,7 @@ begin
       from auth.users u join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1' where p.value ->> 'c' is not null),
   crow as (
     select f.src, f.campaign camp, 'visits' k from public.first_visits f
-     where f.campaign is not null and f.created_at > now() - interval '28 days'
+     where f.campaign is not null and f.created_at > now() - interval '28 days' and f.created_at >= timestamptz '2026-12-13 00:00+09'
     union all
     select u.src, u.camp, 'signups' from ucamp u where u.created_at > now() - interval '28 days'
     union all

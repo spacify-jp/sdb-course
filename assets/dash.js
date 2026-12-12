@@ -241,6 +241,8 @@
     try {
       const {data: d, error} = await (await A.client()).rpc("ops_dashboard", {p_days: 90});
       if (error) throw error;
+      // 運営の人のブラウザに印を付ける（この人の訪問・解答・登録・契約を数から外す。2026-12-12）
+      try { if (window.S2D && S2D.store && !S2D.store.isInternal()) S2D.store.set("sdb-internal-v1", {at: Date.now()}); } catch(e) {}
       data = d; await loadChannels(); paint();
     } catch(e) {
       const m = String(e && e.message || e);

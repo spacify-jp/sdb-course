@@ -445,6 +445,7 @@ function nav2(i, canNext){
 // 2回目からの解き直しは、set_id の末尾に ":r" を付けて1回目と分ける（分析は1回目だけを数える。ops/items/analyze.py）
 function logAnswers(kind, setId, qs, picks, retry){
   if (INTL) return;   // 問題の分析は日本語の講座だけ（訳の問題を混ぜない）
+  if (window.S2D && S2D.store && S2D.store.isInternal && S2D.store.isInternal()) return;   // 運営の人の解答は数えない（2026-12-12）
   if (retry) setId += ":r";
   try {
     const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : p, ok: p !== undefined && !!(q.choices[p] || {}).ok}; });

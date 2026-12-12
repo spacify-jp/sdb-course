@@ -54,7 +54,7 @@
     return (body.campaign ? post(body).then(r => { if (!r.ok) return post({src: body.src, landing: body.landing}); }) : post(body)).catch(() => {});
   };
   const visitWhenHuman = () => {
-    if (isBot()) return;
+    if (isBot() || store.isInternal()) return;
     const EV = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"];
     const go = () => {
       EV.forEach(e => removeEventListener(e, go, true));
@@ -66,6 +66,11 @@
     };
     EV.forEach(e => addEventListener(e, go, {capture: true, passive: true}));
   };
+  // 運営の人のブラウザ（2026-12-12 佐藤さん「俺のアクセスを換算しないで欲しい」）。sdb-internal-v1 があると、来た人（first_visits）と
+  // 解答の記録（answer_log）を送らない。付け方：?internal=on で開く（外すのは ?internal=off）、または運営の数字の画面（admin/）を開く。
+  // "sdb-" で始まるので、ログインしていれば記録と一緒に保存され、非公開のリポジトリの集計がこの人の登録・契約も数から外す
+  try { const m = location.search.match(/[?&]internal=(on|off)(?:&|$)/); if (m) m[1] === "on" ? store.set("sdb-internal-v1", {at: Date.now()}) : store.remove("sdb-internal-v1"); } catch(e) {}
+  store.isInternal = () => !!store.get("sdb-internal-v1", null);
   try {
     const cur = store.get("sdb-src-v1", null);
     if (cur && cur.p) visitWhenHuman();

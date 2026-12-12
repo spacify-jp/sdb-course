@@ -7,7 +7,7 @@
 // LINE Developers の「Messaging API 設定」で、Webhook URL を https://<プロジェクト>.supabase.co/functions/v1/line-webhook にし、
 // 「Webhookの利用」をオン。LINE Official Account Manager の「あいさつメッセージ」はオフにする（二重に届くため）。
 // 文面を変えたら、sdb-course の CLAUDE.md の「LINE」の行と、scripts/build.py の LINE の案内の言い方もそろえる。
-const SITE = "https://spacify-jp.github.io/sdb-course/";
+const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
 const FROM = "?from=LINE-welcome";
 const enc = new TextEncoder();
 

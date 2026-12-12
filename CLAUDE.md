@@ -25,7 +25,8 @@
 - 2026-12-10 に「衛星データマーケッター」を「衛星データビジネス活用」に改名した（佐藤さんの指示。講座＝衛星データビジネス活用講座、検定＝衛星データビジネス活用検定〔仮〕、合格者の名乗り＝SD認定 衛星データビジネス活用、略称＝ビジネス活用講座、英語＝Satellite Data Business Application）。中の名前（講座キー `marketer`、URL の `courses/marketer/`・`my/marketer/`・`learn/marketer/`、Stripe の検索キー `marketer_*`、合格証の番号の頭 SDM、記録のキー `sdb-cert-marketer-…`）は、今までの契約と記録が切れないよう変えない。外部の「サテライトデータビジネス検定」と取り違えられないよう、並べて書くときは当社独自のものだと添える
 - 独自資格の社外秘（問題プール、配点、会員向けの模擬試験、実技の正解など）と、もとの引き継ぎ資料は、非公開の spacify-jp/sdb-course-private の `certs/` にだけ置く。ビジネス活用講座の業界本の原稿はサイトに載せない
 - main に直接書き込まない。プルリクエストにする（最初の公開を除く）
-- 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` を `/sdb-course/` として配信して開く
+- 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` をいちばん上（`/`）として配信して開く
+- 公開のアドレスは独自ドメイン https://satellite-to-decision.com/（2026-12-12。GitHub Pages のカスタムドメイン、DNS は Cloudflare）。正本は `scripts/site_conf.py`。Edge Function は秘密の値 `SITE_URL` を読む。学習画面の JS は開いているページから組み立てる。前の https://spacify-jp.github.io/sdb-course/ は自動で転送されるので、本や印刷物の古いリンクも生きている。新しく書くリンクは新しいアドレスにする
 
 ## 発信とトップの読者（2026-12-08 決定）
 

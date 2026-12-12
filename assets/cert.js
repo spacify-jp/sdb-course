@@ -9,7 +9,7 @@ const $ = s => document.querySelector(s);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const ROOT = document.body.dataset.root || "./";
 const PAGE = document.body.dataset.page || "";
-const SITE = "https://spacify-jp.github.io/sdb-course/";
+const SITE = new URL(ROOT, location.href).href;   // サイトのいちばん上
 const yen = n => Number(n).toLocaleString("ja-JP") + "円";
 const day = s => { if (!s) return ""; const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
 const dayEn = s => new Date(s).toLocaleDateString("en-US", {year: "numeric", month: "long", day: "numeric"});
@@ -90,7 +90,7 @@ async function pageExamApply(){
   if (!user) {
     box.innerHTML = `${rounds.map(r => roundInfo(r)).join("")}
       <p>お申し込みには、学習ページへのログイン（メールアドレスだけ。パスワードは使いません）が要ります。</p>
-      <p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent(location.pathname.replace(/^.*?\/sdb-course\//, ""))}">ログインして申し込む</a></p>`;
+      <p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent(location.pathname.slice(new URL(SITE).pathname.length))}">ログインして申し込む</a></p>`;
     return;
   }
   let mine = [];

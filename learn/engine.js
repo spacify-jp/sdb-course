@@ -473,7 +473,7 @@ function redoBtn(id, label){
 }
 // 結果を X と LINE で知らせる＋LINE の記事の配信へ誘う。メールを使わずに、続けてもらうことと紹介を促す
 // ログインしていれば、リンクに本人の紹介の番号（?ref=）を付ける（紹介された人の初回が560円引き）
-const SITE = "https://spacify-jp.github.io/sdb-course/";
+const SITE = new URL(ROOT, location.href).href;   // サイトのいちばん上（独自ドメインでも前のアドレスでも合う）
 function shareLine(msg){
   const id = "sh" + Math.random().toString(36).slice(2, 8);
   const base = CID === "sdb" ? SITE : SITE + "courses/" + CID + "/";

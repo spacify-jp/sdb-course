@@ -4,7 +4,9 @@
 const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => {
   try { const o = JSON.parse(Deno.env.get(multi) || "{}"); return (o.default || Object.values(o)[0] || "") as string; } catch { return ""; }
 })();
-const ALLOWED = ["https://spacify-jp.github.io", "http://localhost:8811"];
+// 2026-12-12 に独自ドメインへ移した。前のアドレス（GitHub Pages）は転送されるが、開いたままの画面のために残す
+const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
+const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-decision.com", "https://spacify-jp.github.io", "http://localhost:8811"];
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -23,7 +25,7 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
     const { back } = await req.json().catch(() => ({}));
-    const ret = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : "https://spacify-jp.github.io/sdb-course/my/plan/";
+    const ret = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : SITE + "my/plan/";
 
     const row = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&stripe_customer_id=not.is.null&limit=1&user_id=eq." + user.id, {   // 講座が違っても Stripe の顧客は同じ
       headers: { apikey: SR },

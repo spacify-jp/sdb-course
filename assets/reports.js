@@ -41,13 +41,14 @@
     if (!it && pid === "report") it = {title: "業界別 衛星データ利活用レポート", lead: "最初の業界の要約版ができたらお知らせします。"};
     if (!it) { $("#wl-box").innerHTML = `<p style="margin:0">受け付けている商品が見つかりません。<a href="${ROOT}">トップへ</a></p>`; return; }
     $("#wl-title").textContent = it.title; $("#wl-lead").textContent = it.lead || "";
+    if (it.fine && $("#wl-fine")) $("#wl-fine").firstChild.textContent = it.fine + "（";
     $("#wl-send").onclick = () => {
       const mail = $("#wl-mail").value.trim(), note = $("#wl-note").value.trim(), msg = $("#wl-msg");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { msg.textContent = "メールアドレスを確かめてください。"; return; }
       const btn = $("#wl-send"); btn.disabled = true;
       fetch(SB + "/rest/v1/waitlist", {method: "POST", headers: {apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"},
         body: JSON.stringify({product: pid, email: mail, note: note || null})})
-      .then(r => { if (!r.ok && r.status !== 409) throw 0; $("#wl-box").innerHTML = "<p style='margin:0'>登録しました。できたときに1回だけお知らせします。</p>"; })
+      .then(r => { if (!r.ok && r.status !== 409) throw 0; $("#wl-box").innerHTML = "<p style='margin:0'></p>"; $("#wl-box p").textContent = it.done || "登録しました。できたときに1回だけお知らせします。"; })
       .catch(() => { btn.disabled = false; msg.textContent = "登録できませんでした。時間をおいてもう一度お試しください。"; });
     };
   }

@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_URL = "https://spacify-jp.github.io/sdb-course/"
+from site_conf import SITE_URL  # noqa: E402
 
 # (言語のコード, メニューに出す名前, 公開しているか)。順はメニューの並び。中国語・韓国語・インドネシア語・ベトナム語・タイ語は予定（2026-12-08）
 LANGS = [

@@ -150,7 +150,7 @@ CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.m
 
 
 # 検索エンジン向け（2026-12-12）。サイトの正しいアドレス、Search Console の確認の値（佐藤さんが画面で受け取った content の値を入れる。空なら出さない）
-SITE_URL = "https://spacify-jp.github.io/sdb-course/"
+from site_conf import SITE_URL, BASE  # noqa: E402  サイトのアドレスの正本は scripts/site_conf.py
 GSC_VERIFY = "a4SV6wyBAg3hw4Fu0qIQ3b7ls80b3n0jLf1ifas1jP0"
 SITEMAP_SKIP = ("certificate/", "ask/rate/", "waitlist/", "reports/read/")   # 中身が ?id= などで決まる画面は sitemap に入れない
 SITEMAP = []   # write() が、検索に出してよいページ（noindex でない .html）を集める。main() の最後に sitemap.xml にする
@@ -188,7 +188,7 @@ def write(path, text):
     # 友だちの紹介のリンクを覚えるため、どのページにも store.js を入れる（入っていないページだけ）
     if str(path).endswith(".html") and "</body>" in text and "assets/store.js" not in text:
         i = text.rfind("</body>")
-        text = text[:i] + '<script src="/sdb-course/assets/store.js"></script>\n' + text[i:]
+        text = text[:i] + f'<script src="{BASE}assets/store.js"></script>\n' + text[i:]
     p.write_text(text, encoding="utf-8")
 
 
@@ -1920,7 +1920,7 @@ def main():
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + urls + "</urlset>\n", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
-    B = "/sdb-course/"
+    B = BASE
     cloud = ('<svg viewBox="0 -50 520 270" width="420" aria-hidden="true" class="nf-cloud">'
              '<path d="M120 170h300a60 60 0 0 0 0-120 80 80 0 0 0-150-20 70 70 0 0 0-130 40 50 50 0 0 0-20 100z" fill="#eef3f8" stroke="#c9d6e3" stroke-width="2"/>'
              '<path d="M60 190h200a40 40 0 0 0 0-80 55 55 0 0 0-100-12 46 46 0 0 0-90 30 32 32 0 0 0-10 62z" fill="#f7f9fb" stroke="#c9d6e3" stroke-width="2"/>'

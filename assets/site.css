@@ -679,7 +679,7 @@ body.is-member .lock-tag{display:none}
 
 /* 学習ページの講座のタブ（上の紺の帯）と、会員プランの講座のタブ */
 .m-band .in.course-switch{padding-top:0;padding-bottom:0;gap:2px;overflow-x:auto}
-.course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap}
+.course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap;flex:0 0 auto}
 .course-switch a:hover{color:#fff}
 .course-switch a[aria-current]{color:#fff;font-weight:700;border-bottom-color:var(--gold)}
 .plan-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:4px}

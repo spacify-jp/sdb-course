@@ -55,6 +55,8 @@ Deno.serve(async (req) => {
       const rounds = await rest("exam_rounds?select=*&id=eq." + encodeURIComponent(String(body.round || "")));
       const round = rounds?.[0];
       if (!round || round.status !== "open") return json({ error: "round" }, 400, origin);
+      // 毎週の回（supabase/exam_weekly.sql）は、締切（apply_until。試験の前日）を過ぎたら申し込めない
+      if (round.apply_until && Date.now() > Date.parse(round.apply_until)) return json({ error: "closed" }, 409, origin);
       const back = typeof body.back === "string" && ALLOWED.some((a) => body.back.startsWith(a + "/")) ? body.back : SITE + "my/exams/";
 
       // 同じ回に、もう申し込んで支払いが済んでいれば、二重に払わせない
@@ -90,7 +92,7 @@ Deno.serve(async (req) => {
         "payment_intent_data[metadata][entry_id]": entry.id,
         locale: "ja",
         "custom_text[submit][message]":
-          `受験料は${round.fee.toLocaleString("ja-JP")}円（税込）の一回払いです。試験の日程は決まりしだい、メールと学習ページでお知らせします。お申し込みにより、[利用規約](${SITE}terms/)と[受験の決まり](${SITE}courses/${round.cert}/exam/#rules)に同意したことになります。`,
+          `受験料は${round.fee.toLocaleString("ja-JP")}円（税込）の一回払いです。${round.starts_at ? "試験は " + round.window_text + "。受験コードは試験の2日前にメールでお送りします（それより後にお申し込みの方には、お支払いのあと1時間ほどで）。" : "試験の日程は決まりしだい、メールと学習ページでお知らせします。"}お申し込みにより、[利用規約](${SITE}terms/)と[受験の決まり](${SITE}courses/${round.cert}/exam/#rules)に同意したことになります。`,
       });
       if (user.email) p.set("customer_email", user.email);
       const s = await stripe("checkout/sessions", p);

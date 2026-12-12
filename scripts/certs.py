@@ -34,12 +34,12 @@ def _subnav(c, r, here):
 
 def _prereg(c, data, r, esc):
     """右の欄：講座の会員プランと、検定の申し込み（2026-12-08 から受付）"""
-    fee = {"marketer": "5,300円", "analysis": "9,200円"}[c["id"]]
+    fee = c["examFee"]   # course/certs.json（ビジネス活用は毎週・1,000円。2026-12-13）
     price = {"marketer": "月額1,980円・年額19,800円", "analysis": "月額3,980円・年額39,800円"}[c["id"]]
     return f"""<div class="panel prereg" id="prereg"><p class="eyebrow">Apply</p><h2 style="font-size:20px;margin:0 0 6px">講座と検定の申し込み</h2>
 <p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）。いつでも解約できます</span></p>
 <p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>
-<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。お申し込み後の返金はできません。日程は決まりしだいお知らせします</span></p>
+<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。{esc(c["examWhen"])}。お申し込み後の返金はできません</span></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}courses/{c['id']}/exam/">受験を申し込む</a></p>
 <p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
 
@@ -140,7 +140,7 @@ def build_member(b):
 <li><a href="{r}courses/{cid}/">{esc(c['cert'])}と講座の紹介</a></li>
 <li><a href="{r}courses/{cid}/syllabus/">シラバス</a></li>
 <li><a href="{r}my/plan/?course={cid}">会員プラン</a></li></ul></section>
-<section class="panel"><h2>{esc(c['cert'])}</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています。日程は決まりしだいお知らせします。</p>
+<section class="panel"><h2>{esc(c['cert'])}</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています（{esc(c["examWhen"])}）。</p>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}courses/{cid}/exam/">受験を申し込む</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}my/exams/">受験票と合格証を見る</a></p></section>
 <section class="panel"><h2>お知らせを受け取る</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">試験の日程や、新しい章の公開をお知らせします。</p>
@@ -166,7 +166,7 @@ def build_member(b):
 
 RULES = [
     ("申し込みとお支払い", "学習ページにログインし、合格証に載せるお名前（日本語とローマ字）を入れて、受験料をクレジットカードでお支払いいただきます。お支払いが済むと受験番号が付き、受験票が出ます。"),
-    ("試験の日程と受け方", "試験は、決めた日時に一斉に、オンラインで全画面にして受けます。日程などまだ決まっていない部分は、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
+    ("試験の日程と受け方", "試験は、決めた日時に一斉に、オンラインで全画面にして受けます。衛星データビジネス活用検定〔仮〕は毎週開き、受けたい回を選んで、その回の締切（前日）までに申し込みます。日程のまだ決まっていない検定は、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
     ("取り消しと返金", "<b>お申し込み（お支払い）のあとの取り消し・返金はできません。</b>ご都合が合わない、受験しなかった、などの場合も同じです。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は、受験料を全額返金します（ご希望の方は、返金に代えて次の回に振り替えられます）。"),
     ("受験のとき", "申し込んだご本人が、試験の2日前にメールでお送りする受験コード（お一人ずつ・その回だけ）で試験会場のページに入り、ひとりで受けてください。コードをほかの人に教えることは禁止です。不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と答えた時刻を記録し、画面に受験番号を薄く表示します。前に受けた日から30日のあいだは、次の回に申し込めません。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
     ("合否と合格証", "結果は学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも確認のページで本物かを確かめられます（お名前・資格の名前・合格日だけを表示します。得点は載せません）。"),

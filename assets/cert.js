@@ -83,36 +83,47 @@ async function pageExamApply(){
   const qs = new URLSearchParams(location.search);
   box.innerHTML = `<p style="color:var(--muted)">読み込んでいます…</p>`;
   let rounds = [];
-  try { rounds = (await rows("exam_rounds")).filter(r => r.cert === cid && r.status === "open"); } catch(e) {}
+  // 毎週の回（supabase/exam_weekly.sql）は、締切（apply_until）の前のものだけを、日付の早い順に出す
+  try { rounds = (await rows("exam_rounds")).filter(r => r.cert === cid && r.status === "open" && !(r.apply_until && Date.now() > Date.parse(r.apply_until)))
+    .sort((a, b) => (a.starts_at ? Date.parse(a.starts_at) : 9e15) - (b.starts_at ? Date.parse(b.starts_at) : 9e15)); } catch(e) {}
   await A().ready;
   const user = A().user;
   if (!rounds.length) { box.innerHTML = `<p>いま受け付けている回はありません。次の回の受付が始まるときに、学習ページのお知らせでお伝えします。</p>`; return; }
   if (!user) {
-    box.innerHTML = `${rounds.map(r => roundInfo(r)).join("")}
+    box.innerHTML = `${roundsInfo(rounds)}
       <p>お申し込みには、学習ページへのログイン（メールアドレスだけ。パスワードは使いません）が要ります。</p>
       <p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent(location.pathname.slice(new URL(SITE).pathname.length))}">ログインして申し込む</a></p>`;
     return;
   }
   let mine = [];
   try { mine = await rows("exam_entries", "id,round_id,status,exam_no"); } catch(e) {}
-  const r = rounds[0], cur = mine.find(x => x.round_id === r.id);
-  if (cur && cur.status !== "pending") {
-    box.innerHTML = roundInfo(r) + `<p class="ok-note">この回には、もうお申し込み済みです（受験番号 <b>${esc(cur.exam_no || "")}</b>）。</p>
-      <p><a class="btn gold" href="${ROOT}my/exams/?ticket=${cur.id}">受験票を見る</a></p>`;
-    return;
-  }
-  box.innerHTML = roundInfo(r) + `
+  const done = id => mine.find(x => x.round_id === id && x.status !== "pending");
+  const avail = rounds.filter(x => !done(x.id));
+  const booked = rounds.filter(x => done(x.id)).map(x => done(x.id));
+  const bookedNote = booked.length ? `<p class="ok-note">お申し込み済みの回：${booked.map(b => `${esc((rounds.find(x => x.id === b.round_id) || {}).title || "")}（受験番号 <b>${esc(b.exam_no || "")}</b>、<a href="${ROOT}my/exams/?ticket=${b.id}">受験票</a>）`).join("、")}</p>` : "";
+  if (!avail.length) { box.innerHTML = roundsInfo(rounds) + bookedNote; return; }
+  const want = qs.get("round");
+  let r = avail.find(x => x.id === want) || avail[0];
+  const pick = avail.length > 1 ? `<fieldset class="ex-rounds" style="border:1px solid var(--line,#d8dee6);border-radius:8px;padding:10px 12px;margin:0 0 12px"><legend style="font-size:14px;font-weight:700;padding:0 4px">受ける回を選ぶ</legend>
+      ${avail.map(x => `<label class="check" style="margin:6px 0"><input type="radio" name="round" value="${esc(x.id)}"${x.id === r.id ? " checked" : ""}> <span>${esc(roundDate(x) || x.title)}<br><small style="color:var(--muted)">申し込みの締切 ${esc(closeText(x))}</small></span></label>`).join("")}
+    </fieldset>` : "";
+  box.innerHTML = roundsInfo([r]) + bookedNote + `
     ${qs.get("cancel") ? `<p class="soon-note">お支払いは取り消されました。もう一度お申し込みいただけます。</p>` : ""}
     <form id="ex-form" class="form" style="margin-top:14px">
-      <label>合格証に載せるお名前<span class="req">必須</span><input name="name" required maxlength="40" autocomplete="name" placeholder="例：衛星 太郎"></label>
-      <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="例：Taro Eisei"></label>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。受験は、試験の2日前にメールでお送りする受験コード（お一人ずつ）で、試験会場のページに入って受けます。</p>
+      ${pick}
+      <label>合格証に載せるお名前<span class="req">必須</span><input type="text" name="name" required maxlength="40" autocomplete="name" placeholder="例：衛星 太郎"></label>
+      <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input type="text" name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="例：Taro Eisei"></label>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。受験は、試験の2日前にメールでお送りする受験コード（お一人ずつ）で、試験会場のページに入って受けます。前に受けた日から30日のあいだは、次の回に申し込めません。</p>
       <p class="no-refund" style="margin:0 0 10px;padding:10px 12px;border:1px solid #e0a21b;border-radius:8px;background:#fff8e6;font-size:14px"><b>お申し込み後の返金はできません。</b>お支払いのあとは、ご都合による取り消し・受験しなかった場合も含めて、受験料はお返しできません（当社の都合で試験を中止した場合を除きます）。</p>
       <label class="check"><input type="checkbox" name="agree" required> <span>お申し込み後の返金はできないことを確かめ、<a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/#exam" target="_blank" rel="noopener">利用規約</a>に同意します</span></label>
       <p style="margin:14px 0 0"><button class="btn gold" type="submit">受験料 ${yen(r.fee)}（税込）を支払って申し込む</button></p>
       <p id="ex-msg" style="font-size:13.5px;margin:8px 0 0"></p>
       <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">お支払いは Stripe の画面で行います（クレジットカード）。カードの番号は当方に届きません。</p>
     </form>`;
+  box.querySelectorAll('input[name="round"]').forEach(el => el.onchange = () => {
+    r = avail.find(x => x.id === el.value) || r;
+    const dl = box.querySelector("dl.kv"); if (dl) dl.outerHTML = roundsInfo([r]);
+  });
   $("#ex-form").onsubmit = async ev => {
     ev.preventDefault();
     const f = new FormData(ev.target), msg = $("#ex-msg"), btn = ev.target.querySelector("button");
@@ -123,12 +134,23 @@ async function pageExamApply(){
     } catch(e) {
       btn.disabled = false;
       msg.style.color = "var(--ng)";
-      msg.textContent = /already/.test(e.message) ? "この回には、もうお申し込み済みです。" : /retake/.test(e.message) ? "前に受けた日から30日のあいだは、次の回に申し込めません。" + e.message.replace(/^retake：?/, "") :  /name/.test(e.message) ? "お名前を確かめてください（英語のお名前はローマ字で）。" : "申し込みの画面を開けませんでした。少し時間をおいてお試しください。（" + e.message + "）";
+      msg.textContent = /already/.test(e.message) ? "この回には、もうお申し込み済みです。" : /closed/.test(e.message) ? "この回の申し込みは締め切りました。次の回をお選びください。" : /retake/.test(e.message) ? "前に受けた日から30日のあいだは、次の回に申し込めません。" + e.message.replace(/^retake：?/, "") :  /name/.test(e.message) ? "お名前を確かめてください（英語のお名前はローマ字で）。" : "申し込みの画面を開けませんでした。少し時間をおいてお試しください。（" + e.message + "）";
     }
   };
 }
+const WD = "日月火水木金土";
+// 日時は日本時間で出す（受験者の端末の時計が日本でなくても同じに見えるよう、+9時間して UTC で読む）
+const jst = s => { const d = new Date(Date.parse(s) + 9 * 3600000); return {y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), w: WD[d.getUTCDay()], t: `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`}; };
+function roundDate(r){ if (!r.starts_at) return ""; const a = jst(r.starts_at); return `${a.m}月${a.d}日（${a.w}）${a.t} 開始`; }
+function closeText(r){ if (!r.apply_until) return "決まりしだいお知らせします"; const a = jst(r.apply_until); return `${a.m}月${a.d}日（${a.w}）${a.t}`; }
 function roundInfo(r){
-  return `<dl class="kv"><dt>試験</dt><dd>${esc(r.title)}</dd><dt>受験料</dt><dd>${yen(r.fee)}（税込・一回払い）</dd><dt>受験期間</dt><dd>${esc(r.window_text)}</dd></dl>`;
+  return `<dl class="kv"><dt>試験</dt><dd>${esc(r.title)}</dd><dt>受験料</dt><dd>${yen(r.fee)}（税込・一回払い）</dd><dt>${r.starts_at ? "日時" : "受験期間"}</dt><dd>${esc(r.window_text)}</dd>${r.apply_until ? `<dt>申し込みの締切</dt><dd>${esc(closeText(r))}（日本時間）</dd>` : ""}</dl>`;
+}
+// 毎週の回が並ぶときは、まとめて1つの表にする
+function roundsInfo(list){
+  if (list.length <= 1) return list.map(roundInfo).join("");
+  const r = list[0];
+  return `<dl class="kv"><dt>試験</dt><dd>${esc(CERTS[r.cert] ? CERTS[r.cert].exam : r.title)}（毎週）</dd><dt>受験料</dt><dd>${yen(r.fee)}（税込・一回払い）</dd><dt>受け付け中の回</dt><dd>${list.map(x => `${esc(roundDate(x) || x.title)}<small style="color:var(--muted)">（締切 ${esc(closeText(x))}）</small>`).join("<br>")}</dd></dl>`;
 }
 
 // ---------------------------------------------------------------- 申し込みの一覧・受験票・合格証（my/exams/）

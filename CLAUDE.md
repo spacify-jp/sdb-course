@@ -213,3 +213,10 @@
 - よく来るページ（記事・`exam/`・`courses/sdb/`）の最初の画面に「10問力試し（約5分・登録なし）」の入口を置く（`scripts/build.py` の `quiz_cta`。2026-12-12、金曜の報告の「次に直すこと」から）
 - 画面は `admin/` の「発信ごとの数字」（`assets/dash.js`）。Kindle（KDP）と note の有料記事の売上は自動で取れないので、同じ画面の「手で入れる数」に週1回入れる
 - 週の判定（続ける・様子を見る・入れ替え候補・行き先を直す）は、非公開のリポジトリの `ops/metrics/weekly.py`（月曜）が作り、`ops_metrics_daily` の source='week' に入れる
+
+## お問い合わせの窓口と、購入後の対応の自動化（2026-12-12）
+
+- `contact/` のフォームは Supabase の `support_tickets`（`supabase/support.sql`）に入る（送れないときだけ前の Google フォーム）。種類は `scripts/build.py` の `CONTACT_KINDS`。解約・ログイン・支払い・領収書・情報の削除を選ぶと、待たずに自分でできること（会員プランの「契約の確認・解約」、6桁の番号でのログインなど）を先に出す
+- 受け渡しは非公開のリポジトリの `ops/support/`（1時間ごと）。受け付けのメールはすぐ送る。使い方・講座の内容・誤りの受け付けなどは、AI の回答（点検を通ったものだけ、AI と明記）。**解約・返金・支払い・ログインできない・苦情・情報の削除・法人などお金とアカウントに関わるものは、自動では返さず**、Claude の下書きを佐藤さんが確認の画面 `support/desk/`（`assets/support.js`。advisor_staff だけ）で直して「顧客に送る」を押したときだけ送る
+- 評価のリンクは `ask/rate/?s=1&id=…&t=…`（`rate_support`）
+- support.sql を直したら SQL Editor でもう一度実行する（advisor.sql のあと）

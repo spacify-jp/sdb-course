@@ -73,8 +73,8 @@
       const q = new URLSearchParams(location.search);
       const KNOWN = {line: "line", x: "x", twitter: "x", youtube: "youtube", yt: "youtube", note: "note", kindle: "book", book: "book", pdf: "book", mail: "mail", email: "mail", udemy: "udemy"};
       const clean = v => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
-      // 経路の名前をそろえる。?from=yt-old-qr などは youtube、LINE-welcome などは line、kindle-intro は book、note-jobmap は note（2026-12-11）
-      const norm = v => KNOWN[v] || (/^(yt|youtube)[_-]/.test(v) ? "youtube" : /^line[_-]/.test(v) ? "line" : /^(kindle|book|pdf)[_-]/.test(v) ? "book" : /^note[_-]/.test(v) ? "note" : /^x[_-]/.test(v) ? "x" : "");
+      // 経路の名前をそろえる。?from=yt-old-qr などは youtube、LINE-welcome などは line、kindle-intro は book、note-jobmap は note（2026-12-11）、mail-sales・mail-waitlist は mail（2026-12-12）
+      const norm = v => KNOWN[v] || (/^(yt|youtube)[_-]/.test(v) ? "youtube" : /^line[_-]/.test(v) ? "line" : /^(kindle|book|pdf)[_-]/.test(v) ? "book" : /^note[_-]/.test(v) ? "note" : /^x[_-]/.test(v) ? "x" : /^e?mail[_-]/.test(v) ? "mail" : "");
       const us = clean(q.get("utm_source")), fr = clean(q.get("from"));
       let src = norm(us) || us || norm(fr) || (q.get("code") ? "book" : "");
       // どの記事・動画・入口から来たか（utm_campaign と utm_content。無ければ ?from= のくわしい名前）。2026-12-11

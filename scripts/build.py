@@ -575,6 +575,12 @@ def acard(a, r):
             f'<b>{esc(a["title"])}</b><p>{esc(a["desc"])}</p></div></a>')
 
 
+def quiz_cta(r, lead="6科目から10問。どの章から始めるとよいかが分かります。"):
+    """よく来るページの最初の画面に置く「10問力試し」の入口（2026-12-12。金曜の報告の「次に直すこと」：来た人が力試しまで進んでいない）"""
+    return (f'<div class="quiz-cta"><div><b>まず10問力試し（約5分・登録なし）</b><span>{esc(lead)}</span></div>'
+            f'<a class="btn gold" href="{r}learn/#quiz">解いてみる</a></div>')
+
+
 def build_articles(arts, vids):
     by = {k: [a for a in arts if a["kind"] == k] for k, *_ in KINDS}
     # 記事のページ
@@ -594,6 +600,7 @@ def build_articles(arts, vids):
 <div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">市場を読む</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
 <h1>{esc(a['title'])}</h1>{sub}
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
+{quiz_cta(r, '衛星データの基礎を、検定の6科目から10問で確かめられます。')}
 {hero}{vid}
 <div class="prose">{md_html(a['md'])}</div>
 <div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
@@ -824,6 +831,7 @@ def build_public(o, arts, vids):
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
 <div>
+{quiz_cta(r)}
 {audio_badge(o, r, extra="sp-only")}
 <p class="sp-cta"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">無料の第1章から</a></p>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
@@ -854,7 +862,7 @@ def build_public(o, arts, vids):
     path = "exam/index.html"; r = rel(path)
     subj_rows = "".join(f'<tr><th>科目{s["no"]}</th><td>{esc(s["title"])}</td><td>{esc(s["goal"])}</td><td>{"・".join(f"第{c["no"]}章" for c in o["chapters"] if c.get("subject") == s["no"])}</td></tr>' for s in o["subjects"])
     body = pagehead("試験情報と勉強法", "できる人を、物差しで示す。サテライトデータビジネス検定を受けようとしている社会人の方へ、科目の範囲と、何から・どの順に勉強するかをまとめました。", ((r, "トップ"),), "Exam") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<div class="narrow" style="padding-top:30px;padding-bottom:60px">{quiz_cta(r)}<div class="prose">
 <div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは、学ぶ順番を考えるために当講座がまとめたものです。</p></div>
 <h2>シラバスの6科目と、この講座の章</h2>
 <p>検定のシラバス（2026年1月20日版）は、6つの科目に分かれています。この講座は科目の順に11章で学びます。</p>

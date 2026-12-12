@@ -208,7 +208,8 @@
 
 - 「どの発信から来た人が、10問力試し → 無料登録 → 会員まで進んだか」を経路（src）ごとに数える。表と関数は `supabase/channels.sql`（first_visits、answer_log.src、`ops_channels()`、手で入れる数の `ops_manual_put()`）
 - 経路は `assets/store.js` が、はじめて来たときに1回だけ決めて `sdb-src-v1` に覚える：`utm_source` → `?from=LINE` など → 参照元のサイト（t.co＝x、youtube、note、google、ai、旧サイト＝eisei など）→ direct。発信のリンクには、参照元が残らない所（LINE・メール・PDF・アプリ）だけ `?from=` か `utm_source=` を付ける
-- 2026-12-11 から、どの記事・動画・入口から来たかも覚える（`sdb-src-v1` の `c`、first_visits の campaign）。`utm_campaign`（＋`utm_content`。`:` でつなぐ）、無ければ `?from=` のくわしい名前（line-welcome、yt-old-qr など）。`?from=yt-…` は youtube、`?from=line-…` は line、`utm_source=kindle` は book にそろえる。画面は `admin/` の「どの記事・動画から来たか（28日）」。channels.sql を直したら SQL Editor でもう一度実行する（列が無いあいだは、store.js が列なしで送り直す）
+- 2026-12-11 から、どの記事・動画・入口から来たかも覚える（`sdb-src-v1` の `c`、first_visits の campaign）。`utm_campaign`（＋`utm_content`。`:` でつなぐ）、無ければ `?from=` のくわしい名前（line-welcome、yt-old-qr など）。`?from=yt-…` は youtube、`?from=line-…` は line、`utm_source=kindle` は book にそろえる。`?from=mail-…` は mail（営業のメール＝mail-sales、予約・待機リストのお知らせ＝mail-waitlist。2026-12-12）。画面は `admin/` の「どの記事・動画から来たか（28日）」。channels.sql を直したら SQL Editor でもう一度実行する（列が無いあいだは、store.js が列なしで送り直す）
 - 機械のアクセスは数えない（2026-12-12）：`assets/store.js` は、自動のブラウザの印（navigator.webdriver・Headless・bot などの名乗り）がある訪問を送らず、人の操作（タップ・クリック・キー・スクロール）が1回あってから first_visits に送る（まだ送っていない間は `sdb-src-v1` に `p:1`）。「来た人」は 2026-12-13 から数える（`supabase/channels.sql`、非公開のリポジトリの `ops/metrics/weekly.py` の `VISITS_FROM`）。それより前の行は人と見分けられないので使わない
+- よく来るページ（記事・`exam/`・`courses/sdb/`）の最初の画面に「10問力試し（約5分・登録なし）」の入口を置く（`scripts/build.py` の `quiz_cta`。2026-12-12、金曜の報告の「次に直すこと」から）
 - 画面は `admin/` の「発信ごとの数字」（`assets/dash.js`）。Kindle（KDP）と note の有料記事の売上は自動で取れないので、同じ画面の「手で入れる数」に週1回入れる
 - 週の判定（続ける・様子を見る・入れ替え候補・行き先を直す）は、非公開のリポジトリの `ops/metrics/weekly.py`（月曜）が作り、`ops_metrics_daily` の source='week' に入れる

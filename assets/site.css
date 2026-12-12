@@ -1004,3 +1004,11 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 @media (min-width:1081px){.sp-cta{display:none}}
 .plan-cta{margin-top:18px;border-color:#e0a21b}
 .plan-cta-btns{display:flex;gap:8px;flex-wrap:wrap;margin:0}.plan-cta-btns .btn{flex:1 1 200px}
+
+/* 10問力試しの入口（よく来るページの最初の画面。2026-12-12） */
+.quiz-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 22px;padding:14px 18px;border:2px solid var(--gold);border-radius:var(--r2);background:#fff8e6}
+.quiz-cta>div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px}
+.quiz-cta b{font-size:16px;color:#12314f}
+.quiz-cta span{font-size:13.5px;color:var(--muted)}
+.quiz-cta .btn{flex:none}
+@media (max-width:560px){.quiz-cta .btn{width:100%}}

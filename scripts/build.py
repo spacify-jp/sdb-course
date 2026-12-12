@@ -894,6 +894,11 @@ def build_public(o, arts, vids):
     body = pagehead("試験情報と勉強法", "できる人を、物差しで示す。サテライトデータビジネス検定を受けようとしている社会人の方へ、科目の範囲と、何から・どの順に勉強するかをまとめました。", ((r, "トップ"),), "Exam") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">{quiz_cta(r)}<div class="prose">
 <div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは、学ぶ順番を考えるために当講座がまとめたものです。</p></div>
+<h2 id="next">次の試験はいつ？</h2>
+<p>第1回は、2026年3月19日（木）〜21日（土）に、自宅や会社のパソコンで受ける形（IBT）で行われました。50問程度・60分の多肢選択式でした（<a href="https://sorabatake.jp/45219/" target="_blank" rel="noopener">宙畑 2026年3月11日の記事</a>）。</p>
+<p><b>第2回からの日程は、当講座が2026年12月12日に調べた範囲では見つかりませんでした。</b>最新の日程は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。発表を見落としたくない方は、当講座が発表を確かめたときに1回だけメールでお知らせします。</p>
+<p><a class="btn line" href="{r}waitlist/?p=sdb-exam-date">次回の日程が出たら知らせてもらう</a></p>
+<p>日程が決まる前でも、始めておくと本番の前に余裕ができます。読む時間の目安は全{n['chapters']}章で約{n['hours']}時間なので、<b>1日30分なら約{round(n['hours']*2/7)}週</b>、<b>週末に2時間ずつなら約{-(-n['hours']//2)}週</b>で一通り読めます（章末テストの解き直しと模擬試験の時間は別です）。</p>
 <h2>シラバスの6科目と、この講座の章</h2>
 <p>検定のシラバス（2026年1月20日版）は、6つの科目に分かれています。この講座は科目の順に11章で学びます。</p>
 <div class="scroll-x"><table><thead><tr><th>科目</th><th>名前</th><th>この講座での目標</th><th>章</th></tr></thead><tbody>{subj_rows}</tbody></table></div>
@@ -923,7 +928,7 @@ def build_public(o, arts, vids):
 <h2>公式の情報</h2>
 <ul><li><a href="{OFFICIAL}" target="_blank" rel="noopener">サテライトデータビジネス検定 公式サイト</a></li></ul>
 </div><p class="plan-cta-btns" style="margin-top:28px"><a class="btn gold" href="{r}my/plan/">会員登録する</a><a class="btn line" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
-    pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報。できることを外から見える形で示す物差しとして、検定をどう準備するか。シラバスの6科目と章の対応、何から勉強するか、過去問について。", body, "exam/")
+    pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報。次の試験はいつか（第1回の実施と、次回の日程の確かめ方）、シラバスの6科目と章の対応、何から勉強するか、勉強時間の目安、過去問について。", body, "exam/")
 
     career_page(o, n)
     career_intro.build(sys.modules[__name__])

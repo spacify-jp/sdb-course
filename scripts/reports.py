@@ -83,14 +83,14 @@ def build(b):
     # 予約・待機リスト
     items = {w["id"]: w for w in wl.get("items", [])}
     path = "waitlist/index.html"; r = rel(path)
-    body = pagehead("予約・お知らせの登録", "準備中の商品ができたときに、1回だけお知らせします。", ((r, "トップ"),), "Waitlist") + f"""
+    body = pagehead("予約・お知らせの登録", "準備中の商品ができたときや、お待ちの知らせが出たときに、1回だけお知らせします。", ((r, "トップ"),), "Waitlist") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">
 <section class="panel" id="wl-box"><h3 id="wl-title" style="margin:0 0 6px">読み込んでいます…</h3><p id="wl-lead" style="margin:0 0 12px;color:var(--muted)"></p>
 <div class="field"><span>メールアドレス</span><input id="wl-mail" type="email" maxlength="200" autocomplete="email" style="width:100%"></div>
 <div class="field" style="margin-top:12px"><span>ほしい中身・使いたい場面（任意）</span><textarea id="wl-note" maxlength="400" style="width:100%;min-height:80px"></textarea></div>
 <p style="margin:12px 0 0"><button class="btn gold" id="wl-send" type="button">登録する</button></p>
 <p id="wl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
-<p style="font-size:12px;color:var(--muted);margin:10px 0 0">登録したメールアドレスには、この商品ができたときのお知らせを1回だけ送ります。ほかの用途には使いません（<a href="{r}privacy/">プライバシーポリシー</a>）。</p>
+<p id="wl-fine" style="font-size:12px;color:var(--muted);margin:10px 0 0">登録したメールアドレスには、この商品ができたときのお知らせを1回だけ送ります。ほかの用途には使いません（<a href="{r}privacy/">プライバシーポリシー</a>）。</p>
 </section></div>
 <script>window.WAITLIST = {json.dumps(items, ensure_ascii=False)};</script>"""
     pub_page(path, "予約・お知らせの登録", "準備中の商品ができたときにお知らせします。", body, extra_head='<meta name="robots" content="noindex">\n', page="waitlist", scripts=("assets/store.js", "assets/reports.js"))

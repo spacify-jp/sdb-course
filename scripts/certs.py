@@ -150,23 +150,25 @@ def build_member(b):
         b.member_page(path, "cert", c["course"], body, course=cid, scripts=sc)
     # 検定の申し込みの一覧・受験票・合格証
     b.member_page("my/exams/index.html", "exams", "検定と合格証", '<div id="exams"></div>', scripts=("assets/cert.js",))
-    # 本試験を受ける画面（ほかのメニューを出さない。日程を決めた一斉受験・全画面。カメラは使わない。assets/exam-take.js）
-    path = "my/exams/take/index.html"; r = b.rel(path)
-    b.write(path, b.head("検定を受ける", "独自資格の本試験を受ける画面。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member exam-take" data-page="examtake" data-root="{r}">
+    # 本試験の専用ページ（ほかのメニューを出さない。受験コードで入る。ログインは要らない。カメラは使わない。assets/exam-room.js）
+    path = "exam/room/index.html"; r = b.rel(path)
+    b.write(path, b.head("試験会場（受験コードで入る）", "独自資格の本試験の専用ページ。受験コードで入ります。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member exam-take" data-page="examtake" data-root="{r}">
 <header class="take-head"><div class="in"><b>{b.SITE_NAME}</b><span>検定の試験画面</span></div></header>
 <main class="take-main"><div id="take"><p style="color:var(--muted)">読み込んでいます…</p><noscript><p>受験には JavaScript を有効にしてください。</p></noscript></div></main>
 <script src="{r}assets/store.js"></script>
 <script src="{r}assets/sync.js"></script>
-<script src="{r}assets/exam-take.js"></script>
+<script src="{r}assets/exam-room.js"></script>
 </body></html>
 """)
+    old = "my/exams/take/index.html"; ro = b.rel(old)
+    b.write(old, f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>試験会場へ</title><meta http-equiv="refresh" content="0;url={ro}exam/room/"><p><a href="{ro}exam/room/">試験会場へ</a></p>')
 
 
 RULES = [
     ("申し込みとお支払い", "学習ページにログインし、合格証に載せるお名前（日本語とローマ字）を入れて、受験料をクレジットカードでお支払いいただきます。お支払いが済むと受験番号が付き、受験票が出ます。"),
     ("試験の日程と受け方", "試験は、決めた日時に一斉に、オンラインで全画面にして受けます。日程などまだ決まっていない部分は、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
     ("取り消しと返金", "<b>お申し込み（お支払い）のあとの取り消し・返金はできません。</b>ご都合が合わない、受験しなかった、などの場合も同じです。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は、受験料を全額返金します（ご希望の方は、返金に代えて次の回に振り替えられます）。"),
-    ("受験のとき", "申し込んだご本人が、ログインしてひとりで受けてください。不正防止のため、試験のあいだの操作（全画面の解除、ほかのタブへの切り替え、コピー）を記録します。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
+    ("受験のとき", "申し込んだご本人が、試験の2日前にメールでお送りする受験コード（お一人ずつ・その回だけ）で試験会場のページに入り、ひとりで受けてください。コードをほかの人に教えることは禁止です。不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と答えた時刻を記録し、画面に受験番号を薄く表示します。前に受けた日から30日のあいだは、次の回に申し込めません。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
     ("合否と合格証", "結果は学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも確認のページで本物かを確かめられます（お名前・資格の名前・合格日だけを表示します。得点は載せません）。"),
     ("運営", "試験と講座は、Spacify合同会社（Satellite to Decision）が運営します。お名前などの扱いは、プライバシーポリシーのとおりです。"),
 ]

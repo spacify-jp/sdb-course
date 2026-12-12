@@ -1,6 +1,9 @@
-// 独自資格の本試験を受ける画面（my/exams/take/?entry=<申し込みの id>）。日程を決めた一斉受験・全画面（2026-12-12）
-// 流れ：受験の決まりに同意 → 試験を始める（全画面になり、時間が動く）→ 問題 → 提出。カメラ・本人写真は使わない
-// ・問題は exam_questions() から {id, subject, q, choices:[{t}]} で受け取る（正解は来ない）。答えは表示した選択肢の番号で exam_answer() に1問ずつ送る
+// 独自資格の本試験の専用ページ（exam/room/）。日程を決めた一斉受験（2026-12-12）。ログインは要らない
+// 入り方：試験の2日前にメールで届く「受験コード」（1人ずつ・1回ずつ。exam_issue_codes）を入れる。?code= でも入れる
+// 流れ：コード → 受験の決まりに同意 → 試験を始める（全画面にできる端末は全画面。時間が動く）→ 問題 → 提出。カメラ・本人写真は使わない
+// ・スマホでも受けられる。iPhone など全画面にできない端末は、ほかのアプリやタブへの切り替えだけを記録する
+// ・画面に受験番号を薄く透かしで出す（スクリーンショットで問題が流れたときに、だれのものか分かる）
+// ・関数はすべて受験コード（p_code）で呼ぶ（supabase/exam_live.sql）。問題は exam_questions() から {id, subject, q, choices:[{t}]} で受け取る（正解は来ない）。答えは表示した選択肢の番号で exam_answer() に1問ずつ送る
 // ・タブの切り替え（画面を離れた）・全画面の解除・コピーは exam_event() に送る（回数と時刻）。受験者には「操作の記録を取る」と事実どおりに伝える
 // ・採点はサーバー（exam_finish）。点数はこの画面に出さない
 // ・ブラウザの確認ダイアログ（alert/confirm）は使わない。見直しの印は、この端末の中だけに覚える（S2D.store）
@@ -11,7 +14,7 @@ const ROOT = document.body.dataset.root || "./";
 const A = () => window.S2D && S2D.auth;
 const KANA = ["ア", "イ", "ウ", "エ", "オ", "カ"];
 
-const st = {sb: null, user: null, entry: null, round: null, sitting: null, endsAt: 0, items: [], answers: {}, marks: {}, cur: 0,
+const st = {sb: null, code: "", room: null, endsAt: 0, items: [], answers: {}, marks: {}, cur: 0,
   clock: null, done: false, sending: 0};
 
 async function rpc(fn, args){
@@ -20,51 +23,64 @@ async function rpc(fn, args){
   return data;
 }
 function view(html){ const b = $("#take"); b.innerHTML = html; b.scrollIntoView({block: "start"}); }
-function msg(t){ view(`<section class="panel"><p>${t}</p><p><a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a></p></section>`); }
+function msg(t){ view(`<section class="panel"><p>${t}</p><p><a class="btn line" href="./">受験コードの入力へ戻る</a></p></section>`); }
 const fmt = s => { s = Math.max(0, Math.floor(s)); return `${Math.floor(s / 60)}分${String(s % 60).padStart(2, "0")}秒`; };
-const marksKey = () => `sdb-exam-marks-${st.sitting}`;
+const marksKey = () => `sdb-exam-marks-${st.code}`;
+const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const showCode = c => c.replace(/(.{4})(?=.)/g, "$1-");
+const canFs = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
 
 // ---------------------------------------------------------------- はじめ
 async function init(){
   if (!$("#take")) return;
-  const entryId = new URLSearchParams(location.search).get("entry") || "";
-  await A().ready;
-  if (!A().user) return msg(`受験するには、申し込みのときと同じメールアドレスでログインしてください。<br><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/exams/take/?entry=" + entryId)}">ログインする</a>`);
-  st.sb = await A().client(); st.user = A().user;
-  const {data: es} = await st.sb.from("exam_entries").select("*").eq("id", entryId);
-  st.entry = (es || [])[0];
-  if (!st.entry) return msg("申し込みが見つかりません。申し込みの一覧から開き直してください。");
-  const {data: rs} = await st.sb.from("exam_rounds").select("*").eq("id", st.entry.round_id);
-  st.round = (rs || [])[0] || {};
-  let mine = null;
-  try { mine = ((await rpc("exam_my_sitting", {p_entry: st.entry.id})) || [])[0] || null; } catch(e) {}
-  if (mine && mine.finished_at) return msg("この試験は提出済みです。結果は、受験期間が終わってから14日以内に学習ページとメールでお知らせします。");
-  if (!mine && st.entry.status !== "paid") return msg("この申し込みでは、いま受験できません（お支払いの確認がまだか、受験済みです）。");
-  const now = Date.now(), s = st.round.starts_at && Date.parse(st.round.starts_at), e = st.round.ends_at && Date.parse(st.round.ends_at);
-  if (!mine && (!s || now < s)) return msg(`受験期間はまだ始まっていません。${esc(st.round.window_text || "")}`);
-  if (!mine && now > e) return msg("受験期間は終わりました。");
-  intro(!!mine);
+  st.sb = await A().client();
+  const q = new URLSearchParams(location.search).get("code");
+  if (q) { history.replaceState(null, "", location.pathname); return enter(q); }
+  codeForm();
+}
+
+function codeForm(note){
+  view(`<section class="panel take-code"><h2>受験コードを入れてください</h2>
+    <p>試験の2日前に、お申し込みのメールアドレスへ「受験コード」（12文字）をお送りしています。コードはお一人ずつ、この回だけ使えます。ほかの人に教えないでください。</p>
+    <form id="t-code-form"><label>受験コード<input id="t-code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="例：ABCD-2345-EFGH" maxlength="20"></label>
+      <p><button class="btn gold" type="submit">入る</button> <span class="t-note" id="t-code-note">${note || ""}</span></p></form>
+    <p class="t-note">メールが届かないときは、迷惑メールのフォルダもご確認のうえ、<a href="${ROOT}contact/?kind=cert">お問い合わせ</a>ください。</p></section>`);
+  $("#t-code-form").onsubmit = e => { e.preventDefault(); enter($("#t-code").value); };
+}
+
+async function enter(raw){
+  const code = normCode(raw);
+  if (code.length < 8) return codeForm("コードの文字数が足りません。");
+  let room;
+  try { room = await rpc("exam_room", {p_code: code}); }
+  catch(e) { return codeForm("コードが見つかりません。メールのコードをそのまま入れてください（ハイフンはあってもなくてもかまいません）。"); }
+  st.code = code; st.room = room; st.round = room;
+  if (room.state === "finished") return msg("この試験は提出済みです。結果は、受験期間が終わってから14日以内に、学習ページとメールでお知らせします。");
+  if (room.state === "before") return msg(`試験はまだ始まっていません。${room.starts_at ? new Date(room.starts_at).toLocaleString("ja-JP", {month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit"}) + "から受けられます。" : "日時は決まりしだいお知らせします。"}このページを開いたままお待ちいただくか、時間になったら開き直してください。`);
+  if (room.state === "after") return msg("この回の受験の受付は終わりました。");
+  intro(room.state === "started");
 }
 
 function intro(resume){
   const r = st.round;
-  view(`<section class="panel take-intro"><p class="t-eyebrow">受験番号 ${esc(st.entry.exam_no || "")}</p><h2>${esc(r.title || "")}</h2>
+  view(`<section class="panel take-intro"><p class="t-eyebrow">受験番号 ${esc(st.room.exam_no || "")}</p><h2>${esc(r.title || "")}</h2>
     ${resume ? `<p class="ok-note">受験の途中です。続きから受けられます。時間は止まっていません。</p>` : ""}
     <dl class="kv"><dt>問題</dt><dd>${esc(r.n_items || "")}問（4択）</dd><dt>時間</dt><dd>${esc(r.minutes || "")}分。始めると止められません</dd>
-      <dt>受ける場所</dt><dd>ひとりで静かな部屋。パソコンで受けてください（スマートフォンでは受けられません）</dd>
+      <dt>受ける場所</dt><dd>ひとりで静かな場所。パソコンでもスマートフォンでも受けられます（画面の大きいパソコンをおすすめします）</dd>
       <dt>始める時刻</dt><dd>${r.starts_at ? new Date(r.starts_at).toLocaleString("ja-JP", {month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "から" : ""}${r.ends_at ? new Date(r.ends_at).toLocaleTimeString("ja-JP", {hour: "2-digit", minute: "2-digit"}) + "までに始めてください" : ""}</dd>
-      <dt>用意するもの</dt><dd>パソコンと、安定したインターネット</dd></dl>
+      <dt>用意するもの</dt><dd>パソコンかスマートフォンと、安定したインターネット。途中で通信が切れても、このページを開き直してコードを入れれば、続きから受けられます（時間は止まりません）</dd></dl>
     <h3>受験の決まり</h3>
     <ul class="take-rules">
       <li>本人が、ひとりで受けてください。代わりの人による受験は禁止です</li>
       <li>生成AI、チャット、検索、ほかのWebサイト、本やノート、ほかの人の助けは使えません</li>
-      <li>画面は全画面で使います。不正防止のため、試験のあいだの操作（全画面の解除、ほかのタブやアプリへの切り替え、コピー）を、回数と時刻で記録します。記録は合否の確認にだけ使います</li>
+      <li>不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と、答えた時刻を記録します。記録は合否の確認にだけ使います</li>
+      <li>画面には、受験番号を薄く表示します。問題の画面を撮影したり、外に出したりしないでください</li>
       <li>問題を書き写す、撮影する、外に出すことは禁止です</li>
       <li>決まりに反したと分かったときは、合否を取り消し、1年間は受験できません</li>
     </ul>
     <label class="check"><input type="checkbox" id="t-agree"> <span>決まりを読み、同意します</span></label>
     <p><button class="btn gold" type="button" id="t-start" disabled>${resume ? "続きから受ける" : "試験を始める"}</button></p>
-    <p class="t-note">「試験を始める」を押すと全画面になり、時間が動き始めます。</p></section>`);
+    <p class="t-note">「試験を始める」を押すと時間が動き始めます（パソコンでは全画面になります）。</p></section>`);
   $("#t-agree").onchange = () => { $("#t-start").disabled = !$("#t-agree").checked; };
   $("#t-start").onclick = () => start(resume);
 }
@@ -72,11 +88,11 @@ function intro(resume){
 // ---------------------------------------------------------------- 始める
 async function start(resume){
   $("#t-start").disabled = true;
-  try { await document.documentElement.requestFullscreen(); } catch(e) {}
+  if (canFs()) { try { await document.documentElement.requestFullscreen(); } catch(e) {} }
   try {
-    const r = ((await rpc("exam_start", {p_entry: st.entry.id})) || [])[0];
-    st.sitting = r.sitting; st.endsAt = Date.parse(r.ends_at);
-    const q = await rpc("exam_questions", {p_sitting: st.sitting});
+    const r = ((await rpc("exam_start", {p_code: st.code})) || [])[0];
+    st.endsAt = Date.parse(r.ends_at);
+    const q = await rpc("exam_questions", {p_code: st.code});
     st.items = q.items || []; st.answers = q.answers || {}; st.endsAt = Date.parse(q.ends_at);
     st.marks = S2D.store.get(marksKey(), {}) || {};
   } catch(e) {
@@ -92,11 +108,12 @@ function watch(){
   const last = {};
   const ev = k => {   // 同じ操作で2つの知らせが続けて来ることがある（タブの切り替え＝visibilitychange と blur）ので、2秒以内は1回と数える
     const now = Date.now(); if (st.done || now - (last[k] || 0) < 2000) return; last[k] = now;
-    rpc("exam_event", {p_sitting: st.sitting, p_kind: k}).catch(() => {});
+    rpc("exam_event", {p_code: st.code, p_kind: k}).catch(() => {});
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) ev("blur"); });
   window.addEventListener("blur", () => ev("blur"));
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !st.done) { ev("fullscreen_exit"); showFsNote(true); } else showFsNote(false); });
+  if (canFs()) document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !st.done) { ev("fullscreen_exit"); showFsNote(true); } else showFsNote(false); });
+  window.addEventListener("pagehide", () => ev("blur"));
   document.addEventListener("copy", e => { if (!st.done) { e.preventDefault(); ev("copy"); } });
   document.addEventListener("contextmenu", e => { if (!st.done) e.preventDefault(); });
   window.addEventListener("beforeunload", e => { if (!st.done) { e.preventDefault(); e.returnValue = ""; } });
@@ -130,7 +147,9 @@ function exam(){
   $("#t-list-btn").onclick = () => { const l = $("#t-list"); l.hidden = !l.hidden; if (!l.hidden) list(); };
   $("#t-fs-btn").onclick = () => document.documentElement.requestFullscreen().catch(() => {});
   $("#t-submit").onclick = confirmSubmit;
-  showFsNote(!document.fullscreenElement);
+  showFsNote(canFs() && !document.fullscreenElement);
+  const wm = document.createElement("div"); wm.className = "take-wm"; wm.setAttribute("aria-hidden", "true");
+  wm.textContent = Array(60).fill(st.room.exam_no || "").join("　"); document.body.appendChild(wm);
   go(0); tick();
 }
 function go(i){
@@ -153,7 +172,7 @@ async function answer(id, k){
   go(st.cur);
   st.sending++; $("#t-save").textContent = "保存しています…";
   let ok = false;
-  for (let n = 0; n < 3 && !ok; n++) { try { ok = await rpc("exam_answer", {p_sitting: st.sitting, p_item: id, p_idx: next}); } catch(e) { await new Promise(r => setTimeout(r, 1000 * (n + 1))); } }
+  for (let n = 0; n < 3 && !ok; n++) { try { ok = await rpc("exam_answer", {p_code: st.code, p_item: id, p_idx: next}); } catch(e) { await new Promise(r => setTimeout(r, 1000 * (n + 1))); } }
   st.sending--;
   const s = $("#t-save"); if (s) s.textContent = ok ? "保存しました" : "保存できませんでした。通信を確かめ、もう一度選んでください。";
 }
@@ -180,14 +199,15 @@ async function finish(timeUp){
   clearInterval(st.clock);
   for (let n = 0; n < 20 && st.sending; n++) await new Promise(r => setTimeout(r, 250));
   let ok = false;
-  for (let n = 0; n < 3 && !ok; n++) { try { await rpc("exam_finish", {p_sitting: st.sitting}); ok = true; } catch(e) { await new Promise(r => setTimeout(r, 1500)); } }
+  for (let n = 0; n < 3 && !ok; n++) { try { await rpc("exam_finish", {p_code: st.code}); ok = true; } catch(e) { await new Promise(r => setTimeout(r, 1500)); } }
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.querySelectorAll(".take-wm").forEach(x => x.remove());
   S2D.store.remove && S2D.store.remove(marksKey());
   view(`<section class="panel"><h2>${timeUp ? "時間になりました" : "提出しました"}</h2>
     <p>${ok ? "答えを受け付けました。" : "通信が不安定なため提出の確認がとれませんでしたが、それまでの答えは1問ずつ保存されています。時間切れのあとに運営がまとめて採点します。"}</p>
     <p>結果は、受験期間が終わってから14日以内に、学習ページとメールでお知らせします。点数の内訳と問題ごとの正誤はお知らせしません。</p>
     <p>受験の内容（問題文）は、だれにも話したり書いたりしないでください。</p>
-    <p><a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a> <a class="btn line" href="${ROOT}feedback/?from=exam-take">受験のご感想を送る</a></p></section>`);
+    <p><a class="btn line" href="${ROOT}feedback/?from=exam-room">受験のご感想を送る</a></p></section>`);
 }
 
 document.addEventListener("DOMContentLoaded", init);

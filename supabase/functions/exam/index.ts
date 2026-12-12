@@ -60,6 +60,15 @@ Deno.serve(async (req) => {
       const mine = await rest(`exam_entries?select=*&user_id=eq.${user.id}&round_id=eq.${round.id}`);
       let entry = mine?.[0];
       if (entry && entry.status !== "pending") return json({ error: "already" }, 409, origin);
+
+      // 再受験は、前に受けた日から30日あける（2026-12-12 佐藤さんの決定。問題を覚えるための受け直しを防ぐ）
+      const at = round.starts_at ? Date.parse(round.starts_at) : Date.now();
+      const since = new Date(at - 30 * 86400000).toISOString();
+      const recent = await rest(`exam_sittings?select=finished_at,round_id,exam_rounds!inner(cert)&user_id=eq.${user.id}&exam_rounds.cert=eq.${round.cert}&finished_at=gt.${since}`);
+      if (recent?.length) {
+        const next = new Date(Math.max(...recent.map((r: { finished_at: string }) => Date.parse(r.finished_at))) + 30 * 86400000);
+        return json({ error: "retake", message: `${next.getMonth() + 1}月${next.getDate()}日より後の回にお申し込みください` }, 409, origin);
+      }
       if (entry) entry = (await rest("exam_entries?id=eq." + entry.id, { method: "PATCH", body: JSON.stringify({ name, name_en: nameEn, updated_at: new Date().toISOString() }) }))[0];
       else entry = (await rest("exam_entries", { method: "POST", body: JSON.stringify({ user_id: user.id, round_id: round.id, cert: round.cert, name, name_en: nameEn }) }))[0];
 

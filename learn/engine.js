@@ -100,6 +100,14 @@ function route(){
   }).catch(e => { if (e && e.locked) renderLocked(COURSE.chapters.find(c => c.id === id)); else if (INTL) renderHome(); else location.hash = ""; });
 }
 
+// 無料の「宇宙業界の仕事入門」（learn/career/・career/）から会員の章へ来た人には、戻る道を出す
+function fromCareer(){
+  try {
+    const u = new URL(document.referrer);
+    return LANG === "ja" && CID === "sdb" && u.origin === location.origin && /\/(learn\/)?career\//.test(u.pathname);
+  } catch(e) { return false; }
+}
+
 // ---- 会員でない人が、会員の章や模擬試験を開いたとき ----
 function renderLocked(meta, mock){
   const A = window.S2D && S2D.auth, inUser = A && A.user;
@@ -115,7 +123,7 @@ function renderLocked(meta, mock){
       ${inUser ? "" : `<p class="lock-note">すでに会員の方は、ログインすると続きから読めます。</p>`}
       <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/${CID === "sdb" ? "" : "?course=" + CID}">会員プランを見る</a></div></div>
     <div class="prose">${list}</div>
-    <div class="actions">${CID === "sdb" ? `<a class="btn ghost" href="#ch01">無料の第1章を読む</a>` : COURSE.freeLink ? `<a class="btn ghost" href="${ROOT}${COURSE.freeLink[0]}">${esc(COURSE.freeLink[1])}</a>` : ""}<a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a></div>`;
+    <div class="actions">${fromCareer() ? `<a class="btn ghost" href="${esc(document.referrer)}">← 前のページに戻る</a>` : ""}${CID === "sdb" ? `<a class="btn ghost" href="#ch01">無料の第1章を読む</a>` : COURSE.freeLink ? `<a class="btn ghost" href="${ROOT}${COURSE.freeLink[0]}">${esc(COURSE.freeLink[1])}</a>` : ""}<a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a></div>`;
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);

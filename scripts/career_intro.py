@@ -10,6 +10,7 @@ my/career/（学習ページのホーム。上の講座のタブ「仕事入門�
 - 「転職できる」「年収が上がる」「合格できる」などの約束はしない。特定の会社を勧めない
 - 用語は前のステップで出た言葉だけで説明する。会員の章の原稿は写さない（章の題名と、どの章で学ぶかを示すだけ）
 """
+import re
 import html
 import json
 
@@ -236,6 +237,17 @@ def _body(text, srcs):
     return text
 
 
+FREE_CHAPTERS = ("ch01", "ch02")   # 検定対策講座の無料の章（course/course.js で paid の無い章）
+
+
+def _paid_note(link):
+    """会員の章へのリンクには、開く前に会員プランの章だと分かる一言を添える（無料の講座から何の断りもなく鍵の画面に飛ばさない）"""
+    m = re.search(r"#(ch\d\d)", link)
+    if not m or m.group(1) in FREE_CHAPTERS:
+        return ""
+    return '（会員プランの章です。無料で続けるなら、第1〜2章と用語集から）'
+
+
 def build_learn(b):
     """検定対策講座と同じ学習画面（learn/engine.js）で学ぶ：learn/career/（ステップ）と my/career/（学習ページのホーム）。
     中身はこのファイルの STEPS から作る（無料なので、サイトに置いてよい）"""
@@ -251,7 +263,7 @@ def build_learn(b):
         after = (f'<h3>自分の言葉で説明してください</h3><p>{esc(explain[0])}</p>'
                  f'<details class="explain"><summary>答えの例を見る</summary><p>{esc(explain[1])}</p></details>'
                  f'<p class="note" style="margin-top:10px">書いた答えは、学習ページの<a href="{rl}my/note/">マイノート</a>に残しておくと、面接の準備に使えます。</p>'
-                 f'<p>もっと深く学ぶ：検定対策講座の<a href="{rl}{deeper[1]}">{esc(deeper[0])}</a></p>')
+                 f'<p>もっと深く学ぶ：検定対策講座の<a href="{rl}{deeper[1]}">{esc(deeper[0])}</a>{_paid_note(deeper[1])}</p>')
         if last:
             after += (f'<p>おつかれさまでした。次は、検定対策講座の無料の第1〜2章で、宇宙開発の流れと衛星の種類・軌道を学びます。</p>'
                       f'<p><a class="btn warm" href="{rl}learn/#ch01">無料の第1章へ進む →</a></p>')

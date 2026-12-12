@@ -1291,8 +1291,10 @@ def rate_body(r):
   var SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
   var id = parseInt(q.get("id"), 10), t = q.get("t"), ok = q.get("ok") === "1";
   if (!(id > 0) || !t) {{ el.textContent = "リンクが正しくありません。"; return; }}
-  fetch(SB + "/rest/v1/rpc/rate_answer", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}},
-    body: JSON.stringify({{qid: id, qtoken: t, ok: ok}})}})
+  // s=1 はお問い合わせ（support_tickets）への回答の評価（supabase/support.sql の rate_support）
+  var sup = q.get("s") === "1";
+  fetch(SB + "/rest/v1/rpc/" + (sup ? "rate_support" : "rate_answer"), {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json"}},
+    body: JSON.stringify(sup ? {{tid: id, ttoken: t, ok: ok}} : {{qid: id, qtoken: t, ok: ok}})}})
   .then(function(res){{ return res.json(); }})
   .then(function(done){{ el.textContent = done === true ? "ありがとうございます。評価を記録しました。今後の回答の改善に使います。" : "この回答の評価は、すでに記録されています。"; }})
   .catch(function(){{ el.textContent = "記録できませんでした。時間をおいてもう一度お試しください。"; }});
@@ -1321,40 +1323,71 @@ def stop_body(r):
 </script>"""
 
 
+# お問い合わせの種類（supabase/support.sql の kind）。並びは画面の選択肢の順。
+# 解約・支払い・ログイン・苦情・情報の削除・法人などは、非公開のリポジトリの ops/support/ が佐藤さん確認の下書きにする（自動では返さない）
+CONTACT_KINDS = [
+    ("howto", "講座・サイトの使い方"), ("content", "講座の内容についての質問"), ("error", "講座の内容の誤りのご指摘"),
+    ("login", "ログインできない・メールが届かない"), ("cancel", "解約・プランの変更"), ("billing", "お支払い・請求・返金"),
+    ("paperwork", "見積書・請求書・領収書のご依頼"), ("complaint", "ご不満・苦情"), ("privacy", "登録情報の削除・開示"),
+    ("business", "会社や部署での利用、研修"), ("cert", "独自資格の講座・受験"), ("media", "取材、講演、掲載"), ("other", "その他"),
+]
+
+
 def contact_form(r):
-    return f"""<p>下のフォームからお送りください。内容を確かめて、ご入力のメールアドレスにお返事します。お返事まで数日いただくことがあります。</p>
+    opts = "".join(f'<option value="{k}" data-k="{k}"{" selected" if k == "other" else ""}>{t}</option>' for k, t in CONTACT_KINDS)
+    return f"""<p>下のフォームからお送りください。受け付けると、すぐに確認のメールが届きます。講座の使い方などは通常1営業日以内、契約やお支払いに関わることは運営者が確かめて2営業日以内にお返事します。</p>
 <form class="form" id="cf" novalidate>
   <div class="f" data-need="1"><label for="c-name">お名前<span class="req">必須</span></label><input type="text" id="c-name" autocomplete="name" maxlength="100"><p class="err">お名前を入れてください。</p></div>
   <div class="f"><label for="c-org">会社名・団体名<span class="opt">任意</span></label><input type="text" id="c-org" autocomplete="organization" maxlength="150"></div>
-  <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
-  <div class="f"><label for="c-tel">電話番号<span class="opt">任意</span></label><input type="tel" id="c-tel" autocomplete="tel" maxlength="30"></div>
-  <div class="f"><label for="c-kind">お問い合わせの種類</label><select id="c-kind">
-    <option>検定の対策講座について</option><option>講座の内容の誤りのご指摘</option><option>会社や部署での利用、研修</option><option>資格の講座（準備中）について</option><option>特集記事・動画について</option><option>取材、講演、掲載</option><option value="見積書・請求書・領収書のご依頼" data-k="paperwork">見積書・請求書・領収書のご依頼</option><option selected>その他</option></select></div>
-  <div class="f" data-need="1"><label for="c-body">お問い合わせの内容<span class="req">必須</span></label><textarea id="c-body" maxlength="4000"></textarea><p class="help">講座の誤りのご指摘は、章とステップの番号を添えていただけると助かります。</p><p class="err">内容を入れてください。</p></div>
+  <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。会員の方は、ログインに使っているアドレスだと、ご契約を早く確かめられます。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
+  <div class="f"><label for="c-kind">お問い合わせの種類</label><select id="c-kind">{opts}</select>
+    <div class="soon-note" id="c-self" style="display:none;margin-top:10px"></div></div>
+  <div class="f" data-need="1"><label for="c-body">お問い合わせの内容<span class="req">必須</span></label><textarea id="c-body" maxlength="4000"></textarea><p class="help">講座の誤りのご指摘は、章とステップの番号を添えていただけると助かります。カードの番号は書かないでください。</p><p class="err">内容を入れてください（5文字以上）。</p></div>
   <div class="hp" aria-hidden="true"><label for="c-web">この欄は空のままにしてください</label><input type="text" id="c-web" tabindex="-1" autocomplete="off"></div>
   <div class="f agree" data-need="agree"><input type="checkbox" id="c-agree"><label for="c-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
   <button class="btn" type="submit" id="c-send">送信する</button>
-  <p class="err" id="c-fail" role="alert" style="margin-top:10px">送信できませんでした。通信の状態を確かめて、もう一度お試しください。うまくいかない場合は<a href="{FORM}/viewform" target="_blank" rel="noopener">こちらのフォーム</a>からお送りください。</p>
+  <p class="err" id="c-fail" role="alert" style="margin-top:10px">送信できませんでした。通信の状態を確かめて、もう一度お試しください。うまくいかない場合は<a href="{FORM}/viewform" target="_blank" rel="noopener">こちらのフォーム</a>か、customer.hub@satellite-to-decision.com へお送りください。</p>
 </form>
-<div class="done-box" id="c-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">送信しました</h2><p>お問い合わせありがとうございます。内容を確かめて、ご入力のメールアドレスにお返事します。数日たってもお返事がない場合は、迷惑メールのフォルダもご確認ください。</p><p style="margin-bottom:0"><a href="{r}">トップページに戻る</a></p></div>
+<div class="done-box" id="c-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">送信しました</h2><p>お問い合わせありがとうございます。確認のメールをお送りしました。内容を確かめて、ご入力のメールアドレスにお返事します。届かないときは、迷惑メールのフォルダもご確認ください。</p><p style="margin-bottom:0"><a href="{r}">トップページに戻る</a></p></div>
 <noscript><p>このフォームは JavaScript を使います。使えない場合は<a href="{FORM}/viewform">こちらのフォーム</a>からお送りください。</p></noscript>
 <script>
 (function(){{
-  // 送り先は Google フォーム。回答は Google フォームに溜まり、フォームの設定でメール通知を有効にすると持ち主のアドレスに届く。
+  // 送り先は Supabase の support_tickets（supabase/support.sql。書き込むだけで読めない）。
+  // 送れなかったときだけ、前からの Google フォームに送る（届いたものは持ち主のアドレスに通知される）
+  var SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
   var POST = "{FORM}/formResponse";
   var F = {{name:"entry.2005620554", email:"entry.1045781291", tel:"entry.1166974658", body:"entry.839337160"}};
   var form = document.getElementById("cf"), $ = function(id){{ return document.getElementById(id); }};
-  var k0 = new URLSearchParams(location.search).get("kind"), o0 = k0 && form.querySelector('#c-kind option[data-k="' + k0.replace(/[^a-z]/g, "") + '"]');
-  if (o0) {{ o0.selected = true; $("c-body").placeholder = "お申し込みのメールアドレス、買ったもの（例：検定対策講座の買い切り）、宛名、必要な書類（見積書・請求書・領収書）を書いてください"; }}
+  // 種類ごとの「すぐにご自分でできること」（待たずに済むものは先に案内する）
+  var SELF = {{
+    login: '急ぎの方へ：<a href="{r}login/">ログインの画面</a>で、メールのリンクのかわりに<b>6桁の番号</b>でも入れます。メールが届かないときは、迷惑メールのフォルダと、customer.hub@satellite-to-decision.com からのメールが受け取れる設定かをご確認ください。',
+    cancel: '解約は、ログインして<a href="{r}my/plan/">会員プラン</a>の「契約の確認・解約」から、いつでもご自分でできます（顧問チャットは<a href="{r}my/advisor/">顧問チャット</a>から）。解約しても、お支払い済みの期間の終わりまで使えます。手続きがうまくいかないときは、このままお送りください。',
+    billing: 'カードの変更と、お支払いの記録（領収書）は、<a href="{r}my/plan/">会員プラン</a>の「契約の確認・解約」から開く画面で確かめられます。返金の決まりは<a href="{r}legal/">特定商取引法に基づく表示</a>のとおりです。二重の決済などは、このままお送りください。',
+    paperwork: 'お申し込みのメールアドレス、買ったもの（例：検定対策講座の買い切り）、宛名、必要な書類（見積書・請求書・領収書）を書いてください。',
+    privacy: '学習の記録は<a href="{r}my/settings/">記録と設定</a>からご自分で消せます。メールアドレスを含めて会員の情報をすべて消したいときは、このままお送りください。'
+  }};
+  function hint(){{ var k = $("c-kind").value, box = $("c-self"); box.innerHTML = SELF[k] || ""; box.style.display = SELF[k] ? "block" : "none";
+    $("c-body").placeholder = k === "paperwork" ? "お申し込みのメールアドレス、買ったもの、宛名、必要な書類を書いてください" : ""; }}
+  var k0 = (new URLSearchParams(location.search).get("kind") || "").replace(/[^a-z]/g, ""), o0 = k0 && form.querySelector('#c-kind option[data-k="' + k0 + '"]');
+  if (o0) o0.selected = true;
+  $("c-kind").addEventListener("change", hint); hint();
   function check(){{ var good = true; form.querySelectorAll(".f[data-need]").forEach(function(box){{ var need = box.getAttribute("data-need"), el = box.querySelector("input,textarea");
-    var v = el.type === "checkbox" ? el.checked : el.value.trim(); var ok = need === "email" ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) : !!v;
+    var v = el.type === "checkbox" ? el.checked : el.value.trim(); var ok = need === "email" ? /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) : need === "1" && el.tagName === "TEXTAREA" ? v.length >= 5 : !!v;
     box.classList.toggle("bad", !ok); if (!ok && good) {{ el.focus(); good = false; }} }}); return good; }}
+  function viaGoogle(){{
+    var org = $("c-org").value.trim(), kt = $("c-kind").options[$("c-kind").selectedIndex].text;
+    var body = "【種類】" + kt + "\\n" + (org ? "【会社・団体】" + org + "\\n" : "") + "【送信元】" + location.href + "\\n\\n" + $("c-body").value.trim();
+    var d = new URLSearchParams(); d.append(F.name, $("c-name").value.trim()); d.append(F.email, $("c-email").value.trim()); d.append(F.tel, ""); d.append(F.body, body);
+    return fetch(POST, {{method:"POST", mode:"no-cors", body:d}});
+  }}
+  function done(){{ form.style.display = "none"; var x = $("c-done"); x.style.display = "block"; x.focus(); }}
   form.addEventListener("submit", function(ev){{ ev.preventDefault(); $("c-fail").style.display = "none"; if ($("c-web").value) return; if (!check()) return;
-    var org = $("c-org").value.trim(), body = "【種類】" + $("c-kind").value + "\\n" + (org ? "【会社・団体】" + org + "\\n" : "") + "【送信元】" + location.href + "\\n\\n" + $("c-body").value.trim();
-    var d = new URLSearchParams(); d.append(F.name, $("c-name").value.trim()); d.append(F.email, $("c-email").value.trim()); d.append(F.tel, $("c-tel").value.trim()); d.append(F.body, body);
     var b = $("c-send"); b.disabled = true; b.textContent = "送信しています…";
-    fetch(POST, {{method:"POST", mode:"no-cors", body:d}}).then(function(){{ form.style.display = "none"; var x = $("c-done"); x.style.display = "block"; x.focus(); }})
-      .catch(function(){{ $("c-fail").style.display = "block"; b.disabled = false; b.textContent = "送信する"; }}); }});
+    var row = {{email: $("c-email").value.trim(), name: $("c-name").value.trim(), org: $("c-org").value.trim() || null, kind: $("c-kind").value,
+      body: $("c-body").value.trim(), page: (document.referrer || location.href).slice(0, 300)}};
+    fetch(SB + "/rest/v1/support_tickets", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}}, body: JSON.stringify(row)}})
+      .then(function(res){{ if (!res.ok) throw new Error(res.status); done(); }})
+      .catch(function(){{ viaGoogle().then(done).catch(function(){{ $("c-fail").style.display = "block"; b.disabled = false; b.textContent = "送信する"; }}); }}); }});
   form.querySelectorAll("input,textarea").forEach(function(el){{ el.addEventListener("input", function(){{ var x = el.closest(".f"); if (x) x.classList.remove("bad"); }}); }});
 }})();
 </script>"""
@@ -1597,6 +1630,13 @@ def build_brand_pages(notices):
     body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">顧問チャットの確認</h1><div id="desk" aria-live="polite"><p>読み込んでいます…</p></div></div>'
     pub_page(path, "顧問チャットの確認", "有料顧問チャットの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
              page="advisor-desk", scripts=("assets/store.js", "assets/sync.js", "assets/advisor.js"))
+
+    # お問い合わせの確認の画面（確認する人だけ。解約・返金・ログインなど、自動で返さない問い合わせの下書きを直して送る。
+    # 表と関数は supabase/support.sql、画面は assets/support.js、下書きは非公開のリポジトリの ops/support/）
+    path = "support/desk/index.html"; r = rel(path)
+    body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">お問い合わせの確認</h1><div id="desk" aria-live="polite"><p>読み込んでいます…</p></div></div>'
+    pub_page(path, "お問い合わせの確認", "お問い合わせの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
+             page="support-desk", scripts=("assets/store.js", "assets/sync.js", "assets/support.js"))
 
     # 運営の数字（運営の人＝advisor_staff だけ。会員数・売上・アクセス。数は supabase/metrics.sql の ops_dashboard）
     path = "admin/index.html"; r = rel(path)

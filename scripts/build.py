@@ -149,9 +149,39 @@ def rel(path):
 CF_BEACON = """<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3da45bd595054dbea79ada8bd1ef7465"}'></script>\n"""
 
 
+# 検索エンジン向け（2026-12-12）。サイトの正しいアドレス、Search Console の確認の値（佐藤さんが画面で受け取った content の値を入れる。空なら出さない）
+SITE_URL = "https://spacify-jp.github.io/sdb-course/"
+GSC_VERIFY = ""
+SITEMAP_SKIP = ("certificate/", "ask/rate/", "waitlist/", "reports/read/")   # 中身が ?id= などで決まる画面は sitemap に入れない
+SITEMAP = []   # write() が、検索に出してよいページ（noindex でない .html）を集める。main() の最後に sitemap.xml にする
+
+
+def seo_tags(path, text):
+    """検索に出してよいページに、正しいアドレス（canonical）と、共有したときの題名・説明（OGP）を足す"""
+    url = SITE_URL + (str(path)[:-len("index.html")] if str(path).endswith("index.html") else str(path))
+    t = re.search(r"<title>(.*?)</title>", text, re.S)
+    d = re.search(r'<meta name="description" content="([^"]*)"', text)
+    tags = f'<link rel="canonical" href="{url}">\n'
+    if GSC_VERIFY and path == "index.html":
+        tags += f'<meta name="google-site-verification" content="{esc(GSC_VERIFY)}">\n'
+    if t:
+        tags += (f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="{esc(SITE_NAME)}">\n'
+                 f'<meta property="og:title" content="{t.group(1)}">\n<meta property="og:url" content="{url}">\n'
+                 '<meta name="twitter:card" content="summary">\n')
+        if d:
+            tags += f'<meta property="og:description" content="{d.group(1)}">\n'
+    return url, tags
+
+
 def write(path, text):
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
+    if (str(path).endswith(".html") and "</head>" in text and 'name="robots" content="noindex' not in text
+            and 'rel="canonical"' not in text and str(path) != "404.html" and "http-equiv=\"refresh\"" not in text):
+        url, tags = seo_tags(path, text)
+        text = text.replace("</head>", tags + "</head>", 1)
+        if not str(path).startswith(SITEMAP_SKIP):
+            SITEMAP.append(url)
     if str(path).endswith(".html") and "</body>" in text and "cloudflareinsights" not in text:
         i = text.rfind("</body>")
         text = text[:i] + CF_BEACON + text[i:]
@@ -1816,6 +1846,10 @@ def main():
     certs.build_learn(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    # sitemap.xml（Search Console に、このアドレスを送る）
+    urls = "".join(f"<url><loc>{esc(u)}</loc></url>\n" for u in sorted(set(SITEMAP)))
+    (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                     + urls + "</urlset>\n", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = "/sdb-course/"
     cloud = ('<svg viewBox="0 -50 520 270" width="420" aria-hidden="true" class="nf-cloud">'

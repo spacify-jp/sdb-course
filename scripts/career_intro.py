@@ -214,7 +214,7 @@ def build(b):
 <meta charset="utf-8">
 <title>{esc(t)}｜{TITLE}</title>
 <meta name="robots" content="noindex">
-<link rel="canonical" href="https://spacify-jp.github.io/sdb-course/career/intro/">
+<link rel="canonical" href="https://satellite-to-decision.com/career/intro/">
 <script src="{r}assets/store.js"></script>
 <script>location.replace("{to}" + location.search + "#ch01/{sid}");</script>
 <noscript><meta http-equiv="refresh" content="0;url={to}#ch01/{sid}"></noscript>

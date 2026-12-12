@@ -128,7 +128,15 @@
   "連続学習日数": "Study streak",
   "{n}日": "{n} days",
   "1ステップ以上進めた日が、何日続いているかです。今日まだ学んでいなくても、昨日まで続いていれば数えます。": "The number of days in a row on which you finished at least one step. If you studied yesterday, the streak still counts even before you study today.",
-  "金色の丸は、今日もう学んだ印です。": "A gold dot means you have already studied today."
+  "金色の丸は、今日もう学んだ印です。": "A gold dot means you have already studied today.",
+  "すべて選ぶ": "Select all",
+  "並べ替え": "Put in order",
+  "未回答": "No answer",
+  "答える": "Answer",
+  "選び直す": "Clear",
+  "当てはまるものを<b>すべて</b>選んでから、「答える」を押してください（正解の数は1つとは限りません）。": "Select <b>all</b> that apply, then press \"Answer\" (there may be more than one correct choice).",
+  "正しい順に、上から押してください。押した順に番号が付きます。押し直すと、そこから後ろを取り消します。": "Tap the choices in the correct order. Each gets a number as you tap; tapping one again clears it and everything after it.",
+  "4択から1つ選ぶ問題のほか、すべて選ぶ・並べ替えの問題もあります。": "Besides choosing one of four, some questions ask you to select all that apply or to put items in order. "
  },
  "site": {
   "brand": "Satellites at the core.",

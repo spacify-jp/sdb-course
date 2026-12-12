@@ -7,8 +7,9 @@
 const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => {
   try { const o = JSON.parse(Deno.env.get(multi) || "{}"); return (o.default || Object.values(o)[0] || "") as string; } catch { return ""; }
 })();
-const ALLOWED = ["https://spacify-jp.github.io", "http://localhost:8811"];
-const SITE = "https://spacify-jp.github.io/sdb-course/";
+// 2026-12-12 に独自ドメインへ移した。前のアドレス（GitHub Pages）は転送されるが、開いたままの画面のために残す
+const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-decision.com", "https://spacify-jp.github.io", "http://localhost:8811"];
+const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
 
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],

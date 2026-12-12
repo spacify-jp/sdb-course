@@ -2,7 +2,7 @@
 
 サテライトデータビジネス検定 対策講座のサイト。運営：Satellite to Decision（Spacify合同会社）。
 
-- 公開先：https://spacify-jp.github.io/sdb-course/
+- 公開先：https://satellite-to-decision.com/（2026-12-12 に独自ドメインへ移した。前の https://spacify-jp.github.io/sdb-course/ は GitHub Pages が自動で転送する）
 - 作業のルール（Claude 向け）：CLAUDE.md
 
 ## 1. 中身
@@ -32,7 +32,7 @@ CONTENT_DIR=<旧サイト eisei-kouza のクローン> python scripts/build.py  
 
 - 必要なもの：Python 3（pyyaml、markdown）、Node.js（目次づくり）
 - 特集記事と動画は、旧サイトのリポジトリ（spacify-jp/eisei-kouza）から取り込む
-- 手元で見るとき：`_site/` を `/sdb-course/` として配信する
+- 手元で見るとき：`_site/` をサイトのいちばん上（`/`）として配信する（アドレスの正本は `scripts/site_conf.py`）
 
 ### 音声解説（第1章だけ、試験的）
 
@@ -70,7 +70,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | URL | https://zwzmcagvyjtxgtvegcxn.supabase.co |
 | サイトに書く鍵 | publishable key（`assets/sync.js` にある。公開してよい鍵） |
 | Data API | オン。新しい表は RLS（本人の行だけ）を自動でオン、API の自動の許可はオフ |
-| Auth → URL Configuration | Site URL：https://spacify-jp.github.io/sdb-course/ ／ Redirect URLs：`https://spacify-jp.github.io/sdb-course/**`、`http://localhost:8811/**` |
+| Auth → URL Configuration | Site URL：https://satellite-to-decision.com/ ／ Redirect URLs：`https://satellite-to-decision.com/**`、`https://spacify-jp.github.io/sdb-course/**`（移行のあいだ）、`http://localhost:8811/**` |
 | Auth → Email | メールのリンクと番号でのログイン：オン。番号の桁数：6。期限：3600秒（1時間） |
 | Auth → SMTP | オン。smtp.resend.com、ポート465、送信者名「Satellite to Decision」、送信元 customer.hub@satellite-to-decision.com |
 | Auth → Rate Limits | メールの送信：1時間に30通 |

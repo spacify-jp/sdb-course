@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SITE = "https://spacify-jp.github.io/sdb-course/"
+SITE = "https://satellite-to-decision.com/"  # 正本は scripts/site_conf.py
 JST = dt.timezone(dt.timedelta(hours=9))
 
 # 読者ごとに、合う記事を選ぶ言葉（題名・説明・分類に出てくる数を数える）

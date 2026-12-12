@@ -472,3 +472,16 @@ html:not([lang="ja"]) .tf-btns button{width:auto;min-width:64px;padding:0 10px;f
 .rp-tools .btn{font-size:13.5px;min-height:36px;padding:4px 12px}
 #rp-print{display:none}
 @media print{body>*:not(#rp-print){display:none!important}#rp-print{display:block;max-width:none;font-size:11pt}}
+
+/* 多形式の問題（すべて選ぶ・並べ替え。2026-12-12。learn/engine.js の choicesHTML） */
+.q-tag.kind{background:var(--main);color:#fff}
+.q-hint{margin:-6px 0 12px;font-size:14.5px;color:var(--muted);line-height:1.7}
+.q-act{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+.q-act .btn[disabled]{opacity:.45;cursor:default}
+.ch.ok.miss{background:var(--surface);border-style:dashed}
+.ch.ok.miss .k{background:var(--soft);color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}
+.q-pre{margin:0 0 14px;padding:12px 14px;background:var(--soft);border-radius:10px;font-size:15.5px;line-height:1.85}
+.q-pre p{margin:0 0 8px}
+.q-pre figure{margin:8px 0 0}
+.q-pre img{display:block;width:100%;max-width:640px;height:auto;background:#fff;border-radius:8px}
+@media (max-width:640px){.q-act .btn{flex:1}}

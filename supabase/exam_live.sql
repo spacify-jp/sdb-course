@@ -1,4 +1,4 @@
--- 独自資格の本試験を、サイトの試験画面で受ける（2026-12-12。監視は自前の録画型）
+-- 独自資格の本試験を、サイトの試験画面で受ける（2026-12-12。日程を決めた一斉受験・全画面。カメラは使わない）
 -- Supabase の SQL Editor で実行する。何度実行してもよい。exams.sql のあとに実行する。
 --
 -- ・exam_items：問題（正解つき）。だれも読めない（service_role だけ）。非公開のリポジトリの ops/exam/ が試験の前に入れる
@@ -48,15 +48,15 @@ create table if not exists public.exam_sittings (
   round_id text not null references public.exam_rounds (id),
   items jsonb not null,                         -- [{id, order:[元の選択肢の番号を表示の順に]}]。本人には関数を通して問題文だけ返す
   answers jsonb not null default '{}'::jsonb,   -- {問題の id: 表示した選択肢の番号}
-  events jsonb not null default '{}'::jsonb,    -- 画面の記録の回数 {blur, fullscreen_exit, copy, no_face …}
+  events jsonb not null default '{}'::jsonb,    -- 操作の記録の回数 {blur, fullscreen_exit, copy}
   started_at timestamptz not null default now(),
   ends_at timestamptz not null,
   finished_at timestamptz,
   score integer,                                -- 採点の結果（本人には返さない）
   by_subject jsonb,                             -- {大分類: [正解の数, 問題の数]}（本人には返さない）
-  photo_path text,                              -- 本人確認の写真（Storage の exam-proctor の中。90日で消す）
   created_at timestamptz not null default now()
 );
+alter table public.exam_sittings add column if not exists event_log jsonb not null default '[]'::jsonb;  -- 操作の記録の時刻 [{k, t}]（300件まで）
 alter table public.exam_sittings enable row level security;
 revoke all on public.exam_sittings from anon, authenticated;
 grant all on public.exam_sittings to service_role;
@@ -129,13 +129,15 @@ begin
   return true;
 end $$;
 
--- 画面の記録（タブの切り替え、全画面の解除、コピー、顔が映っていない など）の回数を足す
+-- 操作の記録（タブの切り替え・画面を離れた、全画面の解除、コピー）の回数と時刻を足す。受験者には「不正防止のため操作の記録を取る」と伝えている
 create or replace function public.exam_event(p_sitting uuid, p_kind text)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_kind !~ '^[a-z_]{2,20}$' then return; end if;
   update public.exam_sittings
-     set events = events || jsonb_build_object(p_kind, coalesce((events ->> p_kind)::int, 0) + 1)
+     set events = events || jsonb_build_object(p_kind, coalesce((events ->> p_kind)::int, 0) + 1),
+         event_log = case when jsonb_array_length(event_log) < 300
+                          then event_log || jsonb_build_array(jsonb_build_object('k', p_kind, 't', now())) else event_log end
    where id = p_sitting and user_id = (select auth.uid()) and finished_at is null;
 end $$;
 
@@ -185,10 +187,11 @@ revoke all on function public.exam_grade_expired() from public, anon, authentica
 grant execute on function public.exam_grade_expired() to service_role;
 
 -- 本人が自分の受験の状態を見る（点数は出さない）
+drop function if exists public.exam_my_sitting(uuid);
 create or replace function public.exam_my_sitting(p_entry uuid)
-returns table (sitting uuid, started_at timestamptz, ends_at timestamptz, finished_at timestamptz, photo boolean)
+returns table (sitting uuid, started_at timestamptz, ends_at timestamptz, finished_at timestamptz)
 language sql stable security definer set search_path = '' as $$
-  select s.id, s.started_at, s.ends_at, s.finished_at, s.photo_path is not null
+  select s.id, s.started_at, s.ends_at, s.finished_at
   from public.exam_sittings s where s.entry_id = p_entry and s.user_id = (select auth.uid());
 $$;
 
@@ -197,34 +200,19 @@ revoke all on function public.exam_start(uuid), public.exam_questions(uuid), pub
 grant execute on function public.exam_start(uuid), public.exam_questions(uuid), public.exam_answer(uuid, text, integer),
   public.exam_event(uuid, text), public.exam_finish(uuid), public.exam_my_sitting(uuid) to authenticated;
 
--- 5. 本人確認の写真とカメラの静止画（Storage）。本人は自分のフォルダに置くだけ（読めない・消せない）。運営は service_role で読む
-insert into storage.buckets (id, name, public) values ('exam-proctor', 'exam-proctor', false) on conflict (id) do nothing;
+-- 5. カメラと本人確認の写真は使わない（2026-12-12 にやめた）。前に作った部品を外す
+--    Storage の exam-proctor のバケツは空のまま残る（要らなければ Supabase の画面の Storage から消す）
 drop policy if exists "exam proctor: own upload" on storage.objects;
-create policy "exam proctor: own upload" on storage.objects for insert to authenticated
-  with check (bucket_id = 'exam-proctor' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- 本人確認の写真を置いたことを記録する（パスは本人のフォルダの中だけ）
-create or replace function public.exam_photo(p_sitting uuid, p_path text)
-returns boolean language plpgsql security definer set search_path = '' as $$
-begin
-  if split_part(p_path, '/', 1) <> (select auth.uid())::text or split_part(p_path, '/', 2) <> p_sitting::text then return false; end if;
-  update public.exam_sittings set photo_path = p_path where id = p_sitting and user_id = (select auth.uid()) and finished_at is null;
-  return found;
-end $$;
-revoke all on function public.exam_photo(uuid, text) from public, anon;
-grant execute on function public.exam_photo(uuid, text) to authenticated;
+drop policy if exists "exam proctor: staff reads" on storage.objects;
+drop function if exists public.exam_photo(uuid, text);
+alter table public.exam_sittings drop column if exists photo_path;
 
 -- 6. 合否の判定（exam/desk/。advisor_staff だけ。advisor.sql の is_advisor_staff() を使う）
 alter table public.exam_entries add column if not exists decided_at timestamptz;          -- 合否を確定した時刻
 alter table public.exam_entries add column if not exists result_notified_at timestamptz;  -- 結果のメールを送った時刻（ops/exam/notify.py）
 alter table public.exam_round_plans add column if not exists void_items text[] not null default '{}';  -- 全員正解にした問題
 
--- 運営が本人確認の写真とカメラの静止画を見る
-drop policy if exists "exam proctor: staff reads" on storage.objects;
-create policy "exam proctor: staff reads" on storage.objects for select to authenticated
-  using (bucket_id = 'exam-proctor' and public.is_advisor_staff());
-
--- 受験した人の一覧（名前・受験番号・点数・分野ごと・画面の記録・写真の有無）。全員正解にした問題を足した点で返す
+-- 受験した人の一覧（名前・受験番号・点数・分野ごと・操作の記録の回数と時刻）。全員正解にした問題を足した点で返す
 create or replace function public.exam_desk(p_round text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare pl record; out jsonb;
@@ -237,7 +225,7 @@ begin
       'minutes_used', round(extract(epoch from (coalesce(s.finished_at, s.ends_at) - s.started_at)) / 60),
       'score', s.score + coalesce((select count(*) from jsonb_array_elements(s.items) x
                  where x ->> 'id' = any(coalesce(pl.void_items, '{}')) and not public.exam_item_ok(s.id, x ->> 'id')), 0),
-      'by_subject', s.by_subject, 'events', s.events, 'photo_path', s.photo_path, 'user_id', s.user_id)
+      'by_subject', s.by_subject, 'events', s.events, 'log', s.event_log)
     order by e.seq)
     into out
     from public.exam_entries e left join public.exam_sittings s on s.entry_id = e.id

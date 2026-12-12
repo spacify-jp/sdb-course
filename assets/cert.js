@@ -106,7 +106,7 @@ async function pageExamApply(){
     <form id="ex-form" class="form" style="margin-top:14px">
       <label>合格証に載せるお名前<span class="req">必須</span><input name="name" required maxlength="40" autocomplete="name" placeholder="例：衛星 太郎"></label>
       <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="例：Taro Eisei"></label>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。本人の確認は、受験のときに本人確認書類で行います。</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。申し込みのときのアカウントでログインして受けます。</p>
       <p class="no-refund" style="margin:0 0 10px;padding:10px 12px;border:1px solid #e0a21b;border-radius:8px;background:#fff8e6;font-size:14px"><b>お申し込み後の返金はできません。</b>お支払いのあとは、ご都合による取り消し・受験しなかった場合も含めて、受験料はお返しできません（当社の都合で試験を中止した場合を除きます）。</p>
       <label class="check"><input type="checkbox" name="agree" required> <span>お申し込み後の返金はできないことを確かめ、<a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/#exam" target="_blank" rel="noopener">利用規約</a>に同意します</span></label>
       <p style="margin:14px 0 0"><button class="btn gold" type="submit">受験料 ${yen(r.fee)}（税込）を支払って申し込む</button></p>
@@ -174,8 +174,8 @@ function renderTicket(box, t, r){
   box.innerHTML = `<div class="ticket" id="ticket">
     <p class="t-eyebrow">受験票</p><h2>${esc(r.title || K.exam)}</h2>
     <dl class="kv"><dt>受験番号</dt><dd class="t-no">${esc(t.exam_no)}</dd><dt>お名前</dt><dd>${esc(t.name)}（${esc(t.name_en)}）</dd>
-      <dt>受験期間</dt><dd>${esc(r.window_text || "決まりしだいお知らせします")}</dd><dt>受け方</dt><dd>オンライン受験（自宅や職場から）。受験の日時の予約と、機器の確認の方法は、日程が決まったあとにお知らせします</dd>
-      <dt>当日に用意するもの</dt><dd>顔写真の付いた本人確認書類（運転免許証、マイナンバーカード、パスポートなど）、カメラとマイクの付いたパソコン、安定したインターネット</dd>
+      <dt>受験期間</dt><dd>${esc(r.window_text || "決まりしだいお知らせします")}</dd><dt>受け方</dt><dd>オンライン受験（自宅や職場から）。決めた日時に一斉に受けます。日時は決まりしだいお知らせします</dd>
+      <dt>当日に用意するもの</dt><dd>パソコン（スマートフォンでは受けられません）と、安定したインターネット</dd>
       <dt>受験料</dt><dd>${t.amount ? yen(t.amount) + "（お支払い済み）" : "お支払い済み"}　${t.paid_at ? day(t.paid_at) : ""}</dd></dl>
     <p class="t-note">この受験票は、受験のときに受験番号を確かめるために使います。印刷するか、画面を保存しておいてください。運営：Spacify合同会社</p></div>
     <p class="no-print" style="margin-top:14px"><button class="btn gold" type="button" onclick="print()">印刷する</button> <a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a></p>`;

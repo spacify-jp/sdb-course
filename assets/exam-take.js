@@ -1,7 +1,7 @@
-// 独自資格の本試験を受ける画面（my/exams/take/?entry=<申し込みの id>）。監視は自前の録画型（2026-12-12）
-// 流れ：受験の決まりに同意 → カメラと全画面を確かめる → 試験を始める（時間が動く）→ 本人確認の写真 → 問題 → 提出
+// 独自資格の本試験を受ける画面（my/exams/take/?entry=<申し込みの id>）。日程を決めた一斉受験・全画面（2026-12-12）
+// 流れ：受験の決まりに同意 → 試験を始める（全画面になり、時間が動く）→ 問題 → 提出。カメラ・本人写真は使わない
 // ・問題は exam_questions() から {id, subject, q, choices:[{t}]} で受け取る（正解は来ない）。答えは表示した選択肢の番号で exam_answer() に1問ずつ送る
-// ・タブの切り替え・全画面の解除・コピーは exam_event() に回数だけ送る。カメラの静止画は30秒ごとに Storage の exam-proctor/<本人>/<受験>/ に置く
+// ・タブの切り替え（画面を離れた）・全画面の解除・コピーは exam_event() に送る（回数と時刻）。受験者には「操作の記録を取る」と事実どおりに伝える
 // ・採点はサーバー（exam_finish）。点数はこの画面に出さない
 // ・ブラウザの確認ダイアログ（alert/confirm）は使わない。見直しの印は、この端末の中だけに覚える（S2D.store）
 (function(){
@@ -10,10 +10,9 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;
 const ROOT = document.body.dataset.root || "./";
 const A = () => window.S2D && S2D.auth;
 const KANA = ["ア", "イ", "ウ", "エ", "オ", "カ"];
-const SHOT_SEC = 30;
 
 const st = {sb: null, user: null, entry: null, round: null, sitting: null, endsAt: 0, items: [], answers: {}, marks: {}, cur: 0,
-  stream: null, shotTimer: null, clock: null, done: false, sending: 0};
+  clock: null, done: false, sending: 0};
 
 async function rpc(fn, args){
   const {data, error} = await st.sb.rpc(fn, args);
@@ -53,36 +52,20 @@ function intro(resume){
     ${resume ? `<p class="ok-note">受験の途中です。続きから受けられます。時間は止まっていません。</p>` : ""}
     <dl class="kv"><dt>問題</dt><dd>${esc(r.n_items || "")}問（4択）</dd><dt>時間</dt><dd>${esc(r.minutes || "")}分。始めると止められません</dd>
       <dt>受ける場所</dt><dd>ひとりで静かな部屋。パソコンで受けてください（スマートフォンでは受けられません）</dd>
-      <dt>用意するもの</dt><dd>顔写真の付いた本人確認書類、カメラの付いたパソコン、安定したインターネット</dd></dl>
+      <dt>始める時刻</dt><dd>${r.starts_at ? new Date(r.starts_at).toLocaleString("ja-JP", {month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "から" : ""}${r.ends_at ? new Date(r.ends_at).toLocaleTimeString("ja-JP", {hour: "2-digit", minute: "2-digit"}) + "までに始めてください" : ""}</dd>
+      <dt>用意するもの</dt><dd>パソコンと、安定したインターネット</dd></dl>
     <h3>受験の決まり</h3>
     <ul class="take-rules">
       <li>本人が、ひとりで受けてください。代わりの人による受験は禁止です</li>
-      <li>試験のあいだ、カメラの静止画を30秒ごとに記録します。顔が映る位置に座ってください</li>
       <li>生成AI、チャット、検索、ほかのWebサイト、本やノート、ほかの人の助けは使えません</li>
-      <li>画面は全画面で使います。タブの切り替え、全画面の解除、コピーは記録されます</li>
+      <li>画面は全画面で使います。不正防止のため、試験のあいだの操作（全画面の解除、ほかのタブやアプリへの切り替え、コピー）を、回数と時刻で記録します。記録は合否の確認にだけ使います</li>
       <li>問題を書き写す、撮影する、外に出すことは禁止です</li>
       <li>決まりに反したと分かったときは、合否を取り消し、1年間は受験できません</li>
-      <li>本人確認の写真とカメラの記録は、受験期間の終わりから90日で消します</li>
     </ul>
     <label class="check"><input type="checkbox" id="t-agree"> <span>決まりを読み、同意します</span></label>
-    <h3>カメラの確認</h3>
-    <div class="take-cam"><video id="t-video" autoplay playsinline muted></video><p id="t-cam-note">「カメラを確かめる」を押し、ブラウザの確認で「許可」を選んでください。</p></div>
-    <p><button class="btn line" type="button" id="t-cam">カメラを確かめる</button>
-       <button class="btn gold" type="button" id="t-start" disabled>${resume ? "続きから受ける" : "試験を始める"}</button></p>
+    <p><button class="btn gold" type="button" id="t-start" disabled>${resume ? "続きから受ける" : "試験を始める"}</button></p>
     <p class="t-note">「試験を始める」を押すと全画面になり、時間が動き始めます。</p></section>`);
-  const upd = () => { $("#t-start").disabled = !($("#t-agree").checked && st.stream); };
-  $("#t-agree").onchange = upd;
-  $("#t-cam").onclick = async () => {
-    try {
-      st.stream = await navigator.mediaDevices.getUserMedia({video: {width: 640, height: 480, facingMode: "user"}, audio: false});
-      $("#t-video").srcObject = st.stream;
-      $("#t-cam-note").textContent = "カメラが使えます。顔がまん中に映るように座ってください。";
-    } catch(e) {
-      st.stream = null;
-      $("#t-cam-note").innerHTML = "カメラが使えません。ブラウザの設定でカメラを許可し、ページを開き直してください。うまくいかないときは<a href=\"" + ROOT + "contact/?kind=cert\">お問い合わせ</a>へ。";
-    }
-    upd();
-  };
+  $("#t-agree").onchange = () => { $("#t-start").disabled = !$("#t-agree").checked; };
   $("#t-start").onclick = () => start(resume);
 }
 
@@ -101,60 +84,22 @@ async function start(resume){
     return msg(m.includes("window") ? "受験期間の外のため、始められません。" : m.includes("finished") ? "この試験は提出済みです。" : "試験を始められませんでした。通信を確かめ、開き直してください。続くときはお問い合わせください。");
   }
   watch();
-  if (!resume) await idPhoto(); else exam();
-}
-
-function snap(w){
-  const v = $("#t-video") || $("#t-cam-hidden");
-  if (!v || !v.videoWidth) return Promise.resolve(null);
-  const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * v.videoHeight / v.videoWidth);
-  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-  return new Promise(ok => c.toBlob(ok, "image/jpeg", w > 400 ? 0.8 : 0.5));
-}
-async function put(name, blob){
-  if (!blob) return null;
-  const path = `${st.user.id}/${st.sitting}/${name}.jpg`;
-  const {error} = await st.sb.storage.from("exam-proctor").upload(path, blob, {contentType: "image/jpeg"});
-  return error ? null : path;
-}
-
-function idPhoto(){
-  return new Promise(done => {
-    view(`<section class="panel"><h2>本人確認の写真</h2>
-      <p>顔写真の付いた本人確認書類を顔の横に持ち、顔と書類の両方がカメラに映るようにして「撮る」を押してください。書類の番号は指で隠してかまいません。</p>
-      <div class="take-cam big"><video id="t-video" autoplay playsinline muted></video></div>
-      <p><button class="btn gold" type="button" id="t-shot">撮る</button> <span id="t-shot-note" class="t-note"></span></p>
-      <p class="t-note">時間はすでに動いています。残り <b id="t-left"></b></p></section>`);
-    $("#t-video").srcObject = st.stream; tick();
-    $("#t-shot").onclick = async () => {
-      $("#t-shot").disabled = true; $("#t-shot-note").textContent = "送っています…";
-      const path = await put("id-" + Date.now(), await snap(640));
-      if (path) { try { await rpc("exam_photo", {p_sitting: st.sitting, p_path: path}); } catch(e) {} }
-      else $("#t-shot-note").textContent = "送れませんでしたが、試験は続けられます。";
-      done(); exam();
-    };
-  });
+  exam();
 }
 
 // ---------------------------------------------------------------- 試験中の記録
 function watch(){
-  const ev = k => { if (!st.done) rpc("exam_event", {p_sitting: st.sitting, p_kind: k}).catch(() => {}); };
+  const last = {};
+  const ev = k => {   // 同じ操作で2つの知らせが続けて来ることがある（タブの切り替え＝visibilitychange と blur）ので、2秒以内は1回と数える
+    const now = Date.now(); if (st.done || now - (last[k] || 0) < 2000) return; last[k] = now;
+    rpc("exam_event", {p_sitting: st.sitting, p_kind: k}).catch(() => {});
+  };
   document.addEventListener("visibilitychange", () => { if (document.hidden) ev("blur"); });
   window.addEventListener("blur", () => ev("blur"));
   document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && !st.done) { ev("fullscreen_exit"); showFsNote(true); } else showFsNote(false); });
   document.addEventListener("copy", e => { if (!st.done) { e.preventDefault(); ev("copy"); } });
   document.addEventListener("contextmenu", e => { if (!st.done) e.preventDefault(); });
   window.addEventListener("beforeunload", e => { if (!st.done) { e.preventDefault(); e.returnValue = ""; } });
-  // カメラの静止画（小さく、30秒ごと）。カメラが止まったら記録する
-  let hidden = document.createElement("video"); hidden.id = "t-cam-hidden"; hidden.muted = true; hidden.playsInline = true; hidden.autoplay = true;
-  hidden.style.cssText = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none"; document.body.appendChild(hidden);
-  if (st.stream) hidden.srcObject = st.stream;
-  st.shotTimer = setInterval(async () => {
-    if (st.done) return;
-    const live = st.stream && st.stream.getVideoTracks().some(t => t.readyState === "live");
-    if (!live) return ev("no_camera");
-    await put("t-" + Date.now(), await snap(320));
-  }, SHOT_SEC * 1000);
   st.clock = setInterval(tick, 1000);
 }
 function showFsNote(on){
@@ -172,7 +117,7 @@ function exam(){
   view(`<div class="take-exam">
     <div class="take-bar"><b>${esc(st.round.title || "")}</b><span>残り <b id="t-left"></b></span><span id="t-count"></span>
       <button class="btn line small" type="button" id="t-list-btn">問題の一覧</button></div>
-    <p id="t-fs" class="take-fs" hidden>全画面が解除されました（記録されます）。<button class="btn small" type="button" id="t-fs-btn">全画面に戻す</button></p>
+    <p id="t-fs" class="take-fs" hidden>全画面が解除されました。解除した回数は記録されます。<button class="btn small" type="button" id="t-fs-btn">全画面に戻す</button></p>
     <div id="t-q"></div>
     <div class="take-nav"><button class="btn line" type="button" id="t-prev">前の問題</button>
       <label class="check"><input type="checkbox" id="t-mark"> <span>あとで見直す</span></label>
@@ -232,11 +177,10 @@ function confirmSubmit(){
 // ---------------------------------------------------------------- 提出
 async function finish(timeUp){
   if (st.done) return; st.done = true;
-  clearInterval(st.shotTimer); clearInterval(st.clock);
+  clearInterval(st.clock);
   for (let n = 0; n < 20 && st.sending; n++) await new Promise(r => setTimeout(r, 250));
   let ok = false;
   for (let n = 0; n < 3 && !ok; n++) { try { await rpc("exam_finish", {p_sitting: st.sitting}); ok = true; } catch(e) { await new Promise(r => setTimeout(r, 1500)); } }
-  if (st.stream) st.stream.getTracks().forEach(t => t.stop());
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   S2D.store.remove && S2D.store.remove(marksKey());
   view(`<section class="panel"><h2>${timeUp ? "時間になりました" : "提出しました"}</h2>

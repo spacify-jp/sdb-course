@@ -599,7 +599,7 @@ async function inviteBox(el){
     const sb = await A.client();
     const {data: code, error} = await sb.rpc("my_ref_code"); if (error || !code) throw error || 0;
     const {count} = await sb.from("referrals").select("id", {count: "exact", head: true});
-    const url = "https://spacify-jp.github.io/sdb-course/?ref=" + code;
+    const url = "https://satellite-to-decision.com/?ref=" + code;
     const text = "サテライトデータビジネス検定の対策講座。第1〜2章と10問力試しは無料で学べます。このリンクから会員になると、初回が560円引きになります";
     el.innerHTML = `<section class="panel" id="invite-box"><h2>友だちを招待する</h2>
       <p style="margin:-4px 0 10px;font-size:13.5px">このリンクから友だちが初めて会員になると、<b>友だちは初回のお支払いが560円引き</b>、<b>あなたには560円分の割引</b>（次のお支払いから引かれます。会員でないときは、会員になったときに付きます）。</p>
@@ -617,7 +617,7 @@ const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
   sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 780, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
-  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "講座の全章（要点と章末問題）", free: "模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
+  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "第2〜12章（実務演習・章末問題・実務形式の総合演習）", free: "第1章（実務演習つき）、模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
   analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（解説・ノートブック・演習・小テスト）", free: "サンプル問題（16問）とシラバス", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true}
 };
 function pagePlan(){

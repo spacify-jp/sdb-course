@@ -5,7 +5,9 @@
 const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => {
   try { const o = JSON.parse(Deno.env.get(multi) || "{}"); return (o.default || Object.values(o)[0] || "") as string; } catch { return ""; }
 })();
-const ALLOWED = ["https://spacify-jp.github.io", "http://localhost:8811"];
+// 2026-12-12 に独自ドメインへ移した。前のアドレス（GitHub Pages）は転送されるが、開いたままの画面のために残す
+const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
+const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-decision.com", "https://spacify-jp.github.io", "http://localhost:8811"];
 // Stripe の価格の検索キー（lookup key）。講座ごとに月額と年額
 const PLANS: Record<string, Record<string, string>> = {
   // 検定対策講座：2026-12-09 から月額780円と買い切り3,800円。年額（sdb_yearly）の新しい受付は終了。月額の新しい価格は検索キーを分けた（前の560円の価格は既存の契約に残る）
@@ -105,7 +107,7 @@ Deno.serve(async (req) => {
       const rowsE = await fetch(SB + "/rest/v1/subscriptions?select=course,status,plan,current_period_end&user_id=eq." + user.id, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
       const curE = (Array.isArray(rowsE) ? rowsE : []).find((x: any) => x.course === course);
       if (curE && ["active", "trialing", "past_due"].includes(curE.status) && !(curE.current_period_end && new Date(curE.current_period_end) <= new Date())) return json({ error: "already" }, 409, origin);
-      const enBase = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : "https://spacify-jp.github.io/sdb-course/en/";
+      const enBase = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back : SITE + "en/";
       const pe = new URLSearchParams({
         mode: "subscription",
         "managed_payments[enabled]": "true",
@@ -132,14 +134,14 @@ Deno.serve(async (req) => {
     if (!lookup) return json({ error: "plan" }, 400, origin);
     // 戻り先は、このサイトの中だけ
     const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
-      : "https://spacify-jp.github.io/sdb-course/" + (course === "advisor" ? "my/advisor/" : course === "report" ? "reports/" : "my/plan/");
+      : SITE + (course === "advisor" ? "my/advisor/" : course === "report" ? "reports/" : "my/plan/");
 
     // PDF 版（1回払い）。透かしに入れるお名前を受け取る。受け渡しは非公開のリポジトリの定期処理（supabase/shop.sql）
     if (course === "pdf") {
       const nm = typeof name === "string" ? name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40) : "";
       if (!nm) return json({ error: "name" }, 400, origin);
       const cs = await fetch(SB + "/rest/v1/subscriptions?select=stripe_customer_id&user_id=eq." + user.id + "&stripe_customer_id=not.is.null", { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
-      const pb = "https://spacify-jp.github.io/sdb-course/shop/pdf/";
+      const pb = SITE + "shop/pdf/";
       const q = new URLSearchParams({
         mode: "payment",
         "line_items[0][price_data][currency]": "jpy",
@@ -155,7 +157,7 @@ Deno.serve(async (req) => {
         "metadata[name]": nm,
         locale: "ja",
         "custom_text[submit][message]":
-          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、お名前と注文番号の透かしを入れた PDF を、多くの場合1時間以内にメールでお送りします。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、お名前と注文番号の透かしを入れた PDF を、多くの場合1時間以内にメールでお送りします。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
       const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
       if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
@@ -187,7 +189,7 @@ Deno.serve(async (req) => {
         "metadata[report_id]": item,
         locale: "ja",
         "custom_text[submit][message]":
-          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに読めます。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに読めます。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
       const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
       if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
@@ -217,7 +219,7 @@ Deno.serve(async (req) => {
         "metadata[course]": "sdb",
         locale: "ja",
         "custom_text[submit][message]":
-          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに第3〜11章と模擬試験が使えます。使える期間はお支払いの日から1年間で、次回の検定の日程が出たら、試験日の90日後のほうが遅ければその日まで延ばします。デジタルの商品のため、お支払いのあとの返金はお受けしていません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+          "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに第3〜11章と模擬試験が使えます。使える期間はお支払いの日から1年間で、次回の検定の日程が出たら、試験日の90日後のほうが遅ければその日まで延ばします。デジタルの商品のため、お支払いのあとの返金はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
       if (typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list0.length === 0) {
         const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
@@ -255,7 +257,7 @@ Deno.serve(async (req) => {
       "subscription_data[metadata][course]": course,
       locale: "ja",
       "custom_text[submit][message]":
-        "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。",
+        "お申し込みの日から自動で更新され、更新のたびに同じ金額をお支払いいただきます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
     });
     // 友だちの紹介：紹介の番号が正しく、本人ではなく、どの講座も初めての申し込みなら、初回を560円引きにする
     // 有料顧問チャットには付けない
@@ -275,7 +277,7 @@ Deno.serve(async (req) => {
       p.set("subscription_data[trial_period_days]", "30");
       p.set("subscription_data[metadata][book]", cd);
       p.set("metadata[book]", cd);
-      p.set("custom_text[submit][message]", "本の特典で、最初の30日は無料です。31日目から選んだプランの料金がかかり、そのあとは自動で更新されます。無料の期間中に解約すれば、料金はかかりません。解約は学習ページの「会員プラン」からいつでもできます。お申し込みにより、[利用規約](https://spacify-jp.github.io/sdb-course/terms/)と[プライバシーポリシー](https://spacify-jp.github.io/sdb-course/privacy/)に同意したことになります。");
+      p.set("custom_text[submit][message]", "本の特典で、最初の30日は無料です。31日目から選んだプランの料金がかかり、そのあとは自動で更新されます。無料の期間中に解約すれば、料金はかかりません。解約は学習ページの「会員プラン」からいつでもできます。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。");
     }
     if (customer) p.set("customer", customer);
     else if (user.email) p.set("customer_email", user.email);

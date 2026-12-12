@@ -413,31 +413,97 @@ function go(i){ closeNav(); st.cur = Math.max(0, Math.min(ch.steps.length - 1, i
 function complete(id){ const was = st.done[id]; st.done[id] = true; save(); progress(); renderNav();
   if (!was && F()) F().stepDone(ch.steps.filter(s => st.done[s.id]).length, ch.steps.length); }
 
+// ---- 多形式の問題（2026-12-12。独自資格の実務形式に合わせる）----
+// kind：single（1つ選ぶ。既定）／multi（すべて選ぶ。完全一致で正解）／order（並べ替え。choices の pos が正しい順）
+// 答えは single は番号、multi と order は番号の配列。pre（事例の本文や図。HTML）は問題文の前に出す。exp は問題全体の解説
+const QKIND = q => (q && q.kind) || "single";
+const DRAFT = {};   // multi・order の答える前の選び途中（キーごと）
+function isOk(q, a){
+  if (a === undefined || a === null) return false;
+  const kd = QKIND(q);
+  if (kd === "multi") { if (!Array.isArray(a)) return false; const want = q.choices.map((c, k) => c.ok ? k : -1).filter(k => k >= 0); return a.length === want.length && want.every(k => a.includes(k)); }
+  if (kd === "order") return Array.isArray(a) && a.length === q.choices.length && a.every((k, j) => (q.choices[k] || {}).pos === j + 1);
+  return !!(q.choices[a] || {}).ok;
+}
+const KLABEL = {multi: "すべて選ぶ", order: "並べ替え"};
+function correctKeys(q){
+  const kd = QKIND(q);
+  if (kd === "order") return q.choices.map((c, k) => ({k, p: c.pos})).sort((x, y) => x.p - y.p).map(x => KEYS[x.k]).join(" → ");
+  return q.choices.map((c, k) => c.ok ? KEYS[k] : null).filter(Boolean).join("・");
+}
+function yourKeys(q, a){
+  if (a === undefined || a === null) return tr("未回答");
+  if (!Array.isArray(a)) return `${KEYS[a]}　${esc((q.choices[a] || {}).t || "")}`;
+  return a.map(k => KEYS[k]).join(QKIND(q) === "order" ? " → " : "・");
+}
+// 選択肢のボタン（答える前・答えたあと）
+function choicesHTML(q, a, key){
+  const kd = QKIND(q), answered = a !== undefined && a !== null;
+  if (kd === "single") return `<div class="choices">${q.choices.map((c, k) => {
+    const cls = answered ? (c.ok ? "ok" : (k === a ? "ng" : "dim")) : "";
+    return `<button class="ch ${cls}" data-k="${k}" ${answered ? "disabled" : ""}><span class="k">${KEYS[k]}</span><span>${esc(c.t)}</span></button>`; }).join("")}</div>`;
+  const d = answered ? a : (DRAFT[key] || []);
+  const btns = q.choices.map((c, k) => {
+    const at = d.indexOf(k);
+    let cls = at >= 0 ? "sel" : "";
+    if (answered) cls = kd === "multi" ? (c.ok ? (at >= 0 ? "ok" : "ok miss") : (at >= 0 ? "ng" : "dim")) : (c.pos === at + 1 ? "ok" : "ng");
+    const mark = kd === "order" && at >= 0 ? `${at + 1}` : KEYS[k];
+    return `<button class="ch ${cls}" data-k="${k}" aria-pressed="${at >= 0}" ${answered ? "disabled" : ""}><span class="k">${mark}</span><span>${esc(c.t)}</span></button>`; }).join("");
+  const hint = kd === "multi" ? tr("当てはまるものを<b>すべて</b>選んでから、「答える」を押してください（正解の数は1つとは限りません）。")
+    : tr("正しい順に、上から押してください。押した順に番号が付きます。押し直すと、そこから後ろを取り消します。");
+  const ready = kd === "multi" ? d.length > 0 : d.length === q.choices.length;
+  return `${answered ? "" : `<p class="q-hint">${hint}</p>`}<div class="choices">${btns}</div>
+    ${answered ? "" : `<div class="q-act"><button class="btn ghost q-reset" type="button" ${d.length ? "" : "disabled"}>${tr("選び直す")}</button><button class="btn q-submit" type="button" ${ready ? "" : "disabled"}>${tr("答える")}${kd === "order" ? `（${d.length} / ${q.choices.length}）` : ""}</button></div>`}`;
+}
+// 答えたあとの解説（multi・order）
+function fbMany(q, a, pop){
+  const right = isOk(q, a);
+  return `<div class="fb ${right ? "is-ok" : "is-ng"} ${pop ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${right ? tr("正解です") : tr("惜しい。正解は {k}", {k: correctKeys(q)})}</b>
+    ${right ? "" : `<p class="why">${tr("あなたの答え：")}${yourKeys(q, a)}</p>`}
+    ${q.exp ? `<p class="why">${esc(q.exp)}</p>` : ""}
+    <ul class="others">${q.choices.map((c, k) => c.why ? `<li>${KEYS[k]}${tr("：")}${esc(c.why)}</li>` : "").join("")}</ul></div>`;
+}
+// ボタンの動き。commit(答え) で確定する。rerender() で描き直す
+function bindQ(root, q, key, commit, rerender){
+  const el = typeof root === "string" ? document.querySelector(root) : root; if (!el) return;
+  const kd = QKIND(q);
+  el.querySelectorAll(".ch:not([disabled])").forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (kd === "single") return commit(k);
+    const d = DRAFT[key] = DRAFT[key] || [], j = d.indexOf(k);
+    if (kd === "multi") { if (j >= 0) d.splice(j, 1); else d.push(k); }
+    else if (j >= 0) d.splice(j); else d.push(k);
+    const y = window.scrollY; rerender(); window.scrollTo(0, y);
+  });
+  const sb = el.querySelector(".q-submit"); if (sb) sb.onclick = () => { const d = (DRAFT[key] || []).slice(); delete DRAFT[key]; commit(kd === "multi" ? d.sort((x, y) => x - y) : d); };
+  const rb = el.querySelector(".q-reset"); if (rb) rb.onclick = () => { delete DRAFT[key]; const y = window.scrollY; rerender(); window.scrollTo(0, y); };
+}
+const qPre = q => q.pre ? `<div class="q-pre prose">${q.pre}</div>` : "";
+const qTag = q => `${KLABEL[QKIND(q)] ? `<span class="q-tag kind">${tr(KLABEL[QKIND(q)])}</span> ` : ""}<span class="q-tag">${q.tag}</span>`;
+
 // 1ステップの理解チェック（checks は配列。古い章の check 1問にも対応）。1問目の解答キーは従来どおりステップID
 const checksOf = s => s.checks || (s.check ? [s.check] : []);
 const checkId = (s, k) => k === 0 ? s.id : `${s.id}-${k + 1}`;
 function choiceBlock(qid, q, mode){
   const a = st.ans[qid], answered = a !== undefined;
-  const btns = q.choices.map((c, k) => {
-    let cls = "";
-    if (answered) cls = c.ok ? "ok" : (k === a ? "ng" : "dim");
-    return `<button class="ch ${cls}" data-k="${k}" ${answered ? "disabled" : ""}><span class="k">${KEYS[k]}</span><span>${esc(c.t)}</span></button>`;
-  }).join("");
   let fb = "";
-  if (answered){
+  if (answered && QKIND(q) !== "single") fb = fbMany(q, a, qid === justQ);
+  else if (answered){
     const right = q.choices[a].ok, correct = q.choices.findIndex(c => c.ok);
     fb = `<div class="fb ${right ? "is-ok" : "is-ng"} ${qid === justQ ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${right ? tr("正解です") : tr("惜しい。正解は {k}", {k: KEYS[correct]})}</b>
       <p class="why">${esc(q.choices[a].why)}</p>
       ${right ? "" : `<p class="why"><b>${KEYS[correct]}${tr("：")}</b>${esc(q.choices[correct].why)}</p>`}
-      <ul class="others">${q.choices.map((c, k) => (k === a || k === correct) ? "" : `<li>${KEYS[k]}${tr("：")}${esc(c.why)}</li>`).join("")}</ul></div>`;
+      <ul class="others">${q.choices.map((c, k) => (k === a || k === correct) ? "" : `<li>${KEYS[k]}${tr("：")}${esc(c.why)}</li>`).join("")}</ul>${q.exp ? `<p class="why">${esc(q.exp)}</p>` : ""}</div>`;
   }
-  return `<div class="q" id="q-${qid}"><div class="q-head">${mode} <span class="q-tag">${q.tag}</span></div>
-    <p class="q-text">${esc(q.q)}</p><div class="choices">${btns}</div>${fb}</div>`;
+  return `<div class="q" id="q-${qid}"><div class="q-head">${mode} ${qTag(q)}</div>${qPre(q)}
+    <p class="q-text">${esc(q.q)}</p>${choicesHTML(q, a, "c:" + qid)}${fb}</div>`;
 }
 // 答えた選択肢が正解かどうか（ステップ内の練習問題）
-function q_ok(qid, k){ const s = ch.steps[st.cur]; const cks = checksOf(s); const j = cks.findIndex((_, x) => checkId(s, x) === qid); return j >= 0 && cks[j].choices[k] && cks[j].choices[k].ok; }
+function q_ok(qid, k){ const s = ch.steps[st.cur]; const cks = checksOf(s); const j = cks.findIndex((_, x) => checkId(s, x) === qid); return j >= 0 && isOk(cks[j], k); }
 function bindChoices(qid, onAnswer){
-  document.querySelectorAll(`#q-${qid} .ch`).forEach(b => b.onclick = () => { st.ans[qid] = +b.dataset.k; justQ = qid; save(); if (F()) F().answered(!!q_ok(qid, +b.dataset.k)); onAnswer && onAnswer(); });
+  const s = ch.steps[st.cur], cks = checksOf(s), j = cks.findIndex((_, x) => checkId(s, x) === qid);
+  bindQ(`#q-${qid}`, cks[j] || {}, "c:" + qid, a => { st.ans[qid] = a; justQ = qid; save(); if (F()) F().answered(!!q_ok(qid, a)); onAnswer && onAnswer(); },
+    () => { const y = window.scrollY; render(); window.scrollTo(0, y); });
 }
 function figure(f){ return f ? `<figure><img src="${(window.FIGDATA || {})[ch.figures[f[0]]] || ch.figures[f[0]]}" alt="${esc(f[1])}" loading="lazy"><figcaption>${esc(f[1])}</figcaption></figure>` : ""; }
 // 本文の中の図：段落のあいだに <!--fig:図の名前|説明--> と書くと、その位置に図を出す（1ステップに何枚でも置ける。図は ch.figures に登録する）
@@ -456,7 +522,7 @@ function logAnswers(kind, setId, qs, picks, retry){
   if (window.S2D && S2D.store && S2D.store.isInternal && S2D.store.isInternal()) return;   // 運営の人の解答は数えない（2026-12-12）
   if (retry) setId += ":r";
   try {
-    const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : p, ok: p !== undefined && !!(q.choices[p] || {}).ok}; });
+    const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : (Array.isArray(p) ? p.join(",") : p), ok: isOk(q, p)}; });
     const score = items.filter(x => x.ok).length;
     const row = {course: CID, kind, set_id: setId, score, total: items.length, items};
     const src = (load("sdb-src-v1", null) || {}).s;   // はじめて来たときの経路（x・youtube など）。発信ごとの数字に使う
@@ -473,7 +539,7 @@ function redoBtn(id, label){
 }
 // 結果を X と LINE で知らせる＋LINE の記事の配信へ誘う。メールを使わずに、続けてもらうことと紹介を促す
 // ログインしていれば、リンクに本人の紹介の番号（?ref=）を付ける（紹介された人の初回が560円引き）
-const SITE = "https://spacify-jp.github.io/sdb-course/";
+const SITE = new URL(ROOT, location.href).href;   // サイトのいちばん上（独自ドメインでも前のアドレスでも合う）
 function shareLine(msg){
   const id = "sh" + Math.random().toString(36).slice(2, 8);
   const base = CID === "sdb" ? SITE : SITE + "courses/" + CID + "/";
@@ -609,7 +675,7 @@ function renderTest(){
 function testIntro(){
   const prev = st.test && st.test.last, T = ch.test;
   $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${tr("本番と同じ形で、{n}問", {n: T.length})}</h2>
-   <div class="prose"><p class="lead">${tr("4択から1つ。")}${PACE.text}${tr("時間は目安として表示しますが、止まりません。")}</p>
+   <div class="prose"><p class="lead">${tr(T.some(q => QKIND(q) !== "single") ? "4択から1つ選ぶ問題のほか、すべて選ぶ・並べ替えの問題もあります。" : "4択から1つ。")}${PACE.text}${tr("時間は目安として表示しますが、止まりません。")}</p>
    <p>${tr("終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。")}</p></div>
    ${prev !== undefined && prev !== null ? `<p class="meta"><span>${tr("前回の結果：{n} / {t} 問", {n: prev, t: T.length})}</span></p>` : ""}
    <div class="actions"><button class="btn ghost" id="prev">${tr("← 前へ")}</button>
@@ -621,27 +687,28 @@ function testIntro(){
 function startTest(list){ st.test = {phase:"q", list, at:0, picks:{}, last:st.test && st.test.last}; save(); renderTest(); }
 function testQ(){
   const t = st.test, qi = t.list[t.at], q = ch.test[qi], a = t.picks[qi], answered = a !== undefined;
-  const btns = q.choices.map((c, k) => {
-    const cls = answered ? (c.ok ? "ok" : (k === a ? "ng" : "dim")) : "";
-    return `<button class="ch ${cls}" data-k="${k}" ${answered ? "disabled" : ""}><span class="k">${KEYS[k]}</span><span>${esc(c.t)}</span></button>`;
-  }).join("");
-  const right = answered && q.choices[a].ok;
+  const right = answered && isOk(q, a);
+  const single = QKIND(q) === "single";
   $("#view").innerHTML = `<div class="tbar" aria-hidden="true"><i style="width:${Math.round(t.at / t.list.length * 100)}%"></i></div><div class="test-top"><div class="eyebrow">${tr("章末テスト")}　${t.at + 1} / ${t.list.length}</div>
    <div class="pace" id="pace"><span>${tr("目安 {n}秒", {n: PACE.sec})}</span><span class="ring"><i id="ring"></i></span><span id="sec">${PACE.sec}</span></div></div>
-   <div class="q" style="margin-top:8px"><div class="q-head">${tr("問{n}", {n: t.at + 1})} <span class="q-tag">${q.tag}</span></div>
-   <p class="q-text">${esc(q.q)}</p><div class="choices">${btns}</div>
-   ${answered ? `<div class="fb ${right ? "is-ok" : "is-ng"} ${justT === qi ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${tr(right ? "正解" : "不正解")}</b><p class="why">${esc(q.choices[a].why)}</p></div>` : ""}</div>
+   <div class="q" id="tq" style="margin-top:8px"><div class="q-head">${tr("問{n}", {n: t.at + 1})} ${qTag(q)}</div>${qPre(q)}
+   <p class="q-text">${esc(q.q)}</p>${choicesHTML(q, a, "t:" + qi)}
+   ${answered ? (single ? `<div class="fb ${right ? "is-ok" : "is-ng"} ${justT === qi ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${tr(right ? "正解" : "不正解")}</b><p class="why">${esc(q.choices[a].why)}</p></div>` : fbMany(q, a, justT === qi)) : ""}</div>
    <div class="actions"><span></span>${answered ? `<button class="btn ${t.at === t.list.length - 1 ? "warm" : ""}" id="tnext">${tr(t.at === t.list.length - 1 ? "結果を見る" : "次の問題 →")}</button>` : ""}</div>`;
-  document.querySelectorAll(".ch").forEach(b => b.onclick = () => { t.picks[qi] = +b.dataset.k; justT = qi; save(); if (F()) F().answered(!!q.choices[+b.dataset.k].ok); testQ(); justT = null; });
+  bindQ("#tq", q, "t:" + qi, v => { clearInterval(timer); testQ.at = null; t.picks[qi] = v; justT = qi; save(); if (F()) F().answered(isOk(q, v)); testQ(); justT = null; },
+    () => testQ());
   if ($("#tnext")) $("#tnext").onclick = () => { if (t.at === t.list.length - 1) { t.phase = "done"; justFinished = true; } else t.at++; save(); renderTest(); window.scrollTo(0, 0); };
+  clearInterval(timer);
   if (!answered){
-    let left = PACE.sec; const ring = $("#ring"), sec = $("#sec"), pace = $("#pace");
+    // すべて選ぶ・並べ替えの選び途中で描き直しても、目安の時間は最初から数え直さない
+    if (testQ.at !== qi) { testQ.at = qi; testQ.t0 = Date.now(); }
+    let left = PACE.sec - Math.floor((Date.now() - testQ.t0) / 1000); const ring = $("#ring"), sec = $("#sec"), pace = $("#pace");
     timer = setInterval(() => { left--; sec.textContent = left >= 0 ? left : "+" + (-left); ring.style.width = Math.max(0, left / PACE.sec * 100) + "%"; if (left < 0) pace.classList.add("over"); if (left < -600) clearInterval(timer); }, 1000);
   }
 }
 function testResult(){
   const t = st.test, T = ch.test;
-  const rows = t.list.map(qi => ({qi, q:T[qi], a:t.picks[qi], ok:T[qi].choices[t.picks[qi]] && T[qi].choices[t.picks[qi]].ok}));
+  const rows = t.list.map(qi => ({qi, q:T[qi], a:t.picks[qi], ok:isOk(T[qi], t.picks[qi])}));
   const n = rows.filter(r => r.ok).length;
   const wrong = rows.filter(r => !r.ok).map(r => r.qi);
   const full = t.list.length === T.length;
@@ -666,8 +733,8 @@ function testResult(){
    <div class="prose"><p style="margin:0">${tr("正答率 {n}%。検定の合格ラインは公開されていないので、この講座では<b>章ごとに70%</b>を目安にしています。", {n: rate})}</p></div></div>
    <ol class="rev">${rows.map(r => `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
      <details ${r.ok ? "" : "open"}><summary>${tr("解説")}</summary>
-      <p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
-      ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[r.q.choices.findIndex(c => c.ok)]}　${esc(r.q.choices.find(c => c.ok).t)}<br>${esc(r.q.choices.find(c => c.ok).why)}</p>`}
+      ${QKIND(r.q) !== "single" ? revMany(r) : `<p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
+      ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[r.q.choices.findIndex(c => c.ok)]}　${esc(r.q.choices.find(c => c.ok).t)}<br>${esc(r.q.choices.find(c => c.ok).why)}</p>`}`}
      </details></li>`).join("")}</ol>
    <div class="actions"><button class="btn ghost" id="again">${tr("最初から解き直す")}</button>
    ${st.wrong.length ? `<button class="btn warm" id="wr">${tr("間違えた問題だけ（{n}問）", {n: st.wrong.length})}</button>` : `<a class="btn" href="${HOME}">${tr("講座トップへ")}</a>`}</div>
@@ -675,6 +742,12 @@ function testResult(){
   $("#view").insertAdjacentHTML("beforeend", (INTL ? "" : shareLine(`衛星データの講座、第${ch.no}章「${ch.title}」の章末テストを解きました`)) + fbLine(`${chName(ch.no)}の章末テストの結果`));
   $("#again").onclick = $("#again2").onclick = () => { startTest(T.map((_, k) => k)); window.scrollTo(0, 0); };
   if ($("#wr")) $("#wr").onclick = () => startTest(st.wrong.slice());
+}
+// 結果の一覧の解説（multi・order）
+function revMany(r){
+  const q = r.q;
+  return `<p>${tr("あなたの答え：")}${yourKeys(q, r.a)}${r.ok ? "" : `<br>${tr("正解：")}${correctKeys(q)}`}</p>${q.exp ? `<p>${esc(q.exp)}</p>` : ""}
+    <ul class="others">${q.choices.map((c, k) => `<li>${KEYS[k]}　${esc(c.t)}${c.why ? `<br>${esc(c.why)}` : ""}</li>`).join("")}</ul>`;
 }
 function srcHTML(){
   const one = s => typeof s === "string" ? esc(s)

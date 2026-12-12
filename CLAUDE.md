@@ -25,7 +25,8 @@
 - 2026-12-10 に「衛星データマーケッター」を「衛星データビジネス活用」に改名した（佐藤さんの指示。講座＝衛星データビジネス活用講座、検定＝衛星データビジネス活用検定〔仮〕、合格者の名乗り＝SD認定 衛星データビジネス活用、略称＝ビジネス活用講座、英語＝Satellite Data Business Application）。中の名前（講座キー `marketer`、URL の `courses/marketer/`・`my/marketer/`・`learn/marketer/`、Stripe の検索キー `marketer_*`、合格証の番号の頭 SDM、記録のキー `sdb-cert-marketer-…`）は、今までの契約と記録が切れないよう変えない。外部の「サテライトデータビジネス検定」と取り違えられないよう、並べて書くときは当社独自のものだと添える
 - 独自資格の社外秘（問題プール、配点、会員向けの模擬試験、実技の正解など）と、もとの引き継ぎ資料は、非公開の spacify-jp/sdb-course-private の `certs/` にだけ置く。ビジネス活用講座の業界本の原稿はサイトに載せない
 - main に直接書き込まない。プルリクエストにする（最初の公開を除く）
-- 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` を `/sdb-course/` として配信して開く
+- 手元で確かめるとき：`CONTENT_DIR=<旧サイトのクローン> python scripts/build.py` のあと `_site/` をいちばん上（`/`）として配信して開く
+- 公開のアドレスは独自ドメイン https://satellite-to-decision.com/（2026-12-12。GitHub Pages のカスタムドメイン、DNS は Cloudflare）。正本は `scripts/site_conf.py`。Edge Function は秘密の値 `SITE_URL` を読む。学習画面の JS は開いているページから組み立てる。前の https://spacify-jp.github.io/sdb-course/ は自動で転送されるので、本や印刷物の古いリンクも生きている。新しく書くリンクは新しいアドレスにする
 
 ## 発信とトップの読者（2026-12-08 決定）
 
@@ -100,6 +101,7 @@
 ## 独自資格の講座・受験・合格証（2026-12-08）
 
 - 学習画面：`learn/marketer/`・`learn/analysis/`（`scripts/certs.py` の `build_learn`）。`learn/engine.js` を共有し、`<body data-course>` で講座を分ける。目次は `course/certs/<講座>/course.js`（非公開のリポジトリの `scripts/certs_marketer.py`・`certs_analysis.py` が作る。原稿は入れない）。原稿は Supabase の `course_files` の `<講座>-chNN`（解析は `nbNN` と `common` も）
+- ビジネス活用講座は本試験（60問・90分・実務形式）に合わせ、2026-12-12 に各章へ例題・実務演習（事例の連問・図・計算・並べ替え・組み合わせ・誤り探し・すべて選ぶ）と多形式の章末問題を足し、第12章「実務形式の総合演習」（30問・45分）を加えた。学習画面（`learn/engine.js`）は問題の `kind`（single／multi＝すべて選ぶ／order＝並べ替え）、`pre`（事例の本文や図）、`exp` に対応。原稿のもとは非公開のリポジトリの `certs/marketer/course_src/`（`ex/chNN.py`・`ch12.py`）。第1章は無料（`course/certs/marketer/ch01.js` をこのリポジトリに置く。`paid: false`。作るのは非公開のリポジトリの `scripts/certs_marketer.py <このリポジトリ>`）
 - 受験：`supabase/exams.sql`（exam_rounds 回、exam_entries 申し込み、certificates 合格証、`verify_certificate()`、`issue_certificates(回)`）。支払いは Edge Function `exam`（`supabase/functions/exam/`。Stripe Checkout の一回払い）。受験番号は `stripe-webhook`（metadata.kind=exam）か、戻ってきたときの `confirm` の早いほうで付く（2026-12-12）。受付のメールは非公開のリポジトリの `ops/exam/notify.py`（1時間おき。exam_entries の email・notified_at）
 - 画面は `assets/cert.js`：`courses/<講座>/exam/`（申し込み）、`my/exams/`（申し込みの一覧と受験票 `?ticket=`）、`certificate/?id=`（合格証の確認・英語版・バッジの PNG/SVG・LinkedIn）
 - 本試験（2026-12-12。日程を決めた一斉受験。カメラ・本人写真は使わない〔佐藤さんの決定〕）：`supabase/exam_live.sql`（exam_items 問題〔正解つき・非公開〕、exam_round_plans 分野ごとの問題数と合格点〔非公開〕、exam_sittings 受験の記録〔操作の回数 events と時刻 event_log、答えた時刻 answer_at〕）。**入るのは受験コード**（exam_entries.access_code。1人ずつ・1回ずつ、12文字。試験の2日前に `exam_issue_codes()` が付け、非公開のリポジトリの `ops/exam/notify.py` がメールで送る）。試験専用ページは `exam/room/`（`assets/exam-room.js`、ページは `scripts/certs.py`。ログインは要らない。パソコンでもスマホでも受けられる。前の `my/exams/take/` は転送）。関数はすべてコードで呼ぶ：`exam_room`・`exam_start`・`exam_questions`（{id, subject, q, choices:[{t}]}。正解は渡さず、問題と選択肢の順は受験者ごとに入れ替える）・`exam_answer`・`exam_event`・`exam_finish`（採点はサーバー。点数は本人に返さない）。問題を入れるのは非公開のリポジトリの `ops/exam/items.py`（台帳 `ledger.json` の live だけ出題）。exam_rounds の starts_at（開始）・ends_at（この時刻までに始める）・minutes を入れると受けられる。流れは コード → 同意 → 開始（全画面にできる端末は全画面）→ 問題 → 提出。不正防止は、ほかのタブやアプリへの切り替え・全画面の解除・コピーの回数と時刻、答えた時刻、画面の受験番号の透かし。受験者には「不正防止のため操作と答えた時刻を記録する」と事実どおりに書く。記録していない監視を「している」と書かない。再受験は前の受験から30日あける（Edge Function `exam` の申し込みで止める）。ブラウザのダイアログは使わない

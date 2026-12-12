@@ -386,9 +386,12 @@ begin
 end $$;
 
 -- 本人が結果を見る：合否と、分野ごとの理解の目安（A＝80%以上、B＝60%以上、C＝それ未満）。点数と問題ごとの正誤は返さない
+-- retake_after：この日時より後に始まる回なら申し込める（受け終えた時刻＋30日。Edge Function exam の再受験の決まりと同じ）。
+-- 不合格の人を講座の章へ案内するのに使う（画面は assets/cert.js、メールは非公開のリポジトリの ops/exam/notify.py。2026-12-12）
 create or replace function public.exam_my_result(p_entry uuid)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('status', e.status,
+    'retake_after', s.finished_at + interval '30 days',
     'levels', (select jsonb_object_agg(k, case when (v ->> 0)::numeric / greatest((v ->> 1)::numeric, 1) >= 0.8 then 'A'
                                                when (v ->> 0)::numeric / greatest((v ->> 1)::numeric, 1) >= 0.6 then 'B' else 'C' end)
                from jsonb_each(s.by_subject) as t(k, v)))

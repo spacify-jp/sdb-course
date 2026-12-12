@@ -1674,6 +1674,12 @@ def build_brand_pages(notices):
     pub_page(path, "お問い合わせの確認", "お問い合わせの回答の確認。", body, extra_head='<meta name="robots" content="noindex">\n',
              page="support-desk", scripts=("assets/store.js", "assets/sync.js", "assets/support.js"))
 
+    # 独自資格の本試験の合否の判定（運営の人＝advisor_staff だけ。関数は supabase/exam_live.sql、画面は assets/exam-desk.js）
+    path = "exam/desk/index.html"; r = rel(path)
+    body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">検定の合否の判定</h1><div id="edesk" aria-live="polite"><p>読み込んでいます…</p></div></div>'
+    pub_page(path, "検定の合否の判定", "検定の合否の判定。", body, extra_head='<meta name="robots" content="noindex">\n',
+             page="exam-desk", scripts=("assets/store.js", "assets/sync.js", "assets/exam-desk.js"))
+
     # 運営の数字（運営の人＝advisor_staff だけ。会員数・売上・アクセス。数は supabase/metrics.sql の ops_dashboard）
     path = "admin/index.html"; r = rel(path)
     body = '<div class="desk-wrap"><h1 style="font-size:20px;margin:0 0 12px">運営の数字</h1><div id="dash" aria-live="polite"><p>読み込んでいます…</p></div></div>'

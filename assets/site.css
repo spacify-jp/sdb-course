@@ -1012,3 +1012,25 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .quiz-cta span{font-size:13.5px;color:var(--muted)}
 .quiz-cta .btn{flex:none}
 @media (max-width:560px){.quiz-cta .btn{width:100%}}
+
+/* 本試験を受ける画面（my/exams/take/。assets/exam-take.js） */
+.exam-take{background:#f4f6f9}
+.take-head{background:#12314f;color:#fff}.take-head .in{max-width:880px;margin:0 auto;padding:10px 18px;display:flex;gap:14px;align-items:baseline}.take-head span{font-size:13px;opacity:.8}
+.take-main{max-width:880px;margin:0 auto;padding:18px 18px 60px}
+.take-rules{padding-left:1.2em;line-height:1.8}
+.take-cam{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.take-cam video{width:240px;aspect-ratio:4/3;background:#222;border-radius:8px}.take-cam.big video{width:min(100%,480px)}
+.take-bar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #d6dde6;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:15px}
+.take-bar b:first-child{flex:1;min-width:180px}
+#t-left.warn{color:#b3261e}
+.take-fs{background:#fff4d6;border:1px solid #e0a21b;border-radius:8px;padding:8px 12px}
+.take-stem{font-size:17px;line-height:1.8}
+.take-choices{display:flex;flex-direction:column;gap:8px}
+.take-choice{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1.5px solid #c9d3df;border-radius:8px;padding:12px 14px;font:inherit;font-size:16px;cursor:pointer}
+.take-choice b{color:#1f5f99}.take-choice.on{border-color:#1f5f99;background:#eaf2fb;box-shadow:inset 0 0 0 1px #1f5f99}
+.take-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.take-list{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid #d6dde6;border-radius:8px;padding:10px}
+.take-list button{width:42px;height:36px;border:1px solid #c9d3df;border-radius:6px;background:#fff;font:inherit;cursor:pointer}
+.take-list button.ans{background:#dbe8f6}.take-list button.mark{outline:2px solid #e0a21b}.take-list button.cur{border-color:#12314f;font-weight:700}
+.take-list .t-note{flex-basis:100%;margin:4px 0 0}
+.take-confirm{background:#fff4d6;border:1px solid #e0a21b;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.t-note{font-size:13px;color:var(--muted)}

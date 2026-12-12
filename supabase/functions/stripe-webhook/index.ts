@@ -118,6 +118,21 @@ Deno.serve(async (req) => {
         await sb("report_purchases?on_conflict=user_id,report_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
           body: JSON.stringify({ user_id: userId, report_id: o.metadata.report_id, stripe_session: o.id }) });
       }
+    } else if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "exam") {
+      // 独自資格の受験料：支払いが済んでいれば受験番号を付けて paid にする（画面を閉じた人も、ここで確定する）。
+      // Edge Function "exam" の confirm と同じ番号の付け方。受付のメールは非公開のリポジトリの ops/exam/notify.py が送る
+      const entryId = String(o.metadata?.entry_id || "");
+      if (o.payment_status === "paid" && /^[0-9a-f-]{36}$/.test(entryId)) {
+        const rows = await sb("exam_entries?select=id,seq,status,exam_rounds(prefix)&id=eq." + entryId);
+        const e = rows?.[0];
+        if (e && e.status === "pending") {
+          const examNo = `${e.exam_rounds?.prefix || "X"}-${String(e.seq).padStart(5, "0")}`;
+          const now = new Date().toISOString();
+          await sb("exam_entries?id=eq." + e.id + "&status=eq.pending", { method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ status: "paid", exam_no: examNo, amount: o.amount_total, paid_at: now, updated_at: now, stripe_session_id: o.id,
+              email: o.customer_details?.email || o.customer_email || null }) });
+        }
+      }
     } else if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "sdb_pdf") {
       // PDF 版：支払いが済んでいれば注文を記録する。透かしとメールは非公開のリポジトリの定期処理が行う
       const userId = o.client_reference_id || o.metadata?.user_id;

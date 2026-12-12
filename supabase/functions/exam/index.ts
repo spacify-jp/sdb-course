@@ -1,7 +1,7 @@
 // 独自資格の検定の申し込み（受験料は一回払い）。ログインしている人だけ。
 //   { action: "checkout", round, name, name_en, back } → 申し込みの行を作り、Stripe の支払い画面（Checkout）の URL を返す
 //   { action: "confirm", entry }                         → Stripe に支払いを確かめ、済んでいれば受験番号を付けて「paid」にする
-// Stripe の知らせ（webhook）は使わない。支払いのあと戻ってきた画面と、申し込みの一覧を開いたときに confirm を呼ぶ。
+// 支払いの確定は2通り：stripe-webhook の知らせ（kind=exam。画面を閉じた人もここで確定）と、戻ってきた画面・申し込みの一覧を開いたときの confirm。どちらが先でも同じ番号になる。
 // 必要な秘密の値：STRIPE_SECRET_KEY（stripe-checkout と同じもの）。Supabase の URL と鍵は自動で入る。
 // 表は supabase/exams.sql。Verify JWT はオンのままでよい（ログインした人だけが呼ぶ）。
 const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => {
@@ -97,7 +97,8 @@ Deno.serve(async (req) => {
       if (s.payment_status !== "paid") return json({ status: "pending" }, 200, origin);
       const examNo = `${e.exam_rounds?.prefix || "X"}-${String(e.seq).padStart(5, "0")}`;
       const up = await rest("exam_entries?id=eq." + e.id + "&status=eq.pending", { method: "PATCH",
-        body: JSON.stringify({ status: "paid", exam_no: examNo, amount: s.amount_total, paid_at: new Date().toISOString(), updated_at: new Date().toISOString() }) });
+        body: JSON.stringify({ status: "paid", exam_no: examNo, amount: s.amount_total, paid_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          email: s.customer_details?.email || user.email || null }) });
       const now = up?.[0] || e;
       return json({ status: now.status, exam_no: now.exam_no }, 200, origin);
     }

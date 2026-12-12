@@ -100,7 +100,7 @@
 ## 独自資格の講座・受験・合格証（2026-12-08）
 
 - 学習画面：`learn/marketer/`・`learn/analysis/`（`scripts/certs.py` の `build_learn`）。`learn/engine.js` を共有し、`<body data-course>` で講座を分ける。目次は `course/certs/<講座>/course.js`（非公開のリポジトリの `scripts/certs_marketer.py`・`certs_analysis.py` が作る。原稿は入れない）。原稿は Supabase の `course_files` の `<講座>-chNN`（解析は `nbNN` と `common` も）
-- 受験：`supabase/exams.sql`（exam_rounds 回、exam_entries 申し込み、certificates 合格証、`verify_certificate()`、`issue_certificates(回)`）。支払いは Edge Function `exam`（`supabase/functions/exam/`。Stripe Checkout の一回払い。webhook は使わず、戻ってきたときに `confirm` で確かめて受験番号を付ける）
+- 受験：`supabase/exams.sql`（exam_rounds 回、exam_entries 申し込み、certificates 合格証、`verify_certificate()`、`issue_certificates(回)`）。支払いは Edge Function `exam`（`supabase/functions/exam/`。Stripe Checkout の一回払い）。受験番号は `stripe-webhook`（metadata.kind=exam）か、戻ってきたときの `confirm` の早いほうで付く（2026-12-12）。受付のメールは非公開のリポジトリの `ops/exam/notify.py`（1時間おき。exam_entries の email・notified_at）
 - 画面は `assets/cert.js`：`courses/<講座>/exam/`（申し込み）、`my/exams/`（申し込みの一覧と受験票 `?ticket=`）、`certificate/?id=`（合格証の確認・英語版・バッジの PNG/SVG・LinkedIn）
 - 合格の出し方：SQL Editor で `update exam_entries set status='passed', score=… where …;` のあと `select issue_certificates('<回>');`。採点の基準などの社外秘は非公開のリポジトリにだけ置く
 - 受験料は申し込み後の返金なし（2026-12-08 決定）。例外は二重決済と、当社の都合で中止したとき（全額返金、希望すれば次の回へ振り替え）。利用規約 第14条の6。`scripts/certs.py` の `RULES` と特商法の表示（`scripts/build.py`）をそろえて直す

@@ -57,6 +57,10 @@ grant select on public.exam_entries to authenticated;
 grant all on public.exam_entries to service_role;
 grant usage, select on sequence public.exam_entries_seq_seq to service_role;
 
+-- 2026-12-12 追加：支払いの知らせ（stripe-webhook）で paid にし、受付のメールは非公開のリポジトリの ops/exam/notify.py が送る
+alter table public.exam_entries add column if not exists email text;              -- 受付・案内・結果のメールの宛先（支払いのときのアドレス）
+alter table public.exam_entries add column if not exists notified_at timestamptz; -- 受付のメールを送った時刻（送るまでは null）
+
 -- 3. 合格証
 create table if not exists public.certificates (
   id text primary key,                         -- 合格証の番号（例 SDM-2027-00001）

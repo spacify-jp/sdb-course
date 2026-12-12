@@ -150,9 +150,13 @@ async function pageExams(){
   const t = ticket && list.find(x => x.id === ticket && x.exam_no);
   if (t) return renderTicket(box, t, R(t.round_id));
   const paidNote = qs.get("paid") ? `<p class="ok-note">お申し込みありがとうございます。お支払いを確かめています。受験番号が出ないときは、少し待ってから開き直してください。</p>` : "";
+  // 確定した結果（合否と、分野ごとの理解の目安 A〜C）。点数と問題ごとの正誤は出さない
+  const levels = {};
+  await Promise.all(list.filter(x => x.decided_at).map(async x => { try { const {data} = await (await A().client()).rpc("exam_my_result", {p_entry: x.id}); if (data && data.levels) levels[x.id] = data.levels; } catch(e) {} }));
+  const lv = x => levels[x.id] ? `<br><span style="font-size:13px">分野ごとの理解の目安：${Object.keys(levels[x.id]).sort().map(k => `分野${esc(k)} ${esc(levels[x.id][k])}`).join("　")}（A＝よく理解している、B＝おおむね理解している、C＝見直しが必要）</span>` : "";
   box.innerHTML = paidNote + `<section class="panel"><h2>検定の申し込み</h2>
     ${list.length ? `<table class="plan-terms"><tbody>${list.map(x => `<tr><th>${esc(R(x.round_id).title || x.round_id)}</th>
-      <td>${esc(ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}
+      <td>${esc(ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}${lv(x)}
       ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>${canTake(x, R(x.round_id)) ? ` <a class="btn gold small" href="${ROOT}my/exams/take/?entry=${x.id}">受験する</a>` : ""}` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
       : `<p>まだ申し込みはありません。</p>`}
     <p style="margin:12px 0 0;font-size:14px"><a href="${ROOT}courses/marketer/exam/">衛星データビジネス活用検定〔仮〕に申し込む</a>　<a href="${ROOT}courses/analysis/exam/">衛星データ解析実技検定 基礎級に申し込む</a></p></section>

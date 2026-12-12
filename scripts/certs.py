@@ -207,5 +207,5 @@ def build_learn(b):
         cid = c["id"]
         if not (b.ROOT / "course" / "certs" / cid / "course.js").exists():
             continue
-        b.learn_shell(f"learn/{cid}/index.html", c["course"], cid, f"course/certs/{cid}/course.js")
+        b.learn_shell(f"learn/{cid}/index.html", c["course"], cid, f"course/certs/{cid}/course.js", base=f"course/certs/{cid}/")
 

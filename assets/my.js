@@ -112,6 +112,8 @@ function pageTop(){
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
+  // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
+  if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
   // 1問アンケート（学び始めて7日以上・3日以上学んだ人に1回だけ。名前もメールも送らない）
   (function(){
     const v0 = focus(), ds = Object.keys(v0.days).sort(), done = DB.get("sdb-survey-v1", null);

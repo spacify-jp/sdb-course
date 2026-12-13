@@ -87,7 +87,7 @@ python scripts/make_audio.py ch01 阿井田茂 <eisei-kouza のクローン>
 | 項目 | 設定 |
 |---|---|
 | 商品 | 「サテライトデータビジネス検定 対策講座 会員」（prod_Vkti8aIWm8VEKQ） |
-| 価格 | 月額780円（検索キー `sdb_monthly_780`。無ければ stripe-checkout が作る）、買い切り3,800円（一回払い。その場で価格を作る）。どちらも税込。前の月額560円（`sdb_monthly`）と年額4,000円（`sdb_yearly`）は、すでにある契約のためだけに残す（新しい受付はしない） |
+| 価格 | 月額1,480円（2026-12-14 から。検索キー `sdb_monthly_1480`。無ければ stripe-checkout が作る）、買い切り3,800円（一回払い。その場で価格を作る）。どちらも税込。前の月額780円（`sdb_monthly_780`）・月額560円（`sdb_monthly`）と年額4,000円（`sdb_yearly`）は、すでにある契約のためだけに残す（新しい受付はしない） |
 | 商品（ビジネス活用講座） | 「衛星データビジネス活用講座 会員」。月額1,980円（`marketer_monthly`）、年額19,800円（`marketer_yearly`）。税込 |
 | 商品（解析エンジニア講座） | 2026-12-13 から「超入門」月額480円（`analysis_monthly_480`。無ければ stripe-checkout が作る）。年額はなし。前の月額3,980円・年額39,800円（`analysis_monthly`・`analysis_yearly`）は新しく受け付けない。税込 |
 | Webhook（イベントの送信先） | 「sdb-course-membership」→ `https://zwzmcagvyjtxgtvegcxn.supabase.co/functions/v1/stripe-webhook`。イベント：checkout.session.completed、customer.subscription.created / updated / deleted |

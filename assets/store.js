@@ -44,7 +44,7 @@
   // ・ログインした人は、学習記録と一緒に保存される（"sdb-" で始まるので）。登録・会員の経路を数えるのに使う
   // ・機械のアクセス（検索エンジンやリンクの安全確認の巡回、自動のブラウザ）は数えない（2026-12-12）。
   //   自動のブラウザの印（navigator.webdriver・Headless・bot などの名乗り）があれば送らない。
-  //   人の操作（タップ・クリック・キー・スクロール）が1回あってから送る。操作の前に離れた人は、次に来て操作したときに数える（p＝まだ送っていない）
+  //   人の操作（タップ・クリック・キー・ホイール。2026-12-13 からスクロールは数えない）が1回あってから送る。操作の前に離れた人は、次に来て操作したときに数える（p＝まだ送っていない）
   const isBot = () => { try { return !!navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|fetch|scan|python|curl|wget|facebookexternalhit|embedly|quora|bingpreview|google-inspectiontool|chrome-lighthouse/i.test(navigator.userAgent || "") || !navigator.languages || navigator.languages.length === 0; } catch(e) { return true; } };
   const sendVisit = body => {
     // campaign の列がまだ無い Supabase では断られるので、そのときは列なしで送り直す
@@ -55,8 +55,10 @@
   };
   const visitWhenHuman = () => {
     if (isBot() || store.isInternal()) return;
-    const EV = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"];
-    const go = () => {
+    // スクロールは数えない（ページの読み込みや巡回の機械でも起きる）。本物の操作（isTrusted）・画面が見えている・開いて1秒たってから（2026-12-13）
+    const EV = ["pointerdown", "keydown", "touchstart", "wheel"];
+    const go = e => {
+      if (!e || !e.isTrusted || document.visibilityState !== "visible" || performance.now() < 1000 || isBot()) return;
       EV.forEach(e => removeEventListener(e, go, true));
       const v = store.get("sdb-src-v1", null);
       if (!v || !v.p) return;
@@ -71,10 +73,11 @@
   // "sdb-" で始まるので、ログインしていれば記録と一緒に保存され、非公開のリポジトリの集計がこの人の登録・契約も数から外す
   try { const m = location.search.match(/[?&]internal=(on|off)(?:&|$)/); if (m) m[1] === "on" ? store.set("sdb-internal-v1", {at: Date.now()}) : store.remove("sdb-internal-v1"); } catch(e) {}
   store.isInternal = () => !!store.get("sdb-internal-v1", null);
+  store.isBot = isBot;   // 解答の記録（learn/engine.js の logAnswers）も、機械なら送らない（2026-12-13）
   try {
     const cur = store.get("sdb-src-v1", null);
     if (cur && cur.p) visitWhenHuman();
-    else if (!cur && !/^\/[^/]+\/(admin|advisor)\//.test(location.pathname)) {
+    else if (!cur && !/^\/(?:sdb-course\/)?(admin|advisor|support)\//.test(location.pathname)) {   // 独自ドメインでは頭に sdb-course が無い（2026-12-13）
       const q = new URLSearchParams(location.search);
       const KNOWN = {line: "line", x: "x", twitter: "x", youtube: "youtube", yt: "youtube", note: "note", kindle: "book", book: "book", pdf: "book", mail: "mail", email: "mail", udemy: "udemy"};
       const clean = v => String(v || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20);
@@ -91,7 +94,7 @@
       if (!src) {
         let host = "", path = "";
         try { const u = new URL(document.referrer); host = u.hostname.replace(/^www\.|^m\./, ""); path = u.pathname; } catch(e) {}
-        const own = host === location.hostname && path.split("/")[1] === location.pathname.split("/")[1];
+        const own = host === location.hostname && (location.pathname.split("/")[1] !== "sdb-course" || path.split("/")[1] === "sdb-course");
         src = !host || own ? (/\bLine\//.test(navigator.userAgent) ? "line" : "direct")
           : /(^|\.)(t\.co|x\.com|twitter\.com)$/.test(host) ? "x"
           : /(^|\.)(youtube\.com|youtu\.be)$/.test(host) ? "youtube"
@@ -102,10 +105,12 @@
           : /(^|\.)yahoo\./.test(host) ? "yahoo"
           : /(^|\.)bing\.com$/.test(host) ? "bing"
           : /(^|\.)(facebook\.com|instagram\.com|linkedin\.com|lnkd\.in)$/.test(host) ? host.split(".").slice(-2)[0].replace("lnkd", "linkedin")
-          : host === location.hostname && path.split("/")[1] === "eisei-kouza" ? "eisei"
+          : (host === location.hostname || host === "spacify-jp.github.io") && path.split("/")[1] === "eisei-kouza" ? "eisei"
           : "other";
       }
-      const land = location.pathname.split("/").slice(2, 4).filter(Boolean).join("/").slice(0, 40) || "top";
+      // 最初に開いたページ。独自ドメイン（2026-12-12〜）では頭に sdb-course が無いので、あれば外してから2段まで（2026-12-13）
+      const segs = location.pathname.split("/").filter(Boolean); if (segs[0] === "sdb-course") segs.shift();
+      const land = segs.slice(0, 2).join("/").slice(0, 40) || "top";
       store.set("sdb-src-v1", c ? {s: src, l: land, c, at: Date.now(), p: 1} : {s: src, l: land, at: Date.now(), p: 1});
       visitWhenHuman();
     }

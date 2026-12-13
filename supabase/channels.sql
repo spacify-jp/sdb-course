@@ -71,6 +71,7 @@ begin
     union all
     select w.n, coalesce(a.src, 'unknown'), case when a.kind = 'quiz' then 'quiz' else 'finish' end
       from w join public.answer_log a on a.created_at > now() - make_interval(days => w.n) and a.set_id not like '%:r'
+      and a.created_at >= timestamptz '2026-12-13 00:00+09'   -- 解答も人だけの数を数え始めた日から（2026-12-13）
     union all
     select w.n, u.src, 'signups' from w join usrc u on u.created_at > now() - make_interval(days => w.n)
     union all

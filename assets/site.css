@@ -215,6 +215,10 @@ a.course-card:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08
 .paybox b{display:block;font-size:16px;margin-bottom:6px}
 .aside-box{border:1px solid var(--line);border-radius:var(--r2);padding:16px 18px;margin:28px 0;background:#fff}
 .aside-box h3{margin:0 0 8px;font-size:15px}
+.ind-box ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ind-box li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.ind-box li a{font-weight:700}
+.ind-box li span{font-size:13px;color:var(--muted)}
 
 /* 動画 */
 .vgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}

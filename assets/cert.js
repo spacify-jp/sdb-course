@@ -24,7 +24,17 @@ const CERTS = {
     bodyEn: name => `This is to certify that ${name} has passed the Satellite Data Business Application examination (provisional name), and has demonstrated the knowledge and ability to make sound decisions on acquiring and applying satellite data, from defining needs to procurement and internal approval.`,
     badge: "衛星データの基礎、市場と制度、分野別の使い方、調達と商流、社内説明（稟議・予算要求）とPoCの進め方について、民間と政府・自治体の両方の立場から判断できることを示します。",
     criteria: "選択式のオンライン試験で、合格基準を満たすこと",
-    color: "#1f5f99", mark: "M"
+    color: "#1f5f99", mark: "M",
+    // 試験の分野（大分類。exam_items.subject）と、講座で学び直す章。分野の名前は course/certs.json の syllabus と同じ。
+    // 非公開のリポジトリの ops/exam/notify.py の STUDY と同じにする（不合格の人への結果のメール）
+    fields: {
+      "1": ["衛星データの基礎", [["ch01", "観測の仕組み", true], ["ch02", "データと入手先"]]],
+      "2": ["市場と制度", [["ch03", "市場の構造"], ["ch04", "政策と法制度"]]],
+      "3": ["分野別の利活用", [["ch05", "主要分野"], ["ch06", "広がる分野"]]],
+      "4": ["調達と商流", [["ch07", "価格とライセンス"], ["ch08", "発注から検収まで"]]],
+      "5": ["利活用戦略", [["ch09", "課題の定義"], ["ch10", "社内説明"], ["ch11", "PoCから本導入へ"]]]
+    },
+    drill: ["ch12", "実務形式の総合演習（30問・45分）"], price: "月額1,980円"
   },
   analysis: {
     exam: "衛星データ解析実技検定 基礎級", course: "衛星データ解析エンジニア講座", short: "解析実技", sd: "SD認定 衛星データ解析実技 基礎級", badgeLines: ["衛星データ解析", "実技 基礎級"],
@@ -174,10 +184,16 @@ async function pageExams(){
   if (t) return renderTicket(box, t, R(t.round_id));
   const paidNote = qs.get("paid") ? `<p class="ok-note">お申し込みありがとうございます。お支払いを確かめています。受験番号が出ないときは、少し待ってから開き直してください。</p>` : "";
   // 確定した結果（合否と、分野ごとの理解の目安 A〜C）。点数と問題ごとの正誤は出さない
-  const levels = {};
-  await Promise.all(list.filter(x => x.decided_at).map(async x => { try { const {data} = await (await A().client()).rpc("exam_my_result", {p_entry: x.id}); if (data && data.levels) levels[x.id] = data.levels; } catch(e) {} }));
-  const lv = x => levels[x.id] ? `<br><span style="font-size:13px">分野ごとの理解の目安：${Object.keys(levels[x.id]).sort().map(k => `分野${esc(k)} ${esc(levels[x.id][k])}`).join("　")}（A＝よく理解している、B＝おおむね理解している、C＝見直しが必要）</span>` : "";
-  box.innerHTML = paidNote + `<section class="panel"><h2>検定の申し込み</h2>
+  const levels = {}, results = {};
+  await Promise.all(list.filter(x => x.decided_at).map(async x => { try { const {data} = await (await A().client()).rpc("exam_my_result", {p_entry: x.id}); if (data && data.levels) { levels[x.id] = data.levels; results[x.id] = data; } } catch(e) {} }));
+  const fname = (x, k) => { const f = ((CERTS[x.cert] || {}).fields || {})[k]; return f ? `分野${esc(k)}（${esc(f[0])}）` : `分野${esc(k)}`; };
+  const lv = x => levels[x.id] ? `<br><span style="font-size:13px">分野ごとの理解の目安：${Object.keys(levels[x.id]).sort().map(k => `${fname(x, k)} ${esc(levels[x.id][k])}`).join("　")}（A＝よく理解している、B＝おおむね理解している、C＝見直しが必要）</span>` : "";
+  // 不合格だった回のうち、いちばん新しいものについて、学び直す章と、次に申し込める回を出す
+  const lastFail = list.filter(x => x.status === "failed" && results[x.id]).sort((a, b) => String(b.decided_at).localeCompare(String(a.decided_at)))[0];
+  let member = false;
+  if (lastFail) { try { const {data} = await (await A().client()).rpc("is_member_of", {p_course: lastFail.cert}); member = !!data; } catch(e) {} }
+  const study = lastFail ? studyPanel(lastFail, results[lastFail.id], rounds, member) : "";
+  box.innerHTML = paidNote + study + `<section class="panel"><h2>検定の申し込み</h2>
     ${list.length ? `<table class="plan-terms"><tbody>${list.map(x => `<tr><th>${esc(R(x.round_id).title || x.round_id)}</th>
       <td>${esc(x.auto_note === "retake" ? "判定なし（操作の記録が多かったため。無料の受け直しを用意しました）" : x.retake_of && x.status === "paid" ? "申し込み済み（無料の受け直し）" : ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}${lv(x)}
       ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>${canTake(x, R(x.round_id)) ? ` <a class="btn gold small" href="${ROOT}exam/room/">試験会場へ（受験コードを入れる）</a>` : ""}` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
@@ -186,6 +202,26 @@ async function pageExams(){
     <section class="panel"><h2>合格証とデジタルバッジ</h2>
     ${certs.length ? `<ul class="cert-list">${certs.map(c => `<li><a href="${ROOT}certificate/?id=${encodeURIComponent(c.id)}">${esc(c.title)}（${esc(c.id)}、${day(c.issued_on)}）</a></li>`).join("")}</ul>`
       : `<p style="margin:0;color:var(--muted)">合格すると、ここに合格証とデジタルバッジが並びます。</p>`}</section>`;
+}
+// 不合格だった人へ：分野ごとの目安から、講座で学び直す章と、次に申し込める回を出す（2026-12-12）。
+// C の分野を先に、次に B の分野。点数と問題ごとの正誤は出さない（exam_my_result が返さない）
+function studyPanel(x, res, rounds, member){
+  const K = CERTS[x.cert] || {}, F = K.fields;
+  const lv = res.levels || {};
+  const keys = Object.keys(lv).sort();
+  const weak = keys.filter(k => lv[k] === "C").concat(keys.filter(k => lv[k] === "B"));
+  const after = res.retake_after ? Date.parse(res.retake_after) : 0;
+  const next = rounds.filter(r => r.cert === x.cert && r.status === "open" && (!r.starts_at || Date.parse(r.starts_at) > after))
+    .sort((a, b) => String(a.starts_at || "9").localeCompare(String(b.starts_at || "9")))[0];
+  const learn = ch => `${ROOT}learn/${x.cert}/#${ch}`;
+  const chLink = ([ch, t, free]) => `<a href="${learn(ch)}">第${Number(ch.slice(2))}章 ${esc(t)}</a>${free ? "（無料）" : ""}`;
+  const rows = F ? weak.map(k => `<li><b>${esc(lv[k] === "C" ? "まず見直す" : "余裕があれば")}</b>　分野${esc(k)}（${esc(F[k] ? F[k][0] : "")}）：${F[k] ? F[k][1].map(chLink).join("、") : ""}</li>`).join("") : "";
+  return `<section class="panel"><h2>次の回に向けて</h2>
+    <p style="margin:0 0 8px">前回の結果から、講座で学び直すとよい章です。各章の終わりの実務演習と章末問題は、本番と同じ形の問題です。</p>
+    ${rows ? `<ul style="margin:0 0 8px;padding-left:1.2em">${rows}</ul>` : ""}
+    ${K.drill ? `<p style="margin:0 0 8px">仕上げに、<a href="${learn(K.drill[0])}">第${Number(K.drill[0].slice(2))}章 ${esc(K.drill[1])}</a>で、本番と同じ形で時間を計って解いてみてください。</p>` : ""}
+    ${member ? "" : `<p style="margin:0 0 8px;font-size:14px">第1章はだれでも無料で読めます。第2章からは${esc(K.course || "講座")}の会員プラン（${esc(K.price || "")}・税込）で読めます。<a href="${ROOT}my/plan/?course=${esc(x.cert)}">会員プランを見る</a></p>`}
+    <p style="margin:0;font-size:14px">${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回：<a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}</p></section>`;
 }
 // 受験期間の中で、支払い済み（受験の途中も含む）なら「受験する」を出す。受けられるかの最後の判断はサーバー（exam_start）
 function canTake(x, r){

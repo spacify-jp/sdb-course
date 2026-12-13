@@ -39,6 +39,7 @@ create table if not exists public.exam_auto (
   min_n integer not null default 30,            -- 問題の自動の見直し：答えた人数がこの数から
   updated_at timestamptz not null default now()
 );
+alter table public.exam_auto add column if not exists n_try integer not null default 0;  -- まぜる試しの問題の数（採点しない。exam_round_plans に写す）
 alter table public.exam_auto enable row level security;
 revoke all on public.exam_auto from anon, authenticated;
 grant all on public.exam_auto to service_role;
@@ -65,7 +66,7 @@ begin
       on conflict (id) do nothing;
       if found then
         made := made + 1;
-        insert into public.exam_round_plans (round_id, blueprint, pass_score) values (rid, w.blueprint, w.pass_score)
+        insert into public.exam_round_plans (round_id, blueprint, pass_score, n_try) values (rid, w.blueprint, w.pass_score, w.n_try)
         on conflict (round_id) do nothing;
       end if;
     end loop;
@@ -164,21 +165,23 @@ grant execute on function public.exam_retake_mail() to service_role;
 
 -- 7. 問題の自動の見直し：答えた人数が min_n 以上の問題のうち、正答率が5%未満・97%超、
 --    または正解した人の点（その問題を除く）が、間違えた人より低い問題を、出題から外す（status=review）。戻り値は外した数
+--    試しの問題（status=try。採点しない）も同じ決まりで見て、外す問題は review にする。よい問題を live にするのは非公開のリポジトリの台帳
+--    （try の問題は点に入っていないので、「その問題を除く」の -1 はしない）
 create or replace function public.exam_auto_items()
 returns integer language plpgsql security definer set search_path = '' as $$
 declare w record; it record; n integer; p numeric; m_ok numeric; m_ng numeric; out integer := 0;
 begin
   for w in select * from public.exam_auto where enabled loop
-    for it in select i.id from public.exam_items i where i.cert = w.cert and i.status = 'live' loop
+    for it in select i.id, i.status from public.exam_items i where i.cert = w.cert and i.status in ('live', 'try') loop
       select count(*),
              avg(case when public.exam_item_ok(s.id, it.id) then 1.0 else 0.0 end),
-             avg(case when public.exam_item_ok(s.id, it.id) then s.score - 1 end),
+             avg(case when public.exam_item_ok(s.id, it.id) then s.score - (case when it.status = 'live' then 1 else 0 end) end),
              avg(case when not public.exam_item_ok(s.id, it.id) then s.score end)
         into n, p, m_ok, m_ng
         from public.exam_sittings s join public.exam_rounds r on r.id = s.round_id
        where r.cert = w.cert and r.auto and s.score is not null and s.items @> jsonb_build_array(jsonb_build_object('id', it.id));
       if n >= w.min_n and (p < 0.05 or p > 0.97 or (m_ok is not null and m_ng is not null and m_ok < m_ng)) then
-        update public.exam_items set status = 'review', updated_at = now() where id = it.id;
+        update public.exam_items set status = 'review', auto_review_at = now(), updated_at = now() where id = it.id;
         out := out + 1;
       end if;
     end loop;

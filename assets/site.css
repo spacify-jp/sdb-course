@@ -1038,10 +1038,24 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 /* 本試験：受験番号の透かしとスマホ（assets/exam-room.js） */
 .take-wm{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:40;transform:rotate(-24deg);color:#12314f;opacity:.05;font-size:20px;line-height:4;word-break:break-all;overflow:hidden;user-select:none}
 .take-code input{font-size:20px;letter-spacing:.08em;width:100%;max-width:320px}
+/* 本試験の多形式（2026-12-13）：事例・図・すべて選ぶ・並べ替え */
+.take-stem{white-space:pre-line}
+#t-q{scroll-margin-top:96px}
+.take-case{background:#f4f7fb;border-left:4px solid #1f5f99;border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:16px;line-height:1.8}
+.take-case .t-eyebrow{margin:0 0 4px}.take-case p:last-child{margin:0;white-space:pre-line}
+.take-fig{margin:0 0 12px;text-align:center}.take-fig img{max-width:100%;height:auto;background:#fff;border:1px solid #e3e8ef;border-radius:6px}
+.take-how{font-size:15px;color:#12314f;background:#fff8e6;border-radius:6px;padding:6px 10px}
+.take-choice .take-box{flex:none;width:18px;height:18px;margin-top:3px;border:2px solid #1f5f99;border-radius:4px}
+.take-choice.multi.on .take-box{background:#1f5f99;box-shadow:inset 0 0 0 3px #fff}
+.take-choice .take-num{flex:none;width:26px;height:26px;border:2px dashed #c9d3df;border-radius:50%;font-style:normal;font-weight:700;text-align:center;line-height:22px;color:#fff}
+.take-choice.order.on .take-num{background:#e0a21b;border:2px solid #e0a21b}
+.take-seq{font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:640px){
   .take-main{padding:10px 10px 60px}
   .take-bar{gap:8px;font-size:14px}
   .take-nav{flex-wrap:wrap;gap:8px}
   .take-choice{padding:12px}
+  .take-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}.take-fig img{min-width:600px}
+  .take-fig::after{content:"図は横に動かして見られます";display:block;font-size:12px;color:var(--muted);text-align:left}
   .exam-take{-webkit-user-select:none;user-select:none}
 }

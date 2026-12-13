@@ -123,7 +123,7 @@ Deno.serve(async (req) => {
       // Edge Function "exam" の confirm と同じ番号の付け方。受付のメールは非公開のリポジトリの ops/exam/notify.py が送る
       const entryId = String(o.metadata?.entry_id || "");
       if (o.payment_status === "paid" && /^[0-9a-f-]{36}$/.test(entryId)) {
-        const rows = await sb("exam_entries?select=id,seq,status,exam_rounds(prefix)&id=eq." + entryId);
+        const rows = await sb("exam_entries?select=id,seq,status,stripe_session_id,exam_rounds(prefix)&id=eq." + entryId);
         const e = rows?.[0];
         if (e && e.status === "pending") {
           const examNo = `${e.exam_rounds?.prefix || "X"}-${String(e.seq).padStart(5, "0")}`;
@@ -131,6 +131,9 @@ Deno.serve(async (req) => {
           await sb("exam_entries?id=eq." + e.id + "&status=eq.pending", { method: "PATCH", headers: { Prefer: "return=minimal" },
             body: JSON.stringify({ status: "paid", exam_no: examNo, amount: o.amount_total, paid_at: now, updated_at: now, stripe_session_id: o.id,
               email: o.customer_details?.email || o.customer_email || null }) });
+        } else if (e && e.status !== "pending" && e.stripe_session_id && e.stripe_session_id !== o.id && o.payment_intent) {
+          // 二重決済（同じ申し込みに、別の支払いの画面からもう一度払った）：あとの支払いを自動で全額返金する（2026-12-13 佐藤さんの決定。運営の手を通さない）
+          await stripePost("refunds", new URLSearchParams({ payment_intent: String(o.payment_intent), reason: "duplicate", "metadata[kind]": "exam_duplicate", "metadata[entry_id]": e.id }), "exam-dup-" + o.id);
         }
       }
     } else if (ev.type === "checkout.session.completed" && o.mode === "payment" && o.metadata?.kind === "sdb_pdf") {

@@ -1,6 +1,8 @@
 {
-  "_note": "Kindle 版の教科書。発売したら kindle_url に Amazon の商品ページの URL を入れる。YouTube の概要欄などは /book/ を指しているので、ここを直せば全部の行き先が変わる",
-  "title": "サテライトデータビジネス検定 対策テキスト（Kindle 版）",
+  "_note": "本（KDP）。Amazon に出たら kindle_url・paperback_url に商品ページの URL（https://www.amazon.co.jp/dp/<ASIN>）を入れる。YouTube の概要欄・本の巻末などは /book/ を指しているので、ここを直せば全部の行き先が変わる。price は Kindle 版（税込）、paperback_price は紙の本の Amazon の売値（税込）",
+  "title": "衛星データビジネスの基礎",
   "price": "1,980円",
-  "kindle_url": ""
+  "paperback_price": "3,278円",
+  "kindle_url": "",
+  "paperback_url": ""
 }

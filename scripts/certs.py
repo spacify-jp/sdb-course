@@ -27,7 +27,7 @@ def cards(data, r, esc):
 
 
 def _subnav(c, r, here):
-    items = [("", "資格と講座"), ("syllabus/", "シラバス"), ("sample/", c["sample"]["title"].replace("無料の", "")), ("exam/", "受験の申し込み")]
+    items = [("", "資格と講座"), ("syllabus/", "シラバス"), ("sample/", c["sample"]["title"].replace("無料の", "")), ("exam/", "受験の申し込み" if c.get("examOpen", True) else "検定（準備中）")]
     return '<nav class="cert-nav" aria-label="この資格の案内">' + "".join(
         f'<a href="{r}courses/{c["id"]}/{u}"{" aria-current=\"page\"" if u == here else ""}>{t}</a>' for u, t in items) + "</nav>"
 
@@ -35,12 +35,26 @@ def _subnav(c, r, here):
 def _prereg(c, data, r, esc):
     """右の欄：講座の会員プランと、検定の申し込み（2026-12-08 から受付）"""
     fee = c["examFee"]   # course/certs.json（ビジネス活用は毎週・1,000円。2026-12-13）
-    price = {"marketer": "月額1,980円・年額19,800円", "analysis": "月額3,980円・年額39,800円"}[c["id"]]
+    price = c.get("price") or {"marketer": "月額1,980円・年額19,800円"}[c["id"]]
+    wl = c.get("waitlist") or {}
+    if c.get("courseOpen", True):
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）。いつでも解約できます</span></p>
+<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>"""
+    else:
+        # 中身ができるまでは申し込みを開かない。無料の回と、公開のお知らせ（予約。関門2の数字になる）を出す
+        fl = c.get("freeLesson") or ["", ""]
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）の予定。続きの回を準備中です</span></p>
+<p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}{fl[0]}">{esc(fl[1])}</a></p>
+<p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}waitlist/?p={wl.get('course', '')}">続きの公開を知らせてもらう</a></p>"""
+    if c.get("examOpen", True):
+        exam = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。{esc(c["examWhen"])}。お申し込み後の返金はできません</span></p>
+<p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}courses/{c['id']}/exam/">受験を申し込む</a></p>"""
+    else:
+        exam = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">準備中です。受験の申し込みは止めています</span></p>
+<p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}waitlist/?p={wl.get('exam', '')}">検定ができたら知らせてもらう</a></p>"""
     return f"""<div class="panel prereg" id="prereg"><p class="eyebrow">Apply</p><h2 style="font-size:20px;margin:0 0 6px">講座と検定の申し込み</h2>
-<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）。いつでも解約できます</span></p>
-<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>
-<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。{esc(c["examWhen"])}。お申し込み後の返金はできません</span></p>
-<p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}courses/{c['id']}/exam/">受験を申し込む</a></p>
+{course}
+{exam}
 <p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
 
 
@@ -69,22 +83,32 @@ def build(b):
             levels = '<h2 class="cert-h">級の分け方</h2><dl class="kv">' + "".join(f"<dt>{esc(t)}</dt><dd>{esc(d)}</dd>" for t, d in c["levels"]) + "</dl>"
         cur = ""
         if c.get("curriculum"):
-            cur = ('<h2 class="cert-h">講座の中身（全12回）</h2><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">各回に、講義資料、Python のノートブック、小テスト10問と演習があります。</p><ol class="cert-cur">'
+            note = c.get("curNote") or "各回に、講義資料、Python のノートブック、小テスト10問と演習があります。"
+            cur = (f'<h2 class="cert-h">講座の中身（全{len(c["curriculum"])}回）</h2><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">{esc(note)}</p><ol class="cert-cur">'
                    + "".join(f"<li>{esc(t)}</li>" for _, t in c["curriculum"]) + "</ol>")
+        prep = ""
+        if c.get("prep"):
+            prep = '<h2 class="cert-h">始める前に用意するもの</h2><ul class="cert-list">' + "".join(f"<li>{esc(x)}</li>" for x in c["prep"]) + "</ul>"
+        fl = c.get("freeLesson")
+        free = f'<a class="panel" href="{r}{fl[0]}"><b>{esc(fl[1])}</b><span>{esc(fl[2])}</span></a>' if fl else ""
+        if c.get("examOpen", True):
+            passed = f"""<h2 class="cert-h">合格したら</h2><p style="margin:0 0 6px">日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。バッジは LinkedIn や SNS で共有でき、合格証の番号から、だれでも<a href="{r}certificate/">本物かを確かめられます</a>。</p>
+<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>"""
+        else:
+            passed = ""
         exam = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in c["exam"])
         body = _head(b, c, r, c["cert"], esc(c["lead"]), "") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 <p class="cert-tag">{esc(c['tag'])}</p>
-<h2 class="cert-h">合格すると、こんなことができます</h2><ul class="cert-list">{goals}</ul>
+<h2 class="cert-h">{"合格すると" if c.get("examOpen", True) else "学ぶと"}、こんなことができます</h2><ul class="cert-list">{goals}</ul>
 <h2 class="cert-h">こんな方に</h2><ul class="cert-list">{who}</ul>
 <h2 class="cert-h">特長</h2><div class="cert-feats">{feats}</div>
-{levels}{cur}
-<h2 class="cert-h">試験の形（予定）</h2><dl class="kv">{exam}</dl>
+{levels}{cur}{prep}
+<h2 class="cert-h">{esc(c.get("examHead") or "試験の形（予定）")}</h2><dl class="kv">{exam}</dl>
 <p style="font-size:13px;color:var(--muted)">{esc(c['examNote'])}</p>
+{passed}
 <h2 class="cert-h">まず試してみる</h2>
-<h2 class="cert-h">合格したら</h2><p style="margin:0 0 6px">日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。バッジは LinkedIn や SNS で共有でき、合格証の番号から、だれでも<a href="{r}certificate/">本物かを確かめられます</a>。</p>
-<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>
-<div class="cert-try"><a class="panel" href="{r}courses/{cid}/syllabus/"><b>シラバスを見る</b><span>{esc(c['sylLead'])}</span></a>
+<div class="cert-try">{free}<a class="panel" href="{r}courses/{cid}/syllabus/"><b>シラバスを見る</b><span>{esc(c['sylLead'])}</span></a>
 <a class="panel" href="{r}courses/{cid}/sample/"><b>{esc(c['sample']['title'])}</b><span>{len(c['sample']['questions'])}問。ログインしなくても解けます。</span></a></div>
 {_operator(c, data, esc)}
 </div><div><div style="position:sticky;top:84px">{_prereg(c, data, r, esc)}</div></div></div></div>"""
@@ -129,6 +153,12 @@ def build_member(b):
         path = f"my/{cid}/index.html"; r = b.rel(path)
         s = c["sample"]
         answers = ",".join(str(q["answer"]) for q in s["questions"])
+        if c.get("examOpen", True):
+            exam_box = f'''<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています（{esc(c["examWhen"])}）。</p>
+<p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}courses/{cid}/exam/">受験を申し込む</a></p>'''
+        else:
+            exam_box = f'''<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">準備中です。受験の申し込みは止めています。</p>
+<p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}waitlist/?p={(c.get("waitlist") or {}).get("exam", "")}">検定ができたら知らせてもらう</a></p>'''
         body = f"""<div class="m-cols"><div>
 <section class="panel"><h2>{esc(c['course'])}</h2>
 <p style="margin:-4px 0 10px">{esc(c['card'])}</p>
@@ -140,8 +170,7 @@ def build_member(b):
 <li><a href="{r}courses/{cid}/">{esc(c['cert'])}と講座の紹介</a></li>
 <li><a href="{r}courses/{cid}/syllabus/">シラバス</a></li>
 <li><a href="{r}my/plan/?course={cid}">会員プラン</a></li></ul></section>
-<section class="panel"><h2>{esc(c['cert'])}</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています（{esc(c["examWhen"])}）。</p>
-<p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}courses/{cid}/exam/">受験を申し込む</a></p>
+<section class="panel"><h2>{esc(c['cert'])}</h2>{exam_box}
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}my/exams/">受験票と合格証を見る</a></p></section>
 <section class="panel"><h2>お知らせを受け取る</h2><p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">試験の日程や、新しい章の公開をお知らせします。</p>
 <a class="btn line" style="width:100%" href="{data['line']}" target="_blank" rel="noopener">LINE で友だちになる</a></section>
@@ -183,10 +212,16 @@ def build_exam(b):
         cid = c["id"]
         path = f"courses/{cid}/exam/index.html"; r = b.rel(path)
         exam = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in c["exam"])
+        if c.get("examOpen", True):
+            apply = f'''<section class="panel"><h2>受験を申し込む</h2><div id="exam-apply" data-cert="{cid}"><noscript><p>申し込みには JavaScript を有効にしてください。</p></noscript></div></section>'''
+        else:
+            # 受付を止めている検定（2026-12-13 解析の基礎級。超入門を先に開いた）。待機リストで知らせる
+            apply = f'''<section class="panel"><h2>受験の申し込みは止めています</h2><p style="margin:-4px 0 12px">{esc(c["examNote"])}</p>
+<a class="btn gold" href="{r}waitlist/?p={(c.get("waitlist") or {}).get("exam", "")}">検定ができたら知らせてもらう</a></section>'''
         body = _head(b, c, r, f"{c['cert']} 受験の申し込み", esc(c["examNote"]), "exam/") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
-<section class="panel"><h2>受験を申し込む</h2><div id="exam-apply" data-cert="{cid}"><noscript><p>申し込みには JavaScript を有効にしてください。</p></noscript></div></section>
-<h2 class="cert-h">試験の形（予定）</h2><dl class="kv">{exam}</dl>
+{apply}
+<h2 class="cert-h">{esc(c.get("examHead") or "試験の形（予定）")}</h2><dl class="kv">{exam}</dl>
 <h2 class="cert-h" id="rules">受験の決まり</h2><dl class="kv">{rules}</dl>
 <p style="font-size:13px;color:var(--muted)">申し込みのあとの受験票と合格証は、学習ページの「<a href="{r}my/exams/">検定と合格証</a>」で見られます。</p>
 {_operator(c, data, esc)}

@@ -76,7 +76,7 @@
 
 - 第3〜11章と模擬試験は `course.js` で `paid: true`。原稿はこのリポジトリに置かない（非公開の spacify-jp/sdb-course-private と、Supabase の `course_files` 表にだけある）
 - 会員かどうかは Supabase の `is_member()`（`supabase/membership.sql`）。有効な契約で一時停止していない人、支払いの遅れが7日以内の人
-- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額780円・買い切り3,800円。買い切りは subscriptions に plan='buyout'、期限は購入日から1年。次回の試験日が出たら `update subscriptions set current_period_end = greatest(current_period_end, <試験日>+90日) where course='sdb' and plan='buyout';` で延ばす）、ビジネス活用講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（月額3,980円・年額39,800円）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。3講座とも `ready: true`（申し込みのボタンを出す）
+- 会員プランは講座ごと（2026-12-08）：検定対策講座 sdb（月額780円・買い切り3,800円。買い切りは subscriptions に plan='buyout'、期限は購入日から1年。次回の試験日が出たら `update subscriptions set current_period_end = greatest(current_period_end, <試験日>+90日) where course='sdb' and plan='buyout';` で延ばす）、ビジネス活用講座 marketer（月額1,980円・年額19,800円）、解析エンジニア講座 analysis（2026-12-13 から「超入門」月額480円だけ。検索キー `analysis_monthly_480`。前の月額3,980円・年額39,800円は新しく受け付けない）。契約は人×講座で1行、判定は `is_member_of(講座)`（`supabase/courses.sql`）。Stripe の価格の検索キーは `<講座>_monthly` / `<講座>_yearly`。料金の表示は `assets/my.js` の `PLAN_COURSES`。検定対策講座とビジネス活用講座は `ready: true`（申し込みのボタンを出す）。解析は第2〜6回ができるまで `ready: false`
 - 学習ページの上の帯は講座のタブ（`scripts/build.py` の `LEARN_COURSES`）。ビジネス活用講座と解析のホームは `my/marketer/`・`my/analysis/`（`scripts/certs.py` の `build_member`）。講座ごとの記録のキーは `sdb-cert-<講座>-…`（検定対策講座は今までのキーのまま）
 - 学習画面（`learn/engine.js`）は、会員なら `S2D.auth.loadPaid()` で原稿を受け取り、会員でなければ鍵の画面を出す
 - 会員の章の目次（題名・ステップ・問題数）は `course/outline-paid.json` の控えから作る
@@ -109,6 +109,15 @@
 - 合格の出し方：判定の画面 `exam/desk/`（`assets/exam-desk.js`。advisor_staff だけ）で、問題の分析（正答率・識別力）を見て全員正解にする問題に印を付け、操作の記録が多い人（合わせて5回以上）と、次の答えまで4分以上空いたことが3回以上ある人に印が出るので、その人だけ時刻を確かめ、答えの並びがよく似た2人（`exam_pairs`）も見て、合格点を入れて「合否を確定する」（`exam_decide`。passed / failed と `issue_certificates`）。不正は「不合格にする」（`exam_disqualify`。合格証を revoked に）。本人は `my/exams/` で合否と分野ごとの目安（A〜C、`exam_my_result`）を見る。結果のメールは非公開のリポジトリの `ops/exam/notify.py`。前の SQL Editor での出し方（`update exam_entries …` のあと `select issue_certificates('<回>');`）も使える。採点の基準などの社外秘は非公開のリポジトリにだけ置く
 - いつでも受験・運営の手なし（2026-12-13 佐藤さんの決定「全て自動の仕組み」。受験料1,000円）：`supabase/exam_ondemand.sql`。ひな形 `exam_auto`（講座ごと。受験料・問題数・分野ごとの問題数と合格点・印の決まり。非公開。値は非公開のリポジトリの `ops/exam/auto.json`）から、`exam_open_daily()` が毎日「その日の申し込みの回」（id は `marketer-dYYYYMMDD`、`auto=true`、受験番号の頭は `MYYMMDD`）を作る。starts_at はその日の0時、ends_at は14日後の終わり、apply_until はその日の終わり。コードは `exam_issue_codes()` で支払いのあと1時間ほどで届く。合否は `exam_auto_decide()`：合格点以上で合格・合格証をすぐ出す（結果のメールは notify.py）。印（判定の画面と同じ決まり）が付いたら判定せず（status=cancelled、auto_note=retake）、無料の受け直しの申し込み（retake_of、0円）を作り、受け直しでも印なら不合格（flagged_twice）。`exam_auto_items()` は、答えが30人以上たまった問題のうち正答率が5%未満・97%超か、できる人ほど間違える問題を status=review にして外す。二重決済は `stripe-webhook` があとの支払いを自動で全額返金する。受験の返金の問い合わせは、非公開のリポジトリの `ops/support/sync.py` が決まった文で自動で返す。どれも1時間おきに非公開のリポジトリの `ops/exam/auto.py` が呼ぶ。判定の画面 `exam/desk/` は、見たいときに見るだけでよい。表示の受験料と受け方は `course/certs.json` の `examFee`・`examWhen`・`exam`・`examNote`、`scripts/certs.py` の `RULES`、特商法（`scripts/build.py`）、法人の料金表（`data/business-prices.json`）、非公開のリポジトリの `ops/rules/pricing-and-gates.json` をそろえて直す
 - 受験料は申し込み後の返金なし（2026-12-08 決定）。例外は二重決済と、当社の都合で中止したとき（全額返金、希望すれば次の回へ振り替え）。利用規約 第14条の6。`scripts/certs.py` の `RULES` と特商法の表示（`scripts/build.py`）をそろえて直す
+
+## 解析エンジニア講座 超入門（2026-12-13）
+
+- 佐藤さんの決定：解析エンジニア講座を「超入門」（全6回・月額480円）に作り直した。Google Colab で Sentinel-2 の画像を検索して読み、受講者が自分でコードを書いて解析する。データは AWS の Earth Search（`sentinel-2-c1-l2a`。アカウント不要・無料）、解析は Colab の無料枠（代わりに GitHub Codespaces の無料枠か手元の Python）。当社の費用は0円。前の全12回（v0.1）と、カメラ監視・人の採点の実技試験の設計はやめた
+- 第1回は無料（ログインなし。`course/certs/analysis/ch01.js`、ノートブック `course/certs/analysis/nb/intro01.ipynb` を Colab で開く）。第2〜6回は準備中（`course.js` に file が無い）。どれも非公開のリポジトリの `scripts/certs_analysis_intro.py <このリポジトリ>` で作る。手で直さない
+- 第5回は浸水域の抽出（Sentinel-1、Microsoft Planetary Computer の `sentinel-1-rtc`。アカウント不要）。原稿は非公開のリポジトリにだけ置く（会員の回）。公開の `course.js` では、申し込みを開くまで file を付けない
+- 第2〜6回ができるまで、会員プランの申し込みは開かない（`assets/my.js` の `ready: false`、`course/certs.json` の `courseOpen: false`）。代わりに予約（待機リスト `waitlist/?p=analysis-intro`。関門2の登録の数になる）
+- 衛星データ解析実技検定 基礎級は、受付を止めた（`course/certs.json` の `examOpen: false`、待機リスト `analysis-exam`）。超入門には検定を付けず、第6回の修了課題（人ごとに違う場所と日付で数値を答える。自動採点）で修了証を出す予定。修了証は「SD認定」と呼ばない
+- Sentinel-2 の画像の数値は、配信元の scale・offset で反射率に直してから計算する。Earth Search の旧コレクション `sentinel-2-l2a` は offset の表記と中身が合わないので使わない
 
 ## 法人ライセンス（2026-12-08）
 

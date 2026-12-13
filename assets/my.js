@@ -618,14 +618,16 @@ const SALES_OPEN = true;
 const PLAN_COURSES = {
   sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 780, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
   marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "第2〜12章（実務演習・章末問題・実務形式の総合演習）", free: "第1章（実務演習つき）、模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
-  analysis: {name: "衛星データ解析エンジニア講座", short: "解析エンジニア講座", what: "全12回の講座（解説・ノートブック・演習・小テスト）", free: "サンプル問題（16問）とシラバス", m: 3980, y: 39800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true}
+  // 解析は 2026-12-13 に「超入門」（全6回・月額480円だけ）に作り直した。第2〜6回ができるまで申し込みは開かない（ready: false）
+  analysis: {name: "衛星データ解析エンジニア講座 超入門", short: "解析エンジニア講座", what: "超入門の第2〜6回（解説・Colab で動くノートブック・練習問題）", free: "第1回（ノートブックつき）とシラバス", m: 480, ready: false, wait: "waitlist/?p=analysis-intro"}
 };
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
   const course = PLAN_COURSES[qs.get("course")] ? qs.get("course") : "sdb";
   const C = PLAN_COURSES[course];
   // 上の帯の講座のタブも、いま見ている講座に合わせる
-  $$(".course-switch a").forEach((a, i) => { if (Object.keys(PLAN_COURSES)[i] === course) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  // タブには「仕事入門」もあるので、並び順ではなくリンク先（my/<講座>/）で見分ける
+  $$(".course-switch a").forEach(a => { const m = (a.getAttribute("href") || "").match(/my\/(\w+)\/$/); if ((m ? m[1] : "sdb") === course) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const preview = qs.get("preview") === "1";
   const open = (SALES_OPEN && C.ready) || preview;
   // このページのアドレスの「?」以降（検定対策講座は今までどおり何も付けない）
@@ -637,8 +639,8 @@ function pagePlan(){
   const tabs = `<nav class="plan-tabs" aria-label="講座">${Object.entries(PLAN_COURSES).map(([k, v]) =>
     `<a href="${ROOT}my/plan/${q(k)}"${k === course ? ' aria-current="page"' : ""}>${v.short}</a>`).join("")}</nav>`;
   const terms = `<section class="panel"><h2>お申し込みの前に（${C.name}）</h2><table class="plan-terms"><tbody>
-    <tr><th>料金</th><td>${C.buy ? `月額プラン ${yen(C.m)}／月、買い切り ${yen(C.buy)}（一回払い）` : `月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年`}（どちらも税込）</td></tr>
-    <tr><th>お支払いの時期</th><td>${C.buy ? `月額プランは、お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに同じ日に自動で更新・お支払いとなります。買い切りは、お申し込みのときに一回だけお支払いいただきます（自動の更新はありません）` : "お申し込みのときに初回分をお支払いいただき、以後は1か月ごと（年額は1年ごと）に、同じ日に自動で更新・お支払いとなります"}</td></tr>${C.buy ? `
+    <tr><th>料金</th><td>${C.buy ? `月額プラン ${yen(C.m)}／月、買い切り ${yen(C.buy)}（一回払い）（どちらも税込）` : C.y ? `月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年（どちらも税込）` : `月額プラン ${yen(C.m)}／月（税込）`}</td></tr>
+    <tr><th>お支払いの時期</th><td>${C.buy ? `月額プランは、お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに同じ日に自動で更新・お支払いとなります。買い切りは、お申し込みのときに一回だけお支払いいただきます（自動の更新はありません）` : `お申し込みのときに初回分をお支払いいただき、以後は1か月ごと${C.y ? "（年額は1年ごと）" : ""}に、同じ日に自動で更新・お支払いとなります`}</td></tr>${C.buy ? `
     <tr><th>買い切りの期間</th><td>${C.buyNote}。期間が終わったあとも使うときは、あらためてお申し込みください（<a href="${ROOT}terms/#buyout">利用規約 第14条の8</a>）</td></tr>` : ""}
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
     <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
@@ -652,9 +654,9 @@ function pagePlan(){
   const cards = `<div class="plan-cards">
     <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(C.m)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${btn("monthly", "月額で申し込む")}</div>
     ${C.buy ? `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>買い切り</h3><p class="plan-price">${yen(C.buy)}<small>（税込・一回払い）</small></p><p>${C.buyNote}。試験まで続けて学ぶ方に</p>${btn("buyout", "買い切りで申し込む")}</div>`
-      : `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div>`}</div>
+      : C.y ? `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div>` : ""}</div>
     ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : ""}
-    ${open ? "" : `<p class="soon-note" style="margin-top:14px">${C.ready ? "会員プランのお申し込みは、まもなく始まります。" : "この講座は準備中です。お申し込みは、講座の公開に合わせて始めます。"}それまでは${C.free}を無料でお使いください。</p>`}`;
+    ${open ? "" : `<p class="soon-note" style="margin-top:14px">${C.ready ? "会員プランのお申し込みは、まもなく始まります。" : "この講座は準備中です。お申し込みは、講座の公開に合わせて始めます。"}それまでは${C.free}を無料でお使いください。${C.wait ? `<br><a href="${ROOT}${C.wait}">公開したら知らせてもらう</a>` : ""}</p>`}`;
   const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
 
   async function call(fn, body){

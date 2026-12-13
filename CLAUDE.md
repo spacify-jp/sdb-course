@@ -113,6 +113,7 @@
 
 - 佐藤さんの決定：解析エンジニア講座を「超入門」（全6回・月額480円）に作り直した。Google Colab で Sentinel-2 の画像を検索して読み、受講者が自分でコードを書いて解析する。データは AWS の Earth Search（`sentinel-2-c1-l2a`。アカウント不要・無料）、解析は Colab の無料枠（代わりに GitHub Codespaces の無料枠か手元の Python）。当社の費用は0円。前の全12回（v0.1）と、カメラ監視・人の採点の実技試験の設計はやめた
 - 第1回は無料（ログインなし。`course/certs/analysis/ch01.js`、ノートブック `course/certs/analysis/nb/intro01.ipynb` を Colab で開く）。第2〜6回は準備中（`course.js` に file が無い）。どれも非公開のリポジトリの `scripts/certs_analysis_intro.py <このリポジトリ>` で作る。手で直さない
+- 第5回は浸水域の抽出（Sentinel-1、Microsoft Planetary Computer の `sentinel-1-rtc`。アカウント不要）。原稿は非公開のリポジトリにだけ置く（会員の回）。公開の `course.js` では、申し込みを開くまで file を付けない
 - 第2〜6回ができるまで、会員プランの申し込みは開かない（`assets/my.js` の `ready: false`、`course/certs.json` の `courseOpen: false`）。代わりに予約（待機リスト `waitlist/?p=analysis-intro`。関門2の登録の数になる）
 - 衛星データ解析実技検定 基礎級は、受付を止めた（`course/certs.json` の `examOpen: false`、待機リスト `analysis-exam`）。超入門には検定を付けず、第6回の修了課題（人ごとに違う場所と日付で数値を答える。自動採点）で修了証を出す予定。修了証は「SD認定」と呼ばない
 - Sentinel-2 の画像の数値は、配信元の scale・offset で反射率に直してから計算する。Earth Search の旧コレクション `sentinel-2-l2a` は offset の表記と中身が合わないので使わない

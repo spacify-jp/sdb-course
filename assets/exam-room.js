@@ -3,7 +3,9 @@
 // 流れ：コード → 受験の決まりに同意 → 試験を始める（全画面にできる端末は全画面。時間が動く）→ 問題 → 提出。カメラ・本人写真は使わない
 // ・スマホでも受けられる。iPhone など全画面にできない端末は、ほかのアプリやタブへの切り替えだけを記録する
 // ・画面に受験番号を薄く透かしで出す（スクリーンショットで問題が流れたときに、だれのものか分かる）
-// ・関数はすべて受験コード（p_code）で呼ぶ（supabase/exam_live.sql）。問題は exam_questions() から {id, subject, q, choices:[{t}]} で受け取る（正解は来ない）。答えは表示した選択肢の番号で exam_answer() に1問ずつ送る
+// ・関数はすべて受験コード（p_code）で呼ぶ（supabase/exam_live.sql）。問題は exam_questions() から {id, subject, q, kind, fig, stem, grp, choices:[{t}]} で受け取る（正解は来ない）
+// ・形式（2026-12-13。実務形式）：kind＝single（1つ選ぶ。exam_answer に番号）、multi（すべて選ぶ）・order（並べ替え。上から順に押す）は exam_answer_list に番号の並び。
+//   fig は図の SVG（img の data URL で出す。innerHTML に入れない）、stem は事例の本文（grp が同じ問題は続けて出る）
 // ・タブの切り替え（画面を離れた）・全画面の解除・コピーは exam_event() に送る（回数と時刻）。受験者には「操作の記録を取る」と事実どおりに伝える
 // ・採点はサーバー（exam_finish）。点数はこの画面に出さない
 // ・ブラウザの確認ダイアログ（alert/confirm）は使わない。見直しの印は、この端末の中だけに覚える（S2D.store）
@@ -15,7 +17,7 @@ const A = () => window.S2D && S2D.auth;
 const KANA = ["ア", "イ", "ウ", "エ", "オ", "カ"];
 
 const st = {sb: null, code: "", room: null, endsAt: 0, items: [], answers: {}, marks: {}, cur: 0,
-  clock: null, done: false, sending: 0};
+  clock: null, done: false, sending: 0, chain: {}};
 
 async function rpc(fn, args){
   const {data, error} = await st.sb.rpc(fn, args);
@@ -65,7 +67,7 @@ function intro(resume){
   const r = st.round;
   view(`<section class="panel take-intro"><p class="t-eyebrow">受験番号 ${esc(st.room.exam_no || "")}</p><h2>${esc(r.title || "")}</h2>
     ${resume ? `<p class="ok-note">受験の途中です。続きから受けられます。時間は止まっていません。</p>` : ""}
-    <dl class="kv"><dt>問題</dt><dd>${esc(r.n_items || "")}問（4択）</dd><dt>時間</dt><dd>${esc(r.minutes || "")}分。始めると止められません</dd>
+    <dl class="kv"><dt>問題</dt><dd>${esc(r.n_items || "")}問。すべて実務の形式です（事例を読んで答える問題、図や表を読む問題、計算、並べ替え、組み合わせ、誤りを探す問題、当てはまるものをすべて選ぶ問題）${r.n_try ? `。このほかに、採点しない試しの問題が${esc(r.n_try)}問まざります（どれかは表示しません）` : ""}</dd><dt>時間</dt><dd>${esc(r.minutes || "")}分。始めると止められません</dd>
       <dt>受ける場所</dt><dd>ひとりで静かな場所。パソコンでもスマートフォンでも受けられます（画面の大きいパソコンをおすすめします）</dd>
       <dt>始める時刻</dt><dd>${r.starts_at ? new Date(r.starts_at).toLocaleString("ja-JP", {month: "long", day: "numeric", hour: "2-digit", minute: "2-digit"}) + "から" : ""}${r.ends_at ? new Date(r.ends_at).toLocaleTimeString("ja-JP", {hour: "2-digit", minute: "2-digit"}) + "までに始めてください" : ""}</dd>
       <dt>用意するもの</dt><dd>パソコンかスマートフォンと、安定したインターネット。途中で通信が切れても、このページを開き直してコードを入れれば、続きから受けられます（時間は止まりません）</dd></dl>
@@ -141,8 +143,8 @@ function exam(){
       <button class="btn line" type="button" id="t-next">次の問題</button></div>
     <div id="t-list" class="take-list" hidden></div>
     <p style="text-align:right"><button class="btn gold" type="button" id="t-submit">提出する</button></p></div>`);
-  $("#t-prev").onclick = () => go(st.cur - 1);
-  $("#t-next").onclick = () => go(st.cur + 1);
+  $("#t-prev").onclick = () => go(st.cur - 1, true);
+  $("#t-next").onclick = () => go(st.cur + 1, true);
   $("#t-mark").onchange = e => { const id = st.items[st.cur].id; if (e.target.checked) st.marks[id] = 1; else delete st.marks[id]; S2D.store.set(marksKey(), st.marks); count(); };
   $("#t-list-btn").onclick = () => { const l = $("#t-list"); l.hidden = !l.hidden; if (!l.hidden) list(); };
   $("#t-fs-btn").onclick = () => document.documentElement.requestFullscreen().catch(() => {});
@@ -152,41 +154,87 @@ function exam(){
   wm.textContent = Array(60).fill(st.room.exam_no || "").join("　"); document.body.appendChild(wm);
   go(0); tick();
 }
-function go(i){
+const isAns = (it, a) => a != null && (!Array.isArray(a) || (it.kind === "order" ? a.length === it.choices.length : a.length > 0));
+const HOW = {multi: "当てはまるものを<b>すべて</b>選んでください（いくつでも）。全部が合っているときだけ正解です。",
+  order: "正しい順になるよう、<b>1番目から順に</b>押してください。番号の付いた選択肢をもう一度押すと、その番号から後ろを外します。"};
+function grpRange(it){
+  let a = -1, b = -1;
+  st.items.forEach((x, k) => { if (x.grp && x.grp === it.grp) { if (a < 0) a = k; b = k; } });
+  return [a + 1, b + 1];
+}
+function go(i, scroll){
   if (i < 0 || i >= st.items.length) return;
   st.cur = i;
-  const it = st.items[i], a = st.answers[it.id];
+  const it = st.items[i], a = st.answers[it.id], kind = it.kind || "single";
+  let head = "";
+  if (it.stem) {
+    const [ga, gb] = it.grp ? grpRange(it) : [0, 0];
+    head = `<div class="take-case"><p class="t-eyebrow">${it.grp && gb > ga ? `事例（問${ga}〜問${gb}で共通）` : "事例"}</p><p>${esc(it.stem)}</p></div>`;
+  }
+  const fig = it.fig ? `<figure class="take-fig"><img alt="問題の図" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(it.fig)}"></figure>` : "";
+  let body;
+  if (kind === "multi") {
+    const on = Array.isArray(a) ? a : [];
+    body = `<p class="take-how">${HOW.multi}</p><div class="take-choices" role="group">${it.choices.map((c, k) => `<button type="button" role="checkbox" aria-checked="${on.includes(k)}" data-k="${k}" class="take-choice multi${on.includes(k) ? " on" : ""}"><i class="take-box" aria-hidden="true"></i><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`).join("")}</div>`;
+  } else if (kind === "order") {
+    const seq = Array.isArray(a) ? a : [];
+    body = `<p class="take-how">${HOW.order}</p><div class="take-choices" role="group">${it.choices.map((c, k) => { const p = seq.indexOf(k); return `<button type="button" aria-pressed="${p >= 0}" data-k="${k}" class="take-choice order${p >= 0 ? " on" : ""}"><i class="take-num" aria-hidden="true">${p >= 0 ? p + 1 : ""}</i><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`; }).join("")}</div>
+      <p class="take-seq">あなたの順：${seq.length ? seq.map(k => KANA[k]).join(" → ") : "（まだ）"}${seq.length && seq.length < it.choices.length ? `　あと${it.choices.length - seq.length}つ` : ""}
+        ${seq.length ? `<button class="btn line small" type="button" id="t-reset">順番を消す</button>` : ""}</p>`;
+  } else {
+    body = `<div class="take-choices" role="radiogroup">${it.choices.map((c, k) => `<button type="button" role="radio" aria-checked="${a === k}" data-k="${k}" class="take-choice${a === k ? " on" : ""}"><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`).join("")}</div>`;
+  }
   $("#t-q").innerHTML = `<section class="panel take-q"><p class="t-eyebrow">問${i + 1} / ${st.items.length}</p>
-    <p class="take-stem">${esc(it.q)}</p>
-    <div class="take-choices" role="radiogroup">${it.choices.map((c, k) => `<button type="button" role="radio" aria-checked="${a === k}" data-k="${k}" class="take-choice${a === k ? " on" : ""}"><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`).join("")}</div>
+    ${head}${fig}<p class="take-stem">${esc(it.q)}</p>${body}
     <p class="t-note" id="t-save"></p></section>`;
-  $("#t-q").querySelectorAll(".take-choice").forEach(b => b.onclick = () => answer(it.id, Number(b.dataset.k)));
+  $("#t-q").querySelectorAll(".take-choice").forEach(b => b.onclick = () => pick(it, Number(b.dataset.k)));
+  const rs = $("#t-reset"); if (rs) rs.onclick = () => answer(it.id, null);
   $("#t-mark").checked = !!st.marks[it.id];
   $("#t-prev").disabled = i === 0; $("#t-next").disabled = i === st.items.length - 1;
   count();
+  if (scroll) { const t = $("#t-q").getBoundingClientRect().top; if (t < 0 || t > innerHeight * .6) $("#t-q").scrollIntoView({block: "start"}); }
 }
-async function answer(id, k){
-  const prev = st.answers[id];
-  const next = prev === k ? null : k;      // 同じ選択肢をもう一度押すと取り消し
+function pick(it, k){
+  const a = st.answers[it.id], kind = it.kind || "single";
+  if (kind === "multi") {
+    const on = Array.isArray(a) ? a.slice() : [];
+    const j = on.indexOf(k); if (j >= 0) on.splice(j, 1); else on.push(k);
+    return answer(it.id, on.length ? on.sort((x, y) => x - y) : null);
+  }
+  if (kind === "order") {
+    const seq = Array.isArray(a) ? a.slice() : [];
+    const j = seq.indexOf(k);
+    const next = j >= 0 ? seq.slice(0, j) : seq.concat([k]);   // 番号の付いたものを押すと、そこから後ろを外す
+    return answer(it.id, next.length ? next : null);
+  }
+  return answer(it.id, a === k ? null : k);   // 同じ選択肢をもう一度押すと取り消し
+}
+async function send(id, val){
+  const fn = Array.isArray(val) ? "exam_answer_list" : "exam_answer";   // null は exam_answer で取り消す（形式によらない）
+  for (let n = 0; n < 3; n++) { try { return !!(await rpc(fn, {p_code: st.code, p_item: id, p_idx: val})); } catch(e) { await new Promise(r => setTimeout(r, 1000 * (n + 1))); } }
+  return false;
+}
+function answer(id, next){
   if (next === null) delete st.answers[id]; else st.answers[id] = next;
   go(st.cur);
   st.sending++; $("#t-save").textContent = "保存しています…";
-  let ok = false;
-  for (let n = 0; n < 3 && !ok; n++) { try { ok = await rpc("exam_answer", {p_code: st.code, p_item: id, p_idx: next}); } catch(e) { await new Promise(r => setTimeout(r, 1000 * (n + 1))); } }
-  st.sending--;
-  const s = $("#t-save"); if (s) s.textContent = ok ? "保存しました" : "保存できませんでした。通信を確かめ、もう一度選んでください。";
+  // 同じ問題の保存は、押した順に1つずつ送る（すべて選ぶ・並べ替えを続けて押しても、最後の状態が残るように）
+  st.chain[id] = (st.chain[id] || Promise.resolve()).then(() => send(id, next)).then(ok => {
+    st.sending--;
+    const s = $("#t-save"); if (s && st.items[st.cur] && st.items[st.cur].id === id) s.textContent = ok ? "保存しました" : "保存できませんでした。通信を確かめ、もう一度選んでください。";
+  });
 }
 function count(){
-  const n = Object.keys(st.answers).length, m = Object.keys(st.marks).length;
+  const n = st.items.filter(it => isAns(it, st.answers[it.id])).length, m = Object.keys(st.marks).length;
   const c = $("#t-count"); if (c) c.textContent = `答えた ${n} / ${st.items.length}　見直し ${m}`;
 }
 function list(){
-  $("#t-list").innerHTML = st.items.map((it, i) => `<button type="button" data-i="${i}" class="${st.answers[it.id] != null ? "ans" : ""}${st.marks[it.id] ? " mark" : ""}${i === st.cur ? " cur" : ""}">${i + 1}</button>`).join("")
+  $("#t-list").innerHTML = st.items.map((it, i) => `<button type="button" data-i="${i}" class="${isAns(it, st.answers[it.id]) ? "ans" : ""}${st.marks[it.id] ? " mark" : ""}${i === st.cur ? " cur" : ""}">${i + 1}</button>`).join("")
     + `<p class="t-note">色つき＝答えた　印＝あとで見直す</p>`;
-  $("#t-list").querySelectorAll("button").forEach(b => b.onclick = () => { go(Number(b.dataset.i)); $("#t-list").hidden = true; });
+  $("#t-list").querySelectorAll("button").forEach(b => b.onclick = () => { go(Number(b.dataset.i), true); $("#t-list").hidden = true; });
 }
 function confirmSubmit(){
-  const left = st.items.length - Object.keys(st.answers).length;
+  const left = st.items.filter(it => !isAns(it, st.answers[it.id])).length;
   $("#t-q").insertAdjacentHTML("afterbegin", `<div class="take-confirm" id="t-conf"><p><b>提出しますか。</b>提出すると、答えを直せません。${left ? `まだ答えていない問題が ${left} 問あります。` : ""}</p>
     <p><button class="btn gold" type="button" id="t-yes">提出する</button> <button class="btn line" type="button" id="t-no">試験に戻る</button></p></div>`);
   $("#t-yes").onclick = () => finish(false);

@@ -167,7 +167,7 @@
     const chan = `<table class="dash-t"><thead><tr><th>発信</th><th>出した数</th><th>見られた数</th><th>サイトへ</th><th>ファン</th></tr></thead><tbody>
       <tr><td>X（7日）</td><td class="n">${num(x7.posts)}本</td><td class="n">表示 ${num(x7.impressions)}</td><td class="n">URL ${num(x7.link_clicks)}・プロフ ${num(x7.profile_clicks)}</td><td class="n">${num(e.x_followers)}</td></tr>
       <tr><td>YouTube 日本語（28日）</td><td class="n">${num(yt.videos)}本</td><td class="n">再生 ${num(yt.views_28d)}・検索 ${num(yt.search_28d)}</td><td class="n">外部 ${num(yt.ext_url_28d)}</td><td class="n">${num(yt.subscribers)}<small>（+${num(yt.gained_28d)}）</small></td></tr>
-      <tr><td>note（累計）</td><td class="n">${num(nt.note_count)}本</td><td class="n">スキ ${num(nt.likes)}${nt.pv != null ? `・閲覧 ${num(nt.pv)}` : ""}</td><td class="n">—</td><td class="n">${num(nt.followers)}</td></tr>
+      <tr><td>note（累計）</td><td class="n">${num(nt.note_count)}本</td><td class="n">スキ ${num(nt.likes)}${nt.pv != null ? `・閲覧 ${num(nt.pv)}` : ""}${nt.pv_7d != null ? `<small>（7日 ${num(nt.pv_7d)}）</small>` : ""}</td><td class="n">${nt.sales_month != null ? `今月の売上 ${num(nt.sales_month)}円` : "—"}</td><td class="n">${num(nt.followers)}</td></tr>
       <tr><td>LINE</td><td class="n">火・金</td><td class="n">—</td><td class="n">—</td><td class="n">${num((e.line || {}).followers)}<small>（ブロック ${num((e.line || {}).blocks)}）</small></td></tr></tbody></table>`;
     const wk = ch.week && ch.week.data;
     const VERD = {keep: "続ける", watch: "様子を見る", swap: "入れ替え候補", fix: "行き先を直す", none: "まだ判断しない"};
@@ -177,7 +177,7 @@
     const man = ch.manual || [];
     const manRows = man.slice(0, 8).map(r => `<tr><td>${md(r.day)}〜</td>${MANUAL.map(([k]) => `<td class="n">${num(r.data[k])}</td>`).join("")}</tr>`).join("");
     const form = `<section class="panel" id="manual"><h2>手で入れる数（週に1回、月曜に先週の分）</h2>
-      <p class="dc-note">Kindle（KDP のレポート）と note の有料記事の売上は、自動で取れません。週の始まりの日を選んで、分かる項目だけ入れてください。空の項目は今の値のままです。</p>
+      <p class="dc-note">Kindle（KDP のレポート）は、自動で取れません。note の閲覧（週）と有料記事の売上は、12/13 から毎朝の集計が自動で入れます（取れない週だけ、ここに入れた数を使います）。週の始まりの日を選んで、分かる項目だけ入れてください。空の項目は今の値のままです。</p>
       <form id="man-f" class="man-f"><label>週の始まり（月曜）<input type="date" name="day" value="${mondayOf(new Date(Date.now() - 7 * 864e5))}" max="${mon}"></label>
       ${MANUAL.map(([k, l, u]) => `<label>${esc(l)}<span><input type="number" step="any" min="0" name="${k}" inputmode="decimal"> ${u}</span></label>`).join("")}
       <button class="btn gold" type="submit">入れる</button> <span id="man-msg" role="status" class="dc-note"></span></form>

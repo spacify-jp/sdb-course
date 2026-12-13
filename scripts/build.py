@@ -801,7 +801,7 @@ def career_page(o, n):
 <ol><li>無料の<a href="{r}career/intro/">宇宙業界の仕事入門</a>（6ステップ）で、業界の地図と自分の位置をつかむ</li>
 <li><a href="{r}learn/#quiz">10問力試し</a>（無料・約5分）で、今の力と、どの章から始めるとよいかを確かめる</li>
 <li>無料の<a href="{r}learn/#ch01">第1章「宇宙開発の歴史と今のトレンド」</a>と第2章「人工衛星の種類と軌道」を読む</li>
-<li>続きの第3〜11章と模擬試験は<a href="{r}courses/sdb/">会員プラン</a>（月額780円か、買い切り3,800円。税込）で</li></ol>
+<li>続きの第3〜11章と模擬試験は<a href="{r}courses/sdb/">会員プラン</a>（月額1,480円か、買い切り3,800円。税込）で</li></ol>
 <p>新しい記事を受け取りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料・火曜と金曜の朝）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <p style="font-size:13px;color:var(--muted)">この講座は、合格や転職の結果を保証するものではありません。特定の会社への就職をあっせんするものでもありません。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
@@ -886,13 +886,13 @@ def build_public(o, arts, vids):
 <h3 id="mock" style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
 <div class="panel plan-cta" id="apply"><h3 style="margin:0 0 6px;font-size:17px">第3〜11章と模擬試験2回は、会員プランで</h3>
-<p style="margin:0 0 12px;font-size:14px">月額780円か、買い切り3,800円（どちらも税込）。月額はいつでも解約でき、買い切りは自動で更新しません。第1〜2章と10問力試しは、登録なしで無料です。</p>
+<p style="margin:0 0 12px;font-size:14px">月額1,480円か、買い切り3,800円（どちらも税込）。月額はいつでも解約でき、買い切りは自動で更新しません。第1〜2章と10問力試しは、登録なしで無料です。</p>
 <p class="plan-cta-btns"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">先に無料の第1章を読む</a></p></div>
 
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額780円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円か、買い切り3,800円。税込）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
 <p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
@@ -928,7 +928,7 @@ def build_public(o, arts, vids):
 <li><b>章末テストで7割を目安に。</b>届かなかった章は、問題復習で間違えた問題だけを解き直します。</li>
 <li><b>最後に<a href="{r}courses/sdb/#mock">模擬試験</a>。</b>本番に近い1回50問・60分を2回。点の低い科目の章に戻ります。</li></ol>
 <div class="panel plan-cta" id="apply"><h3 style="margin:0 0 6px;font-size:17px">第3〜11章と模擬試験2回は、会員プランで</h3>
-<p style="margin:0 0 12px;font-size:14px">月額780円か、買い切り3,800円（どちらも税込）。第1〜2章と10問力試しは、登録なしで無料です。登録はメールアドレスだけで、パスワードは使いません。</p>
+<p style="margin:0 0 12px;font-size:14px">月額1,480円か、買い切り3,800円（どちらも税込）。第1〜2章と10問力試しは、登録なしで無料です。登録はメールアドレスだけで、パスワードは使いません。</p>
 <p class="plan-cta-btns"><a class="btn gold" href="{r}my/plan/">会員登録する</a><a class="btn line" href="{r}courses/sdb/">講座の内容を見る</a></p></div>
 <p>勉強の合間に、検定の範囲の話が実際のニュースや活用事例でどう使われているかを知りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料）もどうぞ。火曜と金曜の朝に、新しい記事を1本ずつお届けします。</p>
 <h2 id="tips">覚えたことを、使える形にする4つのコツ</h2>
@@ -1754,7 +1754,7 @@ def build_brand_pages(notices):
 <tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
 <tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
 <tr><th>サービス名</th><td>{COURSE_NAME}（{SITE_NAME}）、有料顧問チャット、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、衛星データビジネス活用講座、衛星データ解析エンジニア講座、衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
-<tr><th>販売価格</th><td>会員プラン（講座ごと。どれも税込）<br>{COURSE_NAME}：月額プラン 780円／月（本の特典コードで初めて申し込んだ方は、最初の30日が無料。<a href="{r}terms/#book">利用規約 第14条の7</a>）、または買い切り 3,800円（一回払い。利用期間は<a href="{r}terms/#buyout">利用規約 第14条の8</a>のとおり。年額プランの新しい受付は終了しました）<br>衛星データビジネス活用講座：月額プラン 1,980円／月、年額プラン 19,800円／年<br>衛星データ解析エンジニア講座 超入門：月額プラン 480円／月（第2〜6回の公開に合わせて受付を始めます）<br>有料顧問チャット：月額 9,800円／月（税込。1か月に3問まで）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕：1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級：9,200円（準備中のため、受付を止めています）<br>業界別 衛星データ利活用レポート 個人版（税込）：月額 2,400円／月（自動更新）、または1業界の買い切り 40,000円（一回払い）。法人版は個別のお見積り<br>PDF版「衛星データビジネスの基礎」（税込）：1,980円（一回払い）</td></tr>
+<tr><th>販売価格</th><td>会員プラン（講座ごと。どれも税込）<br>{COURSE_NAME}：月額プラン 1,480円／月（本の特典コードで初めて申し込んだ方は、最初の30日が無料。<a href="{r}terms/#book">利用規約 第14条の7</a>）、または買い切り 3,800円（一回払い。利用期間は<a href="{r}terms/#buyout">利用規約 第14条の8</a>のとおり。年額プランの新しい受付は終了しました）<br>衛星データビジネス活用講座：月額プラン 1,980円／月、年額プラン 19,800円／年<br>衛星データ解析エンジニア講座 超入門：月額プラン 480円／月（第2〜6回の公開に合わせて受付を始めます）<br>有料顧問チャット：月額 9,800円／月（税込。1か月に3問まで）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕：1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級：9,200円（準備中のため、受付を止めています）<br>業界別 衛星データ利活用レポート 個人版（税込）：月額 2,400円／月（自動更新）、または1業界の買い切り 40,000円（一回払い）。法人版は個別のお見積り<br>PDF版「衛星データビジネスの基礎」（税込）：1,980円（一回払い）</td></tr>
 <tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
 <tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）。法人のお申し込みは、請求書払い（銀行振込）もできます（<a href="{r}business/#paperwork">法人の方へ</a>）</td></tr>
 <tr><th>見積書・請求書・領収書</th><td>個人のお申し込みでも、見積書・請求書・領収書の発行が可能です。<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください</td></tr>

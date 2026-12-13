@@ -10,8 +10,8 @@ const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
 const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-decision.com", "https://spacify-jp.github.io", "http://localhost:8811"];
 // Stripe の価格の検索キー（lookup key）。講座ごとに月額と年額
 const PLANS: Record<string, Record<string, string>> = {
-  // 検定対策講座：2026-12-09 から月額780円と買い切り3,800円。年額（sdb_yearly）の新しい受付は終了。月額の新しい価格は検索キーを分けた（前の560円の価格は既存の契約に残る）
-  sdb: { monthly: "sdb_monthly_780", buyout: "-" },
+  // 検定対策講座：2026-12-14 から月額1,480円と買い切り3,800円。年額（sdb_yearly）の新しい受付は終了。月額の新しい価格は検索キーを分けた（前の560円・780円の価格は既存の契約に残る）
+  sdb: { monthly: "sdb_monthly_1480", buyout: "-" },
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
   // 解析エンジニア講座：2026-12-13 に「超入門」月額480円（年額なし）へ作り直した。前の月額3,980円・年額39,800円の価格は既存の契約に残る（新しくは受け付けない）
   analysis: { monthly: "analysis_monthly_480" },
@@ -29,7 +29,7 @@ const MANAGED_VERSION = "2025-03-31.basil";   // Managed Payments に要る API 
 const COURSE_TAX_CODE = "txcd_20060358";      // On demand Online Courses - written material（Managed Payments の対象の税コード）
 // 価格が Stripe に無ければ、ここで作る（有料顧問チャット。税込の金額。currency を省くと円）
 const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string; currency?: string; tax_code?: string }> = {
-  sdb_monthly_780: { amount: 780, name: "サテライトデータビジネス検定 対策講座 会員プラン（月額）", interval: "month" },
+  sdb_monthly_1480: { amount: 1480, name: "サテライトデータビジネス検定 対策講座 会員プラン（月額）", interval: "month" },
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
   analysis_monthly_480: { amount: 480, name: "衛星データ解析エンジニア講座 超入門 会員プラン（月額）", interval: "month" },
   report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },

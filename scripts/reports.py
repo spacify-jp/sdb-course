@@ -108,7 +108,7 @@ def build(b):
 <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</td></tr>
 <tr><th>返品</th><td>デジタルの商品のため、お支払いのあとの返品はお受けしていません。ファイルが開けないなどの不具合は<a href="{r}contact/">お問い合わせ</a>から</td></tr>
 </tbody></table>
-<p>Web の講座（会員プラン 月額780円、買い切り3,800円）なら、学習の記録・章末テスト・連続日数・音声などが使えます。紙の本と Kindle 版もあります。<a href="{r}book/">本のご案内</a></p>
+<p>Web の講座（会員プラン 月額1,480円、買い切り3,800円）なら、学習の記録・章末テスト・連続日数・音声などが使えます。紙の本と Kindle 版もあります。<a href="{r}book/">本のご案内</a></p>
 </div>
 <section class="panel" id="pdf-box" style="margin-top:18px"><p style="margin:0">読み込んでいます…</p></section>
 <p id="pdf-msg" role="status" style="font-size:13px;margin-top:10px"></p>

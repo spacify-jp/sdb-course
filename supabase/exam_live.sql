@@ -1,4 +1,4 @@
--- 独自資格の本試験を、サイトの試験画面で受ける（2026-12-12。監視は自前の録画型）
+-- 独自資格の本試験を、サイトの試験画面で受ける（2026-12-12。日程を決めた一斉受験・全画面。カメラは使わない）
 -- Supabase の SQL Editor で実行する。何度実行してもよい。exams.sql のあとに実行する。
 --
 -- ・exam_items：問題（正解つき）。だれも読めない（service_role だけ）。非公開のリポジトリの ops/exam/ が試験の前に入れる
@@ -48,38 +48,86 @@ create table if not exists public.exam_sittings (
   round_id text not null references public.exam_rounds (id),
   items jsonb not null,                         -- [{id, order:[元の選択肢の番号を表示の順に]}]。本人には関数を通して問題文だけ返す
   answers jsonb not null default '{}'::jsonb,   -- {問題の id: 表示した選択肢の番号}
-  events jsonb not null default '{}'::jsonb,    -- 画面の記録の回数 {blur, fullscreen_exit, copy, no_face …}
+  events jsonb not null default '{}'::jsonb,    -- 操作の記録の回数 {blur, fullscreen_exit, copy}
   started_at timestamptz not null default now(),
   ends_at timestamptz not null,
   finished_at timestamptz,
   score integer,                                -- 採点の結果（本人には返さない）
   by_subject jsonb,                             -- {大分類: [正解の数, 問題の数]}（本人には返さない）
-  photo_path text,                              -- 本人確認の写真（Storage の exam-proctor の中。90日で消す）
   created_at timestamptz not null default now()
 );
+alter table public.exam_sittings add column if not exists event_log jsonb not null default '[]'::jsonb;  -- 操作の記録の時刻 [{k, t}]（300件まで）
 alter table public.exam_sittings enable row level security;
 revoke all on public.exam_sittings from anon, authenticated;
 grant all on public.exam_sittings to service_role;
 
--- 受験を始める（または続きから）。支払い済みの本人の申し込みで、受験期間の中だけ。戻り値は受験の id と終わりの時刻
-create or replace function public.exam_start(p_entry uuid)
-returns table (sitting uuid, ends_at timestamptz, minutes integer, n_items integer)
+-- 受験コード（1人ずつ・1回ずつ。2026-12-12 佐藤さんの決定）。試験の2日前に非公開のリポジトリの ops/exam/notify.py がメールで送る。
+-- 試験専用ページ exam/room/ は、このコードを入れるだけで入れる（ログインは要らない。スマホでも受けられる）
+alter table public.exam_entries add column if not exists access_code text unique;   -- 例 ABCD2345EFGH（表示は ABCD-2345-EFGH）
+alter table public.exam_entries add column if not exists code_sent_at timestamptz;   -- コードのメールを送った時刻
+alter table public.exam_sittings add column if not exists answer_at jsonb not null default '{}'::jsonb;  -- 問題ごとに最後に答えた時刻（答える速さの確認）
+
+-- 前の「ログインした本人が受ける」関数を外す（受験コードの関数に置き換えた）
+drop function if exists public.exam_start(uuid);
+drop function if exists public.exam_questions(uuid);
+drop function if exists public.exam_answer(uuid, text, integer);
+drop function if exists public.exam_event(uuid, text);
+drop function if exists public.exam_finish(uuid);
+drop function if exists public.exam_my_sitting(uuid);
+
+-- コードを作る（紛らわしい 0/O・1/I を除いた32文字から12文字。約60ビット）
+create or replace function public.exam_new_code() returns text
+language sql volatile set search_path = '' as $$
+  select string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + (get_byte(b, i) % 32), 1), '' order by i)
+  from (select uuid_send(gen_random_uuid()) as b) x, unnest(array[0,1,2,3,4,5,10,11,12,13,14,15]) i;
+$$;
+revoke all on function public.exam_new_code() from public, anon, authenticated;
+
+-- コードから申し込みを引く（ハイフン・空白・小文字は気にしない）
+create or replace function public.exam_code_entry(p_code text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select e.id from public.exam_entries e
+   where e.access_code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'))
+     and e.access_code is not null and e.status in ('paid', 'taken', 'passed', 'failed');
+$$;
+revoke all on function public.exam_code_entry(text) from public, anon, authenticated;
+
+-- 入口：コードが正しければ、回の案内と受験の状態を返す（名前は返さない。受験番号だけ）
+create or replace function public.exam_room(p_code text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare e record; r record; s record; st text;
+begin
+  select * into e from public.exam_entries where id = public.exam_code_entry(p_code);
+  if e.id is null then raise exception 'code'; end if;
+  select * into r from public.exam_rounds where id = e.round_id;
+  select * into s from public.exam_sittings where entry_id = e.id;
+  st := case when s.finished_at is not null or e.status <> 'paid' and s.id is null then 'finished'
+             when s.id is not null then 'started'
+             when r.starts_at is null or now() < r.starts_at then 'before'
+             when now() > r.ends_at then 'after' else 'ready' end;
+  return jsonb_build_object('exam_no', e.exam_no, 'title', r.title, 'starts_at', r.starts_at, 'ends_at', r.ends_at,
+    'minutes', r.minutes, 'n_items', r.n_items, 'state', st, 'sitting_ends_at', s.ends_at);
+end $$;
+
+-- 受験を始める（または続きから）。受験期間（starts_at〜ends_at に始める）の中だけ。戻り値は終わりの時刻
+create or replace function public.exam_start(p_code text)
+returns table (ends_at timestamptz, minutes integer, n_items integer)
 language plpgsql security definer set search_path = '' as $$
 declare e record; r record; pl record; s record; picked jsonb := '[]'::jsonb; k text; n integer; it record;
 begin
-  select * into e from public.exam_entries where id = p_entry and user_id = (select auth.uid());
-  if e is null then raise exception 'entry'; end if;
+  select * into e from public.exam_entries where id = public.exam_code_entry(p_code) for update;
+  if e.id is null then raise exception 'code'; end if;
   select * into s from public.exam_sittings x where x.entry_id = e.id;
-  if s is not null then
+  if s.id is not null then
     if s.finished_at is not null then raise exception 'finished'; end if;
-    return query select s.id, s.ends_at, (select r2.minutes from public.exam_rounds r2 where r2.id = s.round_id), jsonb_array_length(s.items);
+    return query select s.ends_at, (select r2.minutes from public.exam_rounds r2 where r2.id = s.round_id), jsonb_array_length(s.items);
     return;
   end if;
   if e.status <> 'paid' then raise exception 'status'; end if;
   select * into r from public.exam_rounds where id = e.round_id;
   if r.starts_at is null or now() < r.starts_at or now() > r.ends_at or r.minutes is null then raise exception 'window'; end if;
   select * into pl from public.exam_round_plans where round_id = r.id;
-  if pl is null then raise exception 'plan'; end if;
+  if pl.round_id is null then raise exception 'plan'; end if;
   for k, n in select key, value::integer from jsonb_each_text(pl.blueprint) loop
     for it in select i.id, jsonb_array_length(i.choices) as nc from public.exam_items i
               where i.cert = r.cert and i.subject = k and i.status = 'live' order by random() limit n loop
@@ -92,17 +140,23 @@ begin
   insert into public.exam_sittings (entry_id, user_id, round_id, items, ends_at)
     values (e.id, e.user_id, r.id, picked, now() + make_interval(mins => r.minutes))
     returning * into s;
-  return query select s.id, s.ends_at, r.minutes, jsonb_array_length(s.items);
+  return query select s.ends_at, r.minutes, jsonb_array_length(s.items);
 end $$;
 
+-- 受験中の行を引く（時間内・未提出）
+create or replace function public.exam_code_sitting(p_code text) returns uuid
+language sql stable security definer set search_path = '' as $$
+  select s.id from public.exam_sittings s where s.entry_id = public.exam_code_entry(p_code) and s.finished_at is null;
+$$;
+revoke all on function public.exam_code_sitting(text) from public, anon, authenticated;
+
 -- 問題を出す（正解なし、選択肢は表示の順）。今までの答えも返す（接続が切れたあとの続きのため）
-create or replace function public.exam_questions(p_sitting uuid)
+create or replace function public.exam_questions(p_code text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare s record; out jsonb;
 begin
-  select * into s from public.exam_sittings where id = p_sitting and user_id = (select auth.uid());
-  if s is null then raise exception 'sitting'; end if;
-  if s.finished_at is not null then raise exception 'finished'; end if;
+  select * into s from public.exam_sittings where id = public.exam_code_sitting(p_code);
+  if s.id is null then raise exception 'sitting'; end if;
   select jsonb_agg(jsonb_build_object('id', i.id, 'subject', i.subject, 'q', i.q,
            'choices', (select jsonb_agg(jsonb_build_object('t', i.choices -> (o.v)::int ->> 't') order by o.n)
                        from jsonb_array_elements_text(x.v -> 'order') with ordinality o(v, n)))
@@ -113,30 +167,32 @@ begin
   return jsonb_build_object('items', out, 'answers', s.answers, 'ends_at', s.ends_at);
 end $$;
 
--- 1問の答えを保存する（時間内だけ）。idx は表示した選択肢の番号、null で取り消し
-create or replace function public.exam_answer(p_sitting uuid, p_item text, p_idx integer)
+-- 1問の答えを保存する（時間内だけ）。idx は表示した選択肢の番号、null で取り消し。答えた時刻も残す
+create or replace function public.exam_answer(p_code text, p_item text, p_idx integer)
 returns boolean language plpgsql security definer set search_path = '' as $$
 declare s record;
 begin
-  select * into s from public.exam_sittings where id = p_sitting and user_id = (select auth.uid()) for update;
-  if s is null or s.finished_at is not null or now() > s.ends_at + interval '30 seconds' then return false; end if;
+  select * into s from public.exam_sittings where id = public.exam_code_sitting(p_code) for update;
+  if s.id is null or now() > s.ends_at + interval '30 seconds' then return false; end if;
   if not exists (select 1 from jsonb_array_elements(s.items) x where x ->> 'id' = p_item) then return false; end if;
   if p_idx is null then
-    update public.exam_sittings set answers = answers - p_item where id = s.id;
+    update public.exam_sittings set answers = answers - p_item, answer_at = answer_at || jsonb_build_object(p_item, now()) where id = s.id;
   elsif p_idx between 0 and 9 then
-    update public.exam_sittings set answers = answers || jsonb_build_object(p_item, p_idx) where id = s.id;
+    update public.exam_sittings set answers = answers || jsonb_build_object(p_item, p_idx), answer_at = answer_at || jsonb_build_object(p_item, now()) where id = s.id;
   else return false; end if;
   return true;
 end $$;
 
--- 画面の記録（タブの切り替え、全画面の解除、コピー、顔が映っていない など）の回数を足す
-create or replace function public.exam_event(p_sitting uuid, p_kind text)
+-- 操作の記録（ほかのタブやアプリへの切り替え、全画面の解除、コピー）の回数と時刻を足す。受験者には「不正防止のため操作の記録を取る」と伝えている
+create or replace function public.exam_event(p_code text, p_kind text)
 returns void language plpgsql security definer set search_path = '' as $$
 begin
   if p_kind !~ '^[a-z_]{2,20}$' then return; end if;
   update public.exam_sittings
-     set events = events || jsonb_build_object(p_kind, coalesce((events ->> p_kind)::int, 0) + 1)
-   where id = p_sitting and user_id = (select auth.uid()) and finished_at is null;
+     set events = events || jsonb_build_object(p_kind, coalesce((events ->> p_kind)::int, 0) + 1),
+         event_log = case when jsonb_array_length(event_log) < 300
+                          then event_log || jsonb_build_array(jsonb_build_object('k', p_kind, 't', now())) else event_log end
+   where id = public.exam_code_sitting(p_code);
 end $$;
 
 -- 採点（サーバーだけが正解を見る）。本人の終了と、時間切れのあとの運営の一括処理の両方で使う
@@ -163,11 +219,12 @@ end $$;
 revoke all on function public.exam_grade(uuid) from public, anon, authenticated;
 
 -- 本人が「提出する」を押したとき（時間切れの画面からも呼ぶ）。点数は返さない
-create or replace function public.exam_finish(p_sitting uuid)
+create or replace function public.exam_finish(p_code text)
 returns boolean language plpgsql security definer set search_path = '' as $$
+declare sid uuid := public.exam_code_sitting(p_code);
 begin
-  if not exists (select 1 from public.exam_sittings where id = p_sitting and user_id = (select auth.uid()) and finished_at is null) then return false; end if;
-  perform public.exam_grade(p_sitting);
+  if sid is null then return false; end if;
+  perform public.exam_grade(sid);
   return true;
 end $$;
 
@@ -184,47 +241,46 @@ end $$;
 revoke all on function public.exam_grade_expired() from public, anon, authenticated;
 grant execute on function public.exam_grade_expired() to service_role;
 
--- 本人が自分の受験の状態を見る（点数は出さない）
-create or replace function public.exam_my_sitting(p_entry uuid)
-returns table (sitting uuid, started_at timestamptz, ends_at timestamptz, finished_at timestamptz, photo boolean)
-language sql stable security definer set search_path = '' as $$
-  select s.id, s.started_at, s.ends_at, s.finished_at, s.photo_path is not null
-  from public.exam_sittings s where s.entry_id = p_entry and s.user_id = (select auth.uid());
-$$;
-
-revoke all on function public.exam_start(uuid), public.exam_questions(uuid), public.exam_answer(uuid, text, integer),
-  public.exam_event(uuid, text), public.exam_finish(uuid), public.exam_my_sitting(uuid) from public, anon;
-grant execute on function public.exam_start(uuid), public.exam_questions(uuid), public.exam_answer(uuid, text, integer),
-  public.exam_event(uuid, text), public.exam_finish(uuid), public.exam_my_sitting(uuid) to authenticated;
-
--- 5. 本人確認の写真とカメラの静止画（Storage）。本人は自分のフォルダに置くだけ（読めない・消せない）。運営は service_role で読む
-insert into storage.buckets (id, name, public) values ('exam-proctor', 'exam-proctor', false) on conflict (id) do nothing;
-drop policy if exists "exam proctor: own upload" on storage.objects;
-create policy "exam proctor: own upload" on storage.objects for insert to authenticated
-  with check (bucket_id = 'exam-proctor' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- 本人確認の写真を置いたことを記録する（パスは本人のフォルダの中だけ）
-create or replace function public.exam_photo(p_sitting uuid, p_path text)
-returns boolean language plpgsql security definer set search_path = '' as $$
+-- 試験の2日前から、支払い済みの人に受験コードを付けて返す（ops/exam/notify.py がメールで送り、code_sent_at を入れる）
+create or replace function public.exam_issue_codes()
+returns table (entry uuid, email text, name text, exam_no text, code text, title text, starts_at timestamptz, ends_at timestamptz, minutes integer)
+language plpgsql security definer set search_path = '' as $$
+declare e record; c text;
 begin
-  if split_part(p_path, '/', 1) <> (select auth.uid())::text or split_part(p_path, '/', 2) <> p_sitting::text then return false; end if;
-  update public.exam_sittings set photo_path = p_path where id = p_sitting and user_id = (select auth.uid()) and finished_at is null;
-  return found;
+  for e in select x.id from public.exam_entries x join public.exam_rounds r on r.id = x.round_id
+            where x.status = 'paid' and x.access_code is null and r.starts_at is not null
+              and r.starts_at <= now() + interval '2 days' and r.ends_at > now() loop
+    loop
+      c := public.exam_new_code();
+      exit when not exists (select 1 from public.exam_entries where access_code = c);
+    end loop;
+    update public.exam_entries set access_code = c where id = e.id;
+  end loop;
+  return query select x.id, x.email, x.name, x.exam_no, x.access_code, r.title, r.starts_at, r.ends_at, r.minutes
+    from public.exam_entries x join public.exam_rounds r on r.id = x.round_id
+   where x.status = 'paid' and x.access_code is not null and x.code_sent_at is null and r.ends_at > now();
 end $$;
-revoke all on function public.exam_photo(uuid, text) from public, anon;
-grant execute on function public.exam_photo(uuid, text) to authenticated;
+revoke all on function public.exam_issue_codes() from public, anon, authenticated;
+grant execute on function public.exam_issue_codes() to service_role;
+
+revoke all on function public.exam_room(text), public.exam_start(text), public.exam_questions(text), public.exam_answer(text, text, integer),
+  public.exam_event(text, text), public.exam_finish(text) from public;
+grant execute on function public.exam_room(text), public.exam_start(text), public.exam_questions(text), public.exam_answer(text, text, integer),
+  public.exam_event(text, text), public.exam_finish(text) to anon, authenticated;
+
+-- 5. カメラと本人確認の写真は使わない（2026-12-12 にやめた）。前に作った部品を外す
+--    Storage の exam-proctor のバケツは空のまま残る（要らなければ Supabase の画面の Storage から消す）
+drop policy if exists "exam proctor: own upload" on storage.objects;
+drop policy if exists "exam proctor: staff reads" on storage.objects;
+drop function if exists public.exam_photo(uuid, text);
+alter table public.exam_sittings drop column if exists photo_path;
 
 -- 6. 合否の判定（exam/desk/。advisor_staff だけ。advisor.sql の is_advisor_staff() を使う）
 alter table public.exam_entries add column if not exists decided_at timestamptz;          -- 合否を確定した時刻
 alter table public.exam_entries add column if not exists result_notified_at timestamptz;  -- 結果のメールを送った時刻（ops/exam/notify.py）
 alter table public.exam_round_plans add column if not exists void_items text[] not null default '{}';  -- 全員正解にした問題
 
--- 運営が本人確認の写真とカメラの静止画を見る
-drop policy if exists "exam proctor: staff reads" on storage.objects;
-create policy "exam proctor: staff reads" on storage.objects for select to authenticated
-  using (bucket_id = 'exam-proctor' and public.is_advisor_staff());
-
--- 受験した人の一覧（名前・受験番号・点数・分野ごと・画面の記録・写真の有無）。全員正解にした問題を足した点で返す
+-- 受験した人の一覧（名前・受験番号・点数・分野ごと・操作の記録の回数と時刻）。全員正解にした問題を足した点で返す
 create or replace function public.exam_desk(p_round text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare pl record; out jsonb;
@@ -237,7 +293,8 @@ begin
       'minutes_used', round(extract(epoch from (coalesce(s.finished_at, s.ends_at) - s.started_at)) / 60),
       'score', s.score + coalesce((select count(*) from jsonb_array_elements(s.items) x
                  where x ->> 'id' = any(coalesce(pl.void_items, '{}')) and not public.exam_item_ok(s.id, x ->> 'id')), 0),
-      'by_subject', s.by_subject, 'events', s.events, 'photo_path', s.photo_path, 'user_id', s.user_id)
+      'by_subject', s.by_subject, 'events', s.events, 'log', s.event_log, 'answer_at', s.answer_at,
+      'code_sent', e.code_sent_at is not null)
     order by e.seq)
     into out
     from public.exam_entries e left join public.exam_sittings s on s.entry_id = e.id
@@ -245,6 +302,32 @@ begin
   return jsonb_build_object('plan', jsonb_build_object('pass_score', pl.pass_score, 'void_items', pl.void_items, 'n', (select sum(value::int) from jsonb_each_text(pl.blueprint))),
                             'rows', coalesce(out, '[]'::jsonb));
 end $$;
+
+-- 答えの並びがよく似た2人（相談の疑い）。2人とも同じ問題をまちがえ、同じ選択肢を選んだ数（same_wrong）が多い組を返す
+create or replace function public.exam_pairs(p_round text)
+returns table (a text, b text, shared integer, both_wrong integer, same_wrong integer)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_advisor_staff() then raise exception 'staff'; end if;
+  return query
+  with w as (
+    select s.id as sid, e.exam_no, x ->> 'id' as item,
+           (x -> 'order' ->> ((s.answers ->> (x ->> 'id'))::int))::int as orig
+      from public.exam_sittings s join public.exam_entries e on e.id = s.entry_id
+      cross join lateral jsonb_array_elements(s.items) x
+     where s.round_id = p_round and s.finished_at is not null and s.answers ? (x ->> 'id')),
+  k as (select w.*, coalesce((i.choices -> w.orig ->> 'ok')::boolean, false) as ok from w join public.exam_items i on i.id = w.item)
+  select k1.exam_no, k2.exam_no, count(*)::int,
+         (count(*) filter (where not k1.ok and not k2.ok))::int,
+         (count(*) filter (where not k1.ok and not k2.ok and k1.orig = k2.orig))::int
+    from k k1 join k k2 on k1.item = k2.item and k1.sid < k2.sid
+   group by 1, 2
+  having count(*) filter (where not k1.ok and not k2.ok and k1.orig = k2.orig) >= 8
+     and count(*) filter (where not k1.ok and not k2.ok and k1.orig = k2.orig) >= 0.75 * count(*) filter (where not k1.ok and not k2.ok)
+   order by 5 desc limit 50;
+end $$;
+revoke all on function public.exam_pairs(text) from public, anon;
+grant execute on function public.exam_pairs(text) to authenticated;
 
 -- ある受験で、ある問題に正しく答えたか
 create or replace function public.exam_item_ok(p_sitting uuid, p_item text)

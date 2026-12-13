@@ -619,6 +619,9 @@ def unverified_marks(html, r, slug=""):
 
 def build_articles(arts, vids):
     by = {k: [a for a in arts if a["kind"] == k] for k, *_ in KINDS}
+    inds = market._j(ROOT, "industries.json", {"items": []})["items"]
+    ind_arts = market.classify(arts, inds)
+    reps = {it["id"]: it for it in market._j(ROOT, "reports.json", {"items": []}).get("items", [])}
     # 記事のページ
     for a in arts:
         path = a["url"] + "index.html"
@@ -631,7 +634,20 @@ def build_articles(arts, vids):
         hero = f'<div class="hero-img"><img src="thumb.png" alt=""></div>' if a.get("thumb") else ""
         sub = f'<p style="color:var(--muted);margin:-2px 0 16px">{esc(a["sub"])}</p>' if a.get("sub") else ""
         tag = {"news": "", "cases": "green", "reports": "gold"}[a["kind"]]
-        related = [x for x in by[a["kind"]] if x is not a][:3]
+        # 業界（market.classify と同じ振り分け）。担当業界の事例を探して来た人が、読み終えたあと業界のページへ戻れるように（2026-12-14 成長の打ち手）
+        mine = [i for i in inds if any(x is a for x in ind_arts[i["id"]])]
+        same = [x for x in by[a["kind"]] if x is not a and any(any(y is x for y in ind_arts[i["id"]]) for i in mine)]
+        related = (same + [x for x in by[a["kind"]] if x is not a and x not in same])[:3]
+        rel_h = "同じ業界の新しい記事" if len(same) >= 3 else "同じ種類の新しい記事"
+        ind_box = ""
+        if mine:
+            links = "".join(
+                f'<li><a href="{r}articles/industry/{i["id"]}/">{esc(i["name"])}</a>'
+                f'<span>活用事例 {sum(1 for x in ind_arts[i["id"]] if x["kind"] == "cases")}件・業界別レポート（{"あり" if reps.get(i["id"], {}).get("ready") else "準備中・できたらお知らせ"}）</span></li>'
+                for i in mine)
+            ind_box = (f'<div class="aside-box ind-box"><h3>この記事が入っている業界</h3>'
+                       f'<p style="margin:0 0 8px;font-size:14px;color:var(--muted)">業界のページで、同じ業界のほかの事例と、業界別レポートを見られます。</p>'
+                       f'<ul>{links}</ul></div>')
         body = f"""<div class="narrow article">
 <div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">市場を読む</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
 <h1>{esc(a['title'])}</h1>{sub}
@@ -639,9 +655,9 @@ def build_articles(arts, vids):
 {quiz_cta(r, '衛星データの基礎を、検定の6科目から10問で確かめられます。')}
 {hero}{vid}
 <div class="prose">{unverified_marks(md_html(a['md']), r, a['slug'])}</div>
-<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
+{ind_box}<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
 </div>
-<section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">同じ種類の新しい記事</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
+<section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">{rel_h}</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
         pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
     # 一覧
     def list_page(kind):

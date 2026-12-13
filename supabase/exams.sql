@@ -3,7 +3,7 @@
 --
 -- ・exam_rounds：試験の回（いつ、いくらで受けられるか）。誰でも読める。運営がここで受付を開け閉めする
 -- ・exam_entries：申し込み（人×回で1行）。本人だけが読める。書き込みは Edge Function（exam-checkout / exam-confirm）だけ
--- ・certificates：合格証。本人は自分の分を読める。番号を知っている人は verify_certificate() で確かめられる（一覧は出さない）
+-- ・certificates：合格証。本人は自分の分を読める。番号を知っている人は verify_certificate() で確かめられる（一覧は出さない。お名前は本人の共有のリンクでだけ）
 --
 -- 合否を付けて合格証を出す手順（運営）：
 --   update public.exam_entries set status = 'passed', score = 85 where exam_no = 'M1-00001';
@@ -81,21 +81,60 @@ create policy "certificates: own rows" on public.certificates for select to auth
 grant select on public.certificates to authenticated;
 grant all on public.certificates to service_role;
 
--- 番号を知っている人が、合格証が本物かを確かめる（一覧は出さない）
-create or replace function public.verify_certificate(p_id text)
-returns table (id text, cert text, title text, title_en text, name text, name_en text, issued_on date, revoked boolean)
+-- 2026-12-13 追加：会社が番号で確かめる照会（出すものを最小限に）と、本人が配る共有のリンク
+--  ・share_key：本人だけが知る共有の鍵。合格証の番号は連番で当てられるので、番号だけではお名前を出さない
+--  ・番号だけ：本物か（有効／取り消し）・資格の名前・合格日だけ。お名前は出さない
+--  ・番号＋お名前（履歴書などに書かれた名前）：一致したかどうか（name_match）だけを返す。登録の名前そのものは返さない
+--  ・番号＋共有の鍵（本人が配ったリンク）：合格証の全文（お名前を含む）
+alter table public.certificates add column if not exists share_key text;
+update public.certificates set share_key = substr(replace(gen_random_uuid()::text, '-', ''), 1, 12) where share_key is null;
+alter table public.certificates alter column share_key set default substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+alter table public.certificates alter column share_key set not null;
+
+-- 名前を比べるときの形（空白・中黒・ピリオドを取り、全角の英数を半角に、英字は小文字に）
+create or replace function public.cert_name_norm(p text)
+returns text language sql immutable set search_path = '' as $$
+  select lower(regexp_replace(translate(coalesce(p, ''),
+    'ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ',
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'), '[[:space:]　・･.．,，''’-]', '', 'g'));
+$$;
+
+-- 番号で確かめる。一覧は出さない。お名前は共有の鍵が合うときだけ
+drop function if exists public.verify_certificate(text);
+create or replace function public.verify_certificate(p_id text, p_name text default null, p_key text default null)
+returns table (id text, cert text, title text, title_en text, issued_on date, revoked boolean,
+               name_match boolean, shared boolean, name text, name_en text)
 language sql stable security definer set search_path = '' as $$
-  select c.id, c.cert, c.title, c.title_en, c.name, c.name_en, c.issued_on, c.revoked
+  select c.id, c.cert, c.title, c.title_en, c.issued_on, c.revoked,
+         case when nullif(public.cert_name_norm(p_name), '') is null then null
+              else public.cert_name_norm(p_name) in (public.cert_name_norm(c.name), public.cert_name_norm(c.name_en)) end,
+         (p_key is not null and p_key = c.share_key),
+         case when p_key is not null and p_key = c.share_key then c.name end,
+         case when p_key is not null and p_key = c.share_key then c.name_en end
   from public.certificates c where c.id = upper(trim(p_id));
 $$;
-revoke all on function public.verify_certificate(text) from public;
-grant execute on function public.verify_certificate(text) to anon, authenticated;
+revoke all on function public.verify_certificate(text, text, text) from public;
+grant execute on function public.verify_certificate(text, text, text) to anon, authenticated;
+
+-- 本人が共有のリンクを作り直す（前のリンクではお名前が見えなくなる）
+create or replace function public.cert_reset_share(p_id text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare k text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+begin
+  update public.certificates set share_key = k where id = upper(trim(p_id)) and user_id = (select auth.uid());
+  if not found then raise exception 'not_found'; end if;
+  return k;
+end $$;
+revoke all on function public.cert_reset_share(text) from public, anon;
+grant execute on function public.cert_reset_share(text) to authenticated;
 
 -- 合格（passed）で、まだ合格証の無い人に、合格証を出す。運営が SQL Editor から実行する
 create or replace function public.issue_certificates(p_round text)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare r record; n integer := 0; pre text; t text; te text; y text; k integer;
 begin
+  -- 自動の合否（exam_auto_decide）と運営の手作業が重なっても、番号がぶつからないように
+  perform pg_advisory_xact_lock(hashtext('public.certificates.id'));
   for r in select e.* from public.exam_entries e
            where e.round_id = p_round and e.status = 'passed'
              and not exists (select 1 from public.certificates c where c.entry_id = e.id)
@@ -103,7 +142,7 @@ begin
     if r.cert = 'marketer' then pre := 'SDM'; t := '衛星データビジネス活用〔仮〕'; te := 'Satellite Data Business Application (provisional)';
     else pre := 'SDA'; t := '衛星データ解析実技検定 基礎級'; te := 'Satellite Data Analysis Practical Certification, Basic Level'; end if;
     y := to_char(now() at time zone 'Asia/Tokyo', 'YYYY');
-    select count(*) + 1 into k from public.certificates where id like pre || '-' || y || '-%';
+    select coalesce(max(substr(id, length(pre) + 7)::integer), 0) + 1 into k from public.certificates where id like pre || '-' || y || '-%';
     insert into public.certificates (id, entry_id, user_id, cert, title, title_en, name, name_en)
       values (pre || '-' || y || '-' || lpad(k::text, 5, '0'), r.id, r.user_id, r.cert, t, te, r.name, r.name_en);
     n := n + 1;

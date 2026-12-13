@@ -168,7 +168,7 @@
   // サイトのいちばん上から見た、今のページの場所（ログインのあとに戻る先）
   function here(){
     const base = new URL(ROOT, location.href).pathname;
-    return (location.pathname.startsWith(base) ? location.pathname.slice(base.length) : "") + location.hash;
+    return (location.pathname.startsWith(base) ? location.pathname.slice(base.length) : "") + location.search + location.hash;
   }
 
   // ---- 画面の表示：[data-acct] のリンクと、サイドの注記

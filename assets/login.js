@@ -5,9 +5,10 @@
   const auth = window.S2D.auth;
   const ROOT = document.body.dataset.root || "./";
   const qs = new URLSearchParams(location.search);
-  // 戻る先は、このサイトの中のページだけにする
+  // 戻る先は、このサイトの中のページだけにする。?course=marketer や ?entry=… も残す
+  // （残さないと、ほかの講座の申し込みや受験の画面から来た人が、検定対策講座の学習ページに戻されてしまう）
   const raw = qs.get("next") || "my/";
-  const next = /^[a-z0-9_\-\/]*(#[A-Za-z0-9_\-\/]*)?$/i.test(raw) && !raw.startsWith("/") ? raw : "my/";
+  const next = /^[a-z0-9_\-\/]*(\?[A-Za-z0-9_\-=&%.]*)?(#[A-Za-z0-9_\-\/]*)?$/i.test(raw) && !raw.startsWith("/") ? raw : "my/";
   const box = $("#login");
   const cameBack = location.hash.includes("access_token");   // メールのリンクから戻ってきた
   let email = "";

@@ -679,7 +679,7 @@ body.is-member .lock-tag{display:none}
 
 /* 学習ページの講座のタブ（上の紺の帯）と、会員プランの講座のタブ */
 .m-band .in.course-switch{padding-top:0;padding-bottom:0;gap:2px;overflow-x:auto}
-.course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap}
+.course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap;flex:0 0 auto}
 .course-switch a:hover{color:#fff}
 .course-switch a[aria-current]{color:#fff;font-weight:700;border-bottom-color:var(--gold)}
 .plan-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:4px}
@@ -724,7 +724,20 @@ body.is-member .lock-tag{display:none}
 .certsheet .cs-issuer{margin:.4em 0 0;font-weight:700;font-size:clamp(13px,1.7vw,17px)}
 .cert-badge-row{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;margin-top:22px}
 .cert-badge svg{width:180px;height:180px;display:block}
-@media (max-width:640px){.cert-badge-row{grid-template-columns:1fr}}
+/* 合格証の照会（番号だけ。お名前は出さない）と、本人の欄（2026-12-13） */
+.cert-verify .cv-status{font-size:20px;font-weight:700;margin:0 0 12px}
+.cert-verify.is-ok{border-top:4px solid var(--ok,#2e7d4f)}.cert-verify.is-ok .cv-status{color:var(--ok,#2e7d4f)}
+.cert-verify.is-ng{border-top:4px solid var(--red,#c0392b)}.cert-verify.is-ng .cv-status{color:var(--red,#c0392b)}
+.cert-verify .cv-name input,#certificate form input[name="id"]{display:block;width:100%;max-width:420px;box-sizing:border-box;margin-top:4px}
+.cert-verify .cv-yes{color:var(--ok,#2e7d4f)}.cert-verify .cv-no{color:var(--red,#c0392b)}
+.cert-owner{margin-top:22px}.cert-owner h3{font-size:16px;margin:18px 0 6px}
+.cert-owner .co-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cert-owner .co-grid h3{margin-top:0}
+.cert-owner .co-note{font-size:13px;color:var(--muted);margin:0}
+.cert-owner .co-url{margin:8px 0 0;font-size:13px;word-break:break-all}.cert-owner .co-url code{background:#f3f6f9;padding:2px 6px;border-radius:4px}
+.cert-owner .co-text{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;padding:8px 10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.cert-card-row{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:center;margin-top:18px}
+.cert-card svg{width:300px;height:auto;display:block;box-shadow:0 1px 4px rgba(0,0,0,.12);border-radius:6px}
+@media (max-width:640px){.cert-badge-row,.cert-card-row,.cert-owner .co-grid{grid-template-columns:1fr}}
 @media print{
   .pub-head,.pub-foot,.pagehead,.m-head,.m-band,.m-side,.no-print,.cert-tabs{display:none!important}
   body{background:#fff}
@@ -1013,12 +1026,12 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .quiz-cta .btn{flex:none}
 @media (max-width:560px){.quiz-cta .btn{width:100%}}
 
-/* 本試験を受ける画面（my/exams/take/。assets/exam-take.js） */
+/* 本試験の専用ページ（exam/room/。assets/exam-room.js） */
 .exam-take{background:#f4f6f9}
 .take-head{background:#12314f;color:#fff}.take-head .in{max-width:880px;margin:0 auto;padding:10px 18px;display:flex;gap:14px;align-items:baseline}.take-head span{font-size:13px;opacity:.8}
 .take-main{max-width:880px;margin:0 auto;padding:18px 18px 60px}
 .take-rules{padding-left:1.2em;line-height:1.8}
-.take-cam{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.take-cam video{width:240px;aspect-ratio:4/3;background:#222;border-radius:8px}.take-cam.big video{width:min(100%,480px)}
+
 .take-bar{position:sticky;top:0;z-index:5;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #d6dde6;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:15px}
 .take-bar b:first-child{flex:1;min-width:180px}
 #t-left.warn{color:#b3261e}
@@ -1034,3 +1047,28 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .take-list .t-note{flex-basis:100%;margin:4px 0 0}
 .take-confirm{background:#fff4d6;border:1px solid #e0a21b;border-radius:8px;padding:10px 14px;margin-bottom:12px}
 .t-note{font-size:13px;color:var(--muted)}
+
+/* 本試験：受験番号の透かしとスマホ（assets/exam-room.js） */
+.take-wm{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:40;transform:rotate(-24deg);color:#12314f;opacity:.05;font-size:20px;line-height:4;word-break:break-all;overflow:hidden;user-select:none}
+.take-code input{font-size:20px;letter-spacing:.08em;width:100%;max-width:320px}
+/* 本試験の多形式（2026-12-13）：事例・図・すべて選ぶ・並べ替え */
+.take-stem{white-space:pre-line}
+#t-q{scroll-margin-top:96px}
+.take-case{background:#f4f7fb;border-left:4px solid #1f5f99;border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:16px;line-height:1.8}
+.take-case .t-eyebrow{margin:0 0 4px}.take-case p:last-child{margin:0;white-space:pre-line}
+.take-fig{margin:0 0 12px;text-align:center}.take-fig img{max-width:100%;height:auto;background:#fff;border:1px solid #e3e8ef;border-radius:6px}
+.take-how{font-size:15px;color:#12314f;background:#fff8e6;border-radius:6px;padding:6px 10px}
+.take-choice .take-box{flex:none;width:18px;height:18px;margin-top:3px;border:2px solid #1f5f99;border-radius:4px}
+.take-choice.multi.on .take-box{background:#1f5f99;box-shadow:inset 0 0 0 3px #fff}
+.take-choice .take-num{flex:none;width:26px;height:26px;border:2px dashed #c9d3df;border-radius:50%;font-style:normal;font-weight:700;text-align:center;line-height:22px;color:#fff}
+.take-choice.order.on .take-num{background:#e0a21b;border:2px solid #e0a21b}
+.take-seq{font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media (max-width:640px){
+  .take-main{padding:10px 10px 60px}
+  .take-bar{gap:8px;font-size:14px}
+  .take-nav{flex-wrap:wrap;gap:8px}
+  .take-choice{padding:12px}
+  .take-fig{overflow-x:auto;-webkit-overflow-scrolling:touch}.take-fig img{min-width:600px}
+  .take-fig::after{content:"図は横に動かして見られます";display:block;font-size:12px;color:var(--muted);text-align:left}
+  .exam-take{-webkit-user-select:none;user-select:none}
+}

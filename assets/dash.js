@@ -1,6 +1,6 @@
 // 運営の数字（admin/、data-page="ops-dash"）。2026-12-09
 // ・見られるのは運営の人（advisor_staff）だけ。数は Supabase の ops_dashboard()（supabase/metrics.sql）が返す
-// ・登録者・会員・購入・学習は、表からその場で数える。売上（Stripe）・アクセス（Cloudflare）・LINE・X は、
+// ・登録者・会員・購入・学習は、表からその場で数える。売上（Stripe）・LINE・X は、
 //   非公開のリポジトリの ops/metrics/daily.py が毎朝 ops_metrics_daily に入れた前日の数
 // ・名前もメールアドレスも出さない。数だけ
 (function(){
@@ -73,8 +73,8 @@
     const now = data.now, all = data.days, rows = all.slice(-days);
     const ext = r => r.ext || {};
     const rev = r => ext(r).stripe ? ext(r).stripe.revenue : null;
-    const visits = r => ext(r).web ? ext(r).web.visits : null;
-    const views = r => ext(r).web ? ext(r).web.views : null;
+    // Cloudflare の訪問・表示は機械を含むので出さない（2026-12-13 佐藤さん「機械のアクセスはカウントするな」）。来た人は first_visits の人だけの数（ops_channels）
+    const human7 = ch ? Object.values(ch.d7 || {}).reduce((a, x) => a + ((x || {}).visits || 0), 0) : null;
     const paid = r => r.db ? r.db.paid : null;
     const line = r => ext(r).line ? ext(r).line.followers : null;
     const xf = r => ext(r).x_followers != null ? ext(r).x_followers : null;
@@ -89,7 +89,7 @@
       tile("有料の会員", num(now.paid), `無料のまま ${num(free)}人${now.trialing ? `・お試し中 ${num(now.trialing)}` : ""}`),
       tile("月の定期の売上（MRR）", mrr == null ? "—" : yen(mrr), "Stripe の契約から。年額は12で割る"),
       tile("この30日の売上", hasExt ? yen(sumLast(all, 30, rev)) : "—", "Stripe の入金。返金を引く前"),
-      tile("この7日の訪問", hasExt ? num(sumLast(all, 7, visits)) : "—", hasExt ? `ページの表示 ${num(sumLast(all, 7, views))}` : "Cloudflare"),
+      tile("この7日に来た人", num(human7), "画面を操作した人だけ（機械は数えない）。12/13 から"),
       tile("この7日に学んだ人", num(now.learners_7d), `ログインした人。解き終わり ${num(now.finishes_7d)}回（ログインなしも）`),
       tile("LINE の友だち", num(lastVal(all, line)), ""),
       tile("X のフォロワー", num(lastVal(all, xf)), "")
@@ -97,33 +97,29 @@
 
     const defs = [
       ["c-users", r => r.users, false], ["c-paid", paid, false], ["c-sign", r => r.signups, false],
-      ["c-rev", rev, true], ["c-visit", visits, false], ["c-fin", r => r.finishes, false], ["c-learn", r => r.learners, false]
+      ["c-rev", rev, true], ["c-fin", r => r.finishes, false], ["c-learn", r => r.learners, false]
     ];
     const charts = [
       chart("c-users", "登録した人（累計）", rows, r => r.users, {line: true}),
       chart("c-paid", "有料の会員（その日の数）", rows, paid, {line: true, empty: "この画面を開いた日と、毎朝の集計の日に記録します", note: "この画面を開いた日・毎朝の集計の日の数。記録の無い日は線が途切れます"}),
       chart("c-sign", "新しく登録した人（毎日）", rows, r => r.signups, {sum: true}),
       chart("c-rev", "売上（毎日、Stripe）", rows, rev, {sum: true, yen: true, empty: "毎朝の集計（非公開のリポジトリの guards）から入ります。まだありません"}),
-      chart("c-visit", "訪問（毎日、Cloudflare）", rows, visits, {sum: true, empty: "毎朝の集計から入ります。Cloudflare の読み取り用の鍵（CF_API_TOKEN）が要ります"}),
       chart("c-fin", "問題を解き終わった回数（毎日。10問力試し・章末テスト・模擬試験）", rows, r => r.finishes, {sum: true}),
       chart("c-learn", "学んだ人（毎日、ログインした人）", rows, r => r.learners, {sum: false})
     ].join("");
 
     const memRows = mem.map(([k, n]) => { const [c, p] = k.split(":"); return `<tr><td>${esc(COURSE[c] || c)}</td><td>${esc(PLAN[p] || p)}</td><td class="n">${num(n)}</td></tr>`; }).join("") || `<tr><td colspan="3">まだいません</td></tr>`;
     const wl = Object.entries(now.waitlist || {}).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${num(n)}</td></tr>`).join("") || `<tr><td colspan="2">まだいません</td></tr>`;
-    const web = lastExt && lastExt.ext.web;
-    const pages = web ? web.pages.map(([p, n]) => `<tr><td>${esc(p)}</td><td class="n">${num(n)}</td></tr>`).join("") : "";
-    const refs = web ? web.refs.map(([p, n]) => `<tr><td>${esc(p || "（直接・不明）")}</td><td class="n">${num(n)}</td></tr>`).join("") : "";
     const st = lastExt && lastExt.ext.stripe;
     const byPrice = st ? Object.entries(st.subs_by_price || {}).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${num(n)}</td></tr>`).join("") : "";
 
-    const table = `<details class="dash-raw"><summary>毎日の数を表で見る</summary><div class="dash-scroll"><table class="dash-t"><thead><tr><th>日</th><th>登録（累計）</th><th>新規登録</th><th>有料会員</th><th>売上</th><th>訪問</th><th>解き終わり</th><th>学んだ人</th><th>LINE</th><th>X</th></tr></thead><tbody>
-      ${[...rows].reverse().map(r => `<tr><td>${md(r.day)}</td><td class="n">${num(r.users)}</td><td class="n">${num(r.signups)}</td><td class="n">${num(paid(r))}</td><td class="n">${rev(r) == null ? "—" : yen(rev(r))}</td><td class="n">${num(visits(r))}</td><td class="n">${num(r.finishes)}</td><td class="n">${num(r.learners)}</td><td class="n">${num(line(r))}</td><td class="n">${num(xf(r))}</td></tr>`).join("")}
+    const table = `<details class="dash-raw"><summary>毎日の数を表で見る</summary><div class="dash-scroll"><table class="dash-t"><thead><tr><th>日</th><th>登録（累計）</th><th>新規登録</th><th>有料会員</th><th>売上</th><th>解き終わり</th><th>学んだ人</th><th>LINE</th><th>X</th></tr></thead><tbody>
+      ${[...rows].reverse().map(r => `<tr><td>${md(r.day)}</td><td class="n">${num(r.users)}</td><td class="n">${num(r.signups)}</td><td class="n">${num(paid(r))}</td><td class="n">${rev(r) == null ? "—" : yen(rev(r))}</td><td class="n">${num(r.finishes)}</td><td class="n">${num(r.learners)}</td><td class="n">${num(line(r))}</td><td class="n">${num(xf(r))}</td></tr>`).join("")}
       </tbody></table></div></details>`;
 
     box.innerHTML = `
       <div class="dash-bar"><span>期間</span>${[30, 90].map(n => `<button type="button" data-days="${n}" aria-pressed="${n === days}">${n}日</button>`).join("")}
-        <span class="dash-at">${new Date(data.at).toLocaleString("ja-JP")} 時点${lastExt ? `・売上とアクセスは ${md(lastExt.day)} の分まで` : ""}</span></div>
+        <span class="dash-at">${new Date(data.at).toLocaleString("ja-JP")} 時点${lastExt ? `・売上は ${md(lastExt.day)} の分まで` : ""}</span></div>
       <div class="dash-tiles">${tiles}</div>
       <div class="dash-charts">${charts}</div>
       <div class="dash-cols">
@@ -137,12 +133,10 @@
           <tr><td>満足度（30日）</td><td class="n">${now.survey_30d && now.survey_30d.n ? `${now.survey_30d.avg}（${num(now.survey_30d.n)}件）` : "—"}</td></tr></tbody></table></section>
         <section class="panel"><h2>予約・待機リスト</h2><table class="dash-t"><tbody>${wl}</tbody></table></section>
         ${byPrice ? `<section class="panel"><h2>Stripe の契約（価格ごと）</h2><table class="dash-t"><tbody>${byPrice}</tbody></table></section>` : ""}
-        ${pages ? `<section class="panel"><h2>よく見られたページ（${md(lastExt.day)}）</h2><table class="dash-t"><tbody>${pages}</tbody></table></section>` : ""}
-        ${refs ? `<section class="panel"><h2>どこから来たか（${md(lastExt.day)}）</h2><table class="dash-t"><tbody>${refs}</tbody></table></section>` : ""}
       </div>
       ${channelsHtml()}
       ${table}
-      <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・訪問・LINE・X は、毎朝7時半の集計が前日の分を入れます。</p>`;
+      <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・LINE・X は、毎朝7時半の集計が前日の分を入れます。来た人は、画面を操作した人だけを数えています（検索エンジンなどの機械は数えません。12/13 から）。</p>`;
     box.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { days = +b.dataset.days; paint(); }));
     bindTips(rows, defs);
     bindManual();

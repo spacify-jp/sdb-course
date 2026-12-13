@@ -520,6 +520,7 @@ function nav2(i, canNext){
 function logAnswers(kind, setId, qs, picks, retry){
   if (INTL) return;   // 問題の分析は日本語の講座だけ（訳の問題を混ぜない）
   if (window.S2D && S2D.store && S2D.store.isInternal && S2D.store.isInternal()) return;   // 運営の人の解答は数えない（2026-12-12）
+  if (window.S2D && S2D.store && S2D.store.isBot && S2D.store.isBot()) return;   // 機械の解答も数えない（2026-12-13）
   if (retry) setId += ":r";
   try {
     const items = qs.map((q, i) => { const p = picks(i); return {q: q.id || `${setId}-${i + 1}`, p: p === undefined ? null : (Array.isArray(p) ? p.join(",") : p), ok: isOk(q, p)}; });

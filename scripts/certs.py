@@ -34,7 +34,7 @@ def _subnav(c, r, here):
 
 def _prereg(c, data, r, esc):
     """右の欄：講座の会員プランと、検定の申し込み（2026-12-08 から受付）"""
-    fee = {"marketer": "5,300円", "analysis": "9,200円"}[c["id"]]
+    fee = c["examFee"]   # course/certs.json（ビジネス活用は毎週・1,000円。2026-12-13）
     price = c.get("price") or {"marketer": "月額1,980円・年額19,800円"}[c["id"]]
     wl = c.get("waitlist") or {}
     if c.get("courseOpen", True):
@@ -47,7 +47,7 @@ def _prereg(c, data, r, esc):
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}{fl[0]}">{esc(fl[1])}</a></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}waitlist/?p={wl.get('course', '')}">続きの公開を知らせてもらう</a></p>"""
     if c.get("examOpen", True):
-        exam = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。お申し込み後の返金はできません。日程は決まりしだいお知らせします</span></p>
+        exam = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">受験料 {fee}（税込）。{esc(c["examWhen"])}。お申し込み後の返金はできません</span></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}courses/{c['id']}/exam/">受験を申し込む</a></p>"""
     else:
         exam = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['cert'])}</b><br><span style="color:var(--muted)">準備中です。受験の申し込みは止めています</span></p>
@@ -154,7 +154,7 @@ def build_member(b):
         s = c["sample"]
         answers = ",".join(str(q["answer"]) for q in s["questions"])
         if c.get("examOpen", True):
-            exam_box = f'''<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています。日程は決まりしだいお知らせします。</p>
+            exam_box = f'''<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">受験の申し込みを受け付けています（{esc(c["examWhen"])}）。</p>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}courses/{cid}/exam/">受験を申し込む</a></p>'''
         else:
             exam_box = f'''<p style="margin:-4px 0 12px;font-size:13.5px;color:var(--muted)">準備中です。受験の申し込みは止めています。</p>
@@ -179,24 +179,26 @@ def build_member(b):
         b.member_page(path, "cert", c["course"], body, course=cid, scripts=sc)
     # 検定の申し込みの一覧・受験票・合格証
     b.member_page("my/exams/index.html", "exams", "検定と合格証", '<div id="exams"></div>', scripts=("assets/cert.js",))
-    # 本試験を受ける画面（ほかのメニューを出さない。監視は自前の録画型。assets/exam-take.js）
-    path = "my/exams/take/index.html"; r = b.rel(path)
-    b.write(path, b.head("検定を受ける", "独自資格の本試験を受ける画面。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member exam-take" data-page="examtake" data-root="{r}">
+    # 本試験の専用ページ（ほかのメニューを出さない。受験コードで入る。ログインは要らない。カメラは使わない。assets/exam-room.js）
+    path = "exam/room/index.html"; r = b.rel(path)
+    b.write(path, b.head("試験会場（受験コードで入る）", "独自資格の本試験の専用ページ。受験コードで入ります。", r, '<meta name="robots" content="noindex">\n') + f"""<body class="member exam-take" data-page="examtake" data-root="{r}">
 <header class="take-head"><div class="in"><b>{b.SITE_NAME}</b><span>検定の試験画面</span></div></header>
 <main class="take-main"><div id="take"><p style="color:var(--muted)">読み込んでいます…</p><noscript><p>受験には JavaScript を有効にしてください。</p></noscript></div></main>
 <script src="{r}assets/store.js"></script>
 <script src="{r}assets/sync.js"></script>
-<script src="{r}assets/exam-take.js"></script>
+<script src="{r}assets/exam-room.js"></script>
 </body></html>
 """)
+    old = "my/exams/take/index.html"; ro = b.rel(old)
+    b.write(old, f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>試験会場へ</title><meta http-equiv="refresh" content="0;url={ro}exam/room/"><p><a href="{ro}exam/room/">試験会場へ</a></p>')
 
 
 RULES = [
     ("申し込みとお支払い", "学習ページにログインし、合格証に載せるお名前（日本語とローマ字）を入れて、受験料をクレジットカードでお支払いいただきます。お支払いが済むと受験番号が付き、受験票が出ます。"),
-    ("試験の日程と受け方", "試験の形式・日程・受け方（オンラインの監視の方法など）は、まだ決まっていない部分があり、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
+    ("試験の日程と受け方", "試験は、決めた日時に一斉に、オンラインで全画面にして受けます。衛星データビジネス活用検定〔仮〕は、いつでも受けられます。お申し込みの日から14日以内なら、平日も土日も好きなときに始められ、始めてから90分で終わります。日程のまだ決まっていない検定は、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
     ("取り消しと返金", "<b>お申し込み（お支払い）のあとの取り消し・返金はできません。</b>ご都合が合わない、受験しなかった、などの場合も同じです。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は、受験料を全額返金します（ご希望の方は、返金に代えて次の回に振り替えられます）。"),
-    ("受験のとき", "ご本人が、顔写真の付いた本人確認書類を用意して受けてください。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
-    ("合否と合格証", "結果は学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも確認のページで本物かを確かめられます（お名前・資格の名前・合格日だけを表示します。得点は載せません）。"),
+    ("受験のとき", "申し込んだご本人が、メールでお送りする受験コード（お一人ずつ・その回だけ。いつでも受けられる検定はお支払いのあと1時間ほどで、日程を決めて行う検定は試験の2日前にお送りします）で試験会場のページに入り、ひとりで受けてください。コードをほかの人に教えることは禁止です。不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と答えた時刻を記録し、画面に受験番号を薄く表示します。前に受けた日から30日のあいだは、次の回に申し込めません。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
+    ("合否と合格証", "衛星データビジネス活用検定〔仮〕の合否は、提出のあと自動で判定し、1時間ほどでメールと学習ページでお知らせします。操作の記録（ほかのタブやアプリへの切り替えなど）が多いとき、または答えのあいだが長く空くことが何度もあったときは、その回は判定せず、無料で1回受け直していただきます。受け直しでも同じときは不合格になります。日程を決めて行う検定の結果も、学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも確認のページで本物かを確かめられます（お名前・資格の名前・合格日だけを表示します。得点は載せません）。"),
     ("運営", "試験と講座は、Spacify合同会社（Satellite to Decision）が運営します。お名前などの扱いは、プライバシーポリシーのとおりです。"),
 ]
 

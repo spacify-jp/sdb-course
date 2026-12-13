@@ -167,7 +167,7 @@ RULES = [
     ("試験の日程と受け方", "試験の形式・日程・受け方（オンラインの監視の方法など）は、まだ決まっていない部分があり、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
     ("取り消しと返金", "<b>お申し込み（お支払い）のあとの取り消し・返金はできません。</b>ご都合が合わない、受験しなかった、などの場合も同じです。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は、受験料を全額返金します（ご希望の方は、返金に代えて次の回に振り替えられます）。"),
     ("受験のとき", "ご本人が、顔写真の付いた本人確認書類を用意して受けてください。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
-    ("合否と合格証", "結果は学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも確認のページで本物かを確かめられます（お名前・資格の名前・合格日だけを表示します。得点は載せません）。"),
+    ("合否と合格証", "結果は学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも照会のページで本物かを確かめられます。番号だけで分かるのは、有効か・認定の名前・合格日で、お名前と得点は表示しません（会社などが履歴書のお名前を入れると、一致するかだけが分かります）。お名前つきの合格証は、ご本人が共有のリンクを渡した相手だけが見られます。"),
     ("運営", "試験と講座は、Spacify合同会社（Satellite to Decision）が運営します。お名前などの扱いは、プライバシーポリシーのとおりです。"),
 ]
 
@@ -191,13 +191,13 @@ def build_exam(b):
 </div><div><div style="position:sticky;top:84px">{_prereg(c, data, r, esc)}</div></div></div></div>"""
         b.pub_page(path, f"{c['cert']} 受験の申し込み", f"{c['cert']}の受験の申し込み。受験料はクレジットカードで一回払い。", body, "courses/",
                    page="examapply", scripts=("assets/store.js", "assets/sync.js", "assets/cert.js"))
-    # 合格証の確認と表示
+    # 合格証の照会（会社向け）と、本人の合格証・バッジ。出すものの決まりは assets/cert.js の pageCertificate
     path = "certificate/index.html"; r = b.rel(path)
-    body = b.pagehead("合格証の確認", "Spacify合同会社が発行した、衛星データビジネス活用検定〔仮〕と衛星データ解析実技検定の合格証を確かめられます。",
+    body = b.pagehead("合格証の照会", "SD認定（衛星データビジネス活用・衛星データ解析実技）の合格証の番号から、Spacify合同会社が発行した有効な合格証かを確かめられます。",
                       ((r, "トップ"),), "Certificate") + """
-<div class="wrap" style="padding-top:22px;padding-bottom:60px"><div id="certificate"><noscript><p>確認には JavaScript を有効にしてください。</p></noscript></div></div>"""
-    b.pub_page(path, "合格証の確認", "合格証の番号から、Spacify合同会社が発行した合格証かを確かめるページ。", body, "",
-               page="certificate", scripts=("assets/store.js", "assets/sync.js", "assets/cert.js"))
+<div class="wrap" style="padding-top:22px;padding-bottom:60px"><div id="certificate"><noscript><p>照会には JavaScript を有効にしてください。</p></noscript></div></div>"""
+    b.pub_page(path, "合格証の照会", "SD認定の合格証の番号から、Spacify合同会社が発行した有効な合格証かを確かめるページ。お名前と得点は表示しません。", body, "",
+               page="certificate", scripts=("assets/store.js", "assets/sync.js", "assets/vendor/qrcode-generator-2.0.4.js", "assets/cert.js"))
 
 
 def build_learn(b):

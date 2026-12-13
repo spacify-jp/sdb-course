@@ -44,6 +44,8 @@ alter table public.exam_items add constraint exam_items_kind_check check (kind i
 -- try＝試しの問題（採点しない。答えのデータを集めてから live にする）
 alter table public.exam_items drop constraint if exists exam_items_status_check;
 alter table public.exam_items add constraint exam_items_status_check check (status in ('live', 'try', 'review', 'retired'));
+-- 自動の見直し（exam_ondemand.sql の exam_auto_items）が外した時刻。非公開のリポジトリの items.py は、これが入った問題を live に戻さない
+alter table public.exam_items add column if not exists auto_review_at timestamptz;
 
 -- 3. 回ごとの出題の組み方（非公開。分野ごとの問題数は受験者に見せない）
 create table if not exists public.exam_round_plans (
@@ -167,6 +169,9 @@ begin
       left_n := left_n - sz;
     end loop;
   end loop;
+  -- 出す問題が足りないときは始めない（問題を入れる前や、自動の見直しで減りすぎたとき）
+  if jsonb_array_length(units) = 0 or (select sum(jsonb_array_length(v)) from jsonb_array_elements(units) v)
+       < (select sum(value::int) from jsonb_each_text(pl.blueprint)) then raise exception 'items'; end if;
   -- 試しの問題（採点しない）。n_try が 0 なら出さない
   if coalesce(pl.n_try, 0) > 0 then
     for it in select i.id, jsonb_array_length(i.choices) as nc from public.exam_items i

@@ -181,7 +181,7 @@ begin
         from public.exam_sittings s join public.exam_rounds r on r.id = s.round_id
        where r.cert = w.cert and r.auto and s.score is not null and s.items @> jsonb_build_array(jsonb_build_object('id', it.id));
       if n >= w.min_n and (p < 0.05 or p > 0.97 or (m_ok is not null and m_ng is not null and m_ok < m_ng)) then
-        update public.exam_items set status = 'review', updated_at = now() where id = it.id;
+        update public.exam_items set status = 'review', auto_review_at = now(), updated_at = now() where id = it.id;
         out := out + 1;
       end if;
     end loop;

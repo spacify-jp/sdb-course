@@ -99,7 +99,7 @@ async function start(resume){
     st.marks = S2D.store.get(marksKey(), {}) || {};
   } catch(e) {
     const m = String(e.code || e.message || "");
-    return msg(m.includes("window") ? "受験期間の外のため、始められません。" : m.includes("finished") ? "この試験は提出済みです。" : "試験を始められませんでした。通信を確かめ、開き直してください。続くときはお問い合わせください。");
+    return msg(m.includes("window") ? "受験期間の外のため、始められません。" : m.includes("finished") ? "この試験は提出済みです。" : m.includes("items") ? "問題の準備が整っていないため、始められません。時間はまだ動いていません。お手数ですが、お問い合わせください。" : "試験を始められませんでした。通信を確かめ、開き直してください。続くときはお問い合わせください。");
   }
   watch();
   exam();

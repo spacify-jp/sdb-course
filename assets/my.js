@@ -114,6 +114,24 @@ function pageTop(){
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
   // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
   if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
+  // ログインした人に、「最初の1週間の進め方」などのメールを受け取れることを知らせる（成長の打ち手 2026-12-13）
+  // 受け取りの選択は「記録と設定」だけで、初めは受け取らない。知らないまま、だれにも届いていなかった。選ぶのは記録と設定の画面のまま
+  (async function(){
+    if (DB.get("sdb-mailask-v1", null)) return;
+    try {
+      const AU = window.S2D && S2D.auth; if (!AU) return;
+      await AU.ready; if (!AU.user) return;
+      const sb = await AU.client(); const {data} = await sb.from("profiles").select("marketing_ok").eq("id", AU.user.id).maybeSingle();
+      if (!data || data.marketing_ok || $("#d-mailask")) return;
+    } catch(e) { return; }
+    const box = document.createElement("section"); box.className = "panel"; box.id = "d-mailask"; box.style.marginTop = "14px";
+    box.innerHTML = `<div class="panel-h"><span>進め方を、メールでも受け取れます</span></div>
+      <p style="margin:0 0 10px">「最初の1週間の進め方」と、始めて数日たったころの「5分だけ、続きから」などを、多くて月2通お送りします。講座の続きや料金のご案内（買い切り・友だちの紹介など）が入ることもあります。いつでも止められます。いまは<b>受け取らない</b>設定です。</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn line" href="${ROOT}my/settings/#mail">記録と設定で選ぶ</a><button type="button" class="btn ghost" id="ma-no">今は受け取らない</button></div>`;
+    const at = $("#d-resume"); if (!at) return; at.parentNode.insertBefore(box, at.nextSibling);
+    $("#ma-no").addEventListener("click", () => { DB.set("sdb-mailask-v1", {skip: today()}); box.remove(); });
+    box.querySelector("a").addEventListener("click", () => DB.set("sdb-mailask-v1", {go: today()}));
+  })();
   // 1問アンケート（学び始めて7日以上・3日以上学んだ人に1回だけ。名前もメールも送らない）
   (function(){
     const v0 = focus(), ds = Object.keys(v0.days).sort(), done = DB.get("sdb-survey-v1", null);
@@ -548,7 +566,7 @@ function pageSettings(){
     const acct = u ? `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px"><b>${esc(u.email)}</b> でログインしています。学習の記録は、ほかの端末と同じになります${A.status === "error" ? "が、<b style=\"color:var(--ng)\">いまは保存できていません。通信を確かめてください。</b>" : "。"}</p>
         <button type="button" class="btn line" id="g-out">ログアウト</button><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">ログアウトすると、このブラウザの中の学習記録は消えます（保存先には残るので、ログインし直すと戻ります）。</p></section>`
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
-    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座の続きのご案内や、買い切りのご案内を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
+    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">最初の1週間の進め方や、始めて数日たったころの「5分だけ、続きから」、講座の続きや料金のご案内（買い切り・友だちの紹介など）を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
     $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
@@ -569,7 +587,8 @@ function pageSettings(){
       e.target.disabled = false;
     };
     if (u && render.mail === undefined) { render.mail = null;
-      A.client().then(sb => sb.from("profiles").select("marketing_ok").eq("id", u.id).maybeSingle()).then(({data}) => { render.mail = !!(data && data.marketing_ok); render(); }).catch(() => {}); }
+      A.client().then(sb => sb.from("profiles").select("marketing_ok").eq("id", u.id).maybeSingle()).then(({data}) => { render.mail = !!(data && data.marketing_ok); render();
+        if (location.hash === "#mail" && $("#mail")) { $("#mail").scrollIntoView({block: "center"}); $("#mail").style.outline = "2px solid var(--gold, #e0a21b)"; } }).catch(() => {}); }
     if ($("#g-out")) $("#g-out").onclick = async () => { $("#g-out").disabled = true; await A.signOut(); render(); toast("ログアウトしました"); };
     $$("[data-goal]").forEach(b => b.onclick = () => { const f = focus(); f.goal = +b.dataset.goal; DB.set("sdb-focus-v1", f); render(); toast("目標を変えました"); });
     $("#g-exp").onclick = () => { const blob = new Blob([JSON.stringify(DB.exportAll(), null, 1)], {type:"application/json"}); const a = document.createElement("a");

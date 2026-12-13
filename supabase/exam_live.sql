@@ -8,6 +8,9 @@
 -- ブラウザに渡す問題の形：{id, subject, q, choices:[{t}]}（正解・解説は渡さない。選択肢の順は受験者ごとに入れ替える）
 -- 答えは「表示した選択肢の番号（0〜3）」で exam_answer() に1問ずつ送る。採点は exam_finish() でサーバーが行う
 -- 模擬試験の画面（learn/engine.js の #exam）と同じ部品で表示できる形にそろえている
+-- 2026-12-13：実務形式（60問・90分）のため、多形式にした。kind＝single（1つ選ぶ）/ multi（すべて選ぶ）/ order（並べ替え）、
+--   fig（図の SVG）、stem（事例の本文）、grp（事例の連問。まとめて出し、grp_seq の順）、family（数字を変えた計算の仲間。1回の受験に1つだけ）。
+--   multi と order の答えは exam_answer_list() に「表示した選択肢の番号の並び」で送る。正誤は exam_ans_ok() の1か所で決める
 
 -- 1. 回の追加の情報（受験期間・時間。だれでも読める exam_rounds に置いてよいもの）
 alter table public.exam_rounds add column if not exists starts_at timestamptz;   -- 受験期間の初め（この時刻から受けられる）
@@ -28,6 +31,21 @@ create table if not exists public.exam_items (
 alter table public.exam_items enable row level security;
 revoke all on public.exam_items from anon, authenticated;
 grant all on public.exam_items to service_role;
+-- 多形式（2026-12-13）。choices は single/multi が [{t, ok}]（multi は ok が1つ以上）、order が [{t, pos}]（pos は正しい順の 0 から）
+alter table public.exam_items add column if not exists kind text not null default 'single';
+alter table public.exam_items add column if not exists style text;          -- 形式の名前（basic/figure/case/calc/order/match/error/multi/scene。集計用）
+alter table public.exam_items add column if not exists fig text;            -- 図（SVG の文字列）。画面は img の data URL で出す
+alter table public.exam_items add column if not exists stem text;           -- 事例の本文（連問の各問に同じものを入れる）
+alter table public.exam_items add column if not exists grp text;            -- 事例の連問の束。同じ grp は同じ回にまとめて出す
+alter table public.exam_items add column if not exists grp_seq integer;     -- 束の中の順
+alter table public.exam_items add column if not exists family text;         -- 数字を変えた計算の仲間。1回の受験に1つだけ
+alter table public.exam_items drop constraint if exists exam_items_kind_check;
+alter table public.exam_items add constraint exam_items_kind_check check (kind in ('single', 'multi', 'order'));
+-- try＝試しの問題（採点しない。答えのデータを集めてから live にする）
+alter table public.exam_items drop constraint if exists exam_items_status_check;
+alter table public.exam_items add constraint exam_items_status_check check (status in ('live', 'try', 'review', 'retired'));
+-- 自動の見直し（exam_ondemand.sql の exam_auto_items）が外した時刻。非公開のリポジトリの items.py は、これが入った問題を live に戻さない
+alter table public.exam_items add column if not exists auto_review_at timestamptz;
 
 -- 3. 回ごとの出題の組み方（非公開。分野ごとの問題数は受験者に見せない）
 create table if not exists public.exam_round_plans (
@@ -39,6 +57,7 @@ create table if not exists public.exam_round_plans (
 alter table public.exam_round_plans enable row level security;
 revoke all on public.exam_round_plans from anon, authenticated;
 grant all on public.exam_round_plans to service_role;
+alter table public.exam_round_plans add column if not exists n_try integer not null default 0;  -- まぜる試しの問題の数（採点しない。0 なら出さない）
 
 -- 4. 受験の記録
 create table if not exists public.exam_sittings (
@@ -106,14 +125,16 @@ begin
              when r.starts_at is null or now() < r.starts_at then 'before'
              when now() > r.ends_at then 'after' else 'ready' end;
   return jsonb_build_object('exam_no', e.exam_no, 'title', r.title, 'starts_at', r.starts_at, 'ends_at', r.ends_at,
-    'minutes', r.minutes, 'n_items', r.n_items, 'state', st, 'sitting_ends_at', s.ends_at);
+    'minutes', r.minutes, 'n_items', r.n_items, 'state', st, 'sitting_ends_at', s.ends_at,
+    'n_try', coalesce((select pl.n_try from public.exam_round_plans pl where pl.round_id = r.id), 0));
 end $$;
 
 -- 受験を始める（または続きから）。受験期間（starts_at〜ends_at に始める）の中だけ。戻り値は終わりの時刻
 create or replace function public.exam_start(p_code text)
 returns table (ends_at timestamptz, minutes integer, n_items integer)
 language plpgsql security definer set search_path = '' as $$
-declare e record; r record; pl record; s record; picked jsonb := '[]'::jsonb; k text; n integer; it record;
+declare e record; r record; pl record; s record; picked jsonb := '[]'::jsonb; units jsonb := '[]'::jsonb; unit jsonb;
+        k text; n integer; left_n integer; sz integer; u record; it record;
 begin
   select * into e from public.exam_entries where id = public.exam_code_entry(p_code) for update;
   if e.id is null then raise exception 'code'; end if;
@@ -128,15 +149,41 @@ begin
   if r.starts_at is null or now() < r.starts_at or now() > r.ends_at or r.minutes is null then raise exception 'window'; end if;
   select * into pl from public.exam_round_plans where round_id = r.id;
   if pl.round_id is null then raise exception 'plan'; end if;
+  -- 分野ごとに「出す単位」を混ぜて選ぶ。単位＝事例の連問の束（まとめて・grp_seq の順）、計算の仲間（1つだけ）、それ以外の1問
   for k, n in select key, value::integer from jsonb_each_text(pl.blueprint) loop
-    for it in select i.id, jsonb_array_length(i.choices) as nc from public.exam_items i
-              where i.cert = r.cert and i.subject = k and i.status = 'live' order by random() limit n loop
-      picked := picked || jsonb_build_array(jsonb_build_object('id', it.id,
-        'order', (select jsonb_agg(g order by random()) from generate_series(0, it.nc - 1) g)));
+    left_n := n;
+    for u in select coalesce('g:' || i.grp, 'f:' || i.family, 'i:' || i.id) as ukey, count(*)::int as nu, bool_or(i.grp is not null) as is_grp
+               from public.exam_items i where i.cert = r.cert and i.subject = k and i.status = 'live'
+              group by 1 order by random() loop
+      exit when left_n <= 0;
+      sz := case when u.is_grp then u.nu else 1 end;
+      continue when sz > left_n;
+      unit := '[]'::jsonb;
+      for it in select i.id, jsonb_array_length(i.choices) as nc from public.exam_items i
+                 where i.cert = r.cert and i.subject = k and i.status = 'live' and coalesce('g:' || i.grp, 'f:' || i.family, 'i:' || i.id) = u.ukey
+                 order by case when u.is_grp then i.grp_seq end, random() limit sz loop
+        unit := unit || jsonb_build_array(jsonb_build_object('id', it.id,
+          'order', (select jsonb_agg(g order by random()) from generate_series(0, it.nc - 1) g)));
+      end loop;
+      units := units || jsonb_build_array(unit);
+      left_n := left_n - sz;
     end loop;
   end loop;
-  -- 分野の順に固まらないよう、問題の順も混ぜる
-  picked := (select jsonb_agg(x order by random()) from jsonb_array_elements(picked) x);
+  -- 出す問題が足りないときは始めない（問題を入れる前や、自動の見直しで減りすぎたとき）
+  if jsonb_array_length(units) = 0 or (select sum(jsonb_array_length(v)) from jsonb_array_elements(units) v)
+       < (select sum(value::int) from jsonb_each_text(pl.blueprint)) then raise exception 'items'; end if;
+  -- 試しの問題（採点しない）。n_try が 0 なら出さない
+  if coalesce(pl.n_try, 0) > 0 then
+    for it in select i.id, jsonb_array_length(i.choices) as nc from public.exam_items i
+               where i.cert = r.cert and i.status = 'try' and i.grp is null order by random() limit pl.n_try loop
+      units := units || jsonb_build_array(jsonb_build_array(jsonb_build_object('id', it.id, 'try', true,
+        'order', (select jsonb_agg(g order by random()) from generate_series(0, it.nc - 1) g))));
+    end loop;
+  end if;
+  -- 分野の順に固まらないよう、単位の順を混ぜる（束の中の順は保つ）
+  picked := coalesce((select jsonb_agg(q.v order by q.r, q.n)
+                        from (select u2.r, x.n, x.v from (select v, random() as r from jsonb_array_elements(units) v) u2
+                              cross join lateral jsonb_array_elements(u2.v) with ordinality x(v, n)) q), '[]'::jsonb);
   insert into public.exam_sittings (entry_id, user_id, round_id, items, ends_at)
     values (e.id, e.user_id, r.id, picked, now() + make_interval(mins => r.minutes))
     returning * into s;
@@ -158,6 +205,7 @@ begin
   select * into s from public.exam_sittings where id = public.exam_code_sitting(p_code);
   if s.id is null then raise exception 'sitting'; end if;
   select jsonb_agg(jsonb_build_object('id', i.id, 'subject', i.subject, 'q', i.q,
+           'kind', i.kind, 'fig', i.fig, 'stem', i.stem, 'grp', i.grp,
            'choices', (select jsonb_agg(jsonb_build_object('t', i.choices -> (o.v)::int ->> 't') order by o.n)
                        from jsonb_array_elements_text(x.v -> 'order') with ordinality o(v, n)))
          order by x.n)
@@ -183,6 +231,50 @@ begin
   return true;
 end $$;
 
+-- 複数の答え（multi＝選んだ番号、order＝上から順に並べた番号）を保存する。空か null で取り消し
+create or replace function public.exam_answer_list(p_code text, p_item text, p_idx integer[])
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare s record;
+begin
+  select * into s from public.exam_sittings where id = public.exam_code_sitting(p_code) for update;
+  if s.id is null or now() > s.ends_at + interval '30 seconds' then return false; end if;
+  if not exists (select 1 from jsonb_array_elements(s.items) x where x ->> 'id' = p_item) then return false; end if;
+  if p_idx is null or cardinality(p_idx) = 0 then
+    update public.exam_sittings set answers = answers - p_item, answer_at = answer_at || jsonb_build_object(p_item, now()) where id = s.id;
+  elsif cardinality(p_idx) <= 10 and not exists (select 1 from unnest(p_idx) v where v is null or v not between 0 and 9)
+        and (select count(distinct v) from unnest(p_idx) v) = cardinality(p_idx) then
+    update public.exam_sittings set answers = answers || jsonb_build_object(p_item, to_jsonb(p_idx)), answer_at = answer_at || jsonb_build_object(p_item, now()) where id = s.id;
+  else return false; end if;
+  return true;
+end $$;
+
+-- 1問の正誤（形式ごと）。kind・選択肢・表示の順・答え から決める。採点と分析はすべてこれを使う
+create or replace function public.exam_ans_ok(p_kind text, p_choices jsonb, p_order jsonb, p_ans jsonb)
+returns boolean language plpgsql immutable set search_path = '' as $$
+declare got integer[]; want integer[]; a record;
+begin
+  if p_ans is null or jsonb_typeof(p_ans) = 'null' then return false; end if;
+  if coalesce(p_kind, 'single') = 'single' then
+    if jsonb_typeof(p_ans) <> 'number' then return false; end if;
+    return coalesce((p_choices -> ((p_order ->> (p_ans #>> '{}')::int)::int) ->> 'ok')::boolean, false);
+  end if;
+  if jsonb_typeof(p_ans) <> 'array' then return false; end if;
+  if p_kind = 'multi' then
+    select array_agg(o order by o) into got from (select (p_order ->> (v #>> '{}')::int)::int as o from jsonb_array_elements(p_ans) v) t;
+    select array_agg((c.n - 1)::int order by c.n) into want
+      from jsonb_array_elements(p_choices) with ordinality c(v, n) where coalesce((c.v ->> 'ok')::boolean, false);
+    return got is not null and got = want;
+  elsif p_kind = 'order' then
+    if jsonb_array_length(p_ans) <> jsonb_array_length(p_choices) then return false; end if;
+    for a in select v, n from jsonb_array_elements(p_ans) with ordinality t(v, n) loop
+      if (p_choices -> ((p_order ->> (a.v #>> '{}')::int)::int) ->> 'pos')::int is distinct from (a.n - 1)::int then return false; end if;
+    end loop;
+    return true;
+  end if;
+  return false;
+end $$;
+revoke all on function public.exam_ans_ok(text, jsonb, jsonb, jsonb) from public, anon, authenticated;
+
 -- 操作の記録（ほかのタブやアプリへの切り替え、全画面の解除、コピー）の回数と時刻を足す。受験者には「不正防止のため操作の記録を取る」と伝えている
 create or replace function public.exam_event(p_code text, p_kind text)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -198,17 +290,13 @@ end $$;
 -- 採点（サーバーだけが正解を見る）。本人の終了と、時間切れのあとの運営の一括処理の両方で使う
 create or replace function public.exam_grade(p_sitting uuid)
 returns void language plpgsql security definer set search_path = '' as $$
-declare s record; total integer := 0; subj jsonb := '{}'::jsonb; x jsonb; i record; shown integer; orig integer; ok boolean; cur jsonb;
+declare s record; total integer := 0; subj jsonb := '{}'::jsonb; x jsonb; i record; ok boolean; cur jsonb;
 begin
   select * into s from public.exam_sittings where id = p_sitting;
   for x in select * from jsonb_array_elements(s.items) loop
+    continue when coalesce((x ->> 'try')::boolean, false);   -- 試しの問題は採点しない
     select * into i from public.exam_items where id = x ->> 'id';
-    shown := (s.answers ->> (x ->> 'id'))::int;
-    ok := false;
-    if shown is not null then
-      orig := (x -> 'order' ->> shown)::int;
-      ok := coalesce((i.choices -> orig ->> 'ok')::boolean, false);
-    end if;
+    ok := public.exam_ans_ok(i.kind, i.choices, x -> 'order', s.answers -> (x ->> 'id'));
     if ok then total := total + 1; end if;
     cur := coalesce(subj -> i.subject, '[0,0]'::jsonb);
     subj := subj || jsonb_build_object(i.subject, jsonb_build_array((cur ->> 0)::int + (case when ok then 1 else 0 end), (cur ->> 1)::int + 1));
@@ -264,9 +352,9 @@ revoke all on function public.exam_issue_codes() from public, anon, authenticate
 grant execute on function public.exam_issue_codes() to service_role;
 
 revoke all on function public.exam_room(text), public.exam_start(text), public.exam_questions(text), public.exam_answer(text, text, integer),
-  public.exam_event(text, text), public.exam_finish(text) from public;
+  public.exam_answer_list(text, text, integer[]), public.exam_event(text, text), public.exam_finish(text) from public;
 grant execute on function public.exam_room(text), public.exam_start(text), public.exam_questions(text), public.exam_answer(text, text, integer),
-  public.exam_event(text, text), public.exam_finish(text) to anon, authenticated;
+  public.exam_answer_list(text, text, integer[]), public.exam_event(text, text), public.exam_finish(text) to anon, authenticated;
 
 -- 5. カメラと本人確認の写真は使わない（2026-12-12 にやめた）。前に作った部品を外す
 --    Storage の exam-proctor のバケツは空のまま残る（要らなければ Supabase の画面の Storage から消す）
@@ -315,7 +403,7 @@ begin
            (x -> 'order' ->> ((s.answers ->> (x ->> 'id'))::int))::int as orig
       from public.exam_sittings s join public.exam_entries e on e.id = s.entry_id
       cross join lateral jsonb_array_elements(s.items) x
-     where s.round_id = p_round and s.finished_at is not null and s.answers ? (x ->> 'id')),
+     where s.round_id = p_round and s.finished_at is not null and jsonb_typeof(s.answers -> (x ->> 'id')) = 'number'),
   k as (select w.*, coalesce((i.choices -> w.orig ->> 'ok')::boolean, false) as ok from w join public.exam_items i on i.id = w.item)
   select k1.exam_no, k2.exam_no, count(*)::int,
          (count(*) filter (where not k1.ok and not k2.ok))::int,
@@ -329,14 +417,14 @@ end $$;
 revoke all on function public.exam_pairs(text) from public, anon;
 grant execute on function public.exam_pairs(text) to authenticated;
 
--- ある受験で、ある問題に正しく答えたか
+-- ある受験で、ある問題に正しく答えたか（答えていなければ false。出していない問題は null）
 create or replace function public.exam_item_ok(p_sitting uuid, p_item text)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select coalesce((i.choices -> ((x -> 'order' ->> ((s.answers ->> p_item)::int))::int) ->> 'ok')::boolean, false)
+  select public.exam_ans_ok(i.kind, i.choices, x -> 'order', s.answers -> p_item)
   from public.exam_sittings s
   cross join lateral jsonb_array_elements(s.items) x
   join public.exam_items i on i.id = p_item
-  where s.id = p_sitting and x ->> 'id' = p_item and s.answers ? p_item;
+  where s.id = p_sitting and x ->> 'id' = p_item;
 $$;
 revoke all on function public.exam_item_ok(uuid, text) from public, anon, authenticated;
 

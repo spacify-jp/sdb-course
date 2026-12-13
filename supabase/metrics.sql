@@ -22,13 +22,25 @@ alter table public.ops_metrics_daily enable row level security;
 revoke all on public.ops_metrics_daily from anon, authenticated;
 grant all on public.ops_metrics_daily to service_role;
 
+-- 2-2. 数え始め（2026-12-13 佐藤さん「ウェブで登録してる人は多分みんな私だから全部ゼロにして」「次の数字から加算するようにして」）。
+--   この時刻より前に登録した人と、運営の人（progress の sdb-internal-v1）は、数に入れない（データは消さない）。
+--   非公開のリポジトリの ops/metrics/weekly.py の COUNT_FROM と、channels.sql と同じ時刻
+create or replace function public.ops_count_from()
+returns timestamptz language sql immutable as $$ select timestamptz '2026-12-13 20:50+09' $$;
+create or replace function public.ops_counted(p_uid uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from auth.users u where u.id = p_uid and u.created_at >= public.ops_count_from())
+     and not exists (select 1 from public.progress p where p.user_id = p_uid and p.key = 'sdb-internal-v1');
+$$;
+revoke execute on function public.ops_counted(uuid) from public, anon, authenticated;
+
 -- 3. 今の会員数（講座×プラン）。is_member_of と同じ条件
 create or replace function public.ops_members_now()
 returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_object_agg(k, n), '{}'::jsonb) from (
     select s.course || ':' || coalesce(s.plan, '-') k, count(*) n
       from public.subscriptions s
-     where not s.paused
+     where not s.paused and public.ops_counted(s.user_id)
        and ((s.status in ('active', 'trialing') and (s.current_period_end is null or s.current_period_end > now() - interval '2 days'))
             or (s.status = 'past_due' and coalesce(s.past_due_since, now()) > now() - interval '7 days'))
      group by 1) t;
@@ -50,25 +62,25 @@ begin
   mem := public.ops_members_now();
 
   cur := jsonb_build_object(
-    'users', (select count(*) from auth.users),
-    'users_7d', (select count(*) from auth.users where created_at > now() - interval '7 days'),
-    'users_30d', (select count(*) from auth.users where created_at > now() - interval '30 days'),
-    'learners_7d', (select count(distinct user_id) from public.progress where updated_at > now() - interval '7 days'),
-    'learners_30d', (select count(distinct user_id) from public.progress where updated_at > now() - interval '30 days'),
+    'users', (select count(*) from auth.users u where public.ops_counted(u.id)),
+    'users_7d', (select count(*) from auth.users u where public.ops_counted(u.id) and u.created_at > now() - interval '7 days'),
+    'users_30d', (select count(*) from auth.users u where public.ops_counted(u.id) and u.created_at > now() - interval '30 days'),
+    'learners_7d', (select count(distinct user_id) from public.progress where updated_at > now() - interval '7 days' and public.ops_counted(user_id)),
+    'learners_30d', (select count(distinct user_id) from public.progress where updated_at > now() - interval '30 days' and public.ops_counted(user_id)),
     'members', mem,
     'paid', (select coalesce(sum(v::int), 0) from jsonb_each_text(mem) e(k, v) where k not like '%:org'),
-    'trialing', (select count(*) from public.subscriptions where status = 'trialing'),
-    'past_due', (select count(*) from public.subscriptions where status = 'past_due'),
-    'canceled_30d', (select count(*) from public.subscriptions where status = 'canceled' and updated_at > now() - interval '30 days'),
-    'finishes_7d', (select count(*) from public.answer_log where created_at > now() - interval '7 days' and set_id not like '%:r'),
-    'exam_paid', (select count(*) from public.exam_entries where paid_at is not null and status <> 'refunded'),
-    'exam_yen', (select coalesce(sum(amount), 0) from public.exam_entries where paid_at is not null and status <> 'refunded'),
-    'pdf', (select count(*) from public.pdf_orders where status in ('sent', 'pending', 'failed')),
-    'pdf_yen', (select coalesce(sum(amount), 0) from public.pdf_orders where status in ('sent', 'pending', 'failed')),
-    'reports', (select count(*) from public.report_purchases),
-    'referrals', (select count(*) from public.referrals),
-    'waitlist', (select coalesce(jsonb_object_agg(product, n), '{}'::jsonb) from (select product, count(*) n from public.waitlist group by 1) w),
-    'survey_30d', (select jsonb_build_object('n', count(*), 'avg', round(avg(score), 2)) from public.survey where created_at > now() - interval '30 days' and kind <> 'fb')
+    'trialing', (select count(*) from public.subscriptions where status = 'trialing' and public.ops_counted(user_id)),
+    'past_due', (select count(*) from public.subscriptions where status = 'past_due' and public.ops_counted(user_id)),
+    'canceled_30d', (select count(*) from public.subscriptions where status = 'canceled' and updated_at > now() - interval '30 days' and public.ops_counted(user_id)),
+    'finishes_7d', (select count(*) from public.answer_log where created_at > now() - interval '7 days' and set_id not like '%:r' and created_at >= public.ops_count_from()),
+    'exam_paid', (select count(*) from public.exam_entries where paid_at is not null and status <> 'refunded' and public.ops_counted(user_id)),
+    'exam_yen', (select coalesce(sum(amount), 0) from public.exam_entries where paid_at is not null and status <> 'refunded' and public.ops_counted(user_id)),
+    'pdf', (select count(*) from public.pdf_orders where status in ('sent', 'pending', 'failed') and public.ops_counted(user_id)),
+    'pdf_yen', (select coalesce(sum(amount), 0) from public.pdf_orders where status in ('sent', 'pending', 'failed') and public.ops_counted(user_id)),
+    'reports', (select count(*) from public.report_purchases where public.ops_counted(user_id)),
+    'referrals', (select count(*) from public.referrals where created_at >= public.ops_count_from()),
+    'waitlist', (select coalesce(jsonb_object_agg(product, n), '{}'::jsonb) from (select product, count(*) n from public.waitlist where created_at >= public.ops_count_from() group by 1) w),
+    'survey_30d', (select jsonb_build_object('n', count(*), 'avg', round(avg(score), 2)) from public.survey where created_at > now() - interval '30 days' and kind <> 'fb' and created_at >= public.ops_count_from())
   );
 
   insert into public.ops_metrics_daily (day, source, data, updated_at)
@@ -76,14 +88,14 @@ begin
   on conflict (day, source) do update set data = excluded.data, updated_at = now();
 
   with days as (select generate_series(since, today, interval '1 day')::date as dt),
-  su as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from auth.users group by 1),
-  sb as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from public.subscriptions group by 1),
-  fi as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from public.answer_log where set_id not like '%:r' group by 1),
-  le as (select (updated_at at time zone 'Asia/Tokyo')::date as dt, count(distinct user_id) n from public.progress group by 1)
+  su as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from auth.users u where public.ops_counted(u.id) group by 1),
+  sb as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from public.subscriptions where public.ops_counted(user_id) group by 1),
+  fi as (select (created_at at time zone 'Asia/Tokyo')::date as dt, count(*) n from public.answer_log where set_id not like '%:r' and created_at >= public.ops_count_from() group by 1),
+  le as (select (updated_at at time zone 'Asia/Tokyo')::date as dt, count(distinct user_id) n from public.progress where public.ops_counted(user_id) group by 1)
   select jsonb_agg(jsonb_build_object(
            'day', days.dt,
            'signups', coalesce(su.n, 0),
-           'users', (select count(*) from auth.users u where (u.created_at at time zone 'Asia/Tokyo')::date <= days.dt),
+           'users', (select count(*) from auth.users u where public.ops_counted(u.id) and (u.created_at at time zone 'Asia/Tokyo')::date <= days.dt),
            'new_subs', coalesce(sb.n, 0),
            'finishes', coalesce(fi.n, 0),
            'learners', coalesce(le.n, 0),

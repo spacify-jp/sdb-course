@@ -71,7 +71,8 @@
 
   function paint(){
     const now = data.now, all = data.days, rows = all.slice(-days);
-    const ext = r => r.ext || {};
+    // 数え始め（supabase/metrics.sql の ops_count_from。2026-12-13 20:50）の日までの売上・契約は、佐藤さん本人の試しなので出さない
+    const ext = r => { const e = r.ext || {}; if (r.day > "2026-12-13") return e; const {stripe, web, ...rest} = e; return rest; };
     const rev = r => ext(r).stripe ? ext(r).stripe.revenue : null;
     // Cloudflare の訪問・表示は機械を含むので出さない（2026-12-13 佐藤さん「機械のアクセスはカウントするな」）。来た人は first_visits の人だけの数（ops_channels）
     const human7 = ch ? Object.values(ch.d7 || {}).reduce((a, x) => a + ((x || {}).visits || 0), 0) : null;
@@ -89,7 +90,7 @@
       tile("有料の会員", num(now.paid), `無料のまま ${num(free)}人${now.trialing ? `・お試し中 ${num(now.trialing)}` : ""}`),
       tile("月の定期の売上（MRR）", mrr == null ? "—" : yen(mrr), "Stripe の契約から。年額は12で割る"),
       tile("この30日の売上", hasExt ? yen(sumLast(all, 30, rev)) : "—", "Stripe の入金。返金を引く前"),
-      tile("この7日に来た人", num(human7), "画面を操作した人だけ（機械は数えない）。12/13 から"),
+      tile("この7日に来た人", num(human7), "画面を操作した人だけ（機械は数えない）。12/13 20:50 から"),
       tile("この7日に学んだ人", num(now.learners_7d), `ログインした人。解き終わり ${num(now.finishes_7d)}回（ログインなしも）`),
       tile("LINE の友だち", num(lastVal(all, line)), ""),
       tile("X のフォロワー", num(lastVal(all, xf)), "")
@@ -110,7 +111,7 @@
 
     const memRows = mem.map(([k, n]) => { const [c, p] = k.split(":"); return `<tr><td>${esc(COURSE[c] || c)}</td><td>${esc(PLAN[p] || p)}</td><td class="n">${num(n)}</td></tr>`; }).join("") || `<tr><td colspan="3">まだいません</td></tr>`;
     const wl = Object.entries(now.waitlist || {}).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${num(n)}</td></tr>`).join("") || `<tr><td colspan="2">まだいません</td></tr>`;
-    const st = lastExt && lastExt.ext.stripe;
+    const st = lastExt && ext(lastExt).stripe;
     const byPrice = st ? Object.entries(st.subs_by_price || {}).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${num(n)}</td></tr>`).join("") : "";
 
     const table = `<details class="dash-raw"><summary>毎日の数を表で見る</summary><div class="dash-scroll"><table class="dash-t"><thead><tr><th>日</th><th>登録（累計）</th><th>新規登録</th><th>有料会員</th><th>売上</th><th>解き終わり</th><th>学んだ人</th><th>LINE</th><th>X</th></tr></thead><tbody>
@@ -136,7 +137,7 @@
       </div>
       ${channelsHtml()}
       ${table}
-      <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・LINE・X は、毎朝7時半の集計が前日の分を入れます。来た人は、画面を操作した人だけを数えています（検索エンジンなどの機械は数えません。12/13 から）。</p>`;
+      <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・LINE・X は、毎朝7時半の集計が前日の分を入れます。来た人は、画面を操作した人だけを数えています（検索エンジンなどの機械は数えません）。どの数も 12/13 20:50 から数えています（それより前の登録・契約は運営の試しなので数えません）。</p>`;
     box.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { days = +b.dataset.days; paint(); }));
     bindTips(rows, defs);
     bindManual();

@@ -13,7 +13,8 @@ const PLANS: Record<string, Record<string, string>> = {
   // 検定対策講座：2026-12-09 から月額780円と買い切り3,800円。年額（sdb_yearly）の新しい受付は終了。月額の新しい価格は検索キーを分けた（前の560円の価格は既存の契約に残る）
   sdb: { monthly: "sdb_monthly_780", buyout: "-" },
   marketer: { monthly: "marketer_monthly", yearly: "marketer_yearly" },
-  analysis: { monthly: "analysis_monthly", yearly: "analysis_yearly" },
+  // 解析エンジニア講座：2026-12-13 に「超入門」月額480円（年額なし）へ作り直した。前の月額3,980円・年額39,800円の価格は既存の契約に残る（新しくは受け付けない）
+  analysis: { monthly: "analysis_monthly_480" },
   advisor: { monthly: "advisor_monthly" },        // 有料顧問チャット（月額だけ）
   report: { monthly: "report_monthly", buyout: "-" },
   pdf: { buyout: "-" },                            // 検定対策講座の本の PDF 版（買い切り1,980円。透かし入りで受け渡す）   // 業界別レポート 個人版（月額。buyout は1業界の買い切りで、価格は reports 表から）
@@ -30,6 +31,7 @@ const COURSE_TAX_CODE = "txcd_20060358";      // On demand Online Courses - writ
 const AUTO_PRICES: Record<string, { amount: number; name: string; interval: string; currency?: string; tax_code?: string }> = {
   sdb_monthly_780: { amount: 780, name: "サテライトデータビジネス検定 対策講座 会員プラン（月額）", interval: "month" },
   advisor_monthly: { amount: 9800, name: "衛星データ利活用 有料顧問チャット（月3問まで）", interval: "month" },
+  analysis_monthly_480: { amount: 480, name: "衛星データ解析エンジニア講座 超入門 会員プラン（月額）", interval: "month" },
   report_monthly: { amount: 2400, name: "業界別 衛星データ利活用レポート 個人版（月額・公開中のレポートをすべて読める）", interval: "month" },
   // 英語版（米ドル。金額はセント。各国の税は Managed Payments が価格の内側で計算する）
   sdb_monthly_usd: { amount: 499, currency: "usd", tax_code: COURSE_TAX_CODE, name: "Satellite Data Business: An Introduction – Membership (monthly)", interval: "month" },

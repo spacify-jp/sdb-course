@@ -1713,21 +1713,35 @@ def build_brand_pages(notices):
     pub_page(path, "運営の数字", "運営の数字。", body, extra_head='<meta name="robots" content="noindex">\n',
              page="ops-dash", scripts=("assets/store.js", "assets/sync.js", "assets/dash.js"))
 
-    # Kindle 版の教科書への入口（YouTube の概要欄などから来る。data/book.json の kindle_url があれば Amazon へ送る）
+    # 本（Kindle 版・紙の本）への入口（YouTube の概要欄・本の巻末などから来る。data/book.json）
+    # kindle_url だけなら Amazon へそのまま送る。紙の本（paperback_url）もあれば、両方のボタンを出す
     book = json.loads((ROOT / "data" / "book.json").read_text(encoding="utf-8")) if (ROOT / "data" / "book.json").exists() else {}
     path = "book/index.html"; r = rel(path)
-    ku = book.get("kindle_url", "")
-    if ku:
-        bk = (f'<p>{esc(book.get("title", ""))}（{esc(book.get("price", ""))}）は、Amazon の Kindle ストアで販売しています。</p>'
-              f'<p><a class="btn gold" href="{esc(ku)}" rel="noopener">Amazon で見る</a></p>'
-              f'<script>location.replace({json.dumps(ku)})</script>')
+    ku, pu = book.get("kindle_url", ""), book.get("paperback_url", "")
+    bt = esc(book.get("title", ""))
+    if ku or pu:
+        kinds = [x for x, u in (("Kindle 版", ku), ("紙の本", pu)) if u]
+        bk = f'<p>「{bt}」は、Amazon で{"と".join(kinds)}を販売しています。</p><ul>'
+        if ku:
+            bk += f'<li>Kindle 版：{esc(book.get("price", ""))}</li>'
+        if pu:
+            bk += f'<li>紙の本（ペーパーバック）：{esc(book.get("paperback_price", ""))}</li>'
+        bk += '</ul><p style="display:flex;gap:10px;flex-wrap:wrap">'
+        if ku:
+            bk += f'<a class="btn gold" href="{esc(ku)}" rel="noopener">Kindle 版を Amazon で見る</a>'
+        if pu:
+            bk += f'<a class="btn" href="{esc(pu)}" rel="noopener">紙の本を Amazon で見る</a>'
+        bk += '</p>'
+        if ku and not pu:
+            bk += f'<script>location.replace({json.dumps(ku)})</script>'
+        bk += f'<p>Web 講座の第1〜2章は、登録なしで無料で読めます。<a href="{r}learn/#ch01">第1章から読む</a></p>'
     else:
-        bk = (f'<p>{esc(book.get("title", ""))}（{esc(book.get("price", ""))}）は、Amazon で発売の準備中です。発売したら、このページから Amazon の商品ページへ進めます。</p>'
+        bk = (f'<p>「{bt}」（Kindle 版 {esc(book.get("price", ""))}）は、Amazon で発売の準備中です。発売したら、このページから Amazon の商品ページへ進めます。</p>'
               f'<p>それまでは、Web 講座の第1〜2章を無料で読めます。</p>'
               f'<p><a class="btn gold" href="{r}learn/#ch01">無料で第1章から読む</a></p>')
-    body = pagehead("Kindle 版の教科書", "", ((r, "トップ"),), "Book") + \
+    body = pagehead("本（Kindle 版・紙の本）", "", ((r, "トップ"),), "Book") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{bk}</div>'
-    pub_page(path, "Kindle 版の教科書", "サテライトデータビジネス検定の対策テキスト（Kindle 版）の案内。", body)
+    pub_page(path, "本（Kindle 版・紙の本）", "「衛星データビジネスの基礎」（サテライトデータビジネス検定の対策テキスト）の Kindle 版と紙の本の案内。", body)
 
     # 営業の最初の連絡の配信停止（非公開のリポジトリの送信処理が、送る前に sales_optout を確かめる）
     path = "stop/index.html"; r = rel(path)

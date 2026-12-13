@@ -213,6 +213,8 @@ function studyPanel(x, res, rounds, member){
   const after = res.retake_after ? Date.parse(res.retake_after) : 0;
   const next = rounds.filter(r => r.cert === x.cert && r.status === "open" && (!r.starts_at || Date.parse(r.starts_at) > after))
     .sort((a, b) => String(a.starts_at || "9").localeCompare(String(b.starts_at || "9")))[0];
+  // いつでも受験（supabase/exam_ondemand.sql）：その日の回は毎日0時にできるので、申し込めるのは30日後の翌日から
+  const auto = rounds.some(r => r.cert === x.cert && r.auto);
   const learn = ch => `${ROOT}learn/${x.cert}/#${ch}`;
   const chLink = ([ch, t, free]) => `<a href="${learn(ch)}">第${Number(ch.slice(2))}章 ${esc(t)}</a>${free ? "（無料）" : ""}`;
   const rows = F ? weak.map(k => `<li><b>${esc(lv[k] === "C" ? "まず見直す" : "余裕があれば")}</b>　分野${esc(k)}（${esc(F[k] ? F[k][0] : "")}）：${F[k] ? F[k][1].map(chLink).join("、") : ""}</li>`).join("") : "";
@@ -221,7 +223,7 @@ function studyPanel(x, res, rounds, member){
     ${rows ? `<ul style="margin:0 0 8px;padding-left:1.2em">${rows}</ul>` : ""}
     ${K.drill ? `<p style="margin:0 0 8px">仕上げに、<a href="${learn(K.drill[0])}">第${Number(K.drill[0].slice(2))}章 ${esc(K.drill[1])}</a>で、本番と同じ形で時間を計って解いてみてください。</p>` : ""}
     ${member ? "" : `<p style="margin:0 0 8px;font-size:14px">第1章はだれでも無料で読めます。第2章からは${esc(K.course || "講座")}の会員プラン（${esc(K.price || "")}・税込）で読めます。<a href="${ROOT}my/plan/?course=${esc(x.cert)}">会員プランを見る</a></p>`}
-    <p style="margin:0;font-size:14px">${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回：<a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}</p></section>`;
+    <p style="margin:0;font-size:14px">${auto ? `${after ? `次は、${day(after + 86400000)}から申し込めます（前に受けた日から30日あけます）。` : ""}<a href="${ROOT}courses/${esc(x.cert)}/exam/">申し込みのページ</a>から、その日以降の好きな日に申し込めます。` : `${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回：<a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}`}</p></section>`;
 }
 // 受験期間の中で、支払い済み（受験の途中も含む）なら「受験する」を出す。受けられるかの最後の判断はサーバー（exam_start）
 function canTake(x, r){

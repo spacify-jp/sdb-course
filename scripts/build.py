@@ -271,7 +271,7 @@ def pub_foot(r):
     return f"""<footer class="pub-foot"><div class="in">
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを名刺や履歴書に書きたいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
-  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
+  <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}glossary/">用語集</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）</p>
@@ -824,6 +824,44 @@ def career_page(o, n):
     pub_page(path, "宇宙業界に転職したい方へ：自習の道筋", "宇宙業界 転職を考えている方へ。社内研修の外でも、学ぶ順番はここにある。無料のミニ講座「宇宙業界の仕事入門」、宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、求人の探し方、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか。", body, "courses/")
 
 
+def glossary_page(o, n):
+    """glossary/：用語集を、検索エンジンにも読める普通のページにする（2026-12-14 成長の打ち手）。
+    学習画面の用語集（learn/#glossary）は JS で描くので、検索からは中身が見えない。言葉と一言の説明は course/glossary.js のまま。
+    会員の章の言葉は、説明だけを出し（用語集は無料の範囲）、本文へのリンクには「会員」の印を付ける"""
+    path = "glossary/index.html"; r = rel(path)
+    ch = {c["id"]: c for c in o["chapters"]}
+    groups = {}
+    for g in o["glossary"]:
+        groups.setdefault(g["ch"], []).append(g)
+    secs, toc = [], []
+    for cid in [c["id"] for c in o["chapters"] if c["id"] in groups]:
+        c = ch[cid]
+        lock = '<span class="lock-tag" title="会員プランで読める章です">会員</span>' if c.get("paid") else '<span class="lock-tag" style="background:#e8f3ea;color:#1d6b35">無料</span>'
+        rows = "".join(
+            f'<div class="gl-item" style="padding:12px 0;border-bottom:1px solid #e3e8ef"><b style="font-size:17px">{esc(g["term"])}</b>'
+            f'<p style="margin:4px 0 2px">{esc(g["summary"])}</p>'
+            f'<a style="font-size:13.5px" href="{r}learn/#{cid}{"/" + g["step"] if g.get("step") else ""}">第{c["no"]}章の本文で読む{"（会員）" if c.get("paid") else "（無料）"}</a></div>'
+            for g in groups[cid])
+        toc.append(f'<li><a href="#g-{cid}">第{c["no"]}章 {esc(c["title"])}</a>（{len(groups[cid])}語）</li>')
+        secs.append(f'<h2 id="g-{cid}" style="font-size:20px;margin:34px 0 8px">第{c["no"]}章 {esc(c["title"])} {lock}</h2>'
+                    f'<div>{rows}</div>')
+    ld = {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "衛星データビジネスの用語集",
+          "hasDefinedTerm": [{"@type": "DefinedTerm", "name": g["term"], "description": g["summary"]} for g in o["glossary"]]}
+    head_ld = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    body = pagehead("衛星データビジネスの用語集", f"サテライトデータビジネス検定のシラバスの6科目に沿った当講座の章から、主な言葉{len(o['glossary'])}語を章の順にまとめました。一言の説明と、講座の本文の場所つき。用語集は無料です。",
+                    ((r, "トップ"), (f"{r}courses/sdb/", "検定対策講座")), "Glossary") + f"""
+<div class="narrow" style="padding-top:24px;padding-bottom:60px"><div class="prose">
+<p>説明は、講座の本文の言葉にそろえています。「無料」の章（第1〜2章）は、ログインなしで本文まで読めます。「会員」の章の本文は会員プランで読めます。言葉を覚えるなら、<a href="{r}learn/#cards/s1">暗記カード</a>（科目1・2は登録なしで使えます）もどうぞ。</p>
+<ul>{"".join(toc)}</ul>
+{"".join(secs)}
+<h2>次の一歩</h2>
+<p>どの言葉があいまいかを確かめるなら、<a href="{r}learn/#quiz">10問力試し</a>（無料・約5分・登録なし）が早道です。結果から、どの章から読むとよいかが分かります。</p>
+</div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a>　<a class="btn" href="{r}learn/#ch01">無料の第1章から読む</a></p></div>"""
+    pub_page(path, "衛星データビジネスの用語集｜サテライトデータビジネス検定 対策講座",
+             f"サテライトデータビジネス検定の勉強で出てくる衛星データの主な言葉{len(o['glossary'])}語（回帰日数、SAR、処理レベル、ライセンスなど）を、講座の章の順に一言で説明。無料。",
+             body, "courses/", extra_head=head_ld)
+
+
 def build_public(o, arts, vids):
     n = counts(o)
     # トップ
@@ -925,7 +963,7 @@ def build_public(o, arts, vids):
 <div class="callout"><p><b>日程・申込方法・受験料・試験の形式は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>このページは、学ぶ順番を考えるために当講座がまとめたものです。</p></div>
 <h2 id="next">次の試験はいつ？</h2>
 <p>第1回は、2026年3月19日（木）〜21日（土）に、自宅や会社のパソコンで受ける形（IBT）で行われました。50問程度・60分の多肢選択式でした（<a href="https://sorabatake.jp/45219/" target="_blank" rel="noopener">宙畑 2026年3月11日の記事</a>）。</p>
-<p><b>第2回からの日程は、当講座が2026年12月12日に調べた範囲では見つかりませんでした。</b>最新の日程は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。発表を見落としたくない方は、当講座が発表を確かめたときに1回だけメールでお知らせします。</p>
+<p><b>第2回からの日程は、当講座が2026年12月14日に調べた範囲では見つかりませんでした。</b>最新の日程は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。発表を見落としたくない方は、当講座が発表を確かめたときに1回だけメールでお知らせします。</p>
 <p><a class="btn line" href="{r}waitlist/?p=sdb-exam-date">次回の日程が出たら知らせてもらう</a></p>
 <p>日程が決まる前でも、始めておくと本番の前に余裕ができます。読む時間の目安は全{n['chapters']}章で約{n['hours']}時間なので、<b>1日30分なら約{round(n['hours']*2/7)}週</b>、<b>週末に2時間ずつなら約{-(-n['hours']//2)}週</b>で一通り読めます（章末テストの解き直しと模擬試験の時間は別です）。</p>
 <h2 id="difficulty">難易度・合格率・合格点は？</h2>
@@ -969,6 +1007,7 @@ def build_public(o, arts, vids):
     pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報。次の試験はいつか（第1回の実施と、次回の日程の確かめ方）、難易度・合格率は公表されているか、シラバスの6科目と章の対応、何から勉強するか、勉強時間の目安、過去問について、合格したら履歴書にどう書くか。", body, "exam/")
 
     career_page(o, n)
+    glossary_page(o, n)
     career_intro.build(sys.modules[__name__])
 
     faq_page()
@@ -1970,6 +2009,8 @@ def main():
     urls = "".join(f"<url><loc>{esc(u)}</loc></url>\n" for u in sorted(set(SITEMAP)))
     (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + urls + "</urlset>\n", encoding="utf-8")
+    # robots.txt（2026-12-14 成長の打ち手。無いと 404 のページが返り、sitemap の場所も伝わらない。noindex のページは中を読んでもらうため Disallow しない）
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL.rstrip('/')}/sitemap.xml\n", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = BASE
     cloud = ('<svg viewBox="0 -50 520 270" width="420" aria-hidden="true" class="nf-cloud">'

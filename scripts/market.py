@@ -136,6 +136,10 @@ div.ind:hover b{color:var(--main)}
 .inc li span{font-size:13.5px;color:var(--muted)}
 .inc-ai{margin:14px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:#fff8e6;border-radius:6px;font-size:14.5px}
 .pkg{border:2px solid var(--gold);border-radius:var(--r2);padding:20px;background:#fff}
+.more-cases{margin-top:14px}
+.more-cases>summary{cursor:pointer;display:inline-block;padding:12px 18px;border:1px solid var(--navy,#12314f);border-radius:999px;background:#fff;color:var(--navy,#12314f);font-weight:700;font-size:15px;list-style:none}
+.more-cases>summary::-webkit-details-marker{display:none}
+.more-cases[open]>summary{display:none}
 .step-h{display:flex;gap:10px;align-items:baseline;margin:0 0 14px}
 .step-h .n{font-size:12px;color:#fff;background:var(--navy,#12314f);border-radius:999px;padding:2px 10px}
 @media(max-width:860px){.ind-grid{grid-template-columns:1fr 1fr}.mm{grid-template-columns:1fr 1fr}.inc{grid-template-columns:1fr}}
@@ -210,7 +214,11 @@ div.ind:hover b{color:var(--main)}
         pages = (tz or {}).get("pages", REPORT_PAGES)
         cs = cases[iid]
         csh = f'<div class="cards">{"".join(acard(a, r) for a in cs[:9])}</div>' if cs else '<p style="color:var(--muted)">この業界の事例は、これから足していきます。</p>'
-        more = f'<p style="margin-top:12px"><a href="{r}articles/cases/">活用事例をすべて見る →</a></p>' if len(cs) > 9 else ""
+        # 「すべて見る」で全業界の一覧へ飛ぶと、自分の業界の残りの事例を探せなかった（2026-12-13 成長の打ち手）。
+        # 10件目からは、このページの中で開いて読めるようにする
+        more = (f'<details class="more-cases"><summary>{esc(i["name"])}の事例を、あと{len(cs) - 9}件見る</summary>'
+                f'<div class="cards" style="margin-top:12px">{"".join(acard(a, r) for a in cs[9:])}</div></details>'
+                f'<p style="margin-top:12px;font-size:14px"><a href="{r}articles/cases/">ほかの業界も含めた活用事例の一覧 →</a></p>') if len(cs) > 9 else ""
         sm = b.ROOT / "data" / "reports" / f"{iid}-summary.html"
         if sm.exists():
             free = f'<p>レポートのうち、要点をまとめた要約版（8ページほど）は無料で読めます。</p><p><a class="btn line" href="{r}reports/{esc(iid)}/">無料の要約版を読む</a></p>'

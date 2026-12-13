@@ -724,7 +724,20 @@ body.is-member .lock-tag{display:none}
 .certsheet .cs-issuer{margin:.4em 0 0;font-weight:700;font-size:clamp(13px,1.7vw,17px)}
 .cert-badge-row{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;margin-top:22px}
 .cert-badge svg{width:180px;height:180px;display:block}
-@media (max-width:640px){.cert-badge-row{grid-template-columns:1fr}}
+/* 合格証の照会（番号だけ。お名前は出さない）と、本人の欄（2026-12-13） */
+.cert-verify .cv-status{font-size:20px;font-weight:700;margin:0 0 12px}
+.cert-verify.is-ok{border-top:4px solid var(--ok,#2e7d4f)}.cert-verify.is-ok .cv-status{color:var(--ok,#2e7d4f)}
+.cert-verify.is-ng{border-top:4px solid var(--red,#c0392b)}.cert-verify.is-ng .cv-status{color:var(--red,#c0392b)}
+.cert-verify .cv-name input,#certificate form input[name="id"]{display:block;width:100%;max-width:420px;box-sizing:border-box;margin-top:4px}
+.cert-verify .cv-yes{color:var(--ok,#2e7d4f)}.cert-verify .cv-no{color:var(--red,#c0392b)}
+.cert-owner{margin-top:22px}.cert-owner h3{font-size:16px;margin:18px 0 6px}
+.cert-owner .co-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.cert-owner .co-grid h3{margin-top:0}
+.cert-owner .co-note{font-size:13px;color:var(--muted);margin:0}
+.cert-owner .co-url{margin:8px 0 0;font-size:13px;word-break:break-all}.cert-owner .co-url code{background:#f3f6f9;padding:2px 6px;border-radius:4px}
+.cert-owner .co-text{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.6;padding:8px 10px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.cert-card-row{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:center;margin-top:18px}
+.cert-card svg{width:300px;height:auto;display:block;box-shadow:0 1px 4px rgba(0,0,0,.12);border-radius:6px}
+@media (max-width:640px){.cert-badge-row,.cert-card-row,.cert-owner .co-grid{grid-template-columns:1fr}}
 @media print{
   .pub-head,.pub-foot,.pagehead,.m-head,.m-band,.m-side,.no-print,.cert-tabs{display:none!important}
   body{background:#fff}

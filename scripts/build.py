@@ -611,6 +611,18 @@ def quiz_cta(r, lead="6科目から10問。どの章から始めるとよいか�
             f'<a class="btn gold" href="{r}learn/#quiz">解いてみる</a></div>')
 
 
+def unverified_marks(html, r, slug=""):
+    """原稿の【要確認】（出典で裏が取れていない記述の印）を、読む人に意味が分かる印にする。
+    印は隠さない。理由を書いた「要確認」の節は編集用のメモなので載せないかわりに、記事の最後に印の意味を1か所だけ書く（2026-12-13）"""
+    n = html.count("【要確認】")
+    if not n:
+        return html
+    html = html.replace("【要確認】", '<a class="unv" href="#unverified" title="裏づけをまだ確かめきれていない記述です">※未確認</a>')
+    return html + (f'<aside class="unv-note" id="unverified"><b>「※未確認」の印について（この記事で{n}か所）</b>'
+                   '<p>印のある記述は、裏づけをまだ確かめきれていないもの（出典に書かれていない補足や、この記事で数えた・推し量ったものを含みます）です。社内の資料や判断に使う前に、出典や公的な資料で確かめてください。'
+                   f'誤りや、裏づけの資料に気づいた方は、<a href="{r}feedback/?from=unv-{esc(slug)}">ご意見</a>から知らせてください（名前もメールも要りません）。</p></aside>')
+
+
 def build_articles(arts, vids):
     by = {k: [a for a in arts if a["kind"] == k] for k, *_ in KINDS}
     # 記事のページ
@@ -632,7 +644,7 @@ def build_articles(arts, vids):
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
 {quiz_cta(r, '衛星データの基礎を、検定の6科目から10問で確かめられます。')}
 {hero}{vid}
-<div class="prose">{md_html(a['md'])}</div>
+<div class="prose">{unverified_marks(md_html(a['md']), r, a['slug'])}</div>
 <div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
 </div>
 <section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">同じ種類の新しい記事</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""

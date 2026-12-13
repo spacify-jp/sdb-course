@@ -1047,10 +1047,6 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .take-list .t-note{flex-basis:100%;margin:4px 0 0}
 .take-confirm{background:#fff4d6;border:1px solid #e0a21b;border-radius:8px;padding:10px 14px;margin-bottom:12px}
 .t-note{font-size:13px;color:var(--muted)}
-/* 記事の「※未確認」の印（build.py の unverified_marks。2026-12-13） */
-.prose a.unv{font-size:12px;color:#8a5a00;background:#fdf3dc;border-radius:4px;padding:1px 5px;margin-left:2px;text-decoration:none;white-space:nowrap;vertical-align:1px}
-.unv-note{scroll-margin-top:84px;margin:2em 0 0;padding:14px 16px;border:1px solid #f0d9a6;background:#fffaf0;border-radius:10px;font-size:14px;line-height:1.8}
-.unv-note p{margin:6px 0 0}
 
 /* 本試験：受験番号の透かしとスマホ（assets/exam-room.js） */
 .take-wm{position:fixed;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none;z-index:40;transform:rotate(-24deg);color:#12314f;opacity:.05;font-size:20px;line-height:4;word-break:break-all;overflow:hidden;user-select:none}

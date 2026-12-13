@@ -63,15 +63,16 @@ begin
   with w(n) as (values (7), (28)),
   usrc as (
     select u.id, u.created_at, coalesce(p.value ->> 's', 'unknown') src
-      from auth.users u left join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1'),
+      from auth.users u left join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1'
+     where public.ops_counted(u.id)),   -- 数え始めより前の登録と運営の人は数えない（2026-12-13）
   rows as (
     -- 来た人は 2026-12-13 から（それより前は機械の巡回が混じっていて、人と見分けられない。assets/store.js が人の操作のあとに送るようにした日）
     select w.n, f.src, 'visits' k from w join public.first_visits f on f.created_at > now() - make_interval(days => w.n)
-      and f.created_at >= timestamptz '2026-12-13 00:00+09'
+      and f.created_at >= public.ops_count_from()
     union all
     select w.n, coalesce(a.src, 'unknown'), case when a.kind = 'quiz' then 'quiz' else 'finish' end
       from w join public.answer_log a on a.created_at > now() - make_interval(days => w.n) and a.set_id not like '%:r'
-      and a.created_at >= timestamptz '2026-12-13 00:00+09'   -- 解答も人だけの数を数え始めた日から（2026-12-13）
+      and a.created_at >= public.ops_count_from()   -- 解答も人だけの数を数え始めた日から（2026-12-13）
     union all
     select w.n, u.src, 'signups' from w join usrc u on u.created_at > now() - make_interval(days => w.n)
     union all
@@ -83,10 +84,10 @@ begin
   -- 記事・動画・入口ごと（28日。2026-12-11）。登録と会員は、その人の学習記録（sdb-src-v1 の c）から
   ucamp as (
     select u.id, u.created_at, coalesce(p.value ->> 's', 'unknown') src, p.value ->> 'c' camp
-      from auth.users u join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1' where p.value ->> 'c' is not null),
+      from auth.users u join public.progress p on p.user_id = u.id and p.key = 'sdb-src-v1' where p.value ->> 'c' is not null and public.ops_counted(u.id)),
   crow as (
     select f.src, f.campaign camp, 'visits' k from public.first_visits f
-     where f.campaign is not null and f.created_at > now() - interval '28 days' and f.created_at >= timestamptz '2026-12-13 00:00+09'
+     where f.campaign is not null and f.created_at > now() - interval '28 days' and f.created_at >= public.ops_count_from()
     union all
     select u.src, u.camp, 'signups' from ucamp u where u.created_at > now() - interval '28 days'
     union all

@@ -72,20 +72,20 @@ grant execute on function public.ai_entitlements(uuid) to service_role;
 --    注文は pdf_orders に amount=0 で入り、非公開のリポジトリの ops/shop/deliver.py（1時間おき）が、買った人と同じように作ってメールで送る
 create or replace function public.pdf_member_order(p_name text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
-declare uid uuid := auth.uid(); nm text; mail text; no text; had text;
+declare uid uuid := auth.uid(); nm text; mail text; v_no text; had text;
 begin
   if uid is null then return jsonb_build_object('error', 'login'); end if;
   if not public.has_all_access(uid) then return jsonb_build_object('error', 'member'); end if;
-  nm := btrim(regexp_replace(coalesce(p_name, ''), '[\x00-\x1f<>]', '', 'g'));
+  nm := btrim(regexp_replace(coalesce(p_name, ''), '[[:cntrl:]<>]', '', 'g'));
   if char_length(nm) < 1 or char_length(nm) > 40 then return jsonb_build_object('error', 'name'); end if;
   perform pg_advisory_xact_lock(hashtext('pdf:' || uid::text));
   select order_no into had from public.pdf_orders where user_id = uid and status <> 'refunded' limit 1;
   if had is not null then return jsonb_build_object('error', 'already', 'order_no', had); end if;
   select email into mail from auth.users where id = uid;
   if mail is null then return jsonb_build_object('error', 'login'); end if;
-  no := 'P-' || to_char(now() at time zone 'Asia/Tokyo', 'YYYYMMDD') || '-M' || upper(substr(md5(uid::text || clock_timestamp()::text), 1, 5));
-  insert into public.pdf_orders (order_no, user_id, email, name, item, amount) values (no, uid, mail, nm, 'sdb_pdf_member', 0);
-  return jsonb_build_object('ok', true, 'order_no', no);
+  v_no := 'P-' || to_char(now() at time zone 'Asia/Tokyo', 'YYYYMMDD') || '-M' || upper(substr(md5(uid::text || clock_timestamp()::text), 1, 5));
+  insert into public.pdf_orders (order_no, user_id, email, name, item, amount) values (v_no, uid, mail, nm, 'sdb_pdf_member', 0);
+  return jsonb_build_object('ok', true, 'order_no', v_no);
 end $$;
 revoke execute on function public.pdf_member_order(text) from public, anon;
 grant execute on function public.pdf_member_order(text) to authenticated;

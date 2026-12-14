@@ -50,6 +50,38 @@
   const curMode = () => MODES.find(x => x.id === mode) || MODES[0];
   let thread = null, busy = false, status = null, ctl = null;
 
+  // ---- 記事・講座のページから来たとき（2026-12-14 佐藤さんの依頼）。ai/?about=<ページの場所>&t=<題名>&k=<種類>
+  // 入力欄の上に札「記事『…』について質問する ×」を出し、札があるあいだは ai-chat に about を送る（AI はそのページを先に使って答える）。
+  // × で外すと、ふだんの「何でも聞ける」に戻る。ページの場所の決まりは assets/ask-ai.js・ai-chat の ABOUT_RE と同じ
+  const ABOUT_OK = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
+  let about = (() => {
+    const p = new URLSearchParams(location.search), url = p.get("about") || "", t = (p.get("t") || "").trim();
+    if (!url || url.length > 200 || !ABOUT_OK.test(url)) return null;
+    return {url, title: t.slice(0, 120) || "このページ", kind: (p.get("k") || "記事").slice(0, 12)};
+  })();
+  const aboutQS = () => about ? "?" + new URLSearchParams({about: about.url, t: about.title, k: about.kind}).toString() : "";
+  const aboutEl = $("#ai-about");
+  function paintAbout(){
+    if (!about) { aboutEl.hidden = true; aboutEl.innerHTML = ""; return; }
+    aboutEl.hidden = false;
+    aboutEl.innerHTML = `<svg class="doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>` +
+      `<a class="t" href="${ROOT}${esc(about.url)}" title="${esc(about.kind)}「${esc(about.title)}」を開く">${esc(about.kind)}「<b>${esc(about.title)}</b>」について質問する</a>` +
+      `<button type="button" class="ai-about-x" aria-label="${esc(about.kind)}の指定を外す" title="${esc(about.kind)}の指定を外して、ほかのことも聞く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    aboutEl.querySelector(".ai-about-x").onclick = () => {
+      about = null; paintAbout(); input.placeholder = curMode().ph;
+      history.replaceState(null, "", location.pathname + location.hash);
+      if (document.body.classList.contains("ai-empty")) empty();
+      input.focus();
+    };
+  }
+  const NOUN = {"講座": "ステップ", "レポート": "見出し"};   // 「この〇〇について」の言い方
+  const noun = () => NOUN[about.kind] || about.kind;
+  const SUGG = {
+    "講座": ["このステップの要点をまとめて", "例を使って、もう一度やさしく説明して", "試験ではどう問われやすい？"],
+    "レポート": ["この部分の要点をまとめて", "自分の会社で使うなら、何から始める？", "出てくる言葉をやさしく説明して"],
+    "": ["この記事の要点を3つにまとめて", "出てくる専門用語をやさしく説明して", "自分の業界の仕事では、どう使える？"],
+  };
+
   // ---- 文の整形（見出し・箇条書き・表・太字・出典の番号）。HTML は先にすべてエスケープする
   function inline(s, src){
     return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -85,16 +117,26 @@
   }
   function empty(){
     document.body.classList.add("ai-empty");
+    if (about) {
+      const sg = SUGG[about.kind] || SUGG[""];
+      log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
+        <h1>この${esc(noun())}について、何でも聞いてください</h1>
+        <p>「${esc(about.title)}」の内容をもとに、出典つきで答えます。ほかのことを聞くときは、入力欄の上の札の × を押してください。</p>
+        <div class="ai-sugg">${sg.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+        </div>`;
+      log.querySelectorAll(".ai-sugg button").forEach(b => b.onclick = () => { if (!busy) ask(b.dataset.q); });
+      return;
+    }
     log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
       <h1>${esc(curMode().h)}</h1>
       <p>${esc(curMode().lead)}</p>
       </div>`;
   }
-  function addUser(text){
+  function addUser(text, on){
     document.body.classList.remove("ai-empty");
     if (log.querySelector(".ai-hello")) log.innerHTML = "";
-    const d = document.createElement("div"); d.className = "ai-msg me";
-    d.innerHTML = `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
+    const d = document.createElement("div"); d.className = "ai-msg me" + (on ? " with-on" : "");
+    d.innerHTML = (on ? `<span class="ai-on">${esc(on.kind)}「${esc(on.title)}」について</span>` : "") + `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
     log.appendChild(d); scrollDown(true);
   }
   function addBot(){
@@ -120,7 +162,9 @@
   }
   const PLAN_NOTE = `<a class="ai-btn gold" href="${ROOT}my/plan/?from=ai">会員プランを見る</a><a class="ai-btn line" href="${ROOT}courses/?from=ai">講座の一覧</a>`;
   function loginCard(q){
-    const next = "ai/" + (q ? "?q=" + encodeURIComponent(q.slice(0, 300)) : "");
+    const qs = new URLSearchParams(aboutQS().slice(1));
+    if (q) qs.set("q", q.slice(0, 300));
+    const next = "ai/" + (qs.toString() ? "?" + qs.toString() : "");
     notice(`<b>無料の登録をすると、3回まで無料で質問できます。</b><p>メールアドレスに届くリンクか6桁の番号でログインします（パスワードは要りません）。会話の履歴も残ります。</p><a class="ai-btn gold" href="${ROOT}login/?next=${encodeURIComponent(next)}&from=ai">ログインして質問する</a>`, "login");
   }
   function errorCard(code){
@@ -137,7 +181,7 @@
   function paintStatus(){
     const el = $("#ai-quota"), acct = $("#ai-acct");
     const a = auth(), u = a && a.user;
-    if (!u) { el.textContent = "無料の登録で3回まで質問できます"; acct.innerHTML = `<a class="ai-login" href="${ROOT}login/?next=ai/&from=ai">ログイン・無料の登録</a>`; return; }
+    if (!u) { el.textContent = "無料の登録で3回まで質問できます"; acct.innerHTML = `<a class="ai-login" href="${ROOT}login/?next=${encodeURIComponent("ai/" + aboutQS())}&from=ai">ログイン・無料の登録</a>`; return; }
     acct.innerHTML = `<span class="ai-who">${esc(u.email || "ログイン中")}</span><span class="ai-plan">${status && status.member ? "会員" : "無料"}</span>`;
     if (!status) { el.textContent = ""; return; }
     if (status.enabled === false) el.textContent = "ただいま回答を止めています";
@@ -209,7 +253,8 @@
   async function ask(q){
     const a = auth();
     if (a && a.ready) await a.ready;
-    addUser(q);
+    const on = about ? {...about} : null;
+    addUser(q, on);
     if (!a || !a.user) { loginCard(q); return; }
     if (status && !status.member && status.free_left <= 0) { errorCard("quota"); return; }
     const {data: sess} = await (await a.client()).auth.getSession();
@@ -223,7 +268,7 @@
     try {
       const res = await fetch(FN, {method: "POST", signal: ctl.signal,
         headers: {Authorization: "Bearer " + token, apikey: KEY, "Content-Type": "application/json"},
-        body: JSON.stringify({q, thread_id: thread, mode})});
+        body: JSON.stringify({q, thread_id: thread, mode, about: on ? {url: on.url, title: on.title, kind: on.kind} : null})});
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => ({}));
         d.remove();
@@ -283,7 +328,7 @@
   function paintModes(){
     $("#ai-agent-name").textContent = curMode().tab;
     modesEl.innerHTML = MODES.map(m => `<button type="button" role="menuitemradio" class="ai-mode" data-mode="${m.id}" aria-checked="${m.id === mode}"><b>${esc(m.tab)}</b><span>${esc(m.h)}</span></button>`).join("");
-    input.placeholder = curMode().ph;
+    input.placeholder = about ? `この${noun()}について質問する` : curMode().ph;
   }
   function menu(open){
     modesEl.hidden = !open; agentBtn.setAttribute("aria-expanded", String(open));
@@ -317,7 +362,8 @@
   // ---- はじめ
   empty();
   const pre = new URLSearchParams(location.search).get("q");
-  if (pre) { input.value = pre.slice(0, 2000); history.replaceState(null, "", location.pathname + location.hash); }
+  if (pre) { input.value = pre.slice(0, 2000); history.replaceState(null, "", location.pathname + aboutQS() + location.hash); }
+  paintAbout();
   grow();
   const start = async () => {
     const a = auth();

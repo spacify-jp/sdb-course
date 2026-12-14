@@ -16,6 +16,10 @@ const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-
 const MAX_SOURCES = 8;     // 回答に渡す根拠の数
 const PER_URL = 2;         // 同じページからの根拠は2つまで
 const HISTORY = 6;         // 前の発言をいくつ渡すか（3往復）
+const PAGE_MAX = 5;        // 記事・講座のページから聞かれたとき、そのページの資料をいくつ先に渡すか
+const SITE = "https://satellite-to-decision.com/";
+// 記事・講座のページの場所（ai/?about=…。assets/ask-ai.js・assets/ai.js・learn/engine.js と同じ決まり）。サイトの中の相対パスだけ
+const ABOUT_RE = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
 
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],
@@ -68,6 +72,11 @@ const RULES = `あなたは、衛星データの講座サイト「Satellite to D
 - 衛星や宇宙と関係の無い質問（料理、ほかの分野の宿題など）には、短く、衛星データのことなら答えられると伝えます
 - <会員の章にある関連> に題名が並んでいるときは、中身はあなたに渡していません。中身を想像で書かず、「詳しくは〇〇（会員）で学べます」と題名だけを示してかまいません
 
+# 記事・講座のページから聞かれたとき
+- <いま見ているページ> があるときは、利用者はそのページ（ニュース・活用事例・講座のステップ・レポート）を開いてから質問しています。「この記事」「ここ」「この図」「さっきの説明」などは、そのページを指します
+- そのページの資料（<いま見ているページ> に番号を書いたもの）を最優先に使い、番号を付けて答えます。ほかの資料と一般的な知識は、補いに使います
+- ページの資料が会員の章にあり、中身を渡していないときは、中身を想像で書かず、一般的な説明にとどめて「詳しくは〇〇（会員）で学べます」と添えます
+
 # 書き方
 - 最初の1〜2文で質問に直接答え、そのあと理由や例を続けます。初めて学ぶ人にも分かる言葉で、専門の言葉には短い説明を添えます
 - 長さは、ふつう300〜600字。比べる質問は箇条書きか表にします。見出しは要るときだけ（## まで）
@@ -84,6 +93,22 @@ const GAP_MARK = "〔未掲載";
 
 type Chunk = { id: string; access: string; kind: string; title: string; url: string; body: string; score: number };
 
+// 索引にまだ入っていない新しい記事（毎朝の索引の前）は、公開しているページを読んで本文を取り出す。
+// 読むのはこのサイトの公開のページだけ（学習画面・レポートの本文は索引から。ここでは読まない）
+async function pageText(url: string): Promise<string> {
+  if (url.includes("#") || url.includes("?") || /^(learn|reports\/read|my|ai|admin|login)\//.test(url)) return "";
+  try {
+    const r = await fetch(SITE + url, { headers: { "User-Agent": "s2d-ai-chat" }, redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return "";
+    let h = await r.text();
+    const m = h.match(/<div class="prose">([\s\S]*?)<\/div>\s*(?:<a class="ask-ai|<div class="aside-box)/) || h.match(/<main\b[^>]*>([\s\S]*)<\/main>/i);
+    h = m ? m[1] : "";
+    return h.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|li|h\d|tr)>/gi, "\n").replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+      .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 6000);
+  } catch { return ""; }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
@@ -97,6 +122,11 @@ Deno.serve(async (req) => {
   const q = typeof body.q === "string" ? body.q.trim() : "";
   const threadIn = typeof body.thread_id === "string" && /^[0-9a-f-]{36}$/.test(body.thread_id) ? body.thread_id : null;
   if (q.length < 2 || q.length > 2000) return json({ error: "length" }, 400, origin);
+  // 記事・講座のページから聞かれたとき（札が付いているあいだだけ送られる）
+  const ab = body.about && typeof body.about === "object" ? body.about : null;
+  const about = ab && typeof ab.url === "string" && ab.url.length <= 200 && ABOUT_RE.test(ab.url)
+    ? { url: ab.url, title: String(ab.title || "").replace(/[<>\n\r]/g, " ").slice(0, 120) || "このページ", kind: String(ab.kind || "記事").replace(/[<>\n\r]/g, "").slice(0, 12) }
+    : null;
   if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "off" }, 503, origin);
 
   // 2. 回数を確かめて受け付ける（会員でなければ3回まで。質問と、答えの枠が入る）
@@ -110,7 +140,7 @@ Deno.serve(async (req) => {
   };
 
   // 3. 前の発言と、根拠の候補
-  let history: { role: string; content: string }[] = [], hits: Chunk[] = [];
+  let history: { role: string; content: string }[] = [], hits: Chunk[] = [], pageChunks: Chunk[] = [];
   try {
     // いま入れた質問（いちばん新しい user）を除いた、前の発言。答えに失敗した質問が残っていても、同じ役が続かないようにまとめる
     const prev = threadIn ? await rest(`ai_messages?select=role,content&thread_id=eq.${threadId}&status=eq.ok&id=lt.${msgId}&order=id.desc&limit=${HISTORY + 1}`) : [];
@@ -121,8 +151,13 @@ Deno.serve(async (req) => {
     while (history.length && history[0].role !== "user") history.shift();
     if (history.length && history[history.length - 1].role === "user") history.pop();
     const lastUser = [...history].reverse().find((m) => m.role === "user");
-    const text = q.length < 25 && lastUser ? lastUser.content + "\n" + q : q;   // 「それはなぜ？」のような短い続きの質問は、前の質問と合わせて探す
-    hits = await rpc("ai_search", { p_grams: grams(text), p_k: 30 });
+    let text = q.length < 25 && lastUser ? lastUser.content + "\n" + q : q;   // 「それはなぜ？」のような短い続きの質問は、前の質問と合わせて探す
+    if (about) text = about.title + "\n" + text;   // 記事の題名も手がかりに探す
+    const [h, pc] = await Promise.all([
+      rpc("ai_search", { p_grams: grams(text), p_k: 30 }),
+      about ? rest(`ai_chunks?select=id,access,kind,title,url,body&url=eq.${encodeURIComponent(about.url)}&order=id&limit=60`) : Promise.resolve([]),
+    ]);
+    hits = h; pageChunks = (pc || []).map((c: Chunk) => ({ ...c, score: 0 }));
   } catch (e) { console.error(e); await fail("search"); return json({ error: "server" }, 500, origin); }
 
   // 会員かどうかは、いまサーバーで照らし合わせた契約（ai_reserve → ai_entitlements。subscriptions と report_purchases）だけで決める。
@@ -136,6 +171,22 @@ Deno.serve(async (req) => {
     (c.access.startsWith("report:") && (courses.includes("report") || reports.includes(c.access.slice(7))));
   const perUrl = new Map<string, number>(), sources: Chunk[] = [], lockedMap = new Map<string, { title: string; url: string }>();
   const best = hits[0]?.score || 0;
+  // 記事・講座のページから聞かれたときは、そのページの資料を先に入れる（質問に近い塊から。残りはページの頭から）
+  let pageN = 0;
+  if (about) {
+    const ids = new Set(pageChunks.map((c) => c.id));
+    const ordered = [...hits.filter((c) => ids.has(c.id)), ...pageChunks.filter((c) => !hits.some((x) => x.id === c.id))];
+    for (const c of ordered) {
+      if (!can(c)) { if (!lockedMap.has(c.url)) lockedMap.set(c.url, { title: c.title.replace(/（理解チェック）$/, ""), url: c.url }); continue; }
+      if (pageN >= PAGE_MAX) break;
+      sources.push(c); pageN++;
+    }
+    if (!pageChunks.length) {   // 索引にまだ無い新しい記事
+      const t = await pageText(about.url);
+      if (t) { sources.push({ id: "page", access: "free", kind: "article", title: `${about.kind}「${about.title}」`, url: about.url, body: t, score: 0 }); pageN = 1; }
+    }
+    perUrl.set(about.url, 99);
+  }
   for (const c of hits) {
     if (can(c)) {
       const k = perUrl.get(c.url) || 0;
@@ -150,7 +201,12 @@ Deno.serve(async (req) => {
   const locked = [...lockedMap.values()];
 
   const docs = sources.map((c, i) => `[${i + 1}] ${c.title}\n${c.body}`).join("\n\n");
-  const user_msg = `<資料>\n${docs || "（この質問に合う資料は見つかりませんでした）"}\n</資料>\n` +
+  const pageNote = about
+    ? `<いま見ているページ>\n${about.kind}「${about.title}」` +
+      (pageN ? `（このページの資料は [1]〜[${pageN}]）` : lockedMap.size ? "（会員の章のため、中身は渡していません）" : "（このページの資料は見つかりませんでした）") +
+      `\n</いま見ているページ>\n`
+    : "";
+  const user_msg = pageNote + `<資料>\n${docs || "（この質問に合う資料は見つかりませんでした）"}\n</資料>\n` +
     (locked.length ? `<会員の章にある関連>\n${locked.map((l) => "・" + l.title).join("\n")}\n</会員の章にある関連>\n` : "") +
     `\n質問：${q}`;
   const messages: Anthropic.Beta.BetaMessageParam[] = [

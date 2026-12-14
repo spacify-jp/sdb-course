@@ -207,7 +207,8 @@ def build_exam(b):
     """検定の申し込み（courses/<講座>/exam/）と、合格証の確認（certificate/）"""
     data = load(b.ROOT)
     esc = b.esc
-    rules = "".join(f"<dt>{esc(t)}</dt><dd>{esc(d)}</dd>" for t, d in RULES)
+    # RULES はこのファイルの中の決まった文（太字の <b> を使う）なので、本文はそのまま出す
+    rules = "".join(f"<dt>{esc(t)}</dt><dd>{d}</dd>" for t, d in RULES)
     for c in data["certs"]:
         cid = c["id"]
         path = f"courses/{cid}/exam/index.html"; r = b.rel(path)

@@ -482,6 +482,9 @@ def videos_index():
             pass
         series = sc.get("series", "")
         kind = {"EXAM": "検定対策", "LEARN": "講義", "CASEBOOK": "活用事例", "MARKET": "市場レポート", "CODEX": "解析"}.get(series, "そのほか")
+        # 講義（LEARN）は中身が2つに分かれるので、検定の勉強の動画と取り違えないよう分ける（旧サイトの kicker と同じ分け方）
+        if kind == "講義":
+            kind = "解析の講義" if name.startswith("lecture-codex-") else "使いこなし（農業）" if name.startswith("lecture-agri-") else kind
         thumb = None
         if copy(f.parent / "thumbnail.png", f"videos/img/{name}.png"):
             thumb = f"videos/img/{name}.png"
@@ -704,9 +707,17 @@ def build_videos(vids):
     path = "videos/index.html"
     r = rel(path)
     # 検定対策（講座の第1章のステップの動画）を先に。メインの読者（検定を受ける人）がまず探すもの
-    kinds = ["検定対策", "講義", "活用事例", "市場レポート", "解析"]
+    kinds = ["検定対策", "活用事例", "使いこなし（農業）", "解析の講義", "講義", "市場レポート", "解析"]
+    # タブごとの一言（どの講座・何の役に立つか）。検定の勉強に使えるのは「検定対策」だけと分かるように
+    notes = {"all": "検定の勉強には「検定対策」を。ほかは、仕事で衛星データを使う・解析する人向けの実務の動画で、検定対策講座の章とは対応していません。",
+             "検定対策": "サテライトデータビジネス検定 対策講座の第1章の主なステップを解説します。動画のあるステップは、学習画面からも開けます。",
+             "活用事例": "国内外で衛星データが実際にどう使われたかを、1本1事例で紹介します。担当業界の事例を探すときに。",
+             "使いこなし（農業）": "農業で衛星サービスを選び、使いこなすための実務の講義です（営農指導・自治体の仕様書・費用対効果など）。",
+             "解析の講義": "衛星データを自分で解析する人向けの講義です（Sentinel-1・2 の指標、変化検出、AI に任せるときの確かめ方など）。",
+             "en": "English videos on satellite data use cases and market reports."}
     order = {k: i for i, k in enumerate(kinds)}
-    ja = sorted([v for v in vids if v["lang"] == "ja"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
+    nat = lambda s: [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", s)]   # 2-6 を 2-10 より先に
+    ja = sorted([v for v in vids if v["lang"] == "ja"], key=lambda v: (order.get(v["kind"], 9), nat(v["name"])))
     en = sorted([v for v in vids if v["lang"] == "en"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
 
     def vcard(v):
@@ -717,13 +728,16 @@ def build_videos(vids):
     tabs = '<button type="button" aria-selected="true" data-f="all">すべて<span class="n">' + str(len(vids)) + "</span></button>" + "".join(
         f'<button type="button" aria-selected="false" data-f="{k}">{k}<span class="n">{sum(1 for v in ja if v["kind"] == k)}</span></button>' for k in kinds if any(v["kind"] == k for v in ja)) + \
         f'<button type="button" aria-selected="false" data-f="en">English<span class="n">{len(en)}</span></button>'
-    body = pagehead("動画", "検定対策講座の解説、講義、活用事例を、5〜10分の動画で。YouTube で見られます（リンクを押すと YouTube が開きます）。", ((r, "トップ"),), "Videos") + f"""
+    body = pagehead("動画", "検定対策講座の解説、活用事例、実務の講義を動画で。YouTube で見られます（リンクを押すと YouTube が開きます）。", ((r, "トップ"),), "Videos") + f"""
 <div class="wrap" style="padding-top:26px;padding-bottom:60px"><nav class="tabs" id="vtabs" aria-label="動画の種類">{tabs}</nav>
+<p class="note" id="vnote" style="margin:12px 0 4px">{esc(notes["all"])}</p>
 <div class="vgrid" id="vgrid">{''.join(vcard(v) for v in ja + en)}</div></div>
 <script>
+const VNOTES = {json.dumps(notes, ensure_ascii=False)};
 document.querySelectorAll('#vtabs button').forEach(b => b.onclick = () => {{
   document.querySelectorAll('#vtabs button').forEach(x => x.setAttribute('aria-selected', x === b));
   const f = b.dataset.f;
+  document.getElementById('vnote').textContent = VNOTES[f] || '';
   document.querySelectorAll('#vgrid .vcard').forEach(c => c.hidden = !(f === 'all' || (f === 'en' ? c.dataset.l === 'en' : c.dataset.k === f && c.dataset.l === 'ja')));
 }});
 </script>"""

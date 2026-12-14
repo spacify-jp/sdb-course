@@ -1409,9 +1409,12 @@ def build_ai():
     <a class="ai-brand" href="{r}">{LOGO}<span><b>AI に聞く</b></span></a>
     <button type="button" class="ai-icon-btn" id="ai-new2" aria-label="新しいチャット">{ico('note')}</button>
   </header>
+  <div class="ai-agent">
+    <button type="button" class="ai-agent-btn" id="ai-agent-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="ai-modes" title="相談の種類を変える"><span id="ai-agent-name">総合</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="ai-agent-menu" id="ai-modes" role="menu" aria-label="相談の種類" hidden></div>
+  </div>
   <div class="ai-scroll" id="ai-scroll"><div class="ai-log" id="ai-log" aria-live="polite"></div></div>
   <div class="ai-foot">
-    <div class="ai-modes" id="ai-modes" role="tablist" aria-label="相談の種類"></div>
     <form class="ai-form" id="ai-form">
       <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>
       <textarea id="ai-input" rows="1" maxlength="2000" placeholder="衛星データや検定のことを質問する" enterkeyhint="send"></textarea>

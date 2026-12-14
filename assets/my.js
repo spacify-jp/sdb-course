@@ -642,6 +642,14 @@ const PLAN_COURSES = {
   // 解析は 2026-12-13 に「超入門」（全6回・月額480円だけ）に作り直した。第2〜6回ができるまで申し込みは開かない（ready: false）
   analysis: {name: "衛星データ解析エンジニア講座 超入門", short: "解析エンジニア講座", what: "超入門の第2〜6回（解説・Colab で動くノートブック・練習問題）", free: "第1回（ノートブックつき）とシラバス", m: 480, ready: false, wait: "waitlist/?p=analysis-intro", start: ["learn/analysis/#ch02", "第2回から学ぶ", "会員の回は第2回からです"]}
 };
+// 会員プランの「すぐ使える資料」（2026-12-14 佐藤さんの依頼。PDF は scripts/downloads.mjs で作る。中身は公開している範囲だけ）
+const PLAN_DL = {sdb: [
+  ["sdb-study-plan.pdf", "学習計画表（試験日から逆算する）", "1日30分・15分の2通り。日付を書き込んで使う"],
+  ["sdb-checklist.pdf", "6科目の要点チェックリスト", "各ステップの要点を1行ずつ。説明できたら印を付ける"],
+  ["sdb-glossary.pdf", "用語集（80語）", "章ごとに一言の説明。覚えた言葉に印を付ける"],
+  ["report-transport-summary.pdf", "業界別レポート 鉄道会社向け（要約版）", "衛星データで鉄道のどの判断が変わるか。出典つき"],
+  ["eo-company-map.pdf", "衛星データの事業者の地図（一部）", "種類ごとに事業者を並べた1枚。順位なし"]
+]};
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
   const course = PLAN_COURSES[qs.get("course")] ? qs.get("course") : "sdb";
@@ -707,7 +715,7 @@ function pagePlan(){
     if (live) {
       const justPaid = qs.get("done") === "1";
       // 2026-12-14（成長の打ち手）：お支払いの直後に、学び始める入口がなく「契約の確認・解約」だけが出ていた
-      const startBox = C.start && C.ready ? `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">${C.what}が使えます。${C.start[2]}。</p><a class="btn gold" href="${ROOT}${C.start[0]}">${C.start[1]}</a>${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>` : "";
+      const startBox = C.start && C.ready ? `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">${C.what}が使えます。${C.start[2]}。</p><a class="btn gold" href="${ROOT}${C.start[0]}">${C.start[1]}</a>${PLAN_DL[course] ? `<h3 style="margin:18px 0 6px;font-size:15px">すぐ使える資料（PDF・${PLAN_DL[course].length}つ）</h3><ul style="margin:0;padding-left:1.2em;font-size:14px">${PLAN_DL[course].map(d => `<li style="margin:0 0 6px"><a href="${ROOT}assets/dl/${d[0]}" download>${d[1]}</a><br><span style="font-size:12.5px;color:var(--muted)">${d[2]}</span></li>`).join("")}</ul>` : ""}${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>` : "";
       box.innerHTML = tabs + startBox + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? (row.plan === "buyout" ? "使える期限：" + day(row.current_period_end) + "（自動の更新はありません。次回の検定の日程が出て、試験日の90日後のほうが遅ければ、その日まで延ばします）" : "次の更新日：" + day(row.current_period_end)) : ""}</p>
         ${row.plan === "buyout" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;

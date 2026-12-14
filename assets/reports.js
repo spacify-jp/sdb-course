@@ -37,7 +37,7 @@
   if (PAGE === "waitlist") {
     const W = window.WAITLIST || {}, pid = (q.get("p") || "").toLowerCase();
     let it = W[pid];
-    if (!it && /^report-[a-z0-9-]{2,30}$/.test(pid)) it = {title: "業界別 衛星データ利活用レポート（" + pid.slice(7) + "）", lead: "要約版ができたらお知らせします。"};
+    if (!it && /^report-[a-z0-9-]{2,30}$/.test(pid)) it = {title: "業界別 衛星データ利活用レポート（" + ((window.INDUSTRY_NAMES || {})[pid.slice(7)] || pid.slice(7)) + "）", lead: "要約版ができたらお知らせします。"};   // 業界の名前で出す（id のままだと agri などと出ていた。2026-12-15）
     if (!it && pid === "report") it = {title: "業界別 衛星データ利活用レポート", lead: "最初の業界の要約版ができたらお知らせします。"};
     if (!it) { $("#wl-box").innerHTML = `<p style="margin:0">受け付けている商品が見つかりません。<a href="${ROOT}">トップへ</a></p>`; return; }
     $("#wl-title").textContent = it.title; $("#wl-lead").textContent = it.lead || "";

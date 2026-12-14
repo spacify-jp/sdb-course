@@ -2082,6 +2082,8 @@ def main():
                                      + urls + "</urlset>\n", encoding="utf-8")
     # robots.txt（2026-12-14 成長の打ち手。無いと 404 のページが返り、sitemap の場所も伝わらない。noindex のページは中を読んでもらうため Disallow しない）
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL.rstrip('/')}/sitemap.xml\n", encoding="utf-8")
+    # Search Console の所有権の確認（2026-12-14。新しいアドレスの URL プレフィックスのプロパティ。確認のあとも消さない）
+    (OUT / "google45a31651b50b2685.html").write_text("google-site-verification: google45a31651b50b2685.html", encoding="utf-8")
     # 迷子のページ。どのアドレスで出るか分からないので、リンクはサイトのいちばん上からの絶対パスで書く
     B = BASE
     cloud = ('<svg viewBox="0 -50 520 270" width="420" aria-hidden="true" class="nf-cloud">'

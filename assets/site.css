@@ -613,6 +613,27 @@ body.brand{background:#fff;font-size:16px;line-height:2}
   .dd-menu a>span,.dd-menu .dd-soon>span{white-space:normal}
   .dd-menu a,.dd-menu .dd-soon{padding:7px 10px !important;font-size:13px;font-weight:400}
 }
+/* ---- 上のメニューの4分野（観測・測位・通信・気象。2026-12-14）。分野の見出しは色つきの札で目立たせる */
+.f-eo{--fc:#1f5f99}.f-gnss{--fc:#1a7f52}.f-com{--fc:#6b4fbb}.f-wx{--fc:#d9640a}.f-cross,.f-pol{--fc:#12314f}
+.nav-dd .dd-tog{display:none}
+.nav-dd .dd-menu{max-width:min(700px,94vw)}
+.nav-dd .dd-menu a>span,.nav-dd .dd-menu .dd-soon>span{white-space:normal;line-height:1.5}
+.nav-dd.dd-r .dd-menu{left:auto;right:0;transform:none}
+.dd-grid{display:grid;grid-template-columns:repeat(2,minmax(290px,1fr));gap:4px 10px}
+.dd-grp{padding:4px 0 6px}
+.dd-field{display:inline-flex;align-items:center;margin:8px 10px 2px;padding:3px 12px;border-radius:99px;background:var(--fc);color:#fff;font-size:13px;font-weight:800;letter-spacing:.12em}
+.dd-menu .dd-top{border-bottom:1px solid var(--line2);border-radius:var(--r) var(--r) 0 0;margin-bottom:4px;color:var(--main) !important;justify-content:flex-start}
+@media (max-width:900px){
+  .nav-dd{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .nav-dd .dd-tog{display:grid;place-items:center;width:44px;height:40px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);cursor:pointer}
+  .nav-dd .dd-tog .dd-caret{display:block;width:14px;height:14px}
+  .nav-dd.open .dd-tog .dd-caret{transform:rotate(180deg)}
+  .nav-dd .dd-menu,.nav-dd:hover .dd-menu,.nav-dd:focus-within .dd-menu{display:none;grid-column:1/-1}
+  .nav-dd.open .dd-menu{display:block}
+  .dd-grid{grid-template-columns:1fr;gap:0}
+  .dd-field{margin:10px 0 2px 10px;font-size:13.5px}
+  .nav-dd .dd-menu a,.nav-dd .dd-menu .dd-soon{font-size:14px}
+}
 .login-box .lg-list{margin:0 0 16px;padding-left:1.2em;font-size:13.5px;line-height:1.8;color:var(--muted)}
 .login-box .lg-agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:0 0 14px;cursor:pointer}
 .login-box .lg-agree input{width:18px;height:18px;margin-top:3px;flex:none}
@@ -1097,3 +1118,89 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .plan-banner ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:220px}
 .plan-banner li{font-size:12.5px;background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
 .plan-banner .pb-go{font-size:14px;font-weight:700;color:var(--main)}
+
+/* ---------- 学ぶ・業界・市場レポートのトップ（courses/・reports/。2026-12-14） ---------- */
+.lt-price{display:inline-block;margin:22px 0 0;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);font-size:clamp(17px,2vw,22px);font-weight:800;color:#fff}
+.lt-price b{font-size:1.6em;color:var(--gold);margin:0 2px}.lt-price em{font-style:normal;color:var(--gold)}
+.ab-sec h2+.lt-starts,.ab-sec h2+.lt-cards{margin-top:22px}
+.lt-starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lt-start,.lt-card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:20px 22px;text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
+a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(18,49,79,.1);text-decoration:none}
+.lt-start b,.lt-card b{font-size:18px;color:var(--band);line-height:1.5}
+.lt-start p,.lt-card p{margin:0;color:#3c4855;font-size:14.5px;line-height:1.75;flex:1}
+.lt-st{align-self:flex-start;font-size:12px;font-weight:800;color:var(--gold-ink);background:var(--gold-soft);padding:3px 10px;border-radius:99px}
+.lt-st.free{color:#fff;background:#1a7f52}
+.lt-card em{font-style:normal;font-weight:700;font-size:14px;color:var(--main)}
+.lt-card.soon{background:#fafbfc;border-style:dashed}
+.lt-card.soon b{color:#4a5868}.lt-card.soon .lt-st{color:var(--faint);background:var(--line2)}
+.lt-wait{font-size:14px;font-weight:700;color:var(--main)}
+.lt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lt-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lt-note{margin:18px 0 0;font-size:13.5px;color:var(--muted);max-width:52em}
+.ftabs .ft-list{display:none}
+.ftabs.js .ft-list{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.ft{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 26px;border-radius:99px;border:2px solid var(--fc);background:#fff;color:var(--fc);font:inherit;font-size:17px;font-weight:900;letter-spacing:.14em;cursor:pointer}
+.ft[aria-selected=true]{background:var(--fc);color:#fff;box-shadow:0 6px 16px rgba(18,49,79,.18)}
+.fpanel{border-top:4px solid var(--fc);background:#fff;border-radius:0 0 var(--r2) var(--r2);padding:18px 20px 22px;margin-bottom:16px}
+.ftabs.js .fp-head{display:none}
+.fp-head{margin:0 0 6px}.fp-head .dd-field{margin:0;font-size:15px}
+.fp-lead{margin:0 0 16px;color:#3c4855;font-size:15px}
+.ai-buy{display:flex;align-items:center;gap:16px;margin:24px 0 0;padding:18px 22px;border-radius:var(--r2);background:#fff;border:2px solid var(--band);color:var(--band);text-decoration:none}
+.ai-buy:hover{background:#f2f7fc;text-decoration:none}
+.ai-buy-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--band);color:#fff}
+.ai-buy-ico .ico{width:26px;height:26px}
+.ai-buy>span:nth-child(2){flex:1}
+.ai-buy b{display:block;font-size:18px}
+.ai-buy small{display:block;font-size:13.5px;color:#3c4855;margin-top:2px}
+.ai-buy em{flex:none;font-style:normal;font-weight:800;font-size:14px;color:var(--main)}
+.lt-purpose{display:grid;gap:10px;max-width:860px}
+.lt-purpose a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:14px 18px;color:var(--ink);text-decoration:none}
+.lt-purpose a:hover{border-color:#b9cde2;border-left-color:var(--gold);box-shadow:0 6px 18px rgba(18,49,79,.08)}
+.lt-purpose b{color:var(--main);font-size:15px}
+.lt-cta{text-align:center;background:var(--band)}
+.lt-cta p{margin:14px auto 0;color:#cfe2f5;font-size:14px;max-width:40em}
+@media (max-width:860px){
+  .lt-starts,.lt-cards,.lt-cards.two{grid-template-columns:1fr}
+  .ft{padding:8px 18px;font-size:16px;letter-spacing:.08em}
+  .ai-buy{flex-wrap:wrap;gap:12px;padding:16px}
+  .ai-buy em{width:100%}
+}
+/* 市場レポートの一部公開（reports/#market） */
+.mr{background:#fff;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;max-width:900px}
+.mr-head{padding:22px 24px 6px}.mr-head h3{margin:10px 0 6px;font-size:21px;color:var(--band);line-height:1.5}.mr-head p{margin:0;color:#3c4855;font-size:14.5px}
+.mr-body{position:relative;max-height:620px;overflow:hidden;padding:0 24px}
+.mr-read{font-size:15.5px}
+.mr-lock{position:absolute;left:0;right:0;bottom:0;padding:120px 24px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 55%);text-align:center}
+.mr-lock p{margin:0;font-size:14.5px;color:#3c4855}.mr-lock b{display:block;font-size:17px;color:var(--band);margin-bottom:2px}
+.mr-lock b::before{content:"🔒 "}
+.mr-pts{margin:0 24px;padding:16px 18px;border-radius:var(--r);background:#f4f7fb}
+.mr-pts p{margin:0 0 6px;font-weight:800;color:var(--band)}.mr-pts ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
+.mr-acts{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:18px 24px 22px}
+/* 業界マップ（観測の列だけ見せる） */
+.imap{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:12px}
+.imap-col{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--fc);border-radius:var(--r);padding:14px}
+.imap-h{margin:0 0 8px}.imap-h .dd-field{margin:0}
+.imap-col ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:1.6}
+.imap-col li b{display:block;color:var(--band);font-size:12.5px}
+.imap-col li i{display:block;font-style:normal;color:#c9d3de;filter:blur(2px);user-select:none}
+.imap-col.hid ul{filter:blur(5px);user-select:none;color:#9aa8b6}
+.imap-lock{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);margin:0;padding:4px 14px;border-radius:99px;background:var(--band);color:#fff;font-size:12.5px;font-weight:800}
+.ichips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.ichip{display:inline-block;padding:4px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+@media (max-width:860px){.imap{grid-template-columns:1fr 1fr}.imap-col.f-eo{grid-column:1/-1}.mr-body{max-height:520px;padding:0 16px}.mr-head{padding:18px 16px 4px}.mr-pts{margin:0 16px}.mr-acts{padding:16px}}
+/* ニュースの分野の絞り込み（news/?f=） */
+.b-newsfields{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 20px}
+.b-newsfields a{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:2px solid var(--fc,#c9d3de);background:#fff;color:var(--fc,#12314f);font-size:14px;font-weight:800;text-decoration:none}
+.b-newsfields a small{font-size:12px;font-weight:600;opacity:.75}
+.b-newsfields a[aria-pressed=true]{background:var(--fc,#12314f);border-color:var(--fc,#12314f);color:#fff}
+.b-newsempty{color:var(--muted);margin:18px 0}
+/* トップの「AI に聞く」の大きなボタン（2026-12-14。デザインは今のまま、ボタンだけ足す） */
+.b-ai{display:flex;align-items:center;gap:16px;max-width:640px;margin:22px 0 0;padding:16px 20px;border-radius:16px;background:#fff;border:2px solid var(--band);box-shadow:0 10px 28px rgba(18,49,79,.14);color:var(--band)!important;text-decoration:none!important}
+.b-ai:hover{background:#f2f7fc}
+.b-ai-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--band);color:#fff}
+.b-ai-ico .ico{width:28px;height:28px}
+.b-ai-txt{flex:1;min-width:0}
+.b-ai-txt b{display:block;font-size:clamp(18px,2vw,22px);line-height:1.35}
+.b-ai-txt small{display:block;margin-top:3px;font-size:13px;color:#3c4855;line-height:1.6}
+.b-ai-go{flex:none;padding:10px 18px;border-radius:99px;background:var(--gold);color:#2b1d00;font-weight:800;font-size:15px}
+@media (max-width:560px){.b-ai{flex-wrap:wrap;padding:14px 16px;gap:12px}.b-ai-ico{width:44px;height:44px}.b-ai-go{width:100%;text-align:center}}

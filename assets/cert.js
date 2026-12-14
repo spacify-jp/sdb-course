@@ -34,7 +34,7 @@ const CERTS = {
       "4": ["調達と商流", [["ch07", "価格とライセンス"], ["ch08", "発注から検収まで"]]],
       "5": ["利活用戦略", [["ch09", "課題の定義"], ["ch10", "社内説明"], ["ch11", "PoCから本導入へ"]]]
     },
-    drill: ["ch12", "実務形式の総合演習（30問・45分）"], price: "月額1,980円"
+    drill: ["ch12", "実務形式の総合演習（30問・45分）"], price: "月額1,480円・全講座見放題"
   },
   analysis: {
     exam: "衛星データ解析実技検定 基礎級", course: "衛星データ解析エンジニア講座", short: "解析実技", sd: "SD認定 衛星データ解析実技 基礎級", badgeLines: ["衛星データ解析", "実技 基礎級"],
@@ -222,7 +222,7 @@ function studyPanel(x, res, rounds, member){
     <p style="margin:0 0 8px">前回の結果から、講座で学び直すとよい章です。各章の終わりの実務演習と章末問題は、本番と同じ形の問題です。</p>
     ${rows ? `<ul style="margin:0 0 8px;padding-left:1.2em">${rows}</ul>` : ""}
     ${K.drill ? `<p style="margin:0 0 8px">仕上げに、<a href="${learn(K.drill[0])}">第${Number(K.drill[0].slice(2))}章 ${esc(K.drill[1])}</a>で、本番と同じ形で時間を計って解いてみてください。</p>` : ""}
-    ${member ? "" : `<p style="margin:0 0 8px;font-size:14px">第1章はだれでも無料で読めます。第2章からは${esc(K.course || "講座")}の会員プラン（${esc(K.price || "")}・税込）で読めます。<a href="${ROOT}my/plan/?course=${esc(x.cert)}">会員プランを見る</a></p>`}
+    ${member ? "" : `<p style="margin:0 0 8px;font-size:14px">第1章はだれでも無料で読めます。第2章からは会員プラン（${esc(K.price || "月額1,480円・全講座見放題")}・税込）で読めます。<a href="${ROOT}my/plan/">会員プランを見る</a></p>`}
     <p style="margin:0;font-size:14px">${auto ? `${after ? `次は、${day(after + 86400000)}から申し込めます（前に受けた日から30日あけます）。` : ""}<a href="${ROOT}courses/${esc(x.cert)}/exam/">申し込みのページ</a>から、その日以降の好きな日に申し込めます。` : `${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回：<a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}`}</p></section>`;
 }
 // 受験期間の中で、支払い済み（受験の途中も含む）なら「受験する」を出す。受けられるかの最後の判断はサーバー（exam_start）

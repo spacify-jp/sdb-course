@@ -69,28 +69,35 @@
     const {data: orders} = await sb.from("pdf_orders").select("order_no,status,file_path,created_at,name").order("created_at", {ascending: false});
     const list = orders || [];
     let html = "";
-    if (q.get("done") && !list.length) html += `<p style="margin:0 0 12px">お支払いありがとうございます。透かしを入れたPDFを作っています。できたらメールでお送りし、このページにも出ます（多くの場合1時間以内）。</p>`;
+    if (q.get("done") && !list.length) html += `<p style="margin:0 0 12px">受け付けました。透かしを入れたPDFを作っています。できたらメールでお送りし、このページにも出ます（多くの場合1時間以内）。</p>`;
     if (list.length) {
       html += `<h3 style="margin:0 0 8px">ご注文</h3><ul style="margin:0 0 14px;padding-left:18px">` + list.map(o => `<li>${esc(o.order_no)}（${esc(o.created_at.slice(0, 10))}、${esc(o.name)} 様）　${o.status === "sent" && o.file_path ? `<button class="btn line" type="button" data-dl="${esc(o.file_path)}">ダウンロード</button>` : o.status === "pending" ? "作成中です。少しお待ちください" : "お問い合わせください"}</li>`).join("") + `</ul>`;
     }
-    html += `<div class="field"><span>透かしに入れるお名前（40字まで）</span><input id="pdf-name" maxlength="40" autocomplete="name" style="width:100%" placeholder="例：佐藤 太郎"></div>
-      <p style="margin:12px 0 0"><button class="btn gold" id="pdf-buy" type="button">1,980円で購入する</button></p>
-      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">ボタンを押すと Stripe のお支払いの画面に移ります。お名前は各ページの下の余白に「○○ 様 専用」と小さく入ります。</p>`;
+    // 2026-12-15 から、PDF版は会員プラン（月額1,480円）に含む。単品の販売は終了（前に買った方の取り直しは上の一覧から）
+    const member = A.member || (A.isMemberOf && A.isMemberOf("sdb"));
+    if (!list.length && member) {
+      html += `<div class="field"><span>透かしに入れるお名前（40字まで）</span><input id="pdf-name" maxlength="40" autocomplete="name" style="width:100%" placeholder="例：佐藤 太郎"></div>
+      <p style="margin:12px 0 0"><button class="btn gold" id="pdf-get" type="button">会員の特典として受け取る</button></p>
+      <p style="font-size:12px;color:var(--muted);margin:8px 0 0">お名前は各ページの下の余白に「○○ 様 専用」と小さく入ります。できたらメールでお送りし、このページにも出ます（多くの場合1時間以内）。1人1回です。</p>`;
+    } else if (!list.length) {
+      html += `<p style="margin:0 0 10px">PDF版は<b>会員プラン（月額1,480円・税込）</b>に含まれています。会員になると、透かし入りの PDF を追加の料金なしで受け取れます。</p><a class="btn gold" href="${ROOT}my/plan/">会員プランを見る</a>`;
+    }
     box.innerHTML = html;
     box.querySelectorAll("[data-dl]").forEach(b => b.onclick = async () => {
       const {data, error} = await sb.storage.from("pdf-orders").createSignedUrl(b.dataset.dl, 600, {download: true});
       if (error || !data) return say("ダウンロードの準備ができませんでした。時間をおいてもう一度お試しください。", true);
       location.href = data.signedUrl;
     });
-    $("#pdf-buy").onclick = async () => {
+    if ($("#pdf-get")) $("#pdf-get").onclick = async () => {
       const name = $("#pdf-name").value.trim();
       if (!name) return say("透かしに入れるお名前を書いてください。", true);
-      $("#pdf-buy").disabled = true; say("Stripe のお支払いの画面を開いています…");
+      $("#pdf-get").disabled = true; say("受け付けています…");
       try {
-        const {data, error} = await sb.functions.invoke("stripe-checkout", {body: {course: "pdf", plan: "buyout", name, aff: window.S2D.store.affCode ? window.S2D.store.affCode() : ""}});
+        const {data, error} = await sb.rpc("pdf_member_order", {p_name: name});
         if (error) throw error;
-        location.href = data.url;
-      } catch(e) { $("#pdf-buy").disabled = false; say("開けませんでした。時間をおいて、もう一度お試しください。", true); }
+        if (data && data.error) throw new Error(data.error);
+        location.href = location.pathname + "?done=1";
+      } catch(e) { $("#pdf-get").disabled = false; say(e.message === "member" ? "会員の方だけが受け取れます。" : e.message === "already" ? "すでに受け取りの手続きが済んでいます。ページを読み直してください。" : "受け付けられませんでした。時間をおいて、もう一度お試しください。", true); }
     };
   })();
 })();

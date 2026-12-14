@@ -577,6 +577,11 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .plan-card .plan-price{font-size:26px;font-weight:700;color:var(--ink)}
 .plan-card .plan-price small{font-size:13px;font-weight:400;color:var(--muted)}
 .plan-card .btn{margin-top:10px;justify-content:center}
+.plan-cards.one{grid-template-columns:1fr;max-width:560px}
+.plan-incl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.plan-incl li{display:flex;flex-direction:column;padding:8px 10px 8px 30px;background:#f6f8fb;border-radius:8px;position:relative;font-size:14px}
+.plan-incl li::before{content:"✓";position:absolute;left:10px;top:8px;color:var(--gold);font-weight:700}
+.plan-incl li span{font-size:12.5px;color:var(--muted)}
 .plan-tag{position:absolute;top:-11px;right:14px;background:var(--gold);color:#1a2433;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .plan-terms{width:100%;border-collapse:collapse;font-size:13.5px}
 .plan-terms th,.plan-terms td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;line-height:1.7}
@@ -888,7 +893,7 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .b-tri-pr{font-size:16px;line-height:1.6;color:#2c3a48}
 .b-tri-ro{font-size:22px;font-weight:900;color:var(--band);line-height:1.3}
 .b-tri-ro small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:2px}
-.b-tri em{margin-top:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--blue,#1f5f99)}
+.b-tri em{margin-top:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--main)}
 .b-lead.b-lead-s{margin-top:22px;font-size:15px;line-height:1.9}
 @media (max-width:860px){
   .b-hero{padding:130px 0 90px}
@@ -1076,3 +1081,19 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
   .take-fig::after{content:"図は横に動かして見られます";display:block;font-size:12px;color:var(--muted);text-align:left}
   .exam-take{-webkit-user-select:none;user-select:none}
 }
+
+/* 会員プラン「月額1,480円で見放題」（2026-12-15。scripts/build.py の plan_banner） */
+.b-price{margin:-12px 0 8px;max-width:640px}
+.b-price-main{margin:0;font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;color:var(--band)}
+.b-price-main b{font-size:1.45em;color:var(--gold-ink);letter-spacing:.01em;margin:0 2px}
+.b-price-main em{font-style:normal;display:inline-block;background:var(--gold);color:#1a2433;padding:2px 14px;border-radius:10px;margin-left:6px;transform:rotate(-2deg)}
+.b-price-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.b-price-list li{font-size:13.5px;font-weight:700;background:#fff;border:1.5px solid var(--gold);color:var(--band);padding:4px 12px;border-radius:99px}
+.b-price-sub{margin:10px 0 0;font-size:13px;color:#4a5866}
+.plan-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 22px;padding:16px 20px;border:2px solid var(--gold);border-radius:var(--r2);background:var(--gold-soft);text-decoration:none;color:var(--ink)}
+.plan-banner .pb-main{font-size:20px;font-weight:900;color:var(--band)}
+.plan-banner .pb-main b{font-size:1.4em;color:var(--gold-ink)}
+.plan-banner .pb-main em{font-style:normal;margin-left:4px}
+.plan-banner ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:220px}
+.plan-banner li{font-size:12.5px;background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.plan-banner .pb-go{font-size:14px;font-weight:700;color:var(--main)}

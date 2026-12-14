@@ -235,8 +235,8 @@ function renderTicket(box, t, r){
   box.innerHTML = `<div class="ticket" id="ticket">
     <p class="t-eyebrow">受験票</p><h2>${esc(r.title || K.exam)}</h2>
     <dl class="kv"><dt>受験番号</dt><dd class="t-no">${esc(t.exam_no)}</dd><dt>お名前</dt><dd>${esc(t.name)}（${esc(t.name_en)}）</dd>
-      <dt>受験期間</dt><dd>${esc(r.window_text || "決まりしだいお知らせします")}</dd><dt>受け方</dt><dd>オンライン受験（自宅や職場から）。決めた日時に一斉に受けます。日時は決まりしだいお知らせします</dd>
-      <dt>当日に用意するもの</dt><dd>パソコンかスマートフォンと、安定したインターネット。試験の2日前にメールで届く受験コード</dd>
+      <dt>受験期間</dt><dd>${esc(r.window_text || "決まりしだいお知らせします")}</dd><dt>受け方</dt><dd>${r.auto ? `オンライン受験（自宅や職場から）。受験期間の中なら、平日も土日も好きなときに始められます${r.minutes ? `（始めてから${Number(r.minutes)}分）` : ""}` : "オンライン受験（自宅や職場から）。決めた日時に一斉に受けます。日時は決まりしだいお知らせします"}</dd>
+      <dt>当日に用意するもの</dt><dd>パソコンかスマートフォンと、安定したインターネット。${r.auto ? "お支払いのあと1時間ほどでメールで届く受験コード" : "試験の2日前にメールで届く受験コード"}</dd>
       <dt>受験料</dt><dd>${t.amount ? yen(t.amount) + "（お支払い済み）" : "お支払い済み"}　${t.paid_at ? day(t.paid_at) : ""}</dd></dl>
     <p class="t-note">この受験票は、受験のときに受験番号を確かめるために使います。印刷するか、画面を保存しておいてください。運営：Spacify合同会社</p></div>
     <p class="no-print" style="margin-top:14px"><button class="btn gold" type="button" onclick="print()">印刷する</button> <a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a></p>`;

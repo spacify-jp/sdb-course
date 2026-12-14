@@ -9,12 +9,45 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const auth = () => window.S2D && S2D.auth;
   const log = $("#ai-log"), input = $("#ai-input"), form = $("#ai-form"), send = $("#ai-send"), list = $("#ai-threads");
-  const SUGGEST = [
-    ["SARと光学衛星の違いは？", "雲や夜でも撮れるのはどちらか、使い分けも教えて"],
-    ["回帰日数と再訪間隔の違い", "試験でまちがえやすい点もあわせて"],
-    ["検定の勉強の進め方", "サテライトデータビジネス検定に向けて、何から、どの順に学べばいい？"],
-    ["宇宙業界への転職", "今の経験は、宇宙業界のどんな仕事につながる？"],
+  // 相談の種類（タブ。2026-12-14 佐藤さんの依頼）。いまは選べるだけで、答え方はどのタブも同じ（総合）。
+  // タブごとの課題と答え方は検討中。mode は ai-chat に送るが、まだ使っていない
+  const MODES = [
+    {id: "general", tab: "総合", h: "衛星データのこと、何でも聞いてください", lead: "講座・用語集・活用事例など、Satellite to Decision の内容をもとに、出典つきで答えます。", ph: "衛星データや検定のことを質問する", ex: [
+      ["SARと光学衛星の違いは？", "雲や夜でも撮れるのはどちらか、使い分けも教えて"],
+      ["回帰日数と再訪間隔の違い", "試験でまちがえやすい点もあわせて"],
+      ["検定の勉強の進め方", "サテライトデータビジネス検定に向けて、何から、どの順に学べばいい？"],
+      ["宇宙業界への転職", "今の経験は、宇宙業界のどんな仕事につながる？"]]},
+    {id: "career", tab: "キャリア相談", h: "宇宙業界での仕事を、いっしょに考えます", lead: "今の経験が宇宙業界のどんな仕事につながるか、何から学ぶとよいかを、講座の内容をもとに整理します。", ph: "今の仕事や経験と、気になっていることを書く", ex: [
+      ["今の経験は活かせる？", "営業を5年しています。宇宙業界のどんな仕事につながりますか"],
+      ["何から学ぶ？", "宇宙業界に移りたいとき、最初の3か月で何を学べばいい？"]]},
+    {id: "study", tab: "学習コーチ", h: "検定の勉強を、いっしょに進めます", lead: "分からないところの説明や、試験までの学ぶ順番を、講座の内容をもとに考えます。", ph: "分からないところや、勉強の悩みを書く", ex: [
+      ["この違いが分からない", "回帰日数と再訪間隔の違いを、例を使って教えて"],
+      ["試験まであと1か月", "毎日30分で、どの章から進めればいい？"]]},
+    {id: "select", tab: "衛星・データ選び", h: "目的に合う衛星とデータを選びます", lead: "やりたいこと・場所・頻度・予算から、光学かSARか、どのくらいの細かさが要るか、できないことを整理します。", ph: "やりたいこと・場所・頻度・予算を書く", ex: [
+      ["農地を見たい", "農地の様子を月1回見たい。どんな衛星データが合う？費用の目安は？"],
+      ["雲が多い地域", "雨の多い地域で、毎週の変化を見たい。何を選べばいい？"]]},
+    {id: "cases", tab: "活用事例さがし", h: "あなたの業界の活用事例を探します", lead: "業界や業務を入れると、サイトの記事とレポートから事例を探し、比べて紹介します。", ph: "業界や業務を書く（例：物流、保険、自治体の防災）", ex: [
+      ["物流での使い方", "物流の会社では、衛星データをどう使っている？"],
+      ["保険での使い方", "損害保険で、災害のあとに衛星データを使う例を教えて"]]},
+    {id: "vendor", tab: "ベンダー選定", h: "解析を頼む会社の選び方を整理します", lead: "比べる観点、見積りで聞くこと、発注仕様書に書くことを整理します。特定の会社は勧めません。", ph: "頼みたいことと、気になっている点を書く", ex: [
+      ["何を比べればいい？", "浸水の範囲の解析を外に頼みたい。会社を比べる観点は？"],
+      ["見積りで聞くこと", "見積りを取るときに、事業者に確かめることを挙げて"]]},
+    {id: "poc", tab: "PoC設計", h: "試しの導入（PoC）の進め方を考えます", lead: "目的・成功の基準・期間・データ・費用の考え方を、小さく始める形で整理します。", ph: "試したいことと、社内の事情を書く", ex: [
+      ["PoCの組み立て", "インフラの点検に衛星データを試したい。PoCで何を決めればいい？"],
+      ["成功の基準", "PoCの成功・失敗を、どう決めておけばいい？"]]},
+    {id: "proposal", tab: "提案書・稟議", h: "社内に通す提案書・稟議を下書きします", lead: "目的・費用感・できないこと・次の一歩を、上司に伝わる形にまとめます。", ph: "提案したいことと、読む人（上司・役員など）を書く", ex: [
+      ["上司への説明", "衛星データを試す予算をとりたい。上司向けの説明の骨組みを作って"],
+      ["比較表を作る", "今の現地調査と衛星データを比べる表を作って"]]},
+    {id: "code", tab: "コード相談", h: "解析のコードのつまずきを相談できます", lead: "解析エンジニア講座（超入門）のノートブックをもとに、エラーの読み方や直し方を考えます。", ph: "エラーの文や、やりたいことを書く", ex: [
+      ["エラーが出た", "Colab で画像を読み込むところでエラーが出ました。どう読めばいい？"],
+      ["NDVIの計算", "NDVI を計算するとき、反射率に直すのはなぜ？"]]},
+    {id: "training", tab: "研修計画", h: "メンバーの研修計画を作ります", lead: "人数・期間・目標を入れると、どの章をどの順で学ぶかの計画を作ります。", ph: "メンバーの人数・期間・目標を書く", ex: [
+      ["新しいメンバーの研修", "新しく来た3人に、3か月で衛星データの基礎を身につけてほしい"],
+      ["部内の勉強会", "週1回1時間の勉強会を2か月。どう組み立てる？"]]},
   ];
+  const MODE_KEY = "sdb-ai-mode-v1";
+  let mode = (() => { try { const m = window.S2D && S2D.store && S2D.store.get(MODE_KEY); return MODES.some(x => x.id === m) ? m : "general"; } catch(e) { return "general"; } })();
+  const curMode = () => MODES.find(x => x.id === mode) || MODES[0];
   let thread = null, busy = false, status = null, ctl = null;
 
   // ---- 文の整形（見出し・箇条書き・表・太字・出典の番号）。HTML は先にすべてエスケープする
@@ -53,9 +86,9 @@
   function empty(){
     document.body.classList.add("ai-empty");
     log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
-      <h1>衛星データのこと、何でも聞いてください</h1>
-      <p>講座・用語集・活用事例など、Satellite to Decision の内容をもとに、出典つきで答えます。</p>
-      <div class="ai-chips">${SUGGEST.map(([t, q]) => `<button type="button" class="ai-chip" data-q="${esc(t + "：" + q)}"><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join("")}</div></div>`;
+      <h1>${esc(curMode().h)}</h1>
+      <p>${esc(curMode().lead)}</p>
+      <div class="ai-chips">${curMode().ex.map(([t, q]) => `<button type="button" class="ai-chip" data-q="${esc(t + "：" + q)}"><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join("")}</div></div>`;
     log.querySelectorAll(".ai-chip").forEach(b => b.onclick = () => { input.value = b.dataset.q; grow(); input.focus(); });
   }
   function addUser(text){
@@ -191,7 +224,7 @@
     try {
       const res = await fetch(FN, {method: "POST", signal: ctl.signal,
         headers: {Authorization: "Bearer " + token, apikey: KEY, "Content-Type": "application/json"},
-        body: JSON.stringify({q, thread_id: thread})});
+        body: JSON.stringify({q, thread_id: thread, mode})});
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => ({}));
         d.remove();
@@ -245,6 +278,25 @@
   $("#ai-menu").onclick = () => document.body.classList.toggle("ai-side-open");
   $(".ai-scrim").onclick = () => document.body.classList.remove("ai-side-open");
   list.addEventListener("click", e => { const a = e.target.closest("a[data-id]"); if (a) { e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.id); openThread(a.dataset.id); } });
+
+  // ---- 相談の種類のタブ
+  const modesEl = $("#ai-modes");
+  function paintModes(){
+    modesEl.innerHTML = MODES.map(m => `<button type="button" role="tab" class="ai-mode" data-mode="${m.id}" aria-selected="${m.id === mode}">${esc(m.tab)}</button>`).join("");
+    input.placeholder = curMode().ph;
+  }
+  modesEl.addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]");
+    if (!b || b.dataset.mode === mode) return;
+    mode = b.dataset.mode;
+    try { window.S2D && S2D.store && S2D.store.set(MODE_KEY, mode); } catch(e) {}
+    paintModes();
+    if (document.body.classList.contains("ai-empty")) empty();
+    b.scrollIntoView({block: "nearest", inline: "nearest"});
+    input.focus();
+  });
+  paintModes();
+  const sel = modesEl.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({block: "nearest", inline: "nearest"});
 
   // ---- はじめ
   empty();

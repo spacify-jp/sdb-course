@@ -201,3 +201,36 @@ begin
 end $$;
 revoke execute on function public.ai_reindex(timestamptz) from public, anon, authenticated;
 grant execute on function public.ai_reindex(timestamptz) to service_role;
+
+-- 8. サイトに載っていないことへの質問のメモ（2026-12-14 佐藤さんの依頼「掲載されていない情報に関する質問が来たら、それをメモするようにして」）
+--    AI が「資料に無かった」と判断したとき、答えの最後に印〔未掲載：…〕を付け、Edge Function がそれを外してここに書く。
+--    新しい教材・記事・よくある質問のネタにする。だれの質問かは持たない（質問の文と、足りなかったことのまとめだけ）。見るのは admin/（運営の人だけ）
+create table if not exists public.ai_gaps (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  question text not null,                    -- 来た質問（そのまま）
+  missing text not null,                     -- サイトに無かったことの短いまとめ（AI が書く）
+  done boolean not null default false        -- 教材・記事にしたら印を付ける
+);
+create index if not exists ai_gaps_created_idx on public.ai_gaps (created_at desc);
+alter table public.ai_gaps enable row level security;
+revoke all on public.ai_gaps from anon, authenticated;
+grant all on public.ai_gaps to service_role;
+
+create or replace function public.ai_gaps_list(p_limit int default 300)
+returns setof public.ai_gaps language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_advisor_staff() then raise exception 'not_staff'; end if;
+  return query select * from public.ai_gaps order by done, created_at desc limit least(greatest(p_limit, 1), 1000);
+end $$;
+revoke execute on function public.ai_gaps_list(int) from public, anon;
+grant execute on function public.ai_gaps_list(int) to authenticated;
+
+create or replace function public.ai_gap_done(p_id bigint, p_done boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_advisor_staff() then raise exception 'not_staff'; end if;
+  update public.ai_gaps set done = p_done where id = p_id;
+end $$;
+revoke execute on function public.ai_gap_done(bigint, boolean) from public, anon;
+grant execute on function public.ai_gap_done(bigint, boolean) to authenticated;

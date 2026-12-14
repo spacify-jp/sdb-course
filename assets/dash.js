@@ -136,11 +136,43 @@
         ${byPrice ? `<section class="panel"><h2>Stripe の契約（価格ごと）</h2><table class="dash-t"><tbody>${byPrice}</tbody></table></section>` : ""}
       </div>
       ${channelsHtml()}
+      ${gapsHtml()}
       ${table}
       <p class="dc-note">登録した人・会員・購入・学習は、開いたときに表から数えています。売上・LINE・X は、毎朝7時半の集計が前日の分を入れます。来た人は、画面を操作した人だけを数えています（検索エンジンなどの機械は数えません）。どの数も 12/13 20:50 から数えています（それより前の登録・契約は運営の試しなので数えません）。</p>`;
     box.querySelectorAll("[data-days]").forEach(b => b.addEventListener("click", () => { days = +b.dataset.days; paint(); }));
     bindTips(rows, defs);
     bindManual();
+    bindGaps();
+  }
+
+  // ---- AI に聞かれた、サイトに載っていないこと（2026-12-14。supabase/ai.sql の ai_gaps） ----
+  let gaps = null, gapsErr = "";
+  async function loadGaps(){
+    try {
+      const {data: d, error} = await (await A.client()).rpc("ai_gaps_list", {p_limit: 300});
+      if (error) throw error;
+      gaps = d || []; gapsErr = "";
+    } catch(e) {
+      gaps = null;
+      gapsErr = /ai_gaps_list|function/.test(String(e && e.message || e)) ? "メモの仕組みがまだ Supabase にありません（supabase/ai.sql を SQL Editor でもう一度実行してください）。" : "読み込めませんでした。";
+    }
+  }
+  function gapsHtml(){
+    const head = `<section class="panel dash-wide" id="ai-gaps"><h2>AI に聞かれた、サイトに載っていないこと</h2>`;
+    if (!gaps) return head + `<p class="dc-note">${esc(gapsErr)}</p></section>`;
+    const open = gaps.filter(g => !g.done).length;
+    const rows = gaps.map(g => `<tr${g.done ? ' style="opacity:.55"' : ""}><td>${md(g.created_at.slice(0, 10))}</td><td>${esc(g.question)}</td><td>${esc(g.missing)}</td>
+      <td><label style="white-space:nowrap"><input type="checkbox" data-gap="${g.id}"${g.done ? " checked" : ""}> 対応した</label></td></tr>`).join("");
+    return head + (rows ? `<div class="dash-scroll"><table class="dash-t"><thead><tr><th>日</th><th>質問</th><th>サイトに無かったこと</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="dc-note">まだありません。</p>`) +
+      `<p class="dc-note">「AI に聞く」で、答えに要ることがサイトの資料に無かった質問です（まだ対応していないもの ${num(open)}件）。新しい章・記事・よくある質問のネタにしてください。だれの質問かは記録していません。</p></section>`;
+  }
+  function bindGaps(){
+    box.querySelectorAll("[data-gap]").forEach(cb => cb.addEventListener("change", async () => {
+      cb.disabled = true;
+      const {error} = await (await A.client()).rpc("ai_gap_done", {p_id: +cb.dataset.gap, p_done: cb.checked});
+      if (error) { cb.checked = !cb.checked; } else { const g = gaps.find(x => x.id === +cb.dataset.gap); if (g) g.done = cb.checked; }
+      cb.disabled = false;
+    }));
   }
 
   // ---- 発信ごとの数字（2026-12-10。supabase/channels.sql の ops_channels） ----
@@ -238,7 +270,7 @@
       if (error) throw error;
       // 運営の人のブラウザに印を付ける（この人の訪問・解答・登録・契約を数から外す。2026-12-12）
       try { if (window.S2D && S2D.store && !S2D.store.isInternal()) S2D.store.set("sdb-internal-v1", {at: Date.now()}); } catch(e) {}
-      data = d; await loadChannels(); paint();
+      data = d; await Promise.all([loadChannels(), loadGaps()]); paint();
     } catch(e) {
       const m = String(e && e.message || e);
       box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中：${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした：" + esc(m)}</p></section>`;

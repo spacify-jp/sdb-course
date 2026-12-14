@@ -285,4 +285,5 @@
 - 佐藤さんの依頼で、メニューの4分野の準備中だった7講座を作った：地球観測の基礎講座（eo-basic）、衛星測位（GNSS・みちびき）の基礎講座（gnss-basic）、測位ビジネス活用講座（gnss-biz）、衛星通信の基礎講座（satcom-basic）、衛星通信ビジネス活用講座（satcom-biz）、気象衛星の基礎講座（wx-basic）、気象データ活用講座（wx-data）。どれも会員プラン（月額1,480円・全講座見放題）に含み、第1章は無料
 - 書き方と形は `docs/field-courses.md`。紹介と目次は `course/fields/<id>/course.json`、無料の第1章は `course/fields/<id>/ch01.json`（このリポジトリ）。第2章からは非公開のリポジトリの `course/fields/<id>/chNN.json` にだけ置き、upload.py が Supabase の `course_files` に name=`<id>-chNN`、course=`sdb` で載せる（講座キーの制約があり、`is_member_of('sdb')` が全講座見放題の判定なので Supabase は変えていない）
 - ページは `scripts/fields.py`：紹介 `courses/<id>/`、学習画面 `learn/<id>/`（`learn/engine.js`。course.js の `allAccess: true` で会員の判定を検定対策講座と同じにする）、目次と第1章の JS はビルドで `course/fields/<id>/course.js`・`ch01.js` に作る。メニューは `scripts/build.py` の `LEARN_MENU`（course.json と ch01.json がそろった講座だけ「公開中」でリンク）
+- 講座のホームは学習画面の中の `learn/<id>/`（2026-12-15。course.js の `learnHome: true` で、続きから・章ごとの進み具合を出す）。紹介 `courses/<id>/` は、学んだことがある人に「続きから学ぶ」を出す。フッターは course.js の `footer`（資格・シラバスのページは無いので、独自資格の講座のフッターを使わない）
 - 形の確かめは `python scripts/fields_check.py <json>...`。事実・数字・制度には一次資料の出典を付ける

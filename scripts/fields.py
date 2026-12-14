@@ -47,7 +47,7 @@ def _js(o):
 def course_obj(c):
     cid, title = c["id"], c["title"]
     chs = c["chapters"]
-    chapters = [{"id": x["id"], "no": x["no"], "subject": 1, "title": x["title"], "file": f"{x['id']}.js", "paid": x["no"] > 1,
+    chapters = [{"id": x["id"], "no": x["no"], "subject": 0, "title": x["title"], "file": f"{x['id']}.js", "paid": x["no"] > 1,
                  "sections": x.get("sections", []), "keywords": [], "time": x.get("time", "")} for x in chs]
     return {
         "title": title,
@@ -57,12 +57,19 @@ def course_obj(c):
         "pace": {"sec": 72, "text": "章末テストは、1問70秒ほどを目安に解いてください。"},
         "lockText": f"第2章から先は、会員プラン（{PRICE}。検定対策講座・独自資格の講座・業界別レポート・AI に聞くも使えます）の方が読めます。第1章は、ログインしなくても無料で読めます。",
         "freeLink": [f"learn/{cid}/#ch01", "無料の第1章を読む"],
-        "home": f"courses/{cid}/",
-        "homeLabel": "講座の紹介",
+        # 講座のホームは学習画面の中（learn/<id>/。続きから・章ごとの進み具合）。紹介のページ courses/<id>/ はフッターから
+        "home": f"learn/{cid}/",
+        "homeLabel": "講座のホーム",
+        "learnHome": True,
         "allAccess": True,
         "metaLine": [f"全{len(chs)}章", "第1章は無料", f"公開中 {len(chs)}章"],
         "site": {"operator": "運営：Spacify合同会社　" + title},
-        "subjects": [{"no": 1, "title": title, "goal": c["card"]}],
+        "subjects": [],
+        # 分野の講座には資格もシラバスのページも無いので、独自資格の講座のフッターを使わない（data-root は ../../ で決まっている）
+        "footer": (f'<nav><a href="../../learn/{cid}/">講座のホーム</a><a href="../../courses/{cid}/">講座の紹介</a><a href="../../my/plan/">会員プラン</a>'
+                   f'<a href="../../my/guide/">操作ガイド</a><a href="../../feedback/?from={cid}">ご意見を送る</a><a href="../../terms/">利用規約</a>'
+                   f'<a href="../../privacy/">プライバシーポリシー</a><a href="../../legal/">特定商取引法に基づく表示</a><a href="../../contact/">お問い合わせ</a></nav>'
+                   f'<p>運営：Spacify合同会社　{title}</p>'),
         "chapters": chapters,
     }
 
@@ -90,6 +97,7 @@ def build(b):
                        f'<details><summary style="font-size:14px;cursor:pointer">この章で学ぶこと</summary><ol style="margin:8px 0 0;font-size:14px">{secs}</ol></details></div>')
         side = f"""<div class="panel prereg"><p class="eyebrow">Start</p><h2 style="font-size:20px;margin:0 0 6px">この講座で学ぶ</h2>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/{cid}/#ch01">無料の第1章を読む</a></p>
+<p id="fc-resume" hidden style="margin:0 0 10px"><a class="btn line" style="width:100%" href="{r}learn/{cid}/">続きから学ぶ（進み具合を見る）</a></p>
 <p style="margin:0 0 6px;font-size:14px"><span style="color:var(--muted)">第2章からは会員プラン（{PRICE}）で読めます。いつでも解約できます</span></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0;font-size:13px;color:var(--muted)">分からないところは、<a href="{r}ai/">AI に聞く</a>で、講座の中身をもとに出典つきで答えます。</p></div>"""
@@ -103,5 +111,7 @@ def build(b):
 <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">どの章も、短い説明のステップ、例題、よくある誤解の○✕、章末テストでできています。本文の数字と制度には、各章の終わりに出典（一次資料）を付けています。</p>
 {''.join(toc)}
 <p class="cert-op">{esc(title)}は、Satellite to Decision（運営：Spacify合同会社）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
-</div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>"""
+</div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>
+<script>/* 学んだことがある人には「続きから」を出す（学習画面の記録 sdb-cert-<講座>-last。S2D.store だけで読む） */
+addEventListener("DOMContentLoaded", function(){{ try {{ if (window.S2D && S2D.store.get("sdb-cert-{cid}-last", null)) document.getElementById("fc-resume").hidden = false; }} catch(e) {{}} }});</script>"""
         b.pub_page(path, title, f"{title}。{c['card']}", body, "courses/")

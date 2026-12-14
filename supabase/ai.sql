@@ -194,7 +194,7 @@ returns int language plpgsql security definer set search_path = '' as $$
 declare k int;
 begin
   delete from public.ai_chunks where updated_at < p_run;
-  delete from public.ai_df;
+  delete from public.ai_df where true;   -- API 経由では WHERE の無い delete が止められるので where true を付ける
   insert into public.ai_df (gram, df) select g, count(*) from public.ai_chunks, unnest(grams) g group by g;
   select count(*) into k from public.ai_chunks;
   return k;

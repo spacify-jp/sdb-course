@@ -118,7 +118,7 @@ begin
   end if;
   select * into s from affiliate_settings where id = 1;
   select jsonb_build_object(
-    'code', a.code, 'name', a.name, 'active', a.active,
+    'code', a.code, 'name', a.name, 'active', a.active, 'self_signup', a.self_signup,
     'rate_pct', coalesce(a.rate_pct, s.rate_pct), 'intro_rate_pct', s.intro_rate_pct, 'intro_months', s.intro_months, 'intro_until', s.intro_until, 'months', coalesce(a.months, s.months), 'hold_days', s.hold_days, 'discount_pct', s.discount_pct,
     'account', a.stripe_account is not null, 'payouts_ready', a.payouts_ready,
     -- 人だけの数（first_visits は store.js が人の操作のあとに送る。数え始めより前は使わない）
@@ -137,3 +137,33 @@ begin
 end $$;
 revoke all on function public.affiliate_me() from public, anon;
 grant execute on function public.affiliate_me() to authenticated;
+
+-- 2026-12-14（2）：パートナーがウェブで自分で申し込み、その場でリンクとコードを受け取る（佐藤さん「すぐに口座とかをウェブ上で登録して、すぐにアフィリエイトリンクを取得して販売できるように」）
+-- auto_approve が true（既定）なら申し込んだその場で使える。承認制にするときは：update affiliate_settings set auto_approve = false;
+--   そのときの承認は：update affiliates set active = true where code = '<コード>';
+alter table public.affiliate_settings add column if not exists auto_approve boolean not null default true;
+alter table public.affiliates add column if not exists site_url text check (site_url is null or char_length(site_url) <= 300);
+alter table public.affiliates add column if not exists agreed_at timestamptz;          -- 規約（第14条の9）とPR表示の決まりに同意した時刻
+alter table public.affiliates add column if not exists self_signup boolean not null default false;
+
+create or replace function public.affiliate_apply(p_code text, p_name text, p_url text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); em text; c text := upper(trim(coalesce(p_code, ''))); n text := trim(coalesce(p_name, '')); u text := trim(coalesce(p_url, ''));
+  auto boolean;
+begin
+  if uid is null then return jsonb_build_object('error', 'login'); end if;
+  if exists (select 1 from affiliates where user_id = uid) then return jsonb_build_object('ok', true, 'already', true); end if;
+  if c !~ '^[A-Z0-9]{3,20}$' or c in ('BOOK1M', 'ADMIN', 'TEST', 'FREE', 'SDB', 'SPACIFY') then return jsonb_build_object('error', 'code_bad'); end if;
+  if exists (select 1 from affiliates where code = c) then return jsonb_build_object('error', 'code_taken'); end if;
+  if char_length(n) < 1 or char_length(n) > 60 then return jsonb_build_object('error', 'name'); end if;
+  if u !~* '^https?://[^\s<>"]+$' or char_length(u) > 300 then return jsonb_build_object('error', 'url'); end if;
+  select email into em from auth.users where id = uid;
+  select auto_approve into auto from affiliate_settings where id = 1;
+  insert into affiliates (code, user_id, email, name, site_url, agreed_at, self_signup, active)
+    values (c, uid, lower(coalesce(em, '')), n, u, now(), true, coalesce(auto, true));
+  return jsonb_build_object('ok', true, 'active', coalesce(auto, true));
+exception when unique_violation then
+  return jsonb_build_object('error', 'code_taken');
+end $$;
+revoke all on function public.affiliate_apply(text, text, text) from public, anon;
+grant execute on function public.affiliate_apply(text, text, text) to authenticated;

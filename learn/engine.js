@@ -55,7 +55,8 @@ function loadPaid(name, done){
   const A = window.S2D && S2D.auth;
   if (!A) return Promise.reject(lockedErr());
   // 原稿の名前は、検定対策講座は ch03 など、独自資格の講座は marketer-ch01 など（Supabase の course_files 表の name）
-  const isMember = () => CID === "sdb" ? A.member : A.isMemberOf(CID);
+  // 分野の講座（course.js の allAccess: true）は、会員プランの全講座見放題で読める（A.member＝検定対策講座の判定と同じ）
+  const isMember = () => CID === "sdb" || COURSE.allAccess ? A.member : A.isMemberOf(CID);
   return A.ready.then(() => { if (!isMember()) throw lockedErr(); return A.loadPaid(CID === "sdb" ? name : `${CID}-${name}`); })
     .then(body => { (new Function(body))(); const r = done(); if (!r) throw new Error("not registered"); return r; });
 }
@@ -157,7 +158,7 @@ function renderHome(){
    <div class="eyebrow">COURSE</div><h1>${esc(COURSE.title)}</h1>${COURSE.subtitle ? `<p class="subtitle">${esc(COURSE.subtitle)}</p>` : ""}
    <div class="prose"><p class="lead">${esc(COURSE.lead)}</p></div>
    ${window.QUIZ ? `<div class="starter"><div><b>${tr("まず10問で、今の力を確かめる")}</b><span>${tr("6科目から1問ずつ以上。結果から、どの章から始めるとよいかを案内します（約5分・無料）")}</span></div><a class="btn warm" href="#quiz">${tr("10問力試し")}</a><a class="btn ghost" href="#glossary">${tr("用語集（{n}語）", {n: (window.GLOSSARY || []).length})}</a></div>` : ""}
-   <div class="meta"><span>${tr("全{n}章＋模擬試験", {n: COURSE.chapters.filter(c => c.kind !== "exam").length})}</span><span>${tr("シラバス6科目を網羅")}</span><span>${tr("公開中 {n}章", {n: ready.length})}</span><span>${tr("講座全体の進み具合 {n}%", {n: avg})}</span></div>
+   ${COURSE.metaLine ? `<div class="meta">${COURSE.metaLine.map(x => `<span>${esc(x)}</span>`).join("")}<span>${tr("講座全体の進み具合 {n}%", {n: avg})}</span></div>` : `<div class="meta"><span>${tr("全{n}章＋模擬試験", {n: COURSE.chapters.filter(c => c.kind !== "exam").length})}</span><span>${tr("シラバス6科目を網羅")}</span><span>${tr("公開中 {n}章", {n: ready.length})}</span><span>${tr("講座全体の進み具合 {n}%", {n: avg})}</span></div>`}
    ${COURSE.subjects.map(sj => `<section class="subj"><div class="subj-head"><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span><div><h2>${esc(sj.title)}</h2><p>${tr("目標：")}${esc(sj.goal)}</p></div></div>
      <ol class="chlist">${COURSE.chapters.filter(c => c.subject === sj.no).map(card).join("")}</ol></section>`).join("")}
    <section class="subj"><ol class="chlist">${COURSE.chapters.filter(c => !c.subject).map(card).join("")}</ol></section>
@@ -683,7 +684,7 @@ function renderTest(){
 }
 function testIntro(){
   const prev = st.test && st.test.last, T = ch.test;
-  $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${tr("本番と同じ形で、{n}問", {n: T.length})}</h2>
+  $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${COURSE.allAccess ? `章末テスト ${T.length}問` : tr("本番と同じ形で、{n}問", {n: T.length})}</h2>
    <div class="prose"><p class="lead">${tr(T.some(q => QKIND(q) !== "single") ? "4択から1つ選ぶ問題のほか、すべて選ぶ・並べ替えの問題もあります。" : "4択から1つ。")}${PACE.text}${tr("時間は目安として表示しますが、止まりません。")}</p>
    <p>${tr("終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。")}</p></div>
    ${prev !== undefined && prev !== null ? `<p class="meta"><span>${tr("前回の結果：{n} / {t} 問", {n: prev, t: T.length})}</span></p>` : ""}

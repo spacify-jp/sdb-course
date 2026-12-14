@@ -1,0 +1,107 @@
+"""分野の講座（観測・測位・通信・気象。2026-12-15）のページと学習画面のデータを作る。build.py から呼ぶ。
+
+もとのデータ（決まりは docs/field-courses.md）：
+  course/fields/<id>/course.json   講座の紹介と目次
+  course/fields/<id>/ch01.json     第1章（無料。このリポジトリに置いてよい）
+第2章から（会員）は非公開の spacify-jp/sdb-course-private の course/fields/<id>/chNN.json。
+そちらの scripts/upload.py が Supabase の course_files に name=<id>-chNN、course=sdb で載せる。
+
+作るもの：
+  courses/<id>/                   講座の紹介（公開側）
+  learn/<id>/                     学習画面（learn/engine.js。data-course=<id>）
+  course/fields/<id>/course.js    目次（window.COURSE）
+  course/fields/<id>/ch01.js      第1章
+"""
+import json
+
+ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data"]
+PRICE = "月額1,480円・税込。全講座見放題"
+
+
+def load(root):
+    """そろっている講座（course.json と ch01.json がある）だけを、決まった順で返す"""
+    base = root / "course" / "fields"
+    out = []
+    if not base.exists():
+        return out
+    ids = [d.name for d in base.iterdir() if d.is_dir()]
+    for cid in sorted(ids, key=lambda x: (ORDER.index(x) if x in ORDER else len(ORDER), x)):
+        d = base / cid
+        if not (d / "course.json").exists() or not (d / "ch01.json").exists():
+            continue
+        try:
+            c = json.loads((d / "course.json").read_text(encoding="utf-8"))
+            ch1 = json.loads((d / "ch01.json").read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        c["id"] = cid
+        c["_ch01"] = ch1
+        out.append(c)
+    return out
+
+
+def _js(o):
+    return json.dumps(o, ensure_ascii=False, indent=1).replace("</", "<\\/")
+
+
+def course_obj(c):
+    cid, title = c["id"], c["title"]
+    chs = c["chapters"]
+    chapters = [{"id": x["id"], "no": x["no"], "subject": 1, "title": x["title"], "file": f"{x['id']}.js", "paid": x["no"] > 1,
+                 "sections": x.get("sections", []), "keywords": [], "time": x.get("time", "")} for x in chs]
+    return {
+        "title": title,
+        "unit": "章",
+        "lead": c["lead"],
+        "disclaimer": f"<b>{title}</b>　第1章は無料。第2章からは会員プラン（{PRICE}）で読めます。運営：Spacify合同会社",
+        "pace": {"sec": 72, "text": "章末テストは、1問70秒ほどを目安に解いてください。"},
+        "lockText": f"第2章から先は、会員プラン（{PRICE}。検定対策講座・独自資格の講座・業界別レポート・AI に聞くも使えます）の方が読めます。第1章は、ログインしなくても無料で読めます。",
+        "freeLink": [f"learn/{cid}/#ch01", "無料の第1章を読む"],
+        "home": f"courses/{cid}/",
+        "homeLabel": "講座の紹介",
+        "allAccess": True,
+        "metaLine": [f"全{len(chs)}章", "第1章は無料", f"公開中 {len(chs)}章"],
+        "site": {"operator": "運営：Spacify合同会社　" + title},
+        "subjects": [{"no": 1, "title": title, "goal": c["card"]}],
+        "chapters": chapters,
+    }
+
+
+def build(b):
+    esc = b.esc
+    for c in load(b.ROOT):
+        cid, title = c["id"], c["title"]
+        b.write(f"course/fields/{cid}/course.js", f"// {title}の目次。scripts/fields.py が course/fields/{cid}/course.json から作る\nwindow.COURSE = " + _js(course_obj(c)) + ";\n")
+        b.write(f"course/fields/{cid}/ch01.js", f"// {title} 第1章（無料）。scripts/fields.py が ch01.json から作る\n(function(){{\nSDB.registerChapter(" + _js(c["_ch01"]) + ");\n})();\n")
+        b.learn_shell(f"learn/{cid}/index.html", title, cid, f"course/fields/{cid}/course.js", base=f"course/fields/{cid}/")
+
+        path = f"courses/{cid}/index.html"; r = b.rel(path)
+        fname = b.FIELD_NAME.get(c["field"], "")
+        who = "".join(f"<li>{esc(x)}</li>" for x in c["who"])
+        goals = "".join(f"<li>{esc(x)}</li>" for x in c["goals"])
+        toc = []
+        for x in c["chapters"]:
+            free = x["no"] == 1
+            tag = f'<span class="tag {"gold" if free else "gray"}">{"無料" if free else "会員"}</span>'
+            secs = "".join(f"<li>{esc(s)}</li>" for s in x.get("sections", []))
+            link = f'<a href="{r}learn/{cid}/#{x["id"]}">第{x["no"]}章 {esc(x["title"])}</a>'
+            tm = f'<small style="color:var(--muted)">　{esc(x["time"])}</small>' if x.get("time") else ""
+            toc.append(f'<div class="panel" style="margin:0 0 10px"><h3 style="font-size:16px;margin:0 0 6px">{tag}　{link}{tm}</h3>'
+                       f'<details><summary style="font-size:14px;cursor:pointer">この章で学ぶこと</summary><ol style="margin:8px 0 0;font-size:14px">{secs}</ol></details></div>')
+        side = f"""<div class="panel prereg"><p class="eyebrow">Start</p><h2 style="font-size:20px;margin:0 0 6px">この講座で学ぶ</h2>
+<p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/{cid}/#ch01">無料の第1章を読む</a></p>
+<p style="margin:0 0 6px;font-size:14px"><span style="color:var(--muted)">第2章からは会員プラン（{PRICE}）で読めます。いつでも解約できます</span></p>
+<p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
+<p style="margin:0;font-size:13px;color:var(--muted)">分からないところは、<a href="{r}ai/">AI に聞く</a>で、講座の中身をもとに出典つきで答えます。</p></div>"""
+        crumbs = ((r, "トップ"), (f"{r}courses/", "学ぶ"))
+        body = b.pagehead(title, esc(c["lead"]), crumbs, f"{fname}の講座" if fname else "Course") + f"""
+<div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
+<p class="cert-tag"><span class="dd-field f-{c['field']}">{esc(fname)}</span>　{esc(c['card'])}</p>
+<h2 class="cert-h">こんな方に</h2><ul class="cert-list">{who}</ul>
+<h2 class="cert-h">学ぶと、できること</h2><ul class="cert-list">{goals}</ul>
+<h2 class="cert-h">講座の中身（全{len(c['chapters'])}章）</h2>
+<p style="margin:0 0 10px;font-size:14px;color:var(--muted)">どの章も、短い説明のステップ、例題、よくある誤解の○✕、章末テストでできています。本文の数字と制度には、各章の終わりに出典（一次資料）を付けています。</p>
+{''.join(toc)}
+<p class="cert-op">{esc(title)}は、Satellite to Decision（運営：Spacify合同会社）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
+</div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>"""
+        b.pub_page(path, title, f"{title}。{c['card']}", body, "courses/")

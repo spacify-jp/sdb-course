@@ -9,7 +9,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   const auth = () => window.S2D && S2D.auth;
   const log = $("#ai-log"), input = $("#ai-input"), form = $("#ai-form"), send = $("#ai-send"), list = $("#ai-threads");
-  // 相談の種類（タブ。2026-12-14 佐藤さんの依頼）。いまは選べるだけで、答え方はどのタブも同じ（総合）。
+  // 相談の種類（2026-12-14 佐藤さんの依頼）。いまは選べるだけで、答え方はどのタブも同じ（総合）。
   // タブごとの課題と答え方は検討中。mode は ai-chat に送るが、まだ使っていない
   const MODES = [
     {id: "general", tab: "総合", h: "衛星データのこと、何でも聞いてください", lead: "講座・用語集・活用事例など、Satellite to Decision の内容をもとに、出典つきで答えます。", ph: "衛星データや検定のことを質問する", ex: [
@@ -88,8 +88,7 @@
     log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
       <h1>${esc(curMode().h)}</h1>
       <p>${esc(curMode().lead)}</p>
-      <div class="ai-chips">${curMode().ex.map(([t, q]) => `<button type="button" class="ai-chip" data-q="${esc(t + "：" + q)}"><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join("")}</div></div>`;
-    log.querySelectorAll(".ai-chip").forEach(b => b.onclick = () => { input.value = b.dataset.q; grow(); input.focus(); });
+      </div>`;
   }
   function addUser(text){
     document.body.classList.remove("ai-empty");
@@ -279,24 +278,41 @@
   $(".ai-scrim").onclick = () => document.body.classList.remove("ai-side-open");
   list.addEventListener("click", e => { const a = e.target.closest("a[data-id]"); if (a) { e.preventDefault(); history.replaceState(null, "", "#" + a.dataset.id); openThread(a.dataset.id); } });
 
-  // ---- 相談の種類のタブ
-  const modesEl = $("#ai-modes");
+  // ---- 相談の種類（上の小さなボタンから選ぶ。2026-12-14 佐藤さんの依頼で、タブの列から切り替えのボタンに）
+  const modesEl = $("#ai-modes"), agentBtn = $("#ai-agent-btn");
   function paintModes(){
-    modesEl.innerHTML = MODES.map(m => `<button type="button" role="tab" class="ai-mode" data-mode="${m.id}" aria-selected="${m.id === mode}">${esc(m.tab)}</button>`).join("");
+    $("#ai-agent-name").textContent = curMode().tab;
+    modesEl.innerHTML = MODES.map(m => `<button type="button" role="menuitemradio" class="ai-mode" data-mode="${m.id}" aria-checked="${m.id === mode}"><b>${esc(m.tab)}</b><span>${esc(m.h)}</span></button>`).join("");
     input.placeholder = curMode().ph;
   }
+  function menu(open){
+    modesEl.hidden = !open; agentBtn.setAttribute("aria-expanded", String(open));
+    if (open) { const c = modesEl.querySelector('[aria-checked="true"]'); (c || modesEl.firstElementChild).focus(); }
+  }
+  agentBtn.addEventListener("click", e => { e.stopPropagation(); menu(modesEl.hidden); });
   modesEl.addEventListener("click", e => {
     const b = e.target.closest("[data-mode]");
-    if (!b || b.dataset.mode === mode) return;
-    mode = b.dataset.mode;
-    try { window.S2D && S2D.store && S2D.store.set(MODE_KEY, mode); } catch(e) {}
-    paintModes();
-    if (document.body.classList.contains("ai-empty")) empty();
-    b.scrollIntoView({block: "nearest", inline: "nearest"});
+    if (!b) return;
+    menu(false);
+    if (b.dataset.mode !== mode) {
+      mode = b.dataset.mode;
+      try { window.S2D && S2D.store && S2D.store.set(MODE_KEY, mode); } catch(e) {}
+      paintModes();
+      if (document.body.classList.contains("ai-empty")) empty();
+    }
     input.focus();
   });
+  document.addEventListener("click", e => { if (!modesEl.hidden && !e.target.closest(".ai-agent")) menu(false); });
+  document.addEventListener("keydown", e => {
+    if (modesEl.hidden) return;
+    if (e.key === "Escape") { menu(false); agentBtn.focus(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const items = [...modesEl.querySelectorAll(".ai-mode")], i = items.indexOf(document.activeElement);
+      items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+    }
+  });
   paintModes();
-  const sel = modesEl.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({block: "nearest", inline: "nearest"});
 
   // ---- はじめ
   empty();

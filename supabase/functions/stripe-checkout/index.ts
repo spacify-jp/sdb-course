@@ -80,6 +80,33 @@ async function stripe(path: string, params?: URLSearchParams, method = "POST", v
 const REF_COUPON = "REF_FRIEND_560";
 // 本の巻末の特典コード：検定対策講座の会員プランの最初の1か月を無料にする（30日のお試し期間）。この講座を初めて申し込む人だけ
 const BOOK_CODES = new Set(["BOOK1M"]);
+// 紹介パートナー（インフルエンサー。2026-12-14。supabase/affiliate.sql）：?aff=<コード> のリンクか、特典コードの欄に入れたコード。
+// 申し込みに metadata[aff] を付け、stripe-webhook が「だれの紹介か」と報酬を記録する。初めての申し込みなら、フォロワーの初回を discount_pct ％引き
+type Aff = { id: number; code: string; user_id: string | null; discount: number };
+async function affOf(raw: unknown, uid: string): Promise<Aff | null> {
+  if (typeof raw !== "string") return null;
+  const code = raw.trim().toUpperCase();
+  if (!/^[A-Z0-9]{3,20}$/.test(code) || BOOK_CODES.has(code)) return null;
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const h = { headers: { apikey: SR, Authorization: "Bearer " + SR } };
+  const a = await fetch(SB + "/rest/v1/affiliates?select=id,code,user_id&active=eq.true&code=eq." + code, h).then((r) => r.json()).catch(() => []);
+  const row = Array.isArray(a) && a[0];
+  if (!row || row.user_id === uid) return null;                       // 自分のコードでは申し込めない
+  const st = await fetch(SB + "/rest/v1/affiliate_settings?select=discount_pct&id=eq.1", h).then((r) => r.json()).catch(() => []);
+  return { ...row, discount: Number(Array.isArray(st) && st[0]?.discount_pct) || 0 };
+}
+// 申し込みにパートナーの印を付ける。first（どの講座も初めて）なら割引のクーポンも付けて true を返す
+async function applyAff(q: URLSearchParams, aff: Aff | null, first: boolean, sub: boolean) {
+  if (!aff) return false;
+  q.set("metadata[aff]", aff.code);
+  if (sub) q.set("subscription_data[metadata][aff]", aff.code);
+  if (!first || aff.discount <= 0) return false;
+  const id = "AFF_" + aff.discount + "PCT";
+  try { await stripe("coupons/" + id, undefined, "GET"); }
+  catch { await stripe("coupons", new URLSearchParams({ id, percent_off: String(aff.discount), duration: "once", name: `紹介パートナーの特典（初回${aff.discount}%引き）` })).catch(() => {}); }
+  q.set("discounts[0][coupon]", id);
+  return true;
+}
 async function coupon() {
   try { await stripe("coupons/" + REF_COUPON, undefined, "GET"); }
   catch {
@@ -99,7 +126,7 @@ Deno.serve(async (req) => {
     if (!u.ok) return json({ error: "login" }, 401, origin);
     const user = await u.json();
 
-    const { plan, back, course: c, ref, item, name, code, lang } = await req.json().catch(() => ({}));
+    const { plan, back, course: c, ref, item, name, code, lang, aff: affRaw } = await req.json().catch(() => ({}));
     const course = typeof c === "string" && c in PLANS ? c : "sdb";
 
     // 英語の申し込み（Stripe Managed Payments）。紹介の割引と本の特典は付けない（円のクーポンのため）
@@ -137,6 +164,11 @@ Deno.serve(async (req) => {
     // 戻り先は、このサイトの中だけ
     const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
       : SITE + (course === "advisor" ? "my/advisor/" : course === "report" ? "reports/" : "my/plan/");
+    // 紹介パートナー：リンクのコード、なければ特典コードの欄に入れたコード（本の特典コードは別）。有料顧問チャットは対象にしない
+    const typedAff = typeof code === "string" && code.trim() && !BOOK_CODES.has(code.trim().toUpperCase()) ? code : null;
+    const aff = course === "advisor" ? null : await affOf(typedAff || affRaw, user.id);
+    if (typedAff && !aff) return json({ error: "code" }, 400, origin);
+    const bookCode = typedAff ? "" : code;
 
     // PDF 版（1回払い）。透かしに入れるお名前を受け取る。受け渡しは非公開のリポジトリの定期処理（supabase/shop.sql）
     if (course === "pdf") {
@@ -162,6 +194,7 @@ Deno.serve(async (req) => {
           "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、お名前と注文番号の透かしを入れた PDF を、多くの場合1時間以内にメールでお送りします。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
       const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
+      await applyAff(q, aff, !cus, false);
       if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
       const s2 = await stripe("checkout/sessions", q);
       return json({ url: s2.url }, 200, origin);
@@ -194,6 +227,7 @@ Deno.serve(async (req) => {
           "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに読めます。デジタルの商品のため、お支払いのあとの返品はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
       const cus = Array.isArray(cs) && cs[0]?.stripe_customer_id;
+      await applyAff(q, aff, !cus, false);
       if (cus) q.set("customer", cus); else { if (user.email) q.set("customer_email", user.email); q.set("customer_creation", "always"); }
       const s1 = await stripe("checkout/sessions", q);
       return json({ url: s1.url }, 200, origin);
@@ -201,7 +235,7 @@ Deno.serve(async (req) => {
 
     // 検定対策講座の買い切り（1回払い）。今この講座の会員なら受けない。紹介の割引は初めての申し込みなら付ける。本の特典は月額だけ
     if (course === "sdb" && plan === "buyout") {
-      if (typeof code === "string" && code.trim()) return json({ error: "code" }, 400, origin);
+      if (typeof bookCode === "string" && bookCode.trim()) return json({ error: "code" }, 400, origin);
       const rows0 = await fetch(SB + "/rest/v1/subscriptions?select=course,status,current_period_end,stripe_customer_id&user_id=eq." + user.id, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
       const list0 = Array.isArray(rows0) ? rows0 : [];
       const cur0 = list0.find((x: any) => x.course === "sdb");
@@ -223,7 +257,8 @@ Deno.serve(async (req) => {
         "custom_text[submit][message]":
           "1回だけのお支払いです（自動の更新はありません）。お支払いのあと、すぐに第3〜11章と模擬試験が使えます。使える期間はお支払いの日から1年間で、次回の検定の日程が出たら、試験日の90日後のほうが遅ければその日まで延ばします。デジタルの商品のため、お支払いのあとの返金はお受けしていません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。",
       });
-      if (typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list0.length === 0) {
+      const affDisc0 = await applyAff(q, aff, list0.length === 0, false);
+      if (!affDisc0 && !aff && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list0.length === 0) {
         const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
         const referrer = Array.isArray(who) && who[0]?.id;
         if (referrer && referrer !== user.id) { await coupon(); q.set("discounts[0][coupon]", REF_COUPON); q.set("metadata[ref_by]", referrer); }
@@ -263,7 +298,9 @@ Deno.serve(async (req) => {
     });
     // 友だちの紹介：紹介の番号が正しく、本人ではなく、どの講座も初めての申し込みなら、初回を560円引きにする
     // 有料顧問チャットには付けない
-    if (course !== "advisor" && course !== "report" && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
+    // 紹介パートナーが先（友だちの紹介と重ねない）
+    const affDisc = await applyAff(p, aff, list.length === 0, true);
+    if (!aff && course !== "advisor" && course !== "report" && typeof ref === "string" && /^[0-9a-f]{8}$/.test(ref) && list.length === 0) {
       const who = await fetch(SB + "/rest/v1/profiles?select=id&ref_code=eq." + ref, { headers: { apikey: SR } }).then((r) => r.json()).catch(() => []);
       const referrer = Array.isArray(who) && who[0]?.id;
       if (referrer && referrer !== user.id) {
@@ -273,9 +310,10 @@ Deno.serve(async (req) => {
       }
     }
     // 本の特典コード
-    if (typeof code === "string" && code.trim()) {
-      const cd = code.trim().toUpperCase();
+    if (typeof bookCode === "string" && bookCode.trim()) {
+      const cd = bookCode.trim().toUpperCase();
       if (!BOOK_CODES.has(cd) || course !== "sdb" || cur || plan !== "monthly") return json({ error: "code" }, 400, origin);
+      if (affDisc) p.delete("discounts[0][coupon]");   // 30日の無料と初回の割引は重ねない
       p.set("subscription_data[trial_period_days]", "30");
       p.set("subscription_data[metadata][book]", cd);
       p.set("metadata[book]", cd);

@@ -94,6 +94,9 @@ Deno.serve(async (req) => {
         "custom_text[submit][message]":
           `受験料は${round.fee.toLocaleString("ja-JP")}円（税込）の一回払いです。${round.auto ? "受験コードは、お支払いのあと1時間ほどでメールでお送りします。" + round.window_text + "。合否は提出のあと自動で判定します。" : round.starts_at ? "試験は " + round.window_text + "。受験コードは試験の2日前にメールでお送りします。" : "試験の日程は決まりしだい、メールと学習ページでお知らせします。"}お申し込みにより、[利用規約](${SITE}terms/)と[受験の決まり](${SITE}courses/${round.cert}/exam/#rules)に同意したことになります。`,
       });
+      // 紹介パートナーのコード（2026-12-14。supabase/affiliate.sql）。受験料に割引は付けず、報酬だけ。確かめるのは stripe-webhook
+      const aff = String(body.aff || "").trim().toUpperCase();
+      if (/^[A-Z0-9]{3,20}$/.test(aff)) p.set("metadata[aff]", aff);
       if (user.email) p.set("customer_email", user.email);
       const s = await stripe("checkout/sessions", p);
       await rest("exam_entries?id=eq." + entry.id, { method: "PATCH", body: JSON.stringify({ stripe_session_id: s.id, amount: round.fee }) });

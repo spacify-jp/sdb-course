@@ -238,3 +238,11 @@
 - 受け渡しは非公開のリポジトリの `ops/support/`（1時間ごと）。受け付けのメールはすぐ送る。使い方・講座の内容・誤りの受け付けなどは、AI の回答（点検を通ったものだけ、AI と明記）。**解約・返金・支払い・ログインできない・苦情・情報の削除・法人などお金とアカウントに関わるものは、自動では返さず**、Claude の下書きを佐藤さんが確認の画面 `support/desk/`（`assets/support.js`。advisor_staff だけ）で直して「顧客に送る」を押したときだけ送る
 - 評価のリンクは `ask/rate/?s=1&id=…&t=…`（`rate_support`）
 - support.sql を直したら SQL Editor でもう一度実行する（advisor.sql のあと）
+
+## 紹介パートナー（アフィリエイト。2026-12-14）
+
+- 佐藤さんの決定：宇宙関連の発信者（インフルエンサー）に紹介してもらい、報酬は**自動送金**。率は紹介された人ごとに最初の支払いから3か月は50%、そのあとは15%を続くかぎりずっと。フォロワーは初回10%引き（受験料を除く）。対象は会員プラン・買い切り・受験料・業界別レポート 個人版・PDF版（有料顧問チャット・法人・Kindle・紙の本・note は対象外）
+- 表と関数は `supabase/affiliate.sql`（affiliate_settings＝率などの設定の1行、affiliates、affiliate_customers、affiliate_sales、`affiliate_add`・`affiliate_me`）。パートナーの登録は SQL Editor で `select affiliate_add('<メール>', '<コード>', '<名前>');`。「制度の開始から3か月」の読みにするときは `affiliate_settings.intro_until` に終わりの時刻を入れる
+- リンクは `?aff=<コード>`（`assets/store.js` が `sdb-aff-v1` に60日。来た人は first_visits の campaign `aff-<コード>`、src は partner）。申し込みの「特典コード」の欄に入れても同じ。`stripe-checkout`・`exam` が metadata[aff] を付け、`stripe-webhook` が「だれの紹介か」（最初の支払いで決まる）と1回払いの報酬を記録する
+- 送金は Edge Function `affiliate`（JWT の確認は切る。秘密の値 AFFILIATE_CRON_KEY）。毎日 `.github/workflows/affiliate-payout.yml` が run を呼び、月額の請求書を拾い、保留14日を過ぎて返金・異議申し立てのないものを Stripe Connect（Express、日本の個人、送金だけ）の transfers（source_transaction＝その支払い）で送る。パートナーは `my/partner/`（`assets/partner.js`）で Stripe の本人確認と口座を登録し、数と明細を見る
+- 説明のページは `partner/`（`scripts/build.py` の `partner_body`、率は `AFF`。affiliate_settings と合わせて直す）、規約は第14条の9、応募は お問い合わせの kind=partner（佐藤さん確認）。投稿に「PR」などの表示を必ず入れてもらう（景品表示法のステマ規制）

@@ -1,0 +1,20 @@
+# 紹介パートナーの報酬を、毎日1回 Stripe Connect で自動で送る（2026-12-14。supabase/functions/affiliate、supabase/affiliate.sql）
+# 月額の更新の支払いを拾って報酬を記録し、保留の14日を過ぎて返金・異議申し立てのないものを送る。
+# 要る秘密の値：GitHub の Secrets の AFFILIATE_CRON_KEY（Supabase の Edge Functions の Secrets にも同じ値）
+name: affiliate-payout
+on:
+  schedule:
+    - cron: "30 0 * * *"   # UTC 0:30 ＝ 日本時間 9:30
+  workflow_dispatch:
+concurrency: affiliate-payout
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 送る
+        env:
+          KEY: ${{ secrets.AFFILIATE_CRON_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "AFFILIATE_CRON_KEY がまだありません。送らずに終わります"; exit 0; fi
+          curl -sS --fail-with-body -X POST "https://zwzmcagvyjtxgtvegcxn.supabase.co/functions/v1/affiliate" \
+            -H "Content-Type: application/json" -H "x-cron-key: $KEY" -d '{"action":"run"}'

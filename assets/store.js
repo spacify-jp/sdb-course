@@ -36,6 +36,10 @@
   window.S2D = Object.assign(window.S2D || {}, {store});
   // 友だちの紹介のリンク（?ref=8文字）で来た人は、その番号を60日のあいだ覚えておく（申し込みのときに使う）
   try { const m = location.search.match(/[?&]ref=([0-9a-f]{8})(?:&|$)/); if (m) store.set("sdb-ref-v1", {c: m[1], at: Date.now()}); } catch(e) {}
+  // 紹介パートナー（インフルエンサー）のリンク（?aff=コード。2026-12-14）。60日のあいだ覚え、申し込み（stripe-checkout・exam）に渡す。
+  // あとから別のパートナーのリンクで来たら、新しいほうにする。ログインしていれば記録と一緒に保存され、パートナーのページの「登録した人」に数える
+  try { const m = location.search.match(/[?&]aff=([A-Za-z0-9]{3,20})(?:&|$)/); if (m) store.set("sdb-aff-v1", {c: m[1].toUpperCase(), at: Date.now()}); } catch(e) {}
+  store.affCode = () => { const r = store.get("sdb-aff-v1", null); return r && r.c && (Date.now() - r.at) < 60 * 864e5 ? r.c : ""; };
   // 本の巻末の特典コード（?code=BOOK1M）。会員プランの申し込みのときに使う。60日のあいだ覚えておく
   try { const m = location.search.match(/[?&]code=([A-Za-z0-9]{4,16})(?:&|$)/); if (m) store.set("sdb-code-v1", {c: m[1].toUpperCase(), at: Date.now()}); } catch(e) {}
   // はじめて来たときの入口（どの発信から来たか）。発信ごとの数字（運営の数字の画面 admin/）に使う。2026-12-10
@@ -84,12 +88,14 @@
       // 経路の名前をそろえる。?from=yt-old-qr などは youtube、LINE-welcome などは line、kindle-intro は book、note-jobmap は note（2026-12-11）、mail-sales・mail-waitlist は mail（2026-12-12）
       const norm = v => KNOWN[v] || (/^(yt|youtube)[_-]/.test(v) ? "youtube" : /^line[_-]/.test(v) ? "line" : /^(kindle|book|pdf)[_-]/.test(v) ? "book" : /^note[_-]/.test(v) ? "note" : /^x[_-]/.test(v) ? "x" : /^e?mail[_-]/.test(v) ? "mail" : "");
       const us = clean(q.get("utm_source")), fr = clean(q.get("from"));
-      let src = norm(us) || us || norm(fr) || (q.get("code") ? "book" : "");
+      const af = (q.get("aff") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
+      let src = norm(us) || us || norm(fr) || (af ? "partner" : "") || (q.get("code") ? "book" : "");
       // どの記事・動画・入口から来たか（utm_campaign と utm_content。無ければ ?from= のくわしい名前）。2026-12-11
       const camp = v => String(v || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 60);
       let c = camp(q.get("utm_campaign"));
       if (c && q.get("utm_content")) c = (c + ":" + camp(q.get("utm_content"))).slice(0, 80);
       if (!c && fr && fr !== src && !KNOWN[fr]) c = fr;
+      if (af) c = "aff-" + af;   // 紹介パートナーごとの来た人（supabase/affiliate.sql の affiliate_me が数える）
       if (!c && q.get("code")) c = "code-" + camp(q.get("code"));
       if (!src) {
         let host = "", path = "";

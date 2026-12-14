@@ -15,9 +15,11 @@ create table if not exists public.ai_settings (
   free_limit int not null default 3,          -- 会員でない人が質問できる回数（ずっとで。日ごとではない）
   member_daily int not null default 60,       -- 会員が1日に質問できる回数
   free_daily_total int not null default 400,  -- 会員でない人の質問の、全員を合わせた1日の上限（費用の守り）
-  model text not null default 'claude-haiku-5-5'
+  model text not null default 'claude-sonnet-5-5'   -- 2026-12-14 佐藤さんの指定で Haiku 5.5 から変更
 );
 insert into public.ai_settings (id) values (1) on conflict do nothing;
+alter table public.ai_settings alter column model set default 'claude-sonnet-5-5';
+update public.ai_settings set model = 'claude-sonnet-5-5' where id = 1 and model = 'claude-haiku-5-5';
 alter table public.ai_settings enable row level security;
 revoke all on public.ai_settings from anon, authenticated;
 grant all on public.ai_settings to service_role;

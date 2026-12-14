@@ -1,6 +1,6 @@
 // サイトの内容で答える AI チャット（2026-12-14。画面は ai/、表と関数は supabase/ai.sql）。
 // 流れ：ログインした人の質問 → 回数を確かめて受け付ける（ai_reserve）→ 索引（ai_chunks）から根拠を探す（ai_search）
-//       → Claude Haiku 5.5 がその根拠だけで答える → 文字ができたそばから画面へ流す（Server-Sent Events）→ 会話を保存する。
+//       → Claude Sonnet 5.5 がその根拠だけで答える → 文字ができたそばから画面へ流す（Server-Sent Events）→ 会話を保存する。
 // 守り：会員の章・レポートの本文は、読める人の回答にだけ渡す。読めない人には題名とリンクだけを「会員の章で詳しく」として返す。
 // 秘密の値（Supabase の Edge Functions → Secrets に、利用者が入れる）：ANTHROPIC_API_KEY
 // SUPABASE_URL・SUPABASE_ANON_KEY・SUPABASE_SERVICE_ROLE_KEY は Supabase が自動で入れる。
@@ -148,11 +148,11 @@ Deno.serve(async (req) => {
   const user_msg = `<資料>\n${docs || "（この質問に合う資料は見つかりませんでした）"}\n</資料>\n` +
     (locked.length ? `<会員の章にある関連>\n${locked.map((l) => "・" + l.title).join("\n")}\n</会員の章にある関連>\n` : "") +
     `\n質問：${q}`;
-  const messages: Anthropic.MessageParam[] = [
+  const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
     { role: "user", content: user_msg },
   ];
-  const system: Anthropic.TextBlockParam[] = [
+  const system: Anthropic.Beta.BetaTextBlockParam[] = [
     { type: "text", text: RULES },
     { type: "text", text: "# 講座の目次と用語集\n" + (await coreText().catch(() => "")), cache_control: { type: "ephemeral" } },
   ];
@@ -161,22 +161,26 @@ Deno.serve(async (req) => {
   const enc = new TextEncoder();
   const client = new Anthropic();
   let aborted = false;
-  let stream: ReturnType<typeof client.messages.stream> | null = null;
+  let stream: ReturnType<typeof client.beta.messages.stream> | null = null;
   const out = new ReadableStream({
     async start(ctl) {
       const send = (ev: string, data: unknown) => { if (!aborted) try { ctl.enqueue(enc.encode(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`)); } catch { /* 閉じられた */ } };
       send("meta", { thread_id: threadId, sources: src, locked, member: rsv.member, free_left: rsv.free_left });
       let text = "";
       try {
-        stream = client.messages.stream({
-          model: rsv.model || "claude-haiku-5-5",
+        // Claude Sonnet 5.5（2026-12-14 佐藤さんの指定）。根拠は渡してあるので、考える量は少なく（effort: low）してすぐ答え始める。
+        // 安全のための判定で断られたときは、Anthropic が勧める別のモデルで同じ呼び出しの中でやり直す（fallbacks: "default"）
+        stream = client.beta.messages.stream({
+          model: rsv.model || "claude-sonnet-5-5",
           max_tokens: 4000,
-          thinking: { type: "disabled" },        // すぐに答え始めるため（根拠は渡してあるので、考える時間は要らない）
+          thinking: { type: "adaptive" },
           output_config: { effort: "low" },
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
           system,
           messages,
-        });
-        stream.on("text", (t) => { text += t; send("delta", { t }); });
+        } as any);
+        stream.on("text", (t: string) => { text += t; send("delta", { t }); });
         const msg = await stream.finalMessage();
         if (msg.stop_reason === "refusal") throw Object.assign(new Error("refusal"), { code: "refusal" });
         const used = msg.usage;

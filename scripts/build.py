@@ -481,7 +481,7 @@ def videos_index():
         except Exception:
             pass
         series = sc.get("series", "")
-        kind = {"LEARN": "講義", "CASEBOOK": "活用事例", "MARKET": "市場レポート", "CODEX": "解析"}.get(series, "そのほか")
+        kind = {"EXAM": "検定対策", "LEARN": "講義", "CASEBOOK": "活用事例", "MARKET": "市場レポート", "CODEX": "解析"}.get(series, "そのほか")
         thumb = None
         if copy(f.parent / "thumbnail.png", f"videos/img/{name}.png"):
             thumb = f"videos/img/{name}.png"
@@ -489,6 +489,17 @@ def videos_index():
                      "title": y.get("title") or sc.get("title", name), "kind": kind,
                      "lang": "en" if name.endswith("-en") else "ja", "thumb": thumb})
     return vids
+
+
+def write_step_videos(vids):
+    """検定対策の動画（旧サイトの video/exam-chNN-sM。講座の第N章のステップ M をもとに作ったもの）を、学習画面のそのステップに出す（learn/videos.js）。
+    動画の無いステップには何も出さない。公開（public）の動画だけ"""
+    m = {}
+    for v in vids:
+        g = re.fullmatch(r"exam-(ch\d\d)-(s\d+)", v["name"])
+        if g and v["kind"] == "検定対策":
+            m[f"{g[1]}/{g[2]}"] = {"url": v["url"], "title": v["title"]}
+    (OUT / "learn" / "videos.js").write_text("window.SDB_VIDEOS = " + json.dumps(m, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
 def collect_articles(case_vids):
@@ -692,7 +703,8 @@ def build_articles(arts, vids):
 def build_videos(vids):
     path = "videos/index.html"
     r = rel(path)
-    kinds = ["講義", "活用事例", "市場レポート", "解析"]
+    # 検定対策（講座の第1章のステップの動画）を先に。メインの読者（検定を受ける人）がまず探すもの
+    kinds = ["検定対策", "講義", "活用事例", "市場レポート", "解析"]
     order = {k: i for i, k in enumerate(kinds)}
     ja = sorted([v for v in vids if v["lang"] == "ja"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
     en = sorted([v for v in vids if v["lang"] == "en"], key=lambda v: (order.get(v["kind"], 9), v["name"]))
@@ -705,7 +717,7 @@ def build_videos(vids):
     tabs = '<button type="button" aria-selected="true" data-f="all">すべて<span class="n">' + str(len(vids)) + "</span></button>" + "".join(
         f'<button type="button" aria-selected="false" data-f="{k}">{k}<span class="n">{sum(1 for v in ja if v["kind"] == k)}</span></button>' for k in kinds if any(v["kind"] == k for v in ja)) + \
         f'<button type="button" aria-selected="false" data-f="en">English<span class="n">{len(en)}</span></button>'
-    body = pagehead("動画", "講義と活用事例を、5〜10分の動画で。YouTube で見られます（リンクを押すと YouTube が開きます）。", ((r, "トップ"),), "Videos") + f"""
+    body = pagehead("動画", "検定対策講座の解説、講義、活用事例を、5〜10分の動画で。YouTube で見られます（リンクを押すと YouTube が開きます）。", ((r, "トップ"),), "Videos") + f"""
 <div class="wrap" style="padding-top:26px;padding-bottom:60px"><nav class="tabs" id="vtabs" aria-label="動画の種類">{tabs}</nav>
 <div class="vgrid" id="vgrid">{''.join(vcard(v) for v in ja + en)}</div></div>
 <script>
@@ -715,7 +727,7 @@ document.querySelectorAll('#vtabs button').forEach(b => b.onclick = () => {{
   document.querySelectorAll('#vgrid .vcard').forEach(c => c.hidden = !(f === 'all' || (f === 'en' ? c.dataset.l === 'en' : c.dataset.k === f && c.dataset.l === 'ja')));
 }});
 </script>"""
-    pub_page(path, "動画", "衛星データの講義と活用事例の動画の一覧。", body, "videos/")
+    pub_page(path, "動画", "サテライトデータビジネス検定の対策講座（第1章）の解説動画と、衛星データの講義・活用事例の動画の一覧。", body, "videos/")
 
 
 # ---------------------------------------------------------------- 公開側の固定ページ
@@ -1652,6 +1664,7 @@ def build_learn():
 <script src="{r}course/glossary.js"></script>
 <script src="focus.js"></script>
 <script src="{r}course/figdata.js"></script>
+<script src="videos.js"></script>
 <script src="engine.js"></script>
 <script src="readings.js"></script>
 <script src="drill.js"></script>
@@ -2040,6 +2053,7 @@ def main():
     for d in ("assets", "course", "learn"):
         shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
     write_readings()
+    (OUT / "learn" / "videos.js").write_text("window.SDB_VIDEOS = {};\n", encoding="utf-8")   # 旧サイトが無いときの空。あれば write_step_videos が上書き
     (OUT / "assets" / "icon.svg").write_text(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'), encoding="utf-8")
     notices = json.loads((ROOT / "data" / "notices.json").read_text(encoding="utf-8"))
     o = build_outline()
@@ -2053,6 +2067,7 @@ def main():
         arts = collect_articles(case_vids)
         build_articles(arts, vids)
         build_videos(vids)
+        write_step_videos(vids)
         # 新しい記事を、お知らせにも少しだけ出す
         for a in arts[:3]:
             notices.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})

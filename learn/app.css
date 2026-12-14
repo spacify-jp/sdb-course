@@ -360,6 +360,9 @@ table.cmp tbody th{white-space:nowrap;background:var(--soft)}
 
 /* 音声解説（試験的） */
 .listen{margin:14px 0 6px}
+.step-video{margin:10px 0 6px;font-size:15px}
+.step-video a{display:inline-flex;align-items:center;gap:6px;line-height:1.5;color:#1f5f99;font-weight:700}
+.step-video svg{width:18px;height:18px;fill:#e0a21b;flex:none}
 .listen-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;color:#12314f;background:#fff;border:1.5px solid #1f5f99;border-radius:99px;padding:8px 18px 8px 14px;cursor:pointer}
 .listen-btn:hover{background:#eef4fb}
 .listen-btn[aria-expanded="true"]{background:#1f5f99;color:#fff}

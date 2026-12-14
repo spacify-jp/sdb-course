@@ -120,6 +120,12 @@ Deno.serve(async (req) => {
     hits = await rpc("ai_search", { p_grams: grams(text), p_k: 30 });
   } catch (e) { console.error(e); await fail("search"); return json({ error: "server" }, 500, origin); }
 
+  // 会員かどうかは、いまサーバーで照らし合わせた契約（ai_reserve → ai_entitlements。subscriptions と report_purchases）だけで決める。
+  // 伏せるもの（一覧の正本は非公開のリポジトリの ops/ai/README.md「伏せる情報の一覧」）：
+  //   sdb             検定対策講座 第3〜11章の本文・理解チェック・章末テスト → 検定対策講座の会員だけ
+  //   marketer        ビジネス活用講座 第2〜12章 → ビジネス活用講座の会員だけ
+  //   report:<id>     業界別レポートの本文 → そのレポートの購入者と、月額の個人版（report）の会員だけ
+  // 読めない塊は、中身を Claude に渡さず、題名とリンクだけを locked として画面に返す
   const courses: string[] = rsv.courses || [], reports: string[] = rsv.reports || [];
   const can = (c: Chunk) => rsv.staff || c.access === "free" || courses.includes(c.access) ||
     (c.access.startsWith("report:") && (courses.includes("report") || reports.includes(c.access.slice(7))));

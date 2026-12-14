@@ -73,7 +73,7 @@ def faq_page():
     body = pagehead("よくある質問", "講座・料金・ログイン・試験について、よくいただく質問をまとめています。届いたご質問をもとに、少しずつ足しています。",
                     ((r, "トップ"),), "FAQ") + \
         f'''<div class="narrow" style="padding-top:10px;padding-bottom:60px">{"".join(secs)}
-<p style="margin-top:28px">ここに無いことは、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
+<p style="margin-top:28px">ここに無いことは、<a href="{r}ai/">AI に聞く</a>（出典つきでその場で答えます。無料の登録で3回まで）、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
     pub_page(path, "よくある質問", "サテライトデータビジネス検定の対策講座 Satellite to Decision の、よくある質問。未経験・社内に詳しい人がいなくても学べるか、宇宙業界への転職に役立つか、学んだことをどう示すか、料金と試験。", body, "", head_ld)
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -293,7 +293,7 @@ SIDE = [
      ("learn/#diag", "diag", "弱点診断", ""), ("learn/#cards", "cards", "暗記カード", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
-    [("my/plan/", "user", "会員プラン", ""), ("my/advisor/", "mail", "顧問チャット", "")],
+    [("my/plan/", "user", "会員プラン", ""), ("ai/", "help", "AI に聞く", ""), ("my/advisor/", "mail", "顧問チャット", "")],
 ]
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
@@ -930,7 +930,7 @@ def build_public(o, arts, vids):
 <div class="cards">{latest}</div></div></section>
 {voices_html()}<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
 {faq_html(FAQ_TOP)}
-</div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）。</p></div></section>"""
+</div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ai/">AI に聞く</a>（講座の内容をもとに、出典つきでその場で答えます。無料の登録で3回まで）か、<a href="ask/">AI に質問する</a>（無料。1日以内にメールでお答えします）。</p></div></section>"""
     # 学ぶ（講座の入口）。もとはトップページだった内容
     body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
     pub_page("courses/index.html", "学ぶ：衛星データの入門・検定対策・宇宙業界の仕事入門", "衛星を軸に。社内で聞ける人がいない方（衛星データ 入門・独学）、宇宙業界への転職を考えている方（無料の仕事入門）、できることを示す物差しがほしい方（サテライトデータビジネス検定の勉強法・対策、独自資格）の、場面ごとの学ぶ順番と講座一覧。第1〜2章と10問力試しは無料。", body, "courses/")
@@ -1140,7 +1140,7 @@ def build_public(o, arts, vids):
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
-<table><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
+<table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に聞く」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「AI に聞く」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
@@ -1340,7 +1340,8 @@ def business_body(r):
 
 def ask_body(r):
     """無料の質問（AI が答える）。questions 表に入り、非公開のリポジトリの定期処理が回答をメールで返す"""
-    return f"""<div class="panel" style="border-left:4px solid var(--gold)"><b>AI がお答えします。</b> 講座や検定の勉強についての質問に、Claude（Anthropic の AI）が講座の本文と公開の資料をもとに答え、別の AI が誤りがないかを点検してから、ご入力のメールアドレスにお送りします（通常1日以内）。回答には根拠のページを付けます。AI が自信を持てない質問、特定の会社や製品のおすすめ、法律や契約のご相談は、AI では答えず、運営者がお返事します。</div>
+    return f"""<div class="panel" style="margin-bottom:14px"><b>その場で答えがほしいときは、<a href="{r}ai/">AI に聞く</a></b>（チャット）。講座と活用事例の内容をもとに、出典つきですぐに答えます。無料の登録で3回まで無料、会員の方は続けて使えます。このページは、AI が答えたあとに別の AI が点検し、メールでお送りする受け口です。</div>
+<div class="panel" style="border-left:4px solid var(--gold)"><b>AI がお答えします。</b> 講座や検定の勉強についての質問に、Claude（Anthropic の AI）が講座の本文と公開の資料をもとに答え、別の AI が誤りがないかを点検してから、ご入力のメールアドレスにお送りします（通常1日以内）。回答には根拠のページを付けます。AI が自信を持てない質問、特定の会社や製品のおすすめ、法律や契約のご相談は、AI では答えず、運営者がお返事します。</div>
 <form class="form" id="af" novalidate style="margin-top:22px">
   <div class="f" data-need="email"><label for="a-email">メールアドレス<span class="req">必須</span></label><input type="email" id="a-email" autocomplete="email" maxlength="200"><p class="help">回答はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
   <div class="f"><label for="a-topic">質問の種類</label><select id="a-topic"><option value="study" selected>講座の内容・勉強のしかた</option><option value="exam">検定の試験について</option><option value="course">講座の使い方・料金</option><option value="other">その他</option></select></div>
@@ -1383,6 +1384,47 @@ def ask_body(r):
   }});
 }})();
 </script>"""
+
+
+def build_ai():
+    """サイトの内容で答える AI チャット（2026-12-14 佐藤さんの依頼。画面は assets/ai.js・ai.css、回答は Edge Function ai-chat、表は supabase/ai.sql）。
+    よくあるチャットの形（左に履歴、真ん中に会話、下に入力欄）。ログイン（無料の登録）で3回まで無料、会員は続けて使える"""
+    path = "ai/index.html"; r = rel(path)
+    t, d = "AI に聞く", "衛星データ・宇宙ビジネス・サテライトデータビジネス検定の疑問に、講座と活用事例の内容をもとに AI がその場で答えます。出典つき。無料の登録で3回まで無料。"
+    write(path, head(t, d, r, f'<link rel="stylesheet" href="{r}assets/ai.css">\n') + f"""<body class="ai-app ai-empty" data-page="ai" data-root="{r}">
+<div class="ai">
+<aside class="ai-side" aria-label="会話の履歴">
+  <div class="ai-side-top"><a class="ai-brand" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>AI に聞く</small></span></a></div>
+  <button type="button" class="ai-newbtn" id="ai-new">{ico('note')}新しいチャット</button>
+  <div class="ai-threads" id="ai-threads"></div>
+  <div class="ai-side-foot">
+    <nav><a href="{r}my/">学習ページ</a><a href="{r}learn/#glossary">用語集</a><a href="{r}courses/">講座一覧</a><a href="{r}my/plan/">会員プラン</a></nav>
+    <div class="ai-acct" id="ai-acct"></div>
+  </div>
+</aside>
+<div class="ai-scrim"></div>
+<main class="ai-main">
+  <header class="ai-top">
+    <button type="button" class="ai-icon-btn" id="ai-menu" aria-label="会話の履歴を開く">{ico('menu')}</button>
+    <a class="ai-brand" href="{r}">{LOGO}<span><b>AI に聞く</b></span></a>
+    <button type="button" class="ai-icon-btn" id="ai-new2" aria-label="新しいチャット">{ico('note')}</button>
+  </header>
+  <div class="ai-scroll" id="ai-scroll"><div class="ai-log" id="ai-log" aria-live="polite"></div></div>
+  <div class="ai-foot">
+    <form class="ai-form" id="ai-form">
+      <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>
+      <textarea id="ai-input" rows="1" maxlength="2000" placeholder="衛星データや検定のことを質問する" enterkeyhint="send"></textarea>
+      <button type="submit" class="ai-send" id="ai-send" aria-label="送る" title="送る" disabled><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+    </form>
+    <p class="ai-fine"><span id="ai-quota"></span><span>AI の回答は誤ることがあります。出典で確かめてください。<a href="{r}privacy/#ai">送る情報</a></span></p>
+  </div>
+</main>
+</div>
+<script src="{r}assets/store.js"></script>
+<script src="{r}assets/sync.js"></script>
+<script src="{r}assets/ai.js"></script>
+</body></html>
+""")
 
 
 # 紹介パートナー（アフィリエイト）プログラムの説明（2026-12-14 佐藤さん「アフィリエイタープログラムの解説ページを作って」）。
@@ -1810,6 +1852,7 @@ def build_brand_pages(notices):
     body = pagehead("AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", ((r, "トップ"),), "Ask") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
     pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
+    build_ai()
     # ご意見の受け口（サイトの各所の「ご意見を送る」がここに来る。survey 表に kind=fb で入る）
     path = "feedback/index.html"; r = rel(path)
     body = pagehead("ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", ((r, "トップ"),), "Feedback") + \

@@ -248,3 +248,12 @@
 - 2026-12-14（2）から、パートナーはウェブで自分で申し込む：`my/partner/` でログイン → 名前・コード・発信の URL・決まりへの同意 → `affiliate_apply`（supabase/affiliate.sql）がその場でリンクとコードを出し、続けて Stripe の口座登録へ。既定は申し込んだその場で使える（`affiliate_settings.auto_approve`。承認制にするときは false にし、`update affiliates set active = true where code = …` で承認）。`affiliate_add` は運営が手で入れるとき用に残す
 - 候補への提案の下書きは `scripts/ops/partner_outreach.py`（候補の一覧 /mnt/project-files/influencers/ の xlsx から、1人ずつの文面を作る）。Off-Nadir Lab とその運営者は佐藤さんの判断で永久に対象外。送る前に必ず佐藤さんが確かめる
 - 説明のページは `partner/`（`scripts/build.py` の `partner_body`、率は `AFF`。affiliate_settings と合わせて直す）、規約は第14条の9、応募は お問い合わせの kind=partner（佐藤さん確認）。投稿に「PR」などの表示を必ず入れてもらう（景品表示法のステマ規制）
+
+## AI に聞く（チャット。2026-12-14）
+
+- 佐藤さんの依頼：サイトの内容だけを根拠に、AI がその場で出典つきで答えるチャット。画面は `ai/`（`scripts/build.py` の `build_ai`、`assets/ai.js`・`ai.css`）。よくあるチャットの形（左に履歴、真ん中に会話、下に入力欄。スマホは履歴を左から出す）。見た目はこのサイトの色と書体で、他社の名前・ロゴは使わない
+- 回答は Edge Function `ai-chat`（秘密の値 `ANTHROPIC_API_KEY`）。モデルは Claude Sonnet 5.5（2026-12-14 佐藤さんの指定。前は Haiku 5.5。`ai_settings.model`。考える量は effort low、断られたときは fallbacks で別のモデルへ）。根拠を先に探して渡し（`ai_search`）、ストリーミングで答える。目次と用語集（core）はプロンプトのキャッシュに載せる
+- 表と関数は `supabase/ai.sql`。索引（ai_chunks）は非公開のリポジトリの `ops/ai/index.py` が作る（`ai-index.yml`。原稿が main に入ったときと毎朝）
+- 回数：会員でない人はログイン（無料の登録）をして3回まで（佐藤さんの決定「3回だけ無料」）。会員は1日60回。会員でない人の全員で1日400回まで。答えに失敗したものは数えない。値は `ai_settings`
+- 会員の章・レポートの本文は、読める人の回答にだけ使う。読めない人には題名とリンクだけを「会員の章で詳しく学べます」として出す。模擬試験と独自資格の社外秘は索引に入れない
+- 前からの `ask/`（メールで答える無料の質問）は残す。`ask/` とよくある質問から `ai/` へ案内している

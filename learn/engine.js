@@ -579,6 +579,12 @@ function listenSlot(ch, s){
   setTimeout(() => fillListen(meta.audio, s.id), 0);
   return `<div class="listen" id="listen" data-step="${esc(s.id)}"></div>`;
 }
+// ---- 解説の動画（検定対策講座の日本語の画面だけ。build.py の write_step_videos が learn/videos.js に書く。動画の無いステップは出さない） ----
+function videoSlot(ch, s){
+  const v = LANG === "ja" && CID === "sdb" && !s.kind && (window.SDB_VIDEOS || {})[`${ch.id}/${s.id}`];
+  if (!v) return "";
+  return `<p class="step-video"><a href="${esc(v.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>解説動画で見る（YouTube・無料）</span></a></p>`;
+}
 function fillListen(dir, step){
   const box = $("#listen");
   if (!box || box.dataset.step !== step) return;
@@ -612,7 +618,7 @@ function render(){
   if (COURSE.markOnView && !st.done[s.id]) { st.done[s.id] = true; save(); progress(); renderNav(); }
   let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
-   ${listenSlot(ch, s)}
+   ${listenSlot(ch, s)}${videoSlot(ch, s)}
    <div class="prose">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });

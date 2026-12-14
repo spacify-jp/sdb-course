@@ -715,12 +715,15 @@ function pagePlan(){
     }
     const ended = row && (row.status === "canceled" || row.plan === "buyout") ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
     const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
-    const bookBox = course === "sdb" && !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">本をお持ちの方：巻末の特典コード</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="16" value="${esc(bookCode())}" placeholder="例：BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">入れて月額プランを申し込むと、最初の1か月が無料になります（初めての方。買い切りには使えません）</span></p>` : "";
-    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    // 特典コード：本の巻末のコード（検定対策講座の月額だけ）と、紹介パートナーのコード（2026-12-14。どの講座も。初めての方は初回が割引）
+    const affNote = DB.affCode && DB.affCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">紹介パートナーのリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが割引になります（Stripe の画面に表示されます）。</p>` : "";
+    const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（${course === "sdb" ? "本の巻末のコード、または" : ""}紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(course === "sdb" ? bookCode() : "")}" placeholder="${course === "sdb" ? "例：BOOK1M" : ""}" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">${course === "sdb" ? "本の特典コードを入れて月額プランを申し込むと、最初の1か月が無料になります（初めての方。買い切りには使えません）。" : ""}紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
+    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      const code = b.dataset.plan === "buyout" ? "" : (($("#pl-code") || {}).value || "").trim().toUpperCase();
-      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode(), code}); location.href = d.url; }
+      let code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
+      if (b.dataset.plan === "buyout") { if (code && code !== bookCode()) aff = code; code = ""; }   // 買い切りに本の特典は使えない。パートナーのコードは使える
+      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode(), code, aff}); location.href = d.url; }
       catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : e.message === "code" ? "特典コードが違うか、使えない申し込みです（初めての方だけ使えます）。コードを消して申し込むこともできます。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });
   }

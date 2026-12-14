@@ -15,7 +15,7 @@ create table if not exists public.support_tickets (
   name text check (char_length(name) <= 100),
   org text check (char_length(org) <= 150),
   kind text not null default 'other' check (kind in ('howto','content','error','login','cancel','billing','paperwork',
-                                                      'complaint','privacy','business','cert','media','other')),
+                                                      'complaint','privacy','business','cert','media','partner','other')),
   body text not null check (char_length(body) between 5 and 4000),
   page text check (char_length(page) <= 300),        -- どのページから送ったか
   status text not null default 'new',                -- new / exported / drafted / approved / sent / auto_sent / closed
@@ -28,6 +28,10 @@ create table if not exists public.support_tickets (
   helpful boolean,
   rated_at timestamptz
 );
+-- 2026-12-14：紹介パートナーへの応募（partner）を足した。前からある表は、ここで決まりを付け直す
+alter table public.support_tickets drop constraint if exists support_tickets_kind_check;
+alter table public.support_tickets add constraint support_tickets_kind_check check (kind in ('howto','content','error','login','cancel','billing','paperwork',
+  'complaint','privacy','business','cert','media','partner','other'));
 create index if not exists support_tickets_status_idx on public.support_tickets (status);
 alter table public.support_tickets enable row level security;
 revoke all on public.support_tickets from anon, authenticated;

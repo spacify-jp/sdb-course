@@ -140,7 +140,7 @@ async function pageExamApply(){
     const f = new FormData(ev.target), msg = $("#ex-msg"), btn = ev.target.querySelector("button");
     btn.disabled = true; msg.textContent = "お支払いの画面を用意しています…";
     try {
-      const d = await call("checkout", {round: r.id, name: f.get("name"), name_en: f.get("name_en"), back: SITE + "my/exams/"});
+      const d = await call("checkout", {round: r.id, name: f.get("name"), name_en: f.get("name_en"), back: SITE + "my/exams/", aff: window.S2D.store.affCode ? window.S2D.store.affCode() : ""});
       location.href = d.url;
     } catch(e) {
       btn.disabled = false;

@@ -25,7 +25,7 @@
       await A().ready;
       if (!A().user) return loginFirst();
       $$("[data-sub],[data-buy]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      try { const d = await call("stripe-checkout", Object.assign({course: "report", back: location.origin + location.pathname}, body(b))); location.href = d.url; }
+      try { const d = await call("stripe-checkout", Object.assign({course: "report", back: location.origin + location.pathname, aff: window.S2D.store.affCode ? window.S2D.store.affCode() : ""}, body(b))); location.href = d.url; }
       catch(e) { say(e.message === "already" ? "すでに読めるようになっています。「本文を読む」からどうぞ。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-sub],[data-buy]").forEach(x => x.disabled = false); }
     };
     $$("[data-sub]").forEach(b => b.onclick = go(x => ({plan: x.dataset.sub})));
@@ -87,7 +87,7 @@
       if (!name) return say("透かしに入れるお名前を書いてください。", true);
       $("#pdf-buy").disabled = true; say("Stripe のお支払いの画面を開いています…");
       try {
-        const {data, error} = await sb.functions.invoke("stripe-checkout", {body: {course: "pdf", plan: "buyout", name}});
+        const {data, error} = await sb.functions.invoke("stripe-checkout", {body: {course: "pdf", plan: "buyout", name, aff: window.S2D.store.affCode ? window.S2D.store.affCode() : ""}});
         if (error) throw error;
         location.href = data.url;
       } catch(e) { $("#pdf-buy").disabled = false; say("開けませんでした。時間をおいて、もう一度お試しください。", true); }

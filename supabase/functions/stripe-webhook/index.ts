@@ -74,6 +74,54 @@ async function payReferrer(referrer: string) {
   }
 }
 
+// 紹介パートナー（2026-12-14。supabase/affiliate.sql）
+// 申し込みの metadata[aff] から「だれの紹介か」を決め（最初の1回だけ。あとから変わらない）、1回払いの支払いの報酬を記録する。
+// 月額の更新の支払いは、Edge Function affiliate（run）が Stripe の請求書から拾う。送金も affiliate が行う
+async function affiliateFromCheckout(o: any) {
+  const userId = o.client_reference_id || o.metadata?.user_id;
+  if (!userId) return;
+  const kind = o.metadata?.kind === "exam" ? "exam" : o.metadata?.kind === "sdb_pdf" ? "pdf" : o.metadata?.kind === "report_buyout" ? "report"
+    : o.metadata?.kind === "sdb_buyout" ? "buyout" : o.mode === "subscription" ? "subscription" : "";
+  if (!kind || o.metadata?.course === "advisor") return;                 // 有料顧問チャットは対象にしない
+  const code = String(o.metadata?.aff || "").toUpperCase();
+  if (/^[A-Z0-9]{3,20}$/.test(code)) {
+    const a = (await sb("affiliates?select=id,user_id&active=eq.true&code=eq." + code))?.[0];
+    if (a && a.user_id !== userId) {
+      await sb("affiliate_customers?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ user_id: userId, affiliate_id: a.id }) });
+    }
+  }
+  if (o.mode !== "payment" || o.payment_status !== "paid" || !(o.amount_total > 0)) return;
+  await affiliateSale(userId, "cs:" + o.id, kind, o.metadata?.course || (kind === "exam" ? o.metadata?.round?.split("-")[0] : null), o.amount_total,
+    typeof o.payment_intent === "string" ? o.payment_intent : o.payment_intent?.id || null, null, o.created);
+}
+// 紹介で買った人の支払いを1件、報酬として記録する（同じ支払いは source で1回だけ）
+async function affiliateSale(userId: string, source: string, kind: string, course: string | null, amount: number, pi: string | null, charge: string | null, created?: number) {
+  const c = (await sb("affiliate_customers?select=affiliate_id,created_at&user_id=eq." + userId))?.[0];
+  if (!c) return;
+  const a = (await sb("affiliates?select=id,rate_pct,months,active&id=eq." + c.affiliate_id))?.[0];
+  if (!a || !a.active) return;
+  const st = (await sb("affiliate_settings?select=rate_pct,months,hold_days,intro_rate_pct,intro_months,intro_until&id=eq.1"))?.[0]
+    || { rate_pct: 15, months: null, hold_days: 14, intro_rate_pct: 50, intro_months: 3, intro_until: null };
+  const months = a.months ?? st.months;
+  const paidAt = created ? new Date(created * 1000) : new Date();
+  // はじめの期間（2026-12-14 佐藤さん「初めの3ヶ月は50%」）：買った人ごとに最初の支払いから intro_months か月。intro_until があれば制度の開始からの読み
+  const introEnd = st.intro_until ? new Date(st.intro_until) : (() => { const d = new Date(c.created_at); d.setMonth(d.getMonth() + Number(st.intro_months || 0)); return d; })();
+  const rate = paidAt < introEnd ? Math.max(Number(st.intro_rate_pct), Number(a.rate_pct ?? 0)) : Number(a.rate_pct ?? st.rate_pct);
+  if (months === 0) {
+    const had = await sb("affiliate_sales?select=id&status=neq.void&user_id=eq." + userId + "&limit=1");
+    if (had?.length) return;
+  } else if (months != null) {
+    const end = new Date(c.created_at); end.setMonth(end.getMonth() + Number(months));
+    if (paidAt > end) return;
+  }
+  const commission = Math.floor(amount * rate / 100);
+  if (commission <= 0) return;
+  await sb("affiliate_sales?on_conflict=source", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({ affiliate_id: a.id, user_id: userId, source, kind, course, amount, rate_pct: rate, commission, payment_intent: pi, charge,
+      available_at: new Date(Date.now() + Number(st.hold_days) * 864e5).toISOString() }) });
+}
+
 // Stripe の契約（subscription）から、表の1行を作る
 function fromSubscription(sub: any, userId: string) {
   const item = sub.items?.data?.[0];
@@ -191,6 +239,8 @@ Deno.serve(async (req) => {
         if (!keepBuyout) await save(await withPastDue(row));
       }
     }
+    // 紹介パートナー：どの種類の申し込みでも、紹介の印があれば記録する（ほかの処理のあと。失敗したら Stripe が送り直し、同じ支払いは二度数えない）
+    if (ev.type === "checkout.session.completed") await affiliateFromCheckout(o);
     return new Response(JSON.stringify({ received: true }), { headers: { "Content-Type": "application/json" } });
   } catch (e) {
     console.error(e);

@@ -766,7 +766,7 @@
    ],
    "levels": [
     [
-     "超入門（公開中）",
+     "超入門（第1回 無料・第2〜6回は準備中）",
      "Colab で Sentinel-2 と Sentinel-1 を読み、指数・浸水域・面積を出して説明できる。全6回、第1回は無料。"
     ],
     [
@@ -1161,6 +1161,7 @@
    "examHead": "修了と検定",
    "examOpen": false,
    "courseOpen": false,
+   "statusLabel": "第1回 無料",
    "price": "月額480円",
    "freeLesson": [
     "learn/analysis/#ch01",

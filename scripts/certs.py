@@ -11,9 +11,15 @@ def load(root):
     return json.loads((root / "course" / "certs.json").read_text(encoding="utf-8"))
 
 
+def status(c):
+    """講座の状態の札。会員プランの申し込みを開いていない講座（courseOpen: false）を「公開中」と書かない
+    （解析エンジニア講座は第2〜6回が準備中で申し込めないため。成長の打ち手 2026-12-14 21時）"""
+    return "公開中" if c.get("courseOpen", True) else c.get("statusLabel", "準備中")
+
+
 def menu(data):
     """「学ぶ」のドロップダウンに出す行"""
-    return [(f"courses/{c['id']}/", c["course"], "公開中") for c in data["certs"]]
+    return [(f"courses/{c['id']}/", c["course"], status(c)) for c in data["certs"]]
 
 
 def cards(data, r, esc):
@@ -21,7 +27,7 @@ def cards(data, r, esc):
     for c in data["certs"]:
         lis = "".join(f"<li>{esc(x)}</li>" for x in c["cardList"])
         name = esc(c["course"]).replace("講座", "<br>講座")
-        out.append(f"""<a class="course-card" href="{r}courses/{c['id']}/"><div class="cc-top"><span class="tag gold">公開中</span><small>{esc(c['cert'])}</small><b>{name}</b></div>
+        out.append(f"""<a class="course-card" href="{r}courses/{c['id']}/"><div class="cc-top"><span class="tag {"gold" if c.get("courseOpen", True) else "gray"}">{esc(status(c))}</span><small>{esc(c['cert'])}</small><b>{name}</b></div>
 <div class="cc-body"><p>{esc(c['card'])}</p><ul>{lis}</ul><div class="cc-foot"><span class="btn small">資格と講座の内容を見る</span></div></div></a>""")
     return "".join(out)
 

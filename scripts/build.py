@@ -28,6 +28,7 @@ import career_intro  # 無料の「宇宙業界の仕事入門」（scripts/care
 import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
+import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
@@ -240,10 +241,19 @@ def _cert_row(cid):
 
 
 # 「学ぶ」の中身。url が空のものは準備中（メニューではリンクにしない。学ぶのトップでは予約の入口を出す）
-LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), ("", "地球観測の基礎講座", "準備中")]),
-              ("gnss", [("", "衛星測位（GNSS・みちびき）の基礎講座", "準備中"), ("", "測位ビジネス活用講座", "準備中")]),
-              ("com", [("", "衛星通信の基礎講座", "準備中"), ("", "衛星通信ビジネス活用講座", "準備中")]),
-              ("wx", [("", "気象衛星の基礎講座", "準備中"), ("", "気象データ活用講座", "準備中")]),
+# 分野の講座（scripts/fields.py。course/fields/<id>/ に course.json と ch01.json がそろったものだけ「公開中」でリンクにする）
+_FIELD_COURSES = {c["id"]: c for c in fields.load(ROOT)}
+
+
+def _field_row(cid, title):
+    c = _FIELD_COURSES.get(cid)
+    return (f"courses/{cid}/", c["title"], "公開中") if c else ("", title, "準備中")
+
+
+LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")]),
+              ("gnss", [_field_row("gnss-basic", "衛星測位（GNSS・みちびき）の基礎講座"), _field_row("gnss-biz", "測位ビジネス活用講座")]),
+              ("com", [_field_row("satcom-basic", "衛星通信の基礎講座"), _field_row("satcom-biz", "衛星通信ビジネス活用講座")]),
+              ("wx", [_field_row("wx-basic", "気象衛星の基礎講座"), _field_row("wx-data", "気象データ活用講座")]),
               ("cross", [_cert_row("marketer"), ("career/intro/", "宇宙業界の仕事入門", "無料")])]
 # 分野ごとの業界（業界・市場レポートの中）。観測は data/reports.json の公開中のレポートと、業界から事例を探す（articles/）
 REPORT_FIELD_INDUSTRIES = {"gnss": "建設・農機の自動運転・物流・ドローン", "com": "海運・山間地と離島・災害時の通信・IoT", "wx": "エネルギー・農業・小売・航空と海運"}
@@ -832,7 +842,7 @@ def audio_chapters():
 # 会員プラン（2026-12-15 佐藤さんの決定：個人向けは月額1,480円の1つで全部見放題。トップには「月額1,480円で見放題！」と大きく出す）
 # 中身は assets/my.js の PLAN_INCLUDES とそろえる
 PLAN_PRICE = 1480
-PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "業界別レポート", "PDF版", "AI に聞く"]
+PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象の講座", "業界別レポート", "PDF版", "AI に聞く"]
 
 
 def plan_banner(r="", hero=False):
@@ -1246,7 +1256,7 @@ FIELD_LEAD = {"eo": "地球を撮る衛星の画像とデータ。光学とSAR�
 # 準備中の講座・レポートの予約（data/waitlist.json に同じ id がある）
 FIELD_WAIT = {"eo": "course-eo-basic", "gnss": "course-gnss", "com": "course-satcom", "wx": "course-weather"}
 COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章末テストと模擬試験2回つき。第1〜2章は無料。",
-               "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"}
+               "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"} | {f"courses/{k}/": c["card"] for k, c in _FIELD_COURSES.items()}
 
 
 def field_tabs(panels, label):
@@ -1308,7 +1318,7 @@ def learn_top(o):
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Start here</p><h2>はじめての方は、ここから</h2>
 <div class="lt-starts">{shtml}</div></div></section>
 <section class="ab-sec alt" id="fields"><div class="wrap"><p class="eyebrow">4 fields</p><h2>4つの分野から選ぶ</h2>
-<p class="ab-sub">分野を押すと、その分野の講座に切り替わります。測位・通信・気象の講座は準備中です。</p>
+<p class="ab-sub">分野を押すと、その分野の講座に切り替わります。どの講座も第1章は無料で、ログインしなくても読めます。</p>
 {tabs}
 {ai_buy(r)}</div></section>
 <section class="ab-sec" id="certs"><div class="wrap"><p class="eyebrow">Across fields</p><h2>分野をまたいで学ぶ</h2>
@@ -1318,7 +1328,7 @@ def learn_top(o):
 <div class="lt-purpose">{prow}</div></div></section>
 {plan_cta(r, f"月額{PLAN_PRICE:,}円で全講座を見放題にする")}
 {js}"""
-    pub_page(path, "学ぶ：衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
+    pub_page(path, "学ぶ：衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（地球観測の基礎、衛星測位〔GNSS・みちびき〕の基礎、測位ビジネス活用、衛星通信の基礎、衛星通信ビジネス活用、気象衛星の基礎、気象データ活用、サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
 
 
 def business_body(r):
@@ -2086,8 +2096,8 @@ def build_brand_pages(notices):
 <tr id="address"><th>所在地</th><td>{esc(COMPANY["address"]) if COMPANY.get("address") else "ご請求があれば、遅滞なく開示します"}</td></tr>
 <tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
 <tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
-<tr><th>サービス名</th><td>{SITE_NAME} 会員プラン（{COURSE_NAME}、衛星データビジネス活用講座、衛星データ解析エンジニア講座、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、AI に聞く）、衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
-<tr><th>販売価格</th><td>会員プラン：月額 1,480円／月（税込）。1つの契約で、{COURSE_NAME}・衛星データビジネス活用講座・衛星データ解析エンジニア講座 超入門（第2〜6回は準備中）の会員向けの内容、業界別 衛星データ利活用レポート（公開中の全業界）、PDF版「衛星データビジネスの基礎」の受け取り、AI に聞く（1日60回まで）を利用できます。本の特典コードで初めて申し込んだ方は、最初の30日が無料です（<a href="{r}terms/#book">利用規約 第14条の7</a>）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕：1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級：9,200円（準備中のため、受付を止めています）<br>法人・自治体向けのサービス：個別のお見積り（<a href="{r}business/">法人の方へ</a>）<br>2026年12月14日までに申し込まれた契約（検定対策講座の買い切り3,800円・年額、ビジネス活用講座の月額・年額、業界別レポート 個人版、有料顧問チャットなど）は、そのときの料金と条件のまま続きます。新しい受付は終了しました</td></tr>
+<tr><th>サービス名</th><td>{SITE_NAME} 会員プラン（{COURSE_NAME}、衛星データビジネス活用講座、衛星データ解析エンジニア講座、観測・測位・通信・気象の講座、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、AI に聞く）、衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
+<tr><th>販売価格</th><td>会員プラン：月額 1,480円／月（税込）。1つの契約で、{COURSE_NAME}・衛星データビジネス活用講座・衛星データ解析エンジニア講座 超入門（全6回）、観測・測位・通信・気象の講座（地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用）の会員向けの内容、業界別 衛星データ利活用レポート（公開中の全業界）、PDF版「衛星データビジネスの基礎」の受け取り、AI に聞く（1日60回まで）を利用できます。本の特典コードで初めて申し込んだ方は、最初の30日が無料です（<a href="{r}terms/#book">利用規約 第14条の7</a>）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕：1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級：9,200円（準備中のため、受付を止めています）<br>法人・自治体向けのサービス：個別のお見積り（<a href="{r}business/">法人の方へ</a>）<br>2026年12月14日までに申し込まれた契約（検定対策講座の買い切り3,800円・年額、ビジネス活用講座の月額・年額、業界別レポート 個人版、有料顧問チャットなど）は、そのときの料金と条件のまま続きます。新しい受付は終了しました</td></tr>
 <tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
 <tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）。法人のお申し込みは、請求書払い（銀行振込）もできます（<a href="{r}business/#paperwork">法人の方へ</a>）</td></tr>
 <tr><th>見積書・請求書・領収書</th><td>個人のお申し込みでも、見積書・請求書・領収書の発行が可能です。<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください</td></tr>
@@ -2301,6 +2311,7 @@ def main():
     certs.build(sys.modules[__name__])
     certs.build_exam(sys.modules[__name__])
     certs.build_learn(sys.modules[__name__])
+    fields.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # sitemap.xml（Search Console に、このアドレスを送る）

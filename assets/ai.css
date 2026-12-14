@@ -129,16 +129,17 @@ body.ai-app { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; backgr
 }
 
 /* 相談の種類を変える小さなボタン（2026-12-14） */
-.ai-agent { position: relative; padding: 10px 16px 0; z-index: 5; }
+.ai-agent { position: relative; max-width: 780px; margin: 0 auto 6px; z-index: 5; }
 .ai-agent-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #d9e1eb; background: #fff; color: #12314f; border-radius: 999px; padding: 5px 10px 5px 13px; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.4; cursor: pointer; }
 .ai-agent-btn:hover { background: #f4f7fb; border-color: #b9cbe0; }
 .ai-agent-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
-.ai-agent-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.ai-agent-menu { position: absolute; top: calc(100% + 6px); left: 16px; width: min(340px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow-y: auto; background: #fff; border: 1px solid #e0e6ee; border-radius: 14px; box-shadow: 0 10px 32px rgba(18, 49, 79, .16); padding: 6px; }
+.ai-agent-btn svg { transform: rotate(180deg); }
+.ai-agent-btn[aria-expanded="true"] svg { transform: none; }
+.ai-agent-menu { position: absolute; bottom: calc(100% + 6px); left: 0; width: min(340px, calc(100vw - 32px)); max-height: min(70vh, 520px); overflow-y: auto; background: #fff; border: 1px solid #e0e6ee; border-radius: 14px; box-shadow: 0 10px 32px rgba(18, 49, 79, .16); padding: 6px; }
 .ai-agent-menu[hidden] { display: none; }
 .ai-mode { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 8px 12px 8px 30px; font: inherit; cursor: pointer; color: #1d2733; position: relative; }
 .ai-mode:hover, .ai-mode:focus-visible { background: #f2f6fb; outline: none; }
 .ai-mode b { display: block; font-size: 14px; color: #12314f; }
 .ai-mode span { display: block; font-size: 12px; color: #6b7a8b; line-height: 1.5; margin-top: 1px; }
 .ai-mode[aria-checked="true"]::before { content: ""; position: absolute; left: 11px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: #e0a21b; }
-@media (max-width: 820px) { .ai-agent { padding: 8px 10px 0; } .ai-agent-menu { left: 10px; } }
+@media (max-width: 820px) { .ai-agent { margin-bottom: 5px; } }

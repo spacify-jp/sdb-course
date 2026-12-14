@@ -124,7 +124,7 @@
     notice(`<b>無料の登録をすると、3回まで無料で質問できます。</b><p>メールアドレスに届くリンクか6桁の番号でログインします（パスワードは要りません）。会話の履歴も残ります。</p><a class="ai-btn gold" href="${ROOT}login/?next=${encodeURIComponent(next)}&from=ai">ログインして質問する</a>`, "login");
   }
   function errorCard(code){
-    if (code === "quota") return notice(`<b>無料の3回を使い切りました。</b><p>会員プラン（どれかの講座・業界別レポート・有料顧問チャット）の方は、続けて質問できます（1日${status && status.member_daily || 60}回まで）。検定対策講座の会員プランは月額1,480円（税込）です。</p>${PLAN_NOTE}`, "quota");
+    if (code === "quota") return notice(`<b>無料の3回を使い切りました。</b><p>会員プラン（月額1,480円・税込。全講座見放題）の方は、続けて質問できます（1日${status && status.member_daily || 60}回まで）。</p>${PLAN_NOTE}`, "quota");
     if (code === "daily") return notice(`<b>今日の質問の上限に達しました。</b><p>日本時間の0時に戻ります。</p>`, "quota");
     if (code === "crowded") return notice(`<b>いま、無料の質問がとても混み合っています。</b><p>時間をおいてお試しください。会員の方は、いつでも質問できます。</p>${PLAN_NOTE}`, "quota");
     if (code === "busy") return notice(`<b>前の質問に答えている途中です。</b><p>答えが出てから、もう一度送ってください。</p>`);

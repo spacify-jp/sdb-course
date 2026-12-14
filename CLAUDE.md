@@ -57,7 +57,7 @@
 - 有料の章の原稿は、公開リポジトリから非公開のリポジトリへ移す。GitHub Pages には置かない
 - 学習記録：ログインした人は Supabase、していない人は今までどおりブラウザの中（`assets/sync.js` が裏で合わせる。画面の側は `S2D.store` のまま）
 - 法人ライセンス（担当者が受講者を追加し、進み具合を見る）は、個人の月額のあとに足す
-- 料金：月額1,480円、買い切り3,800円（どちらも税込。月額は 2026-12-14 に780円から1,480円へ変更〔佐藤さんの決定〕。Stripe の検索キーは `sdb_monthly_1480`。年額4,000円の新しい受付は 2026-12-09 に終了。前の月額560円・780円と年額の契約者は、その価格のまま続く）
+- 料金：**個人向けは会員プラン 月額1,480円（税込）の1つだけ**（2026-12-15 佐藤さんの決定。下の「会員プランを1つに」）。Stripe の検索キーは `sdb_monthly_1480`。買い切り3,800円は 2026-12-15、年額4,000円は 2026-12-09 に新しい受付を終了。前の月額560円・780円・買い切り・年額の契約者は、その価格と期限のまま続く
 - ログインのメールは Resend から customer.hub@satellite-to-decision.com（独自ドメイン。受信は iCloud）で送る。API キーはリポジトリに書かない（Supabase の画面と GitHub の Secrets にだけある）
 - アクセス解析は Cloudflare Web Analytics（Cookie を使わない）。`scripts/build.py` の `write()` が全ページに入れる
 - Supabase のプロジェクトは作成済み（東京）。Stripe のアカウントは利用者が作る
@@ -71,6 +71,16 @@
 - サイトに書いてよい鍵は publishable key だけ。secret key や service_role の鍵は、リポジトリにもチャットにも出さない
 - ログインのメールの文面は `supabase/email-login.html`（Supabase の「Magic link or OTP」と「Confirm sign up」に同じものを入れている）
 - 本番の前に：特商法表示（月額の金額、自動更新、解約の方法）、利用規約、プライバシーポリシー、申し込みの最終確認画面
+
+## 会員プランを1つに（2026-12-15）
+
+- 佐藤さんの決定：個人向けは月額1,480円の会員プラン1つで、検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート（全業界）・PDF版・AI に聞く（会員の回数）が見放題。別にかかるのは独自資格の受験料1,000円だけ。トップの最初の画面に「月額1,480円で見放題！」を大きく出す（`scripts/build.py` の `plan_banner`。講座一覧にも帯）
+- 判定は `supabase/all_access.sql`：講座キー sdb・marketer・analysis・report のどれか1つに有効な契約（法人の席 plan='org' を含む）があれば、`is_member_of` がどの講座・report にも true。`ai_entitlements` も全講座・レポートを返す。顧問チャット（advisor）は今までどおりその契約だけ。courses.sql・reports.sql・advisor.sql・shop.sql・ai.sql のあとに実行する
+- 申し込みは `stripe-checkout` の course=sdb・plan=monthly だけ（ほかは `closed` で断る）。会員の契約がどれか有効なら `already`。表示は `assets/my.js` の `PLAN`・`PLAN_INCLUDES`（`scripts/build.py` の `PLAN_INCLUDES` とそろえる）。講座のタブは無くした
+- 前からの契約（買い切り・年額・ビジネス活用の月額/年額・レポート個人版の月額/買い切り・560円/780円）は、その料金と期限のまま全部使える（佐藤さんの決定「今の料金のまま、全部使えるようにする」）
+- PDF版：単品の販売は終了。会員は `shop/pdf/` で `pdf_member_order()`（1人1回、amount=0）を呼び、非公開のリポジトリの `ops/shop/deliver.py` が今までどおり透かし入りで送る
+- 個人の有料顧問チャットは新しい受付を終了（`assets/advisor.js` の `CLOSED`。今の契約者は解約まで使える）。左のメニューから外した
+- 法人・自治体向けは、受験料（団体受験1人1,000円）を除いてすべて「個別にお見積もり」。割引（人数・業界・年払い・自治体）の記載はいったん削除（`data/business-prices.json`、非公開のリポジトリの `ops/rules/pricing-and-gates.json`・`ops/quotes/quote.py`）。ベンダー選定支援も見積もり（佐藤さんの確認済み）
 
 ## 会員の章（2026-12-06 に作ったもの）
 

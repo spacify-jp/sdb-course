@@ -119,9 +119,9 @@ function renderLocked(meta, mock){
     : `<p>この章で学ぶこと</p><ol class="lock-list">${(meta.sections || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
   $("#view").innerHTML = `<div class="eyebrow">${mock ? "MOCK EXAM" : "CHAPTER " + meta.no}</div><h1>${esc(mock ? "模擬試験" : meta.title)}</h1>
     <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${mock ? "模擬試験" : "この章"}は、会員プランで${mock ? "受けられ" : "読め"}ます</p>
-      <p>${COURSE.lockText || "第3〜11章と模擬試験は、会員プラン（月額1,480円、または買い切り3,800円。どちらも税込）の方が使えます。第1〜2章と10問力試しは、無料で使えます。"}</p>
+      <p>${COURSE.lockText || "第3〜11章と模擬試験は、会員プラン（月額1,480円・税込。全講座・業界別レポート・PDF版・AI に聞くも見放題）の方が使えます。第1〜2章と10問力試しは、無料で使えます。"}</p>
       ${inUser ? "" : `<p class="lock-note">すでに会員の方は、ログインすると続きから読めます。</p>`}
-      <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/${CID === "sdb" ? "" : "?course=" + CID}">会員プランを見る</a></div></div>
+      <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/">会員プランを見る</a></div></div>
     <div class="prose">${list}</div>
     <div class="actions">${fromCareer() ? `<a class="btn ghost" href="${esc(document.referrer)}">← 前のページに戻る</a>` : ""}${CID === "sdb" ? `<a class="btn ghost" href="#ch01">無料の第1章を読む</a>` : COURSE.freeLink ? `<a class="btn ghost" href="${ROOT}${COURSE.freeLink[0]}">${esc(COURSE.freeLink[1])}</a>` : ""}<a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a></div>`;
   window.scrollTo(0, 0);

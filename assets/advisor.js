@@ -8,7 +8,8 @@
   const ROOT = document.body.dataset.root || "./";
   const A = window.S2D && window.S2D.auth;
   const PRICE = 9800, QUOTA = 3, DAYS = 3;   // 個人の月額（税込）、月の質問数、回答までの営業日
-  const SALES_OPEN = true;
+  // 2026-12-15：個人の有料顧問チャットは新しい受付を終了（佐藤さんの決定）。今の契約者は解約まで今までどおり使える。法人の顧問は見積もり
+  const CLOSED = `<section class="panel"><h2>有料顧問チャット（個人）の受付は終了しました</h2><p style="margin:0 0 10px">新しいお申し込みは受け付けていません（すでにご契約中の方は、解約まで今までどおりお使いいただけます）。</p><p style="margin:0 0 12px">衛星データの使い方の相談は、<a href="${ROOT}ai/">AI に聞く</a>（会員プラン 月額1,480円に含む・出典つきで、その場で答えます）をお使いください。法人の顧問は<a href="${ROOT}business/">法人の方へ</a>からお見積もりします。</p><a class="btn gold" href="${ROOT}ai/">AI に聞く</a></section>`;
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const yen = n => n.toLocaleString("ja-JP") + "円";
@@ -72,23 +73,14 @@
 
     async function render(){
       if (!A || !A.user) {
-        box.innerHTML = intro + `<section class="panel"><p style="margin:0 0 12px">お申し込みとご質問には、先にログインしてください（メールアドレスだけでログインできます）。</p><a class="btn gold" href="${loginUrl("my/advisor/")}">ログインする</a></section>` + terms;
+        box.innerHTML = CLOSED + `<section class="panel"><p style="margin:0 0 12px">ご契約中の方は、ログインすると質問を送れます。</p><a class="btn line" href="${loginUrl("my/advisor/")}">ログインする</a></section>`;
         return;
       }
       box.innerHTML = `<section class="panel"><p>読み込んでいます…</p></section>`;
       let st;
       try { st = await rpc("advisor_status"); } catch(e) { box.innerHTML = intro + `<section class="panel"><p>準備中です。少し時間をおいて、もう一度開いてください。</p></section>`; return; }
       if (!st.member) {
-        const btn = SALES_OPEN ? `<button type="button" class="btn gold" id="adv-buy">月額 ${yen(PRICE)} で申し込む</button>
-          <p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>`
-          : `<p class="soon-note">お申し込みは、まもなく始まります。</p>`;
-        box.innerHTML = intro + `<section class="panel"><p style="margin:0 0 12px">ログイン中：<b>${esc(A.user.email)}</b></p>${btn}<p id="adv-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section>` + terms;
-        const b = $("#adv-buy");
-        if (b) b.onclick = async () => {
-          b.disabled = true; say("Stripe のお支払いの画面を開いています…");
-          try { const d = await call("stripe-checkout", {course: "advisor", plan: "monthly", back}); location.href = d.url; }
-          catch(e) { say(e.message === "already" ? "すでにお申し込み済みです。ページを読み直してください。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); b.disabled = false; }
-        };
+        box.innerHTML = CLOSED;
         return;
       }
       const {data: rows} = await (await sb()).from("advisor_messages").select("id,created_at,author,body,reply_to,status").order("id").limit(500);

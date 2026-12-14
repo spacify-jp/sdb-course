@@ -41,15 +41,16 @@ def _subnav(c, r, here):
 def _prereg(c, data, r, esc):
     """右の欄：講座の会員プランと、検定の申し込み（2026-12-08 から受付）"""
     fee = c["examFee"]   # course/certs.json（ビジネス活用は毎週・1,000円。2026-12-13）
-    price = c.get("price") or {"marketer": "月額1,980円・年額19,800円"}[c["id"]]
+    # 2026-12-15 から、講座は月額1,480円の会員プラン（全講座見放題）に含む（佐藤さんの決定）
+    price = "月額1,480円・税込。全講座見放題"
     wl = c.get("waitlist") or {}
     if c.get("courseOpen", True):
-        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）。いつでも解約できます</span></p>
-<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>"""
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン（{price}）に含みます。いつでも解約できます</span></p>
+<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>"""
     else:
         # 中身ができるまでは申し込みを開かない。無料の回と、公開のお知らせ（予約。関門2の数字になる）を出す
         fl = c.get("freeLesson") or ["", ""]
-        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）の予定。続きの回を準備中です</span></p>
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン（{price}）に含みます。続きの回を準備中で、公開したら追加の料金なしで使えます</span></p>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}{fl[0]}">{esc(fl[1])}</a></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}waitlist/?p={wl.get('course', '')}">続きの公開を知らせてもらう</a></p>"""
     if c.get("examOpen", True):

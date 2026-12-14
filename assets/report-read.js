@@ -69,7 +69,7 @@ getBody().then(html => {
   const tools = `<p class="rp-tools"><button type="button" class="btn ghost" data-rp-txt>テキストで保存（AI に読ませる用）</button><button type="button" class="btn ghost" data-rp-print>印刷・PDFで保存</button></p>`;
   const last = steps[steps.length - 1];
   last.after = sample
-    ? `<h3>全文は、個人版・法人版で読めます</h3><p>市況の一覧、価格の目安、導入の進め方、出典の一覧を含む全文は、個人版（月額か、この業界の買い切り）と、社内で共有できる法人版で読めます。</p><p><a class="btn warm" href="${ROOT}reports/#plans">個人版・法人版を見る</a></p>${tools}`
+    ? `<h3>全文は、会員プラン・法人版で読めます</h3><p>市況の一覧、価格の目安、導入の進め方、出典の一覧を含む全文は、会員プラン（月額1,480円・税込。全講座見放題）と、社内で共有できる法人版（お見積もり）で読めます。</p><p><a class="btn warm" href="${ROOT}my/plan/">会員プランを見る</a></p>${tools}`
     : `<p>おつかれさまでした。最後まで読みました。</p>${tools}`;
   window.COURSE = {
     title: meta.title, subtitle: sample ? "無料の要約版" : "", single: true, markOnView: true, home: "reports/", homeLabel: "レポートの一覧",
@@ -94,6 +94,6 @@ getBody().then(html => {
   const next = encodeURIComponent("reports/read/?id=" + id);
   if (e && e.login) say(`<p>レポートを読むには、<a href="${ROOT}login/?next=${next}">ログイン</a>してください。</p>`);
   else if (sample) say("<p>要約版を読み込めませんでした。時間をおいて、もう一度お試しください。</p>");
-  else say(`<p>このレポートは、月額の個人版の会員か、このレポートを買った方が読めます。</p><p><a class="btn warm" href="${ROOT}reports/#r-${esc(id)}">買い方を見る</a>　<a href="${ROOT}reports/read/?id=${esc(id)}&amp;sample=1">無料の要約版を読む</a></p>`);
+  else say(`<p>このレポートは、会員プラン（月額1,480円・税込。全講座見放題）の方が読めます。</p><p><a class="btn warm" href="${ROOT}my/plan/">会員プランを見る</a>　<a href="${ROOT}reports/read/?id=${esc(id)}&amp;sample=1">無料の要約版を読む</a></p>`);
 });
 })();

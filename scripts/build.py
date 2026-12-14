@@ -1411,6 +1411,7 @@ def build_ai():
   </header>
   <div class="ai-scroll" id="ai-scroll"><div class="ai-log" id="ai-log" aria-live="polite"></div></div>
   <div class="ai-foot">
+    <div class="ai-modes" id="ai-modes" role="tablist" aria-label="相談の種類"></div>
     <form class="ai-form" id="ai-form">
       <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>
       <textarea id="ai-input" rows="1" maxlength="2000" placeholder="衛星データや検定のことを質問する" enterkeyhint="send"></textarea>

@@ -637,10 +637,10 @@ async function inviteBox(el){
 const SALES_OPEN = true;
 // 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
 const PLAN_COURSES = {
-  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 1480, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
-  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "第2〜12章（実務演習・章末問題・実務形式の総合演習）", free: "第1章（実務演習つき）、模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
+  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 1480, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true, start: ["learn/#ch03", "第3章から学ぶ", "会員の章は第3章からです"]},
+  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "第2〜12章（実務演習・章末問題・実務形式の総合演習）", free: "第1章（実務演習つき）、模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true, start: ["learn/marketer/#ch02", "第2章から学ぶ", "会員の章は第2章からです"]},
   // 解析は 2026-12-13 に「超入門」（全6回・月額480円だけ）に作り直した。第2〜6回ができるまで申し込みは開かない（ready: false）
-  analysis: {name: "衛星データ解析エンジニア講座 超入門", short: "解析エンジニア講座", what: "超入門の第2〜6回（解説・Colab で動くノートブック・練習問題）", free: "第1回（ノートブックつき）とシラバス", m: 480, ready: false, wait: "waitlist/?p=analysis-intro"}
+  analysis: {name: "衛星データ解析エンジニア講座 超入門", short: "解析エンジニア講座", what: "超入門の第2〜6回（解説・Colab で動くノートブック・練習問題）", free: "第1回（ノートブックつき）とシラバス", m: 480, ready: false, wait: "waitlist/?p=analysis-intro", start: ["learn/analysis/#ch02", "第2回から学ぶ", "会員の回は第2回からです"]}
 };
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
@@ -705,7 +705,10 @@ function pagePlan(){
     const live = row && ["active", "trialing", "past_due"].includes(row.status) && !(row.plan === "buyout" && row.current_period_end && new Date(row.current_period_end) <= new Date());
     if (live && !(A.isMemberOf ? A.isMemberOf(course) : A.member)) A.refreshMember();
     if (live) {
-      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+      const justPaid = qs.get("done") === "1";
+      // 2026-12-14（成長の打ち手）：お支払いの直後に、学び始める入口がなく「契約の確認・解約」だけが出ていた
+      const startBox = C.start && C.ready ? `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">${C.what}が使えます。${C.start[2]}。</p><a class="btn gold" href="${ROOT}${C.start[0]}">${C.start[1]}</a>${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>` : "";
+      box.innerHTML = tabs + startBox + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? (row.plan === "buyout" ? "使える期限：" + day(row.current_period_end) + "（自動の更新はありません。次回の検定の日程が出て、試験日の90日後のほうが遅ければ、その日まで延ばします）" : "次の更新日：" + day(row.current_period_end)) : ""}</p>
         ${row.plan === "buyout" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
       inviteBox($("#invite"));
@@ -719,6 +722,7 @@ function pagePlan(){
     const affNote = DB.affCode && DB.affCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">紹介パートナーのリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが割引になります（Stripe の画面に表示されます）。</p>` : "";
     const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（${course === "sdb" ? "本の巻末のコード、または" : ""}紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(course === "sdb" ? bookCode() : "")}" placeholder="${course === "sdb" ? "例：BOOK1M" : ""}" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">${course === "sdb" ? "本の特典コードを入れて月額プランを申し込むと、最初の1か月が無料になります（初めての方。買い切りには使えません）。" : ""}紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
     box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    if (qs.get("done") === "1") $$("[data-plan]").forEach(x => x.disabled = true);   // お支払いの確認を待つあいだは、二重に申し込めないようにする
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
       let code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
@@ -730,7 +734,8 @@ function pagePlan(){
 
   // お支払いのあと：Stripe からの知らせが届くまで、少し待って読み直す
   if (qs.get("done") === "1") {
-    let n = 0; const tick = async () => { await render(); if (!$("#pl-portal") && ++n < 8) { say("お支払いを確かめています。少しお待ちください…"); setTimeout(tick, 2500); } };
+    // 20秒たっても確かめられないときは、二重に申し込まないよう案内する（2026-12-14）
+    let n = 0; const tick = async () => { await render(); if ($("#pl-portal")) return; if (++n < 8) { say("お支払いを確かめています。少しお待ちください…"); setTimeout(tick, 2500); } else { $$("[data-plan]").forEach(x => x.disabled = true); say("お支払いの確認に時間がかかっています。もう一度申し込まずに、数分たってからこのページを読み直してください。それでも会員にならないときは、お問い合わせからご連絡ください。", true); } };
     (A ? A.ready : Promise.resolve()).then(tick);
   } else {
     (A ? A.ready : Promise.resolve()).then(render);

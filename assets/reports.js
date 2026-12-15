@@ -41,6 +41,13 @@
     if (!it && pid === "report") it = {title: "業界別 衛星データ利活用レポート", lead: "最初の業界の要約版ができたらお知らせします。"};
     if (!it) { $("#wl-box").innerHTML = `<p style="margin:0">受け付けている商品が見つかりません。<a href="${ROOT}">トップへ</a></p>`; return; }
     $("#wl-title").textContent = it.title; $("#wl-lead").textContent = it.lead || "";
+    // もう公開した商品（open: [行き先, ボタンの文]）は、登録の欄を出さずに行き先へ案内する（成長の打ち手 2026-12-16 0時）
+    if (Array.isArray(it.open) && /^[a-z0-9\/#?=&_-]+$/.test(it.open[0] || "")) {
+      $$("#wl-box .field, #wl-box > p:not(#wl-lead)").forEach(e => e.remove());
+      const a = document.createElement("a"); a.className = "btn gold"; a.href = ROOT + it.open[0]; a.textContent = it.open[1] || "見る";
+      const p = document.createElement("p"); p.style.margin = "4px 0 0"; p.appendChild(a); $("#wl-box").appendChild(p);
+      return;
+    }
     if (it.fine && $("#wl-fine")) $("#wl-fine").firstChild.textContent = it.fine + "（";
     $("#wl-send").onclick = () => {
       const mail = $("#wl-mail").value.trim(), note = $("#wl-note").value.trim(), msg = $("#wl-msg");

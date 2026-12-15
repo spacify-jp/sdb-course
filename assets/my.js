@@ -680,7 +680,9 @@ function pagePlan(){
   const yen = n => n.toLocaleString("ja-JP") + "円";
   const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
   const esc = t => String(t || "").replace(/[<>&"]/g, "");
-  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>`;
+  // 会員の範囲の量（scripts/build.py の plan_volume が assets/plan-volume.js に書く。無いページでは出さない）
+  const VOL = window.PLAN_VOLUME || {items: [], total: ""};
+  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b], i) => `<li><b>${a}</b><span>${b}</span>${VOL.items[i] ? `<span class="plan-vol">${VOL.items[i]}</span>` : ""}</li>`).join("")}</ul>${VOL.total ? `<p class="plan-vol-total">${VOL.total}</p>` : ""}`;
   const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
     <tr><th>料金</th><td>月額 ${yen(PLAN.m)}／月（税込）</td></tr>
     <tr><th>使えるもの</th><td>${PLAN_INCLUDES.map(([a, b]) => `${a}（${b}）`).join("、")}。独自資格（衛星データビジネス活用検定〔仮〕）の受験料1,000円は別にかかります</td></tr>

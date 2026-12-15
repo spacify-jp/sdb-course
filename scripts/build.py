@@ -1762,13 +1762,16 @@ def build_member():
     member_page("my/index.html", "top", "マイページ", """<div class="m-cols"><div>
 <section class="panel" id="d-notice"></section>
 <section id="d-resume"></section>
+<section class="panel" id="d-fields" hidden></section>
 <section class="panel" id="d-week"></section>
 <section class="panel" id="d-chal"></section>
 </div><div>
 <section class="panel"><h2>学習ツール</h2><div class="tiles" id="d-tools"></div></section>
 <section class="panel" id="d-exam"></section>
 <section class="panel" id="d-articles"></section>
-</div></div>""", tabs=True)
+</div></div>
+<script>/* 分野の講座（scripts/fields.py）。学んだことがある講座への入口を assets/my.js の fieldPanel が出す */
+window.FIELD_COURSES = """ + json.dumps([{"id": c["id"], "title": c["title"], "field": FIELD_NAME.get(c["field"], ""), "chapters": [{"id": x["id"], "no": x["no"], "title": x["title"]} for x in c["chapters"]]} for c in _FIELD_COURSES.values()], ensure_ascii=False).replace("</", "<\\/") + """;</script>""", tabs=True)
     member_page("my/flow/index.html", "flow", "学習フロー", """<section class="panel" id="f-plan"></section>
 <section class="panel"><div class="panel-h"><span>学習フロー</span><span style="font-size:12.5px;color:var(--muted);font-weight:400">上から順に進めると、講座全体を一周できます</span></div><div id="f-list"></div></section>""", tabs=True)
     member_page("my/course/index.html", "course", "コース", '<div id="c-body"></div>', tabs=True)

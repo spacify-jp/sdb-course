@@ -95,6 +95,25 @@ const chalHTML = x => `<div class="chal ${x.got ? "got" : ""}"><div class="badge
   ${x.got ? "" : `<a class="btn small line" href="${x.go}">挑戦する</a>`}</div>`;
 
 // ---------------------------------------------------------------- マイページ（講座トップ）
+// 分野の講座（観測・測位・通信・気象）で学んだことがある講座に、続きからの入口を出す（成長の打ち手 2026-12-15）
+// 講座の一覧は my/index.html の window.FIELD_COURSES（scripts/build.py が scripts/fields.py から作る）。記録は学習画面と同じキー
+function fieldPanel(){
+  const box = $("#d-fields"), FC = window.FIELD_COURSES || [];
+  if (!box || !FC.length) return;
+  const rows = FC.map(fc => {
+    const last = DB.get(`sdb-cert-${fc.id}-last`, null); if (!last) return "";
+    const ch = fc.chapters.find(x => x.id === last.id) || fc.chapters[0]; if (!ch) return "";
+    const sum = DB.get(`sdb-cert-${fc.id}-summary`, {});
+    const avg = Math.round(fc.chapters.reduce((a, x) => a + ((sum[x.id] || {}).pct || 0), 0) / fc.chapters.length);
+    return `<li style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#e3e8ee)">
+      <div style="min-width:0"><small style="color:var(--muted)">${esc(fc.field)}の講座</small><br><b>${esc(fc.title)}</b>
+      <div class="rs" style="font-size:13.5px;color:var(--muted)">第${ch.no}章 ${esc(ch.title)}${last.title ? `　ステップ ${last.cur + 1}：${esc(last.title)}` : ""}（講座全体 ${avg}%）</div></div>
+      <a class="btn line" href="${ROOT}learn/${fc.id}/">続きから</a></li>`;
+  }).join("");
+  if (!rows) return;
+  box.innerHTML = `<div class="panel-h"><span>学んでいる講座（観測・測位・通信・気象）</span></div><ul style="list-style:none;margin:0;padding:0">${rows}</ul>`;
+  box.hidden = false;
+}
 function pageTop(){
   const N = (window.NOTICES || []).slice(0, 3);
   const kindTag = k => k === "新着記事" ? "green" : k === "お知らせ" ? "gray" : "";
@@ -112,6 +131,7 @@ function pageTop(){
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
+  fieldPanel();
   // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
   if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
   // ログインした人に、「最初の1週間の進め方」などのメールを受け取れることを知らせる（成長の打ち手 2026-12-13）
@@ -669,7 +689,7 @@ function pagePlan(){
     <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
     <tr><th>使い始め</th><td>お支払いが済むと、すぐに上のすべてが使えるようになります</td></tr>
     <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
-    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、業界別レポートの要約版は、会員でなくても使えます</td></tr>
+    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
   const btn = open ? `<button type="button" class="btn gold" data-plan="monthly">月額 ${yen(PLAN.m)} で申し込む</button>` : "";
   const cards = `<div class="plan-cards one">

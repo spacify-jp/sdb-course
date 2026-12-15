@@ -88,7 +88,7 @@ function route(){
   if (/^#buy\//.test(location.hash) && window.SDB_HOOKS && SDB_HOOKS.buy) return SDB_HOOKS.buy(decodeURIComponent(location.hash.slice(5)));
   const mk = location.hash.match(/^#exam(?:\/(\d+))?$/);
   if (mk) return renderMock(mk[1] ? +mk[1] : 0);
-  if (!id) { if (INTL) return renderHome(); location.replace(HOME); return; }
+  if (!id) { if (INTL || COURSE.learnHome) return renderHome(); location.replace(HOME); return; }   // learnHome：分野の講座は、学習画面の中に講座のホーム（続きから・章ごとの進み具合）を出す
   loadChapter(id).then(c => {
     ch = c;
     st = Object.assign({cur:0, done:{}, ans:{}, tf:{}, test:null, wrong:[]}, load(c.storageKey, {}));
@@ -134,7 +134,7 @@ function card(c){
   const s = load(SUMMARY_KEY, {})[c.id] || {}, open = !!c.file || !!(c.mocks && c.mocks.length);
   return `<li class="chcard ${open ? "" : "soon"} ${c.kind === "exam" ? "exam" : ""}">
     <div class="chno">${c.kind === "exam" ? tr("模擬試験") : chName(c.no)}</div>
-    <div class="chbody"><h3>${esc(c.title)}</h3>
+    <div class="chbody"><h3>${esc(c.title)}${COURSE.learnHome && c.paid ? ` <span class="chip">会員</span>` : ""}</h3>
      ${open ? `<div class="chprog"><div class="track"><div class="fill" style="width:${s.pct || 0}%"></div></div><span class="pct">${s.pct || 0}%</span></div>
        ${s.last !== undefined && s.last !== null ? `<div class="chskill">${tr("章末テスト 前回 {a} / {b} 問", {a: s.last, b: s.total})}</div>` : ""}` : `<div class="chskill">${tr("準備中")}${INTL ? ` · <a href="${LROOT}#waitlist">${tr("できたら知らせてもらう")}</a>` : ""}</div>`}
      <details class="chtoc"><summary>${tr("この章で学ぶこと")}</summary>
@@ -142,7 +142,7 @@ function card(c){
       ${c.keywords.length ? `<div class="chips">${c.keywords.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}
      </details>
     </div>
-    ${open ? `<a class="btn ${s.pct ? "" : "warm"}" href="#${c.id}">${tr(s.pct ? (s.pct === 100 ? "復習する" : "続きから") : "始める")}</a>` : ""}
+    ${open ? `<a class="btn ${s.pct ? "" : "warm"}" href="#${c.id}">${COURSE.learnHome && c.paid && !s.pct ? "読む（会員）" : tr(s.pct ? (s.pct === 100 ? "復習する" : "続きから") : "始める")}</a>` : ""}
   </li>`;
 }
 function renderHome(){
@@ -162,7 +162,7 @@ function renderHome(){
    ${COURSE.subjects.map(sj => `<section class="subj"><div class="subj-head"><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span><div><h2>${esc(sj.title)}</h2><p>${tr("目標：")}${esc(sj.goal)}</p></div></div>
      <ol class="chlist">${COURSE.chapters.filter(c => c.subject === sj.no).map(card).join("")}</ol></section>`).join("")}
    <section class="subj"><ol class="chlist">${COURSE.chapters.filter(c => !c.subject).map(card).join("")}</ol></section>
-   <p class="note">${tr("学習の記録は、このブラウザの中だけに保存され、運営者には送られません。<a href=\"#privacy\">プライバシーポリシー</a>")}</p>`;
+   <p class="note">${INTL ? tr("学習の記録は、このブラウザの中だけに保存され、運営者には送られません。<a href=\"#privacy\">プライバシーポリシー</a>") : "学習の記録は、このブラウザの中に保存されます。ログインしている方は、ほかの端末でも続きから学べるよう、アカウントにも保存します。<a href=\"#privacy\">プライバシーポリシー</a>"}</p>`;
   if (F()) F().bindPanel();
 }
 // 続きから（最後に開いたステップ）。迷わず再開できるように、講座トップのいちばん上に置く

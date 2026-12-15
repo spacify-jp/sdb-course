@@ -62,7 +62,7 @@ def _prereg(c, data, r, esc):
     return f"""<div class="panel prereg" id="prereg"><p class="eyebrow">Apply</p><h2 style="font-size:20px;margin:0 0 6px">講座と検定の申し込み</h2>
 {course}
 {exam}
-<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
+<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
 
 
 def _head(b, c, r, title, lead, here):
@@ -71,7 +71,7 @@ def _head(b, c, r, title, lead, here):
 
 
 def _operator(c, data, esc):
-    return (f'<p class="cert-op">{esc(c["cert"])}と{esc(c["course"])}は、Satellite to Decision（運営：{esc(data["operator"])}）が作り、運営しています。'
+    return (f'<p class="cert-op">{esc(c["cert"])}と{esc(c["course"])}は、Satellite to Decision（{esc(data["operator"])}が運営）が作り、運営しています。'
             f'{esc(c["certNote"])}</p>')
 
 
@@ -100,7 +100,7 @@ def build(b):
         free = f'<a class="panel" href="{r}{fl[0]}"><b>{esc(fl[1])}</b><span>{esc(fl[2])}</span></a>' if fl else ""
         if c.get("examOpen", True):
             passed = f"""<h2 class="cert-h">合格したら</h2><p style="margin:0 0 6px">日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。バッジは LinkedIn や SNS で共有でき、合格証の番号から、だれでも<a href="{r}certificate/">本物かを確かめられます</a>。</p>
-<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>"""
+<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>"""
         else:
             passed = ""
         exam = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in c["exam"])
@@ -230,7 +230,7 @@ def build_exam(b):
         flow = ""
         if c.get("examFlow"):
             flow = '<section class="panel"><h2>受けるまでの流れ</h2><ol style="margin:0;padding-left:1.4em">' + "".join(
-                f'<li style="margin:0 0 8px"><b>{esc(t)}</b>：{esc(d)}</li>' for t, d in c["examFlow"]) + "</ol></section>"
+                f'<li style="margin:0 0 8px"><b>{esc(t)}</b><br>{esc(d)}</li>' for t, d in c["examFlow"]) + "</ol></section>"
         body = _head(b, c, r, f"{c['cert']} 受験の申し込み", esc(c["examNote"]), "exam/") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 {flow}

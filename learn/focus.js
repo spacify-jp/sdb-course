@@ -120,7 +120,7 @@ function updateChip(){
       if (tip) { tip.remove(); el.setAttribute("aria-expanded", "false"); return; }
       const n = streak().n, r = el.getBoundingClientRect();
       tip = document.createElement("div"); tip.id = "streak-tip"; tip.className = "streak-tip"; tip.setAttribute("role", "tooltip");
-      tip.innerHTML = `<b>${tr("連続学習日数")}：${tr("{n}日", {n})}</b><p>${tr("1ステップ以上進めた日が、何日続いているかです。今日まだ学んでいなくても、昨日まで続いていれば数えます。")}</p><p>${tr("金色の丸は、今日もう学んだ印です。")}</p>`;
+      tip.innerHTML = `<b>${tr("連続学習日数")}　${tr("{n}日", {n})}</b><p>${tr("1ステップ以上進めた日が、何日続いているかです。今日まだ学んでいなくても、昨日まで続いていれば数えます。")}</p><p>${tr("金色の丸は、今日もう学んだ印です。")}</p>`;
       tip.style.top = (r.bottom + 8) + "px";
       const w = Math.min(300, innerWidth - 16);   // 画面の端からはみ出さないよう、左右に8pxあける
       tip.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + "px";

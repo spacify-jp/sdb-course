@@ -159,7 +159,7 @@ function renderHome(){
    <div class="prose"><p class="lead">${esc(COURSE.lead)}</p></div>
    ${window.QUIZ ? `<div class="starter"><div><b>${tr("まず10問で、今の力を確かめる")}</b><span>${tr("6科目から1問ずつ以上。結果から、どの章から始めるとよいかを案内します（約5分・無料）")}</span></div><a class="btn warm" href="#quiz">${tr("10問力試し")}</a><a class="btn ghost" href="#glossary">${tr("用語集（{n}語）", {n: (window.GLOSSARY || []).length})}</a></div>` : ""}
    ${COURSE.metaLine ? `<div class="meta">${COURSE.metaLine.map(x => `<span>${esc(x)}</span>`).join("")}<span>${tr("講座全体の進み具合 {n}%", {n: avg})}</span></div>` : `<div class="meta"><span>${tr("全{n}章＋模擬試験", {n: COURSE.chapters.filter(c => c.kind !== "exam").length})}</span><span>${tr("シラバス6科目を網羅")}</span><span>${tr("公開中 {n}章", {n: ready.length})}</span><span>${tr("講座全体の進み具合 {n}%", {n: avg})}</span></div>`}
-   ${COURSE.subjects.map(sj => `<section class="subj"><div class="subj-head"><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span><div><h2>${esc(sj.title)}</h2><p>${tr("目標：")}${esc(sj.goal)}</p></div></div>
+   ${COURSE.subjects.map(sj => `<section class="subj"><div class="subj-head"><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span><div><h2>${esc(sj.title)}</h2><p>${tr("目標　")}${esc(sj.goal)}</p></div></div>
      <ol class="chlist">${COURSE.chapters.filter(c => c.subject === sj.no).map(card).join("")}</ol></section>`).join("")}
    <section class="subj"><ol class="chlist">${COURSE.chapters.filter(c => !c.subject).map(card).join("")}</ol></section>
    <p class="note">${INTL ? tr("学習の記録は、このブラウザの中だけに保存され、運営者には送られません。<a href=\"#privacy\">プライバシーポリシー</a>") : "学習の記録は、このブラウザの中に保存されます。ログインしている方は、ほかの端末でも続きから学べるよう、アカウントにも保存します。<a href=\"#privacy\">プライバシーポリシー</a>"}</p>`;
@@ -170,7 +170,7 @@ function resumeHTML(sum){
   const last = load(LAST_KEY, null), c = last && COURSE.chapters.find(x => x.id === last.id && x.file);
   if (c) { const s = sum[c.id] || {};
     return `<span class="rlabel">${tr("続きから")}</span><b class="rtitle">${chName(c.no)} ${esc(c.title)}</b>
-      <span class="rstep">${last.title ? `${tr("ステップ {n}：", {n: last.cur + 1})}${esc(last.title)}` : ""}</span>
+      <span class="rstep">${last.title ? `${tr("ステップ {n}　", {n: last.cur + 1})}${esc(last.title)}` : ""}</span>
       <div class="chprog"><div class="track"><div class="fill" style="width:${s.pct || 0}%"></div></div><span class="pct">${s.pct || 0}%</span></div>
       <a class="btn big" href="#${c.id}">${tr(s.pct === 100 ? "復習する" : "続きを学ぶ")}</a>`; }
   const first = COURSE.chapters.find(x => x.file);
@@ -208,7 +208,7 @@ function renderGlossary(){   // 科目の無い講座（分野の講座。2026-1
     <span class="gl-ch">${c.file ? `<a href="#${c.id}">${tr("{ch} で学ぶ →", {ch: chName(c.no) + " " + esc(c.title)})}</a>` : `${chName(c.no)} ${esc(c.title)}${tr("（準備中）")}`}</span></li>`; };
   $("#view").innerHTML = `<div class="eyebrow">GLOSSARY</div><h1>${tr("用語集")}</h1>
     <div class="prose"><p class="lead">${COURSE.subjects.length ? tr("シラバスのキーワード{n}語を、一言で説明します。くわしくは各章で学べます。", {n: G.length}) : `この講座の言葉${G.length}語を、一言で説明します。くわしくは各章で学べます。`}</p></div>
-    <input class="gl-search" id="glq" type="search" placeholder="${tr("用語をさがす（例：SAR、軌道、補正）")}" aria-label="${tr("用語をさがす")}">
+    <input class="gl-search" id="glq" type="search" placeholder="${tr("用語をさがす（SAR、軌道、補正など）")}" aria-label="${tr("用語をさがす")}">
     ${COURSE.subjects.length ? "" : COURSE.chapters.map(c => { const list = G.filter(g => g.ch === c.id); return list.length ? `<section class="gl-sec"><h2>${chName(c.no)} ${esc(c.title)}</h2><ul class="gl-list">${list.map(item).join("")}</ul></section>` : ""; }).join("")}
     ${COURSE.subjects.map(sj => { const list = G.filter(g => chOf(g.ch).subject === sj.no); return list.length ? `<section class="gl-sec"><h2><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span> ${esc(sj.title)}</h2><ul class="gl-list">${list.map(item).join("")}</ul></section>` : ""; }).join("")}
     <p class="note" id="gl-none" hidden>${tr("見つかりませんでした。")}</p>
@@ -235,7 +235,7 @@ function renderQuiz(){
   $("#view").innerHTML = `<div class="eyebrow">CHECK</div><h1>${tr("10問力試し")}</h1>
     <div class="prose"><p class="lead">${tr("シラバスの6科目から{n}問。答えると、科目ごとの結果と、どの章から始めるとよいかが出ます。目安は約5分です。", {n: Q.length})}</p>
     <p>${tr("結果はこのブラウザの中に保存されます。問題の改善のため、どの選択肢を選んだかだけを名前なしで集計に使います。")}</p></div>
-    ${last ? `<p class="note">${tr("前回の結果：{n} / {t} 問（{d}）", {n: last.n, t: last.total, d: esc(last.at.slice(0,10))})}</p>` : ""}
+    ${last ? `<p class="note">${tr("前回の結果　{n} / {t} 問（{d}）", {n: last.n, t: last.total, d: esc(last.at.slice(0,10))})}</p>` : ""}
     <div class="actions"><button class="btn warm" id="qz-go">${tr(last ? "もう一度解く" : "始める")}</button><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a></div>`;
   $("#qz-go").onclick = quizQ;
   window.scrollTo(0, 0);
@@ -269,8 +269,8 @@ function quizResult(){
     <table class="qz-tbl"><thead><tr><th>${tr("科目")}</th><th>${tr("正解")}</th></tr></thead><tbody>${bySj.map(x => `<tr><td>${tr("科目{n}", {n: x.sj.no})}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
       <details ${r.ok ? "" : "open"}><summary>${tr("解説")}</summary>
-      <p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
-      ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
+      <p>${tr("あなたの答え　")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
+      ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">${tr("{ch}で学ぶ →", {ch: chName(c.no)})}</a>` : tr("{ch}「{t}」で扱います（準備中）", {ch: chName(c.no), t: esc(c.title || "")})}</p></details></li>`; }).join("")}</ol>
     ${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<div class="dg-next"><b>章ごとの弱点まで知りたいときは</b><span>弱点診断（詳細版）は、11章それぞれから出題して、弱い章と、次に読む章・ステップを順番に出します（約30問・10分・無料）。</span><a class="btn warm" href="#diag">弱点診断（詳細版）へ</a></div>` : ""}
     <div class="actions"><button class="btn ghost" id="qz-again">${tr("もう一度解く")}</button><a class="btn" href="${HOME}">${tr("講座トップへ")}</a></div>`;
@@ -364,8 +364,8 @@ function mockGrade(){
     <div class="prose">${weak.length ? `<p>正答率が7割に届かなかった章です。低い順に見直すと効率よく伸ばせます。</p><ul>${weak.map(w => `<li>${w.c.file ? `<a href="#${w.c.id}">${chName(w.c.no)}「${esc(w.c.title)}」</a>` : `${chName(w.c.no)}「${esc(w.c.title)}」`}　${w.n} / ${w.t} 問</li>`).join("")}</ul>` : `<p>どの章も7割以上できています。間違えた問題の解説だけ確かめておきましょう。</p>`}</div>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
       <details ${r.ok ? "" : "open"}><summary>${tr("解説")}</summary>
-      ${r.a === undefined ? "<p>未回答</p>" : `<p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>`}
-      ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
+      ${r.a === undefined ? "<p>未回答</p>" : `<p>${tr("あなたの答え　")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>`}
+      ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">${chName(c.no)}で復習する →</a>` : `${chName(c.no || "")}で扱います`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><a class="btn ghost" href="#exam">模擬試験の一覧へ</a><a class="btn" href="${HOME}">講座トップへ</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", shareLine(`${COURSE.title}の模擬試験を解きました`) + fbLine("模擬試験の結果"));
@@ -402,7 +402,7 @@ function progress(){
   $("#fill").style.width = p + "%"; $("#pct").textContent = p + "%";
   const left = n - d;
   $("#left").textContent = left === 0 ? tr("この章はすべて終えました") : left === 1 ? tr("残り1ステップ") : tr("あと{n}ステップ", {n: left});
-  $("#segs").innerHTML = ch.steps.map((s, i) => `<li class="${st.done[s.id] ? "done" : ""} ${i === st.cur ? "cur" : ""} ${s.kind === "test" ? "test" : ""}"><button type="button" data-i="${i}" aria-label="${s.kind === "test" ? tr("章末テスト") : tr("ステップ{n}", {n: i + 1})}${tr("：")}${esc(s.title)}${st.done[s.id] ? tr("（完了）") : ""}" ${i === st.cur ? 'aria-current="step"' : ""}></button></li>`).join("");
+  $("#segs").innerHTML = ch.steps.map((s, i) => `<li class="${st.done[s.id] ? "done" : ""} ${i === st.cur ? "cur" : ""} ${s.kind === "test" ? "test" : ""}"><button type="button" data-i="${i}" aria-label="${s.kind === "test" ? tr("章末テスト") : tr("ステップ{n}", {n: i + 1})}${tr("　")}${esc(s.title)}${st.done[s.id] ? tr("（完了）") : ""}" ${i === st.cur ? 'aria-current="step"' : ""}></button></li>`).join("");
   $("#segs").querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.i));
 }
 function renderNav(){
@@ -461,9 +461,9 @@ function choicesHTML(q, a, key){
 function fbMany(q, a, pop){
   const right = isOk(q, a);
   return `<div class="fb ${right ? "is-ok" : "is-ng"} ${pop ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${right ? tr("正解です") : tr("惜しい。正解は {k}", {k: correctKeys(q)})}</b>
-    ${right ? "" : `<p class="why">${tr("あなたの答え：")}${yourKeys(q, a)}</p>`}
+    ${right ? "" : `<p class="why">${tr("あなたの答え　")}${yourKeys(q, a)}</p>`}
     ${q.exp ? `<p class="why">${esc(q.exp)}</p>` : ""}
-    <ul class="others">${q.choices.map((c, k) => c.why ? `<li>${KEYS[k]}${tr("：")}${esc(c.why)}</li>` : "").join("")}</ul></div>`;
+    <ul class="others">${q.choices.map((c, k) => c.why ? `<li>${KEYS[k]}${tr("　")}${esc(c.why)}</li>` : "").join("")}</ul></div>`;
 }
 // ボタンの動き。commit(答え) で確定する。rerender() で描き直す
 function bindQ(root, q, key, commit, rerender){
@@ -494,8 +494,8 @@ function choiceBlock(qid, q, mode){
     const right = q.choices[a].ok, correct = q.choices.findIndex(c => c.ok);
     fb = `<div class="fb ${right ? "is-ok" : "is-ng"} ${qid === justQ ? "pop" : ""}" role="status"><b class="${right ? "ok" : "ng"}"><span class="mark" aria-hidden="true"></span>${right ? tr("正解です") : tr("惜しい。正解は {k}", {k: KEYS[correct]})}</b>
       <p class="why">${esc(q.choices[a].why)}</p>
-      ${right ? "" : `<p class="why"><b>${KEYS[correct]}${tr("：")}</b>${esc(q.choices[correct].why)}</p>`}
-      <ul class="others">${q.choices.map((c, k) => (k === a || k === correct) ? "" : `<li>${KEYS[k]}${tr("：")}${esc(c.why)}</li>`).join("")}</ul>${q.exp ? `<p class="why">${esc(q.exp)}</p>` : ""}</div>`;
+      ${right ? "" : `<p class="why"><b>${KEYS[correct]}${tr("　")}</b>${esc(q.choices[correct].why)}</p>`}
+      <ul class="others">${q.choices.map((c, k) => (k === a || k === correct) ? "" : `<li>${KEYS[k]}${tr("　")}${esc(c.why)}</li>`).join("")}</ul>${q.exp ? `<p class="why">${esc(q.exp)}</p>` : ""}</div>`;
   }
   return `<div class="q" id="q-${qid}"><div class="q-head">${mode} ${qTag(q)}</div>${qPre(q)}
     <p class="q-text">${esc(q.q)}</p>${choicesHTML(q, a, "c:" + qid)}${fb}</div>`;
@@ -598,7 +598,7 @@ function fillListen(dir, step){
     box.innerHTML = `<button type="button" class="listen-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>音声で聞く（約${m}分）</span></button>
       <div class="listen-player" hidden><audio controls preload="none" src="${ROOT + dir + step}.mp3"></audio>
       <div class="listen-rate" role="group" aria-label="再生の速さ">${[1, 1.25, 1.5].map(r => `<button type="button" data-rate="${r}" ${r === 1 ? 'aria-pressed="true"' : ""}>${r}倍</button>`).join("")}</div>
-      <p class="listen-credit">試験公開中の音声解説です。本文をそのまま読み上げています。音声：${esc(ix.credit || "")}</p></div>`;
+      <p class="listen-credit">試験公開中の音声解説です。本文をそのまま読み上げています。音声は ${esc(ix.credit || "")}</p></div>`;
     const btn = box.querySelector(".listen-btn"), pl = box.querySelector(".listen-player"), au = box.querySelector("audio");
     btn.onclick = () => { const open = pl.hidden; pl.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) au.play().catch(() => {}); else au.pause(); };
     box.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { au.playbackRate = Number(b.dataset.rate); box.querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
@@ -635,7 +635,7 @@ function render(){
   // 読むだけの章（レポート）は、開いたステップを読んだことにする
   if (COURSE.markOnView && !st.done[s.id]) { st.done[s.id] = true; save(); progress(); renderNav(); }
   let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
-   <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
+   <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力　")}${esc(ch.skill)}</span>` : ""}</div>
    <div class="step-tools">${askAI(s)}${listenSlot(ch, s)}</div>${videoSlot(ch, s)}
    <div class="prose${ch.look ? " look-" + esc(ch.look) : ""}">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
@@ -704,7 +704,7 @@ function testIntro(){
   $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${COURSE.allAccess ? `章末テスト ${T.length}問` : tr("本番と同じ形で、{n}問", {n: T.length})}</h2>
    <div class="prose"><p class="lead">${tr(T.some(q => QKIND(q) !== "single") ? "4択から1つ選ぶ問題のほか、すべて選ぶ・並べ替えの問題もあります。" : "4択から1つ。")}${PACE.text}${tr("時間は目安として表示しますが、止まりません。")}</p>
    <p>${tr("終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。")}</p></div>
-   ${prev !== undefined && prev !== null ? `<p class="meta"><span>${tr("前回の結果：{n} / {t} 問", {n: prev, t: T.length})}</span></p>` : ""}
+   ${prev !== undefined && prev !== null ? `<p class="meta"><span>${tr("前回の結果　{n} / {t} 問", {n: prev, t: T.length})}</span></p>` : ""}
    <div class="actions"><button class="btn ghost" id="prev">${tr("← 前へ")}</button>
    <div style="display:flex;gap:10px;flex-wrap:wrap">${st.wrong.length ? `<button class="btn ghost" id="retry">${tr("復習リスト（{n}問）", {n: st.wrong.length})}</button>` : ""}<button class="btn warm" id="start">${tr(prev !== undefined && prev !== null ? "もう一度解く" : "始める")}</button></div></div>`;
   $("#prev").onclick = () => go(st.cur - 1);
@@ -760,8 +760,8 @@ function testResult(){
    <div class="prose"><p style="margin:0">${tr("正答率 {n}%。検定の合格ラインは公開されていないので、この講座では<b>章ごとに70%</b>を目安にしています。", {n: rate})}</p></div></div>
    <ol class="rev">${rows.map(r => `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
      <details ${r.ok ? "" : "open"}><summary>${tr("解説")}</summary>
-      ${QKIND(r.q) !== "single" ? revMany(r) : `<p>${tr("あなたの答え：")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
-      ${r.ok ? "" : `<p>${tr("正解：")}${KEYS[r.q.choices.findIndex(c => c.ok)]}　${esc(r.q.choices.find(c => c.ok).t)}<br>${esc(r.q.choices.find(c => c.ok).why)}</p>`}`}
+      ${QKIND(r.q) !== "single" ? revMany(r) : `<p>${tr("あなたの答え　")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
+      ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[r.q.choices.findIndex(c => c.ok)]}　${esc(r.q.choices.find(c => c.ok).t)}<br>${esc(r.q.choices.find(c => c.ok).why)}</p>`}`}
      </details></li>`).join("")}</ol>
    <div class="actions"><button class="btn ghost" id="again">${tr("最初から解き直す")}</button>
    ${st.wrong.length ? `<button class="btn warm" id="wr">${tr("間違えた問題だけ（{n}問）", {n: st.wrong.length})}</button>` : `<a class="btn" href="${HOME}">${tr("講座トップへ")}</a>`}</div>
@@ -773,7 +773,7 @@ function testResult(){
 // 結果の一覧の解説（multi・order）
 function revMany(r){
   const q = r.q;
-  return `<p>${tr("あなたの答え：")}${yourKeys(q, r.a)}${r.ok ? "" : `<br>${tr("正解：")}${correctKeys(q)}`}</p>${q.exp ? `<p>${esc(q.exp)}</p>` : ""}
+  return `<p>${tr("あなたの答え　")}${yourKeys(q, r.a)}${r.ok ? "" : `<br>${tr("正解　")}${correctKeys(q)}`}</p>${q.exp ? `<p>${esc(q.exp)}</p>` : ""}
     <ul class="others">${q.choices.map((c, k) => `<li>${KEYS[k]}　${esc(c.t)}${c.why ? `<br>${esc(c.why)}` : ""}</li>`).join("")}</ul>`;
 }
 function srcHTML(){

@@ -83,7 +83,7 @@
     // 2026-12-15 から、PDF版は会員プラン（月額1,480円）に含む。単品の販売は終了（前に買った方の取り直しは上の一覧から）
     const member = A.member || (A.isMemberOf && A.isMemberOf("sdb"));
     if (!list.length && member) {
-      html += `<div class="field"><span>透かしに入れるお名前（40字まで）</span><input id="pdf-name" maxlength="40" autocomplete="name" style="width:100%" placeholder="例：佐藤 太郎"></div>
+      html += `<div class="field"><span>透かしに入れるお名前（40字まで）</span><input id="pdf-name" maxlength="40" autocomplete="name" style="width:100%" placeholder="たとえば 佐藤 太郎"></div>
       <p style="margin:12px 0 0"><button class="btn gold" id="pdf-get" type="button">会員の特典として受け取る</button></p>
       <p style="font-size:12px;color:var(--muted);margin:8px 0 0">お名前は各ページの下の余白に「○○ 様 専用」と小さく入ります。できたらメールでお送りし、このページにも出ます（多くの場合1時間以内）。1人1回です。</p>`;
     } else if (!list.length) {

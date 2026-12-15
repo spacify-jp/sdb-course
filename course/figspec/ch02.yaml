@@ -80,7 +80,7 @@ figures:
     items:
     - 1機ごとの軌道の性質
     - 機数を増やしても短くならない
-    - 例：Sentinel-2は1機10日
+    - たとえば Sentinel-2は1機10日
     scene:
       sky: plain
       ground: none
@@ -92,7 +92,7 @@ figures:
     items:
     - 衛星群としての撮影の頻度
     - 機数や斜め撮影で短くなる
-    - 例：Sentinel-2は2機で赤道5日
+    - たとえば Sentinel-2は2機で赤道5日
     scene:
       sky: plain
       ground: none

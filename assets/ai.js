@@ -87,6 +87,8 @@
     return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
       // 講座の章・レポートへのリンク [題名](learn/marketer/#ch05)。このサイトの中の場所だけ（http などは付けない）
       .replace(/\[([^\]\n]{2,120})\]\((?:https:\/\/satellite-to-decision\.com)?\/?([A-Za-z][A-Za-z0-9\/#?=._-]{0,160})\)/g, (m, t, u) => `<a class="ai-link" href="${ROOT}${u}">${t}</a>`)
+      // そのまま書かれたこのサイトの URL もリンクにする
+      .replace(/(?<![">\/])https:\/\/satellite-to-decision\.com\/([A-Za-z0-9\/#?=._-]{0,160})/g, (m, u) => `<a class="ai-link" href="${ROOT}${u}">${m}</a>`)
       .replace(/\[(\d{1,2})\]/g, (m, n) => { const x = src && src.find(v => v.n === +n); return x ? `<a class="cite" href="${ROOT}${esc(x.url)}" title="${esc(x.title)}" target="_blank" rel="noopener">${n}</a>` : ""; });
   }
   function md(text, src){

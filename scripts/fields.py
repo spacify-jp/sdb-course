@@ -53,7 +53,7 @@ def course_obj(c):
         "title": title,
         "unit": "章",
         "lead": c["lead"],
-        "disclaimer": f"<b>{title}</b>　第1章は無料。第2章からは会員プラン（{PRICE}）で読めます。運営：Spacify合同会社",
+        "disclaimer": f"<b>{title}</b>　第1章は無料。第2章からは会員プラン（{PRICE}）で読めます。運営会社はSpacify合同会社です",
         "pace": {"sec": 72, "text": "章末テストは、1問70秒ほどを目安に解いてください。"},
         "lockText": f"第2章から先は、会員プラン（{PRICE}。検定対策講座・独自資格の講座・業界別レポート・AI に聞くも使えます）の方が読めます。第1章は、ログインしなくても無料で読めます。",
         "freeLink": [f"learn/{cid}/#ch01", "無料の第1章を読む"],
@@ -63,13 +63,13 @@ def course_obj(c):
         "learnHome": True,
         "allAccess": True,
         "metaLine": [f"全{len(chs)}章", "第1章は無料", f"公開中 {len(chs)}章"],
-        "site": {"operator": "運営：Spacify合同会社　" + title},
+        "site": {"operator": "運営会社　Spacify合同会社　" + title},
         "subjects": [],
         # 分野の講座には資格もシラバスのページも無いので、独自資格の講座のフッターを使わない（data-root は ../../ で決まっている）
         "footer": (f'<nav><a href="../../learn/{cid}/">講座のホーム</a><a href="../../courses/{cid}/">講座の紹介</a><a href="../../my/plan/">会員プラン</a>'
                    f'<a href="#glossary">用語集</a><a href="../../my/guide/">操作ガイド</a><a href="../../feedback/?from={cid}">ご意見を送る</a><a href="../../terms/">利用規約</a>'
                    f'<a href="../../privacy/">プライバシーポリシー</a><a href="../../legal/">特定商取引法に基づく表示</a><a href="../../contact/">お問い合わせ</a></nav>'
-                   f'<p>運営：Spacify合同会社　{title}</p>'),
+                   f'<p>運営会社　Spacify合同会社　{title}</p>'),
         "chapters": chapters,
     }
 
@@ -129,7 +129,7 @@ def build(b):
 <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">どの章も、短い説明のステップ、例題、よくある誤解の○✕、章末テストでできています。本文の数字と制度には、各章の終わりに出典（一次資料）を付けています。</p>
 {''.join(toc)}
 {words}
-<p class="cert-op">{esc(title)}は、Satellite to Decision（運営：Spacify合同会社）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
+<p class="cert-op">{esc(title)}は、Satellite to Decision（Spacify合同会社が運営）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
 </div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>
 <script>/* 学んだことがある人には「続きから」を出す（学習画面の記録 sdb-cert-<講座>-last。S2D.store だけで読む） */
 addEventListener("DOMContentLoaded", function(){{ try {{ if (window.S2D && S2D.store.get("sdb-cert-{cid}-last", null)) document.getElementById("fc-resume").hidden = false; }} catch(e) {{}} }});</script>"""

@@ -26,7 +26,7 @@
     {id: "select", tab: "衛星・データ選び", h: "目的に合う衛星とデータを選びます", lead: "やりたいこと・場所・頻度・予算から、光学かSARか、どのくらいの細かさが要るか、できないことを整理します。", ph: "やりたいこと・場所・頻度・予算を書く", ex: [
       ["農地を見たい", "農地の様子を月1回見たい。どんな衛星データが合う？費用の目安は？"],
       ["雲が多い地域", "雨の多い地域で、毎週の変化を見たい。何を選べばいい？"]]},
-    {id: "cases", tab: "活用事例さがし", h: "あなたの業界の活用事例を探します", lead: "業界や業務を入れると、サイトの記事とレポートから事例を探し、比べて紹介します。", ph: "業界や業務を書く（例：物流、保険、自治体の防災）", ex: [
+    {id: "cases", tab: "活用事例さがし", h: "あなたの業界の活用事例を探します", lead: "業界や業務を入れると、サイトの記事とレポートから事例を探し、比べて紹介します。", ph: "業界や業務を書く（物流、保険、自治体の防災など）", ex: [
       ["物流での使い方", "物流の会社では、衛星データをどう使っている？"],
       ["保険での使い方", "損害保険で、災害のあとに衛星データを使う例を教えて"]]},
     {id: "vendor", tab: "ベンダー選定", h: "解析を頼む会社の選び方を整理します", lead: "比べる観点、見積りで聞くこと、発注仕様書に書くことを整理します。特定の会社は勧めません。", ph: "頼みたいことと、気になっている点を書く", ex: [
@@ -189,7 +189,7 @@
     acct.innerHTML = `<span class="ai-who">${esc(u.email || "ログイン中")}</span><span class="ai-plan">${status && status.member ? "会員" : "無料"}</span>`;
     if (!status) { el.textContent = ""; return; }
     if (status.enabled === false) el.textContent = "ただいま回答を止めています";
-    else if (status.member) el.textContent = `会員：1日${status.member_daily}回まで（今日 ${status.today} 回）`;
+    else if (status.member) el.textContent = `会員は1日${status.member_daily}回まで（今日 ${status.today} 回）`;
     else el.innerHTML = status.free_left > 0 ? `無料であと <b>${status.free_left}</b> 回質問できます` : `無料の3回を使い切りました。<a href="${ROOT}my/plan/?from=ai">会員プラン</a>で続けられます`;
   }
   async function refreshStatus(){

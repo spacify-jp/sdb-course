@@ -248,7 +248,7 @@
         if (error) throw error;
         msg.textContent = "入れました";
         await loadChannels(); paint();
-      } catch(e) { msg.textContent = "入れられませんでした：" + String(e && e.message || e); }
+      } catch(e) { msg.textContent = "入れられませんでした　" + String(e && e.message || e); }
     });
   }
   async function loadChannels(){
@@ -273,7 +273,7 @@
       data = d; await Promise.all([loadChannels(), loadGaps()]); paint();
     } catch(e) {
       const m = String(e && e.message || e);
-      box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中：${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした：" + esc(m)}</p></section>`;
+      box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中は ${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした　" + esc(m)}</p></section>`;
     }
   }
   let who;

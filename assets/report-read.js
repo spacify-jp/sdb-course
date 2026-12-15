@@ -57,7 +57,7 @@ function saveText(html){
     if (!t) return;
     lines.push(({H1: "# ", H2: "## ", H3: "### ", H4: "#### ", LI: "- "}[n.tagName] || "") + t);
   });
-  const txt = `# ${meta.title}\n\n` + lines.join("\n\n") + `\n\n---\n出典：Satellite to Decision 業界別 衛星データ利活用レポート（${id}）。${sample ? "無料の要約版。" : "購入した本人の利用に限ります。"}\n`;
+  const txt = `# ${meta.title}\n\n` + lines.join("\n\n") + `\n\n---\n出典は Satellite to Decision 業界別 衛星データ利活用レポート（${id}）。${sample ? "無料の要約版。" : "購入した本人の利用に限ります。"}\n`;
   const u = URL.createObjectURL(new Blob([txt], {type: "text/markdown;charset=utf-8"}));
   const a = document.createElement("a"); a.href = u; a.download = `report-${id}${sample ? "-summary" : ""}.md`; a.click();
   setTimeout(() => URL.revokeObjectURL(u), 2000);
@@ -75,11 +75,11 @@ getBody().then(html => {
     title: meta.title, subtitle: sample ? "無料の要約版" : "", single: true, markOnView: true,
     // 「この見出しについて AI に聞く」の行き先（learn/engine.js の askAI。索引 ai_chunks の url と同じ）
     ai: {url: sample ? `reports/${id}/` : `reports/read/?id=${id}`, kind: "レポート", title: s => `${meta.title} ${s.title}`, label: "この見出しについてAIに聞く"}, home: "reports/", homeLabel: "レポートの一覧",
-    lead: "", subjects: [], site: {operator: "運営：Spacify合同会社（Satellite to Decision）"},
+    lead: "", subjects: [], site: {operator: "運営会社　Spacify合同会社（Satellite to Decision）"},
     disclaimer: (sample ? "<b>無料の要約版です。</b>" : "<b>ご購入者・会員の方の、ご本人の利用に限ります。</b>社内で共有するときは法人版をご利用ください。") +
       "見出しごとに区切って読めます。読んだ所は、このブラウザに記録されます。特定の事業者をすすめるものではありません。" + tools,
     chapters: [{id: "ch01", no: 1, title: meta.title, sections: steps.map(s => s.title)}],
-    footer: `<nav><a href="${ROOT}reports/">業界別レポートの一覧</a><a href="${ROOT}articles/">市場を読む</a><a href="${ROOT}business/#quote">法人版のお見積り</a><a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a><a href="${ROOT}terms/#report">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav><p>運営：Spacify合同会社（Satellite to Decision）</p>`,
+    footer: `<nav><a href="${ROOT}reports/">業界別レポートの一覧</a><a href="${ROOT}articles/">市場を読む</a><a href="${ROOT}business/#quote">法人版のお見積り</a><a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a><a href="${ROOT}terms/#report">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav><p>運営会社　Spacify合同会社（Satellite to Decision）</p>`,
   };
   window.SDB_PRELOAD = [{id: "ch01", no: 1, title: meta.title, skill: "", storageKey: `sdb-report-${id}${sample ? "-sample" : ""}-v1`, steps, test: [], noSources: true}];
   if (!/^#ch01/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#ch01");

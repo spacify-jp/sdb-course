@@ -864,6 +864,63 @@ PLAN_PRICE = 1480
 PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象の講座", "業界別レポート", "PDF版", "AI に聞く"]
 
 
+def plan_volume():
+    """会員プランで読める量（会員の範囲だけ）。my/plan/ の「次のすべてが使えます」の各行に添える（assets/plan-volume.js）。
+    数は目次の控え・講座の目次から数える。時間は目次に目安があるものだけ（ビジネス活用講座は目安が無いので時間を書かない）"""
+    def cjs(path):
+        t = (ROOT / path).read_text(encoding="utf-8")
+        return json.loads(t[t.index("{"):t.rindex("}") + 1])
+    def hm(m):
+        h = m / 60
+        return f"約{round(h)}時間" if h >= 2 else f"約{m}分"
+    items, total_steps, total_min = [], 0, 0
+    # 検定対策講座：第3〜11章と模擬試験（outline-paid.json）
+    o = json.loads((ROOT / "course" / "outline-paid.json").read_text(encoding="utf-8"))
+    chs = [v for k, v in o.items() if k.startswith("ch")]
+    mocks = [v for k, v in o.items() if k.startswith("mock")]
+    st = sum(len(v.get("steps", [])) for v in chs)
+    mn = sum(x.get("min", 0) for v in chs for x in v.get("steps", []))
+    tq = sum(v.get("testCount") or 0 for v in chs)
+    mq = sum(v.get("count") or 0 for v in mocks)
+    mm = sum(v.get("minutes") or 0 for v in mocks)
+    items.append(f"{len(chs)}章・{st}ステップ（読む目安 {hm(mn)}）、章末テスト{tq}問、模擬試験{len(mocks)}回・{mq}問")
+    total_steps += st; total_min += mn + mm
+    # ビジネス活用講座：第2〜12章（目次に時間の目安が無い）
+    c = cjs("course/certs/marketer/course.js")
+    pc = [ch for ch in c["chapters"] if ch.get("paid")]
+    st = sum(len(ch.get("sections", [])) for ch in pc)
+    items.append(f"{len(pc)}章・{st}節（実務演習・章末問題つき）")
+    total_steps += st
+    # 解析エンジニア講座：第2〜6回（各回の「約N分」）
+    c = cjs("course/certs/analysis/course.js")
+    pc = [ch for ch in c["chapters"] if ch.get("paid")]
+    mn = sum(int(re.search(r"約(\d+)分", ch.get("time", "")).group(1)) for ch in pc if re.search(r"約(\d+)分", ch.get("time", "")))
+    st = sum(len(ch.get("sections", [])) for ch in pc)
+    items.append(f"{len(pc)}回・{st}節（解説と演習の目安 {hm(mn)}）")
+    total_steps += st; total_min += mn
+    # 分野の講座：各講座の第2章から（course.json の chapters の time）
+    n_c = n_ch = st = mn = 0
+    for f in sorted((ROOT / "course" / "fields").glob("*/course.json")):
+        if not (f.parent / "ch01.json").exists():
+            continue
+        cj = json.loads(f.read_text(encoding="utf-8"))
+        n_c += 1
+        for ch in cj.get("chapters", [])[1:]:
+            n_ch += 1
+            st += len(ch.get("sections", []))
+            m = re.search(r"約(\d+)分", ch.get("time", ""))
+            mn += int(m.group(1)) if m else 0
+    items.append(f"{n_c}講座・{n_ch}章・{st}節（目安 {hm(mn)}）")
+    total_steps += st; total_min += mn
+    # 業界別レポート：いま読める業界の数
+    reps = json.loads((ROOT / "data" / "reports.json").read_text(encoding="utf-8")).get("items", [])
+    items.append(f"いま読めるのは{sum(1 for x in reps if x.get('ready'))}業界（準備中の業界は予約できます）")
+    items += ["", ""]
+    total = (f"会員の範囲は、合わせて{total_steps}のステップ・節です。時間の目安がある講座だけで{hm(total_min)}分あります"
+             "（ビジネス活用講座は目安が無いため含めていません）。")
+    return {"items": items, "total": total}
+
+
 def plan_banner(r="", hero=False):
     """「月額1,480円で全講座見放題」の帯。hero=True はトップの最初の画面の大きな版"""
     items = "".join(f"<li>{x}</li>" for x in PLAN_INCLUDES)
@@ -1805,7 +1862,8 @@ window.FIELD_COURSES = """ + json.dumps([{"id": c["id"], "title": c["title"], "f
     member_page("my/challenge/index.html", "challenge", "チャレンジ", '<div id="h-body"></div>')
     member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
     member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
-    member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
+    write("assets/plan-volume.js", "// 自動で作る。手で直さない（scripts/build.py の plan_volume）\nwindow.PLAN_VOLUME = " + json.dumps(plan_volume(), ensure_ascii=False) + ";\n")
+    member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>', scripts=("assets/plan-volume.js",))
     # 有料顧問チャット（supabase/advisor.sql、assets/advisor.js。下書きは非公開のリポジトリの ops/advisor/）
     member_page("my/advisor/index.html", "advisor", "有料顧問チャット", '<div id="adv-body"></div>', scripts=("assets/advisor.js",))
     member_page("my/org/index.html", "org", "法人の受講者", '<div id="g-body"></div>')

@@ -9,6 +9,14 @@ import sys
 BAD = ["非公式", "公認", "監修", "合格できます", "必ず合格", "転職できます"]
 
 
+def colon_errs(d):
+    """全角のコロン「：」を使わない（2026-12-15 佐藤さんの決定。「見出し語：説明」は AI が書いたと思われる）。
+    出典（sources）と、「」でくくった引用の中は数えない"""
+    text = re.sub(r"「[^「」]*」", "", json.dumps(d, ensure_ascii=False))
+    hits = re.findall(r".{0,12}：.{0,8}", text)
+    return [f"全角のコロン「：」が {len(hits)} か所（文にするか、項目は改行して書く）。例：" + " / ".join(hits[:3])] if hits else []
+
+
 def check_q(q, where, errs):
     cs = q.get("choices") or []
     if not q.get("q") or not q.get("id"):
@@ -43,6 +51,7 @@ def check_chapter(d, path):
     for w in BAD:
         if w in text:
             errs.append(f"使わない言葉「{w}」")
+    errs += colon_errs({k: v for k, v in d.items() if k != "sources"})
     for st in d.get("steps", []):
         if st["id"] in ids:
             errs.append(f"ステップの id が重なる {st['id']}")
@@ -75,7 +84,7 @@ def check_chapter(d, path):
 
 
 def check_course(d, path):
-    errs = []
+    errs = colon_errs(d)
     for k in ("id", "field", "title", "card", "lead", "who", "goals", "chapters"):
         if not d.get(k):
             errs.append(f"{k} が無い")

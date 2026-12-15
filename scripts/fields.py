@@ -67,18 +67,27 @@ def course_obj(c):
         "subjects": [],
         # 分野の講座には資格もシラバスのページも無いので、独自資格の講座のフッターを使わない（data-root は ../../ で決まっている）
         "footer": (f'<nav><a href="../../learn/{cid}/">講座のホーム</a><a href="../../courses/{cid}/">講座の紹介</a><a href="../../my/plan/">会員プラン</a>'
-                   f'<a href="../../my/guide/">操作ガイド</a><a href="../../feedback/?from={cid}">ご意見を送る</a><a href="../../terms/">利用規約</a>'
+                   f'<a href="#glossary">用語集</a><a href="../../my/guide/">操作ガイド</a><a href="../../feedback/?from={cid}">ご意見を送る</a><a href="../../terms/">利用規約</a>'
                    f'<a href="../../privacy/">プライバシーポリシー</a><a href="../../legal/">特定商取引法に基づく表示</a><a href="../../contact/">お問い合わせ</a></nav>'
                    f'<p>運営：Spacify合同会社　{title}</p>'),
         "chapters": chapters,
     }
 
 
+def glossary(c):
+    """講座の言葉（いまは無料の第1章の glossary だけ。会員の章の言葉は非公開のリポジトリにある）。
+    学習画面の用語集（learn/<id>/#glossary）と、紹介のページの「この講座で出てくる言葉」に使う（2026-12-15 成長の打ち手）"""
+    ch1 = c["_ch01"]
+    return [{"term": g["term"], "ch": ch1.get("id", "ch01"), "step": g.get("step", ""), "summary": g["summary"]}
+            for g in ch1.get("glossary", []) if g.get("term") and g.get("summary")]
+
+
 def build(b):
     esc = b.esc
     for c in load(b.ROOT):
         cid, title = c["id"], c["title"]
-        b.write(f"course/fields/{cid}/course.js", f"// {title}の目次。scripts/fields.py が course/fields/{cid}/course.json から作る\nwindow.COURSE = " + _js(course_obj(c)) + ";\n")
+        b.write(f"course/fields/{cid}/course.js", f"// {title}の目次。scripts/fields.py が course/fields/{cid}/course.json から作る\nwindow.COURSE = " + _js(course_obj(c)) + ";\n"
+                + "window.GLOSSARY = " + _js(glossary(c)) + ";\n")
         b.write(f"course/fields/{cid}/ch01.js", f"// {title} 第1章（無料）。scripts/fields.py が ch01.json から作る\n(function(){{\nSDB.registerChapter(" + _js(c["_ch01"]) + ");\n})();\n")
         b.learn_shell(f"learn/{cid}/index.html", title, cid, f"course/fields/{cid}/course.js", base=f"course/fields/{cid}/")
 
@@ -95,6 +104,15 @@ def build(b):
             tm = f'<small style="color:var(--muted)">　{esc(x["time"])}</small>' if x.get("time") else ""
             toc.append(f'<div class="panel" style="margin:0 0 10px"><h3 style="font-size:16px;margin:0 0 6px">{tag}　{link}{tm}</h3>'
                        f'<details><summary style="font-size:14px;cursor:pointer">この章で学ぶこと</summary><ol style="margin:8px 0 0;font-size:14px">{secs}</ol></details></div>')
+        gl = glossary(c)
+        words = ""
+        if gl:
+            items = "".join(f'<div style="padding:10px 0;border-bottom:1px solid #e3e8ef"><b>{esc(g["term"])}</b>'
+                            f'<p style="margin:4px 0 2px">{esc(g["summary"])}</p>'
+                            f'<a style="font-size:13.5px" href="{r}learn/{cid}/#{g["ch"]}{"/" + g["step"] if g["step"] else ""}">第1章の本文で読む（無料）</a></div>' for g in gl)
+            words = (f'<h2 class="cert-h" id="words">この講座で出てくる言葉（第1章から{len(gl)}語）</h2>'
+                     f'<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">一言の説明は、講座の本文の言葉にそろえています。学習画面の<a href="{r}learn/{cid}/#glossary">用語集</a>でも探せます。</p>'
+                     f'<div>{items}</div>')
         side = f"""<div class="panel prereg"><p class="eyebrow">Start</p><h2 style="font-size:20px;margin:0 0 6px">この講座で学ぶ</h2>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}learn/{cid}/#ch01">無料の第1章を読む</a></p>
 <p id="fc-resume" hidden style="margin:0 0 10px"><a class="btn line" style="width:100%" href="{r}learn/{cid}/">続きから学ぶ（進み具合を見る）</a></p>
@@ -110,8 +128,13 @@ def build(b):
 <h2 class="cert-h">講座の中身（全{len(c['chapters'])}章）</h2>
 <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">どの章も、短い説明のステップ、例題、よくある誤解の○✕、章末テストでできています。本文の数字と制度には、各章の終わりに出典（一次資料）を付けています。</p>
 {''.join(toc)}
+{words}
 <p class="cert-op">{esc(title)}は、Satellite to Decision（運営：Spacify合同会社）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
 </div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>
 <script>/* 学んだことがある人には「続きから」を出す（学習画面の記録 sdb-cert-<講座>-last。S2D.store だけで読む） */
 addEventListener("DOMContentLoaded", function(){{ try {{ if (window.S2D && S2D.store.get("sdb-cert-{cid}-last", null)) document.getElementById("fc-resume").hidden = false; }} catch(e) {{}} }});</script>"""
-        b.pub_page(path, title, f"{title}。{c['card']}", body, "courses/")
+        ld = ""
+        if gl:
+            ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "DefinedTermSet", "name": f"{title}の言葉",
+                  "hasDefinedTerm": [{"@type": "DefinedTerm", "name": g["term"], "description": g["summary"]} for g in gl]}, ensure_ascii=False).replace("</", "<\\/") + "</script>\n")
+        b.pub_page(path, title, f"{title}。{c['card']}", body, "courses/", extra_head=ld)

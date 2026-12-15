@@ -295,3 +295,10 @@
 - 講座のホームは学習画面の中の `learn/<id>/`（2026-12-15。course.js の `learnHome: true` で、続きから・章ごとの進み具合を出す）。紹介 `courses/<id>/` は、学んだことがある人に「続きから学ぶ」を出す。フッターは course.js の `footer`（資格・シラバスのページは無いので、独自資格の講座のフッターを使わない）
 - 用語集（2026-12-15 成長の打ち手）：無料の第1章の `glossary` を、学習画面の `learn/<id>/#glossary`（course.js の `window.GLOSSARY`。章ごとに並ぶ）、紹介 `courses/<id>/#words`（検索に読める普通の HTML）、`glossary/` の「分野の講座の言葉」に出す。term は、その step の本文に出る言葉のまま書く
 - 形の確かめは `python scripts/fields_check.py <json>...`。事実・数字・制度には一次資料の出典を付ける
+
+## 本文の見た目「カード」（2026-12-15）
+
+- 佐藤さんの決定：話のまとまりごとにカード（`<section><h3>見出し</h3>…</section>`。見出しの番号の丸は自動）、要点は金の引用の印の囲み（`<div class="point"><span class="lb">ここがポイント</span><p>…</p></div>`。1ステップに1つまで）、比較表（table.cmp）は行ごとのタイル。見本は `/mnt/project-files/learn-design/`
+- まずは検定対策講座の無料の第1〜2章だけ（章に `look: "card"`。`learn/engine.js` が本文に `look-card` を付け、`learn/app.css` の最後の決まりが効く）。ほかの講座・章に広げるかは、様子を見て決める
+- 言葉と説明をコロン（：や:）でつながない
+

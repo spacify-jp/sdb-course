@@ -637,7 +637,7 @@ function render(){
   let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
    <div class="step-tools">${askAI(s)}${listenSlot(ch, s)}</div>${videoSlot(ch, s)}
-   <div class="prose">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
+   <div class="prose${ch.look ? " look-" + esc(ch.look) : ""}">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });
   if (s.kind === "sim" && ch.interactive) html += ch.interactive.html();

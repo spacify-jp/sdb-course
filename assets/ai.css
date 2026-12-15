@@ -59,6 +59,8 @@ body.ai-app { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; backgr
 .ai-tbl th, .ai-tbl td { border: 1px solid #dde3ea; padding: 7px 10px; text-align: left; vertical-align: top; line-height: 1.6; }
 .ai-tbl th { background: #f4f6f9; }
 .cite { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; margin: 0 1px; border-radius: 9px; background: #e4eef8; color: #1f5f99; font-size: 11px; font-weight: bold; text-decoration: none; vertical-align: 2px; line-height: 1; }
+.ai-link { color: #1f5f99; font-weight: bold; text-decoration: underline; text-underline-offset: 3px; }
+.ai-link:hover { color: #12314f; }
 .cite:hover { background: #1f5f99; color: #fff; }
 .ai-caret { display: inline-block; width: 8px; height: 1.05em; background: #1f5f99; vertical-align: -3px; margin-left: 2px; animation: ai-blink 1s steps(2) infinite; }
 @keyframes ai-blink { 50% { opacity: 0; } }

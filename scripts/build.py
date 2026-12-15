@@ -702,6 +702,23 @@ def quiz_cta(r, lead="6科目から10問。どの章から始めるとよいか�
             f'<a class="btn gold" href="{r}learn/#quiz">解いてみる</a></div>')
 
 
+# 記事・講座のページから「AI に聞く」（2026-12-14 佐藤さんの依頼）。押すと ai/ に飛び、入力欄の上に「記事『…』について質問する ×」の札が付く。
+# 札が付いているあいだ、AI はそのページの内容を先に使って答える（Edge Function ai-chat の about）。右下の小さなボタンは assets/ask-ai.js が出し入れする。
+# 新しく記事の種類やページを足したときも、本文の上と下にこの2つ（と fab=True の右下）を置けば同じ動きになる
+AI_SPARK = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/>'
+            '<path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>')
+
+
+def ask_ai(r, url, title, kind="記事", label=None, fab=False):
+    from urllib.parse import urlencode
+    href = f"{r}ai/?" + urlencode({"about": url, "t": title[:120], "k": kind})
+    label = label or f"この{kind}についてAIに聞く"
+    h = f'<a class="ask-ai" href="{esc(href)}">{AI_SPARK}<span>{esc(label)}</span><span class="go" aria-hidden="true">→</span></a>'
+    if fab:
+        h += f'<a class="ask-ai-fab" href="{esc(href)}" aria-label="{esc(label)}">{AI_SPARK}<span>AIに聞く</span></a>'
+    return h
+
+
 def unverified_marks(html, r, slug=""):
     """原稿に【要確認】の印が残っていても、読む人には見せない（2026-12-13 佐藤さんの決定。中身は佐藤さんが確認済み。
     旧サイトの原稿からも印を外し、旧サイトの点検は印を「止める」にした）。前の「※未確認」の印と注記は出さない。"""
@@ -743,13 +760,15 @@ def build_articles(arts, vids):
 <div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">市場を読む</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
 <h1>{esc(a['title'])}</h1>{sub}
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
+{ask_ai(r, a['url'], a['title'], kl, 'この記事についてAIに聞く')}
 {quiz_cta(r, '衛星データの基礎を、検定の6科目から10問で確かめられます。')}
 {hero}{vid}
 <div class="prose">{unverified_marks(md_html(a['md']), r, a['slug'])}</div>
+{ask_ai(r, a['url'], a['title'], kl, 'この記事についてAIに聞く', fab=True)}
 {ind_box}<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
 </div>
 <section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">{rel_h}</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
-        pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
+        pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/", scripts=("assets/ask-ai.js",))
     # 一覧
     def list_page(kind):
         path = "articles/all/index.html" if kind is None else f"articles/{kind}/index.html"
@@ -1536,9 +1555,12 @@ def build_ai():
   </header>
   <div class="ai-scroll" id="ai-scroll"><div class="ai-log" id="ai-log" aria-live="polite"></div></div>
   <div class="ai-foot">
+    <div class="ai-ctx">
     <div class="ai-agent">
       <button type="button" class="ai-agent-btn" id="ai-agent-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="ai-modes" title="相談の種類を変える"><span id="ai-agent-name">総合</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ai-agent-menu" id="ai-modes" role="menu" aria-label="相談の種類" hidden></div>
+    </div>
+    <div class="ai-about" id="ai-about" hidden></div>
     </div>
     <form class="ai-form" id="ai-form">
       <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>

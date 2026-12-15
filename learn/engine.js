@@ -604,6 +604,22 @@ function fillListen(dir, step){
   });
 }
 
+// ---- このステップについて AI に聞く（2026-12-14 佐藤さんの依頼。記事のページの assets/ask-ai.js・build.py の ask_ai と同じ行き先）----
+// ai/?about=<学習画面の場所>#<章>/<ステップ> へ。ai/ の入力欄の上に「講座『…』について質問する ×」の札が付き、AI はそのステップを先に使って答える。
+// 会員の章の本文は、ai-chat が読める人の回答にだけ使う（読めない人には題名とリンクだけ）。日本語の学習画面だけ
+const ASK_OK = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
+function askAI(s){
+  if (INTL) return "";
+  const A = COURSE.ai || {};
+  let base = location.pathname;
+  try { base = base.slice(new URL(ROOT, location.href).pathname.length); } catch(e) {}
+  const url = A.url || `${base}#${ch.id}/${s.id}`;
+  if (!ASK_OK.test(url)) return "";
+  const title = A.title ? A.title(s) : COURSE.single ? s.title : `${chName(ch.no)} ${s.title}`;
+  const p = new URLSearchParams({about: url, t: title.slice(0, 120), k: A.kind || "講座"});
+  return `<a class="ask-ai" href="${ROOT}ai/?${esc(p.toString())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>${esc(A.label || "このステップについてAIに聞く")}</span><span class="go" aria-hidden="true">→</span></a>`;
+}
+
 function render(){
   document.body.dataset.view = "chapter";
   $("#crumb").innerHTML = `<a href="${HOME}">${esc(COURSE.title)}</a><b>${esc(COURSE.single ? (ch.steps[st.cur] || {}).title || ch.title : chLabel(ch))}</b>`;
@@ -619,7 +635,7 @@ function render(){
   if (COURSE.markOnView && !st.done[s.id]) { st.done[s.id] = true; save(); progress(); renderNav(); }
   let html = `<div class="eyebrow">STEP ${i + 1} / ${NS}</div><h2>${esc(s.title)}</h2>
    <div class="meta"><span>${tr("読む目安 約{n}分", {n: s.min})}</span>${ch.skill ? `<span>${tr("測る力：")}${esc(ch.skill)}</span>` : ""}</div>
-   ${listenSlot(ch, s)}${videoSlot(ch, s)}
+   <div class="step-tools">${askAI(s)}${listenSlot(ch, s)}</div>${videoSlot(ch, s)}
    <div class="prose">${s.lead ? `<p class="lead">${esc(s.lead)}</p>` : ""}${inlineFigs(s.body)}</div>${figure(s.fig)}`;
   const cks = checksOf(s);
   cks.forEach((q, k) => { html += choiceBlock(checkId(s, k), q, cks.length > 1 ? tr("練習問題 {a} / {b}", {a: k + 1, b: cks.length}) : tr("理解チェック")); });
@@ -631,7 +647,7 @@ function render(){
   // 解き直し：画面の上の選択と正誤だけを消す。ステップの完了と進み具合はそのまま（1回目の学習は済んでいるため）
   const anyAns = cks.some((_, k) => st.ans[checkId(s, k)] !== undefined) || (s.kind === "tf" && Object.keys(st.tf).length > 0);
   if (anyAns) html += redoBtn("redo", cks.length + (s.kind === "tf" ? s.tf.length : 0) > 1 ? tr("答えを消して、問題を解き直す") : tr("答えを消して、解き直す"));
-  html += nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${COURSE.single ? ch.title : chName(ch.no)}の最後`) : "");
+  html += askAI(s).replace('class="ask-ai"', 'class="ask-ai end"') + nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${COURSE.single ? ch.title : chName(ch.no)}の最後`) : "");
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
   if (i === NS - 1) html += srcHTML();
   $("#view").innerHTML = html;

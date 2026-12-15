@@ -126,14 +126,22 @@ function pageTop(){
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}　${esc(L.title)}` : ""}</div>
       <div class="bar"><i style="width:${p.pct}%"></i></div><div class="rs" style="margin-top:4px">${p.n} / ${p.total} ステップ（${p.pct}%）</div></div>
       <a class="btn gold big" href="${learn(c.id)}">${p.pct === 100 ? "復習する" : "続きを学ぶ"}</a></div>`;
+  } else if (quizRec()) {
+    // 10問力試しを終えて、まだ章を開いていない人（力試し → 無料の登録 → この画面、が多い）。「まず10問で」を出し直さず、結果ですすめた章へ（成長の打ち手 2026-12-16）
+    const qz = quizRec(), free = CHS.find(x => !x.paid && x.kind !== "exam"), r = CHS.find(x => x.id === qz.rec);
+    const go = r || free;
+    const why = r ? `10問力試し（${qz.n} / ${qz.total} 問）で間違えた問題の章です。` : `10問力試し（${qz.n} / ${qz.total} 問）を終えました。${free ? `無料の第${free.no}章から順に進めます。` : ""}`;
+    const freeLink = r && r.paid && free ? `<span class="lock-note">　会員の章です。<a style="color:inherit;text-decoration:underline" href="${learn(free.id)}">無料の第${free.no}章から始める ›</a></span>` : "";
+    $("#d-resume").innerHTML = go ? `<div class="resume">${orbit}<div><small>次の一歩</small><b>第${go.no}章 ${esc(go.title)}${lockTag(go)}</b><div class="rs">${why}${freeLink}</div></div>
+      <a class="btn gold big" href="${learn(go.id)}">第${go.no}章を学ぶ</a></div>` : "";
   } else {
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>はじめの一歩</small><b>まず10問で、今の力を確かめる</b><div class="rs">6科目から10問・約5分。結果から、どの章から始めるとよいかが分かります。</div></div>
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
   fieldPanel();
-  // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
-  if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
+  // まだ章を開いていない人には、お知らせより先に「はじめの一歩」（10問を終えた人は「次の一歩」）を出す（成長の打ち手 2026-12-13・12-16）
+  if (!c) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
   // ログインした人に、「最初の1週間の進め方」などのメールを受け取れることを知らせる（成長の打ち手 2026-12-13）
   // 受け取りの選択は「記録と設定」だけで、初めは受け取らない。知らないまま、だれにも届いていなかった。選ぶのは記録と設定の画面のまま
   (async function(){

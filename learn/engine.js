@@ -197,7 +197,7 @@ function renderPage(name){
   };
   window.scrollTo(0, 0);
 }
-function renderGlossary(){
+function renderGlossary(){   // 科目の無い講座（分野の講座。2026-12-15）は、言葉を章ごとに並べる
   const G = window.GLOSSARY || [];
   document.title = `${tr("用語集")}${SEP}${FULL_TITLE()}`;
   document.body.dataset.view = "home";
@@ -207,11 +207,12 @@ function renderGlossary(){
   const item = g => { const c = chOf(g.ch); return `<li class="gl" id="g-${encodeURIComponent(g.term)}" data-t="${esc(g.term + " " + g.summary)}"><b>${esc(g.term)}</b><p>${esc(g.summary)}</p>
     <span class="gl-ch">${c.file ? `<a href="#${c.id}">${tr("{ch} で学ぶ →", {ch: chName(c.no) + " " + esc(c.title)})}</a>` : `${chName(c.no)} ${esc(c.title)}${tr("（準備中）")}`}</span></li>`; };
   $("#view").innerHTML = `<div class="eyebrow">GLOSSARY</div><h1>${tr("用語集")}</h1>
-    <div class="prose"><p class="lead">${tr("シラバスのキーワード{n}語を、一言で説明します。くわしくは各章で学べます。", {n: G.length})}</p></div>
+    <div class="prose"><p class="lead">${COURSE.subjects.length ? tr("シラバスのキーワード{n}語を、一言で説明します。くわしくは各章で学べます。", {n: G.length}) : `この講座の言葉${G.length}語を、一言で説明します。くわしくは各章で学べます。`}</p></div>
     <input class="gl-search" id="glq" type="search" placeholder="${tr("用語をさがす（例：SAR、軌道、補正）")}" aria-label="${tr("用語をさがす")}">
+    ${COURSE.subjects.length ? "" : COURSE.chapters.map(c => { const list = G.filter(g => g.ch === c.id); return list.length ? `<section class="gl-sec"><h2>${chName(c.no)} ${esc(c.title)}</h2><ul class="gl-list">${list.map(item).join("")}</ul></section>` : ""; }).join("")}
     ${COURSE.subjects.map(sj => { const list = G.filter(g => chOf(g.ch).subject === sj.no); return list.length ? `<section class="gl-sec"><h2><span class="subj-no">${tr("科目{n}", {n: sj.no})}</span> ${esc(sj.title)}</h2><ul class="gl-list">${list.map(item).join("")}</ul></section>` : ""; }).join("")}
     <p class="note" id="gl-none" hidden>${tr("見つかりませんでした。")}</p>
-    <div class="actions"><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a><a class="btn warm" href="#quiz">${tr("10問力試し")}</a>${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<a class="btn ghost" href="#cards">暗記カードで覚える</a>` : ""}</div>`;
+    <div class="actions"><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a>${(window.QUIZ || []).length ? `<a class="btn warm" href="#quiz">${tr("10問力試し")}</a>` : ""}${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<a class="btn ghost" href="#cards">暗記カードで覚える</a>` : ""}</div>`;
   $("#glq").oninput = e => { const q = e.target.value.trim().toLowerCase(); let n = 0;
     document.querySelectorAll(".gl").forEach(li => { const hit = !q || li.dataset.t.toLowerCase().includes(q); li.hidden = !hit; if (hit) n++; });
     document.querySelectorAll(".gl-sec").forEach(sec => sec.hidden = !sec.querySelector(".gl:not([hidden])"));

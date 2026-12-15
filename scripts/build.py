@@ -987,12 +987,19 @@ def glossary_page(o, n):
     ld = {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "衛星データビジネスの用語集",
           "hasDefinedTerm": [{"@type": "DefinedTerm", "name": g["term"], "description": g["summary"]} for g in o["glossary"]]}
     head_ld = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    # 分野の講座（観測・測位・通信・気象）の言葉は、各講座の紹介のページ（#words）にある。ここからは入口だけ（2026-12-15 成長の打ち手）
+    fl = [(c, len(fields.glossary(c))) for c in _FIELD_COURSES.values()]
+    fl = [(c, k) for c, k in fl if k]
+    field_words = (f'<h2 id="g-fields" style="font-size:20px;margin:34px 0 8px">分野の講座の言葉（観測・測位・通信・気象）</h2>'
+                   f'<p>みちびき・CLAS・静止衛星・数値予報など、分野の講座で出てくる言葉は、各講座の紹介のページに一言の説明つきでまとめています（第1章の言葉。無料）。</p><ul>'
+                   + "".join(f'<li><a href="{r}courses/{c["id"]}/#words">{esc(c["title"])}</a>（{k}語）</li>' for c, k in fl) + "</ul>") if fl else ""
     body = pagehead("衛星データビジネスの用語集", f"サテライトデータビジネス検定のシラバスの6科目に沿った当講座の章から、主な言葉{len(o['glossary'])}語を章の順にまとめました。一言の説明と、講座の本文の場所つき。用語集は無料です。",
                     ((r, "トップ"), (f"{r}courses/sdb/", "検定対策講座")), "Glossary") + f"""
 <div class="narrow" style="padding-top:24px;padding-bottom:60px"><div class="prose">
 <p>説明は、講座の本文の言葉にそろえています。「無料」の章（第1〜2章）は、ログインなしで本文まで読めます。「会員」の章の本文は会員プランで読めます。言葉を覚えるなら、<a href="{r}learn/#cards/s1">暗記カード</a>（科目1・2は登録なしで使えます）もどうぞ。</p>
-<ul>{"".join(toc)}</ul>
+<ul>{"".join(toc)}{'<li><a href="#g-fields">分野の講座の言葉（観測・測位・通信・気象）</a></li>' if field_words else ""}</ul>
 {"".join(secs)}
+{field_words}
 <h2>次の一歩</h2>
 <p>どの言葉があいまいかを確かめるなら、<a href="{r}learn/#quiz">10問力試し</a>（無料・約5分・登録なし）が早道です。結果から、どの章から読むとよいかが分かります。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a>　<a class="btn" href="{r}learn/#ch01">無料の第1章から読む</a></p></div>"""

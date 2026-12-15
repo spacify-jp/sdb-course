@@ -262,16 +262,25 @@ function quizResult(){
   const weak = rows.filter(r => !r.ok).map(r => r.q.ch);
   const firstWeak = weak.map(id => COURSE.chapters.find(c => c.id === id)).find(c => c);
   const free = null;
-  const rec = firstWeak ? `<p>${tr("まずは<b>{ch}「{t}」</b>から始めるのがおすすめです。", {ch: chName(firstWeak.no), t: esc(firstWeak.title)})}${firstWeak.file ? "" : tr("（この章は準備中です）")}</p>` : `<p>${tr("全問正解です。章末テストで、細かいところまで確かめましょう。")}</p>`;
+  // 会員の章をすすめるとき、会員でない人（body に is-member が無い人）には、会員の章だと分かる印と、無料で続ける道を出す（app.css の .qz-free）
+  const SDBJA = !INTL && CID === "sdb";
+  const paidMark = c => SDBJA && c.paid ? `<span class="qz-paid">（会員）</span>` : "";
+  const freeChs = SDBJA ? COURSE.chapters.filter(c => c.file && !c.paid && c.kind !== "exam") : [];
+  const rec = firstWeak ? `<p>${tr("まずは<b>{ch}「{t}」</b>から始めるのがおすすめです。", {ch: chName(firstWeak.no), t: esc(firstWeak.title)})}${paidMark(firstWeak)}${firstWeak.file ? "" : tr("（この章は準備中です）")}</p>` : `<p>${tr("全問正解です。章末テストで、細かいところまで確かめましょう。")}</p>`;
+  const paidChs = COURSE.chapters.filter(c => c.paid && c.kind !== "exam");
+  const paidRange = paidChs.length ? `第${paidChs[0].no}〜${paidChs[paidChs.length - 1].no}章` : "";
+  const freeBox = SDBJA && firstWeak && firstWeak.paid && freeChs.length ? `<div class="qz-free"><b>${chName(firstWeak.no)}は会員の章です</b>
+      <span>会員でなくても、無料の${freeChs.map(c => chName(c.no)).join("と")}、用語集（${(window.GLOSSARY || []).length}語）、弱点診断（詳細版）は、登録なしで使えます。${paidRange}と模擬試験は、会員プラン（月額1,480円・税込）で使えます。</span>
+      <span class="actions"><a class="btn warm" href="#${freeChs[0].id}">無料の${chName(freeChs[0].no)}を読む</a><a class="btn ghost" href="#glossary">用語集で言葉を確かめる</a><a class="btn ghost" href="${ROOT}my/plan/?from=quiz-result">会員プランを見る</a></span></div>` : "";
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${tr("{n} / {t} 問 正解", {n, t: Q.length})}</h1>
     ${redoBtn("qz-again2", tr("答えを消して、解き直す"))}
-    <div class="prose">${rec}${free ? `<p>無料で全文を読める<a href="#${free.id}">${chName(free.no)}「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
+    <div class="prose">${rec}${freeBox}${free ? `<p>無料で全文を読める<a href="#${free.id}">${chName(free.no)}「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
     <table class="qz-tbl"><thead><tr><th>${tr("科目")}</th><th>${tr("正解")}</th></tr></thead><tbody>${bySj.map(x => `<tr><td>${tr("科目{n}", {n: x.sj.no})}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table>
     <ol class="rev">${rows.map(r => { const c = COURSE.chapters.find(x => x.id === r.q.ch) || {}; const ci = r.q.choices.findIndex(x => x.ok); return `<li><span class="mk ${r.ok ? "ok" : "ng"}">${r.ok ? "○" : "✕"}</span>${esc(r.q.q)}
       <details ${r.ok ? "" : "open"}><summary>${tr("解説")}</summary>
       <p>${tr("あなたの答え　")}${KEYS[r.a]}　${esc(r.q.choices[r.a].t)}<br>${esc(r.q.choices[r.a].why)}</p>
       ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
-      <p>${c.file ? `<a href="#${c.id}">${tr("{ch}で学ぶ →", {ch: chName(c.no)})}</a>` : tr("{ch}「{t}」で扱います（準備中）", {ch: chName(c.no), t: esc(c.title || "")})}</p></details></li>`; }).join("")}</ol>
+      <p>${c.file ? `<a href="#${c.id}">${tr("{ch}で学ぶ →", {ch: chName(c.no)})}</a>${paidMark(c)}` : tr("{ch}「{t}」で扱います（準備中）", {ch: chName(c.no), t: esc(c.title || "")})}</p></details></li>`; }).join("")}</ol>
     ${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<div class="dg-next"><b>章ごとの弱点まで知りたいときは</b><span>弱点診断（詳細版）は、11章それぞれから出題して、弱い章と、次に読む章・ステップを順番に出します（約30問・10分・無料）。</span><a class="btn warm" href="#diag">弱点診断（詳細版）へ</a></div>` : ""}
     <div class="actions"><button class="btn ghost" id="qz-again">${tr("もう一度解く")}</button><a class="btn" href="${HOME}">${tr("講座トップへ")}</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", (INTL ? "" : shareLine(`サテライトデータビジネス検定の10問力試し、${n}/${Q.length}問正解でした。無料で試せます`)) + fbLine("10問力試しの結果"));

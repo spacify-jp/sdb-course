@@ -65,7 +65,7 @@ SDB.registerChapter({
   },
   {
    "id": "s2",
-   "title": "用意するもの：Google アカウントだけ",
+   "title": "用意するもの　Google アカウントだけ",
    "min": 6,
    "fig": null,
    "lead": "解析は Google Colab（ブラウザで Python を動かす無料のサービス）で行います。パソコンに何も入れなくてよく、データの配信元への登録も要りません。",
@@ -102,7 +102,7 @@ SDB.registerChapter({
   },
   {
    "id": "s3",
-   "title": "Sentinel-2 の画像の中身：バンドと反射率",
+   "title": "Sentinel-2 の画像の中身　バンドと反射率",
    "min": 8,
    "fig": null,
    "lead": "衛星の画像は、色ごとに分かれた何枚もの「バンド」でできています。赤と近赤外の2枚から、植物の元気さを表す NDVI を計算します。",
@@ -166,11 +166,11 @@ SDB.registerChapter({
   },
   {
    "id": "s4",
-   "title": "演習1：ノートブックを開いて、画像を検索する",
+   "title": "演習1　ノートブックを開いて、画像を検索する",
    "min": 12,
    "fig": null,
    "lead": "ノートブックを Colab で開き、上から順に動かします。最初は、場所・期間・雲の割合を決めて、画像を探すところまでです。",
-   "body": "<p><a class=\"btn gold\" href=\"https://colab.research.google.com/github/spacify-jp/sdb-course/blob/main/course/certs/analysis/nb/intro01.ipynb\" target=\"_blank\" rel=\"noopener\">ノートブックを Colab で開く</a></p><p style=\"font-size:14px\">自分のパソコンの Jupyter で動かすときは、<a href=\"../../course/certs/analysis/nb/intro01.ipynb\" download>ノートブックのファイル</a>を保存して開いてください。</p><p>開いたら、セルを選んで <b>Shift＋Enter</b> を押していきます。最初のセルで道具（ライブラリ）を入れるのに、30秒ほどかかります。</p><h3>場所の書き方：[西, 南, 東, 北]</h3><p>探す場所は、四角の範囲で書きます。順番は <b>[西の経度, 南の緯度, 東の経度, 北の緯度]</b> です。これは STAC という、衛星の画像を探す共通の決まりの順番です。</p><pre><code>bbox = [139.74, 35.67, 139.79, 35.70]   # 皇居のあたり\nperiod = \"2024-04-01/2024-06-30\"\nmax_cloud = 20                           # 雲の割合（%）の上限</code></pre><p>Google マップで場所を右クリックすると出る数字は「緯度, 経度」の順です。そのまま貼ると順番が逆になるので、よく間違えます。</p><h3>雲の割合は、画像1枚全体の値</h3><p>検索で使う雲の割合（<code>eo:cloud_cover</code>）は、約110km四方の画像1枚全体の値です。見たい範囲だけが晴れているとは限りません。検索のあとで、必ず画像を目で見て確かめます。</p><p><!--fig:a01-true|ノートブックで描いた皇居のあたりのトゥルーカラー画像（2024年6月5日。Contains modified Copernicus Sentinel data 2024）--></p><p>上のような画像が出たら、演習1は終わりです。</p>",
+   "body": "<p><a class=\"btn gold\" href=\"https://colab.research.google.com/github/spacify-jp/sdb-course/blob/main/course/certs/analysis/nb/intro01.ipynb\" target=\"_blank\" rel=\"noopener\">ノートブックを Colab で開く</a></p><p style=\"font-size:14px\">自分のパソコンの Jupyter で動かすときは、<a href=\"../../course/certs/analysis/nb/intro01.ipynb\" download>ノートブックのファイル</a>を保存して開いてください。</p><p>開いたら、セルを選んで <b>Shift＋Enter</b> を押していきます。最初のセルで道具（ライブラリ）を入れるのに、30秒ほどかかります。</p><h3>場所の書き方　[西, 南, 東, 北]</h3><p>探す場所は、四角の範囲で書きます。順番は <b>[西の経度, 南の緯度, 東の経度, 北の緯度]</b> です。これは STAC という、衛星の画像を探す共通の決まりの順番です。</p><pre><code>bbox = [139.74, 35.67, 139.79, 35.70]   # 皇居のあたり\nperiod = \"2024-04-01/2024-06-30\"\nmax_cloud = 20                           # 雲の割合（%）の上限</code></pre><p>Google マップで場所を右クリックすると出る数字は「緯度, 経度」の順です。そのまま貼ると順番が逆になるので、よく間違えます。</p><h3>雲の割合は、画像1枚全体の値</h3><p>検索で使う雲の割合（<code>eo:cloud_cover</code>）は、約110km四方の画像1枚全体の値です。見たい範囲だけが晴れているとは限りません。検索のあとで、必ず画像を目で見て確かめます。</p><p><!--fig:a01-true|ノートブックで描いた皇居のあたりのトゥルーカラー画像（2024年6月5日。Contains modified Copernicus Sentinel data 2024）--></p><p>上のような画像が出たら、演習1は終わりです。</p>",
    "checks": [
     {
      "id": "ana-ch01-s4-1",
@@ -230,7 +230,7 @@ SDB.registerChapter({
   },
   {
    "id": "s5",
-   "title": "演習2：必要な範囲だけ読んで、NDVI の地図を描く",
+   "title": "演習2　必要な範囲だけ読んで、NDVI の地図を描く",
    "min": 12,
    "fig": null,
    "lead": "画像を丸ごと落とさず、四角の範囲だけを読み込みます。反射率に直して NDVI を計算し、地図にします。",
@@ -294,7 +294,7 @@ SDB.registerChapter({
   },
   {
    "id": "x1",
-   "title": "やってみよう：自分の町で描いて、説明する",
+   "title": "やってみよう　自分の町で描いて、説明する",
    "min": 12,
    "fig": null,
    "lead": "場所を自分の家や会社のまわりに変えて、もう一度描きます。そのあと、地図から言えることと言えないことを分けて説明します。",

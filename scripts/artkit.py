@@ -306,7 +306,7 @@ def foot(spec, y):
     out = []
     for key, col, w in (("note", INK, 700), ("source", GRAY, 400)):
         if spec.get(key):
-            s = spec[key] if key == "note" else "出どころ：" + spec[key]
+            s = spec[key] if key == "note" else "出どころは" + spec[key]
             ls = wrap(s, 33 if key == "note" else 37)
             out.append(text(24, y + 20, ls, 18 if key == "note" else 16, col, w))
             y += 20 + (len(ls) - 1) * 24 + 10
@@ -666,7 +666,7 @@ def art_bar(spec):
     top, y = head(spec)
     out = [top]
     if spec.get("unit"):
-        out.append(text(24, y + 16, "単位：" + spec["unit"], 16, GRAY)); y += 30
+        out.append(text(24, y + 16, "単位は" + spec["unit"], 16, GRAY)); y += 30
     vmax = max(i["value"] for i in items) or 1
     for it in items:
         c = GRAY if it.get("muted") else MAIN
@@ -689,7 +689,7 @@ def art_range(spec):
     top, y = head(spec)
     out = [top]
     if spec.get("unit"):
-        out.append(text(24, y + 16, "単位：" + spec["unit"], 16, GRAY)); y += 30
+        out.append(text(24, y + 16, "単位は" + spec["unit"], 16, GRAY)); y += 30
     vmax = max(i.get("high", i["low"]) for i in items) or 1
     span = W - 48 - 130
     for it in items:

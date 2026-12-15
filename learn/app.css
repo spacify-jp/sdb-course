@@ -503,3 +503,24 @@ html:not([lang="ja"]) .tf-btns button{width:auto;min-width:64px;padding:0 10px;f
 .ask-ai.end span:first-of-type{flex:1}
 .ask-ai.end .go{display:inline;color:#e0a21b;font-size:18px}
 @media print{.ask-ai{display:none}}
+
+/* 本文の見た目「カード」（2026-12-15 佐藤さんの決定。まず検定対策講座の無料の第1〜2章だけ。章に look: "card"）
+   話のまとまりは <section><h3>見出し</h3>…</section>（見出しの番号は自動）、要点は <div class="point"><span class="lb">ここがポイント</span><p>…</p></div>。
+   比較表（table.cmp）は、行ごとのタイルにする。コロンで言葉と説明をつながない */
+.look-card{counter-reset:sec}
+.look-card section{counter-increment:sec;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 4px;margin:0 0 16px;box-shadow:0 1px 3px rgba(18,49,79,.06)}
+.look-card section h3{display:flex;gap:10px;align-items:flex-start;font-size:18px;font-weight:800;line-height:1.5;margin:0 0 .6em}
+.look-card section h3::before{content:counter(sec);flex:none;width:30px;height:30px;border-radius:50%;background:var(--main);color:var(--bg);display:grid;place-items:center;font-size:14.5px;font-weight:800;line-height:1;margin-top:-1px}
+.look-card section figure{margin:18px 0}
+.look-card .point{position:relative;border-radius:16px;background:var(--gold-soft);padding:14px 16px 2px 52px;margin:0 0 16px}
+.look-card .point::before{content:"\201C";position:absolute;left:14px;top:6px;font-size:52px;line-height:1;color:var(--gold);font-family:Georgia,serif}
+.look-card .point .lb{display:block;font-size:13px;font-weight:800;color:var(--gold-ink);margin-bottom:2px}
+.look-card .point p{font-size:15.5px;line-height:1.85;margin:0 0 .8em}
+.look-card .point b{background:none}
+.look-card table.cmp,.look-card table.cmp tbody,.look-card table.cmp tr,.look-card table.cmp th,.look-card table.cmp td{display:block;border:0}
+.look-card table.cmp thead{display:none}
+.look-card table.cmp tr{border:2px solid var(--main);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.look-card table.cmp tbody th{background:var(--main);color:var(--bg);font-size:15px;font-weight:800;padding:6px 12px;white-space:normal}
+.look-card table.cmp td{padding:7px 12px;font-size:15px;line-height:1.75}
+.look-card table.cmp td+td{border-top:1px solid var(--line)}
+.look-card table.cmp td[data-label]::before{content:attr(data-label);display:block;font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5}

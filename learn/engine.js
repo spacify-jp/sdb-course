@@ -256,11 +256,12 @@ function quizResult(){
   const rows = Q.map((q, i) => ({q, a:qz.picks[i], ok:!!(q.choices[qz.picks[i]] || {}).ok}));
   const n = rows.filter(r => r.ok).length;
   const retry = !!load(QUIZ_KEY, null);
-  store(QUIZ_KEY, {n, total:Q.length, at:new Date().toISOString()});
-  logAnswers("quiz", "quiz", Q, i => qz.picks[i], retry);
   const bySj = COURSE.subjects.map(sj => { const r = rows.filter(x => x.q.subject === sj.no); return {sj, n:r.filter(x => x.ok).length, t:r.length}; }).filter(x => x.t);
   const weak = rows.filter(r => !r.ok).map(r => r.q.ch);
   const firstWeak = weak.map(id => COURSE.chapters.find(c => c.id === id)).find(c => c);
+  // rec＝結果ですすめた章。学習ページ（assets/my.js の pageTop）が、10問を終えて登録した人に「まず10問で」を出し直さず、この章を出す（成長の打ち手 2026-12-16）
+  store(QUIZ_KEY, {n, total:Q.length, at:new Date().toISOString(), rec:firstWeak ? firstWeak.id : null});
+  logAnswers("quiz", "quiz", Q, i => qz.picks[i], retry);
   const free = null;
   // 会員の章をすすめるとき、会員でない人（body に is-member が無い人）には、会員の章だと分かる印と、無料で続ける道を出す（app.css の .qz-free）
   const SDBJA = !INTL && CID === "sdb";

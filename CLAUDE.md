@@ -33,7 +33,7 @@
 - 上のメニューの順は 私たちについて → AI に聞く → 学ぶ → 業界・市場レポート → 法人の方へ → ニュース（いちばん下）。`scripts/build.py` の `PUB_NAV`・`NAV_MENUS`
 - 学ぶ・業界・市場レポート・ニュースの中は、衛星の4分野（観測・測位・通信・気象。`FIELDS`）の色つきの見出しで分ける。1つのページを複数の分野に出してよい（コピーはしない）。中身は `LEARN_MENU`・`REPORT_MENU`・`NEWS_MENU`。学ぶの中には「トップへ」の行を置かない
 - 学ぶのトップは `courses/`（`learn_top`）、業界・市場レポートのトップは `reports/`（`scripts/reports.py`）。上の帯は「私たちについて」と同じ（`ab_hero`）。「月額1,480円で、AIに答えを聞く」（`ai_buy`。会員の登録へ）と、いちばん下の見放題のボタン1つ（`plan_cta`）は離して置く
-- 測位・通信・気象の講座とレポートは準備中。予約は `data/waitlist.json` の course-gnss など。講座を足したら `LEARN_MENU` と `FIELD_WAIT` を直す
+- 分野の講座（観測・測位・通信・気象の7講座）は 2026-12-15 に公開した（下の「分野の講座」）。測位・通信・気象のレポートは準備中で、予約は `data/waitlist.json` の report-gnss など。講座を足したら `LEARN_MENU` と `FIELD_WAIT` を直す
 - ニュースの分野は記事の言葉で振り分ける（`FIELD_WORDS`・`fields_of`）。`news/?f=<分野>`
 - サイトのトップ（`build_brand`）のデザインは変えず、最初の画面に「AI に聞く」の大きなボタンだけを置く
 
@@ -133,9 +133,9 @@
 ## 解析エンジニア講座 超入門（2026-12-13）
 
 - 佐藤さんの決定：解析エンジニア講座を「超入門」（全6回・月額480円）に作り直した。Google Colab で Sentinel-2 の画像を検索して読み、受講者が自分でコードを書いて解析する。データは AWS の Earth Search（`sentinel-2-c1-l2a`。アカウント不要・無料）、解析は Colab の無料枠（代わりに GitHub Codespaces の無料枠か手元の Python）。当社の費用は0円。前の全12回（v0.1）と、カメラ監視・人の採点の実技試験の設計はやめた
-- 第1回は無料（ログインなし。`course/certs/analysis/ch01.js`、ノートブック `course/certs/analysis/nb/intro01.ipynb` を Colab で開く）。第2〜6回は準備中（`course.js` に file が無い）。どれも非公開のリポジトリの `scripts/certs_analysis_intro.py <このリポジトリ>` で作る。手で直さない
+- 第1回は無料（ログインなし。`course/certs/analysis/ch01.js`、ノートブック `course/certs/analysis/nb/intro01.ipynb` を Colab で開く）。第2〜6回は会員の回（2026-12-15 公開。`course.js` に file と paid: true があり、原稿とノートブックは Supabase の `analysis-chNN` にだけある）。どれも非公開のリポジトリの `scripts/certs_analysis_intro.py <このリポジトリ>` で作る。手で直さない
 - 第5回は浸水域の抽出（Sentinel-1、Microsoft Planetary Computer の `sentinel-1-rtc`。アカウント不要）。原稿は非公開のリポジトリにだけ置く（会員の回）。公開の `course.js` では、申し込みを開くまで file を付けない
-- 第2〜6回ができるまで、会員プランの申し込みは開かない（`assets/my.js` の `ready: false`、`course/certs.json` の `courseOpen: false`）。代わりに予約（待機リスト `waitlist/?p=analysis-intro`。関門2の登録の数になる）
+- 2026-12-15 に第2〜6回を公開し、`course/certs.json` の `courseOpen: true` にした（会員プランに含む。佐藤さんの指示「作ったらすべてマージして、含めていい」）。第6回の修了課題は、ノートブックで出した値を本文の範囲と照らす自己採点で、修了証は準備中
 - 衛星データ解析実技検定 基礎級は、受付を止めた（`course/certs.json` の `examOpen: false`、待機リスト `analysis-exam`）。超入門には検定を付けず、第6回の修了課題（人ごとに違う場所と日付で数値を答える。自動採点）で修了証を出す予定。修了証は「SD認定」と呼ばない
 - Sentinel-2 の画像の数値は、配信元の scale・offset で反射率に直してから計算する。Earth Search の旧コレクション `sentinel-2-l2a` は offset の表記と中身が合わないので使わない
 
@@ -280,3 +280,10 @@
 - 相談の種類（2026-12-14 佐藤さんの依頼。入力欄のすぐ上の小さなボタンから選ぶ。最初の画面の質問の例は外した）：総合・キャリア相談・学習コーチ・衛星・データ選び・活用事例さがし・ベンダー選定・PoC設計・提案書・稟議・コード相談・研修計画（`assets/ai.js` の `MODES`。選んだタブは `sdb-ai-mode-v1`）。いまは選べるだけで、答え方はどのタブも同じ。`ai-chat` に `mode` を送るが、まだ使っていない。タブごとの課題と答え方は検討中
 - 記事・講座から「AI に聞く」（2026-12-14 佐藤さんの依頼「各ニュースや記事のページに、AIに聞くボタンを作って」「講座にも入れようか」）：ニュース・活用事例・市場レポートの記事は見出しの下と本文の最後に「この記事についてAIに聞く」、長い記事は右下に小さな「AIに聞く」（`scripts/build.py` の `ask_ai`、出し入れは `assets/ask-ai.js`）。学習画面（検定対策・ビジネス活用・解析・仕事入門・レポートを読む画面）は各ステップの上と最後に「このステップについてAIに聞く」（`learn/engine.js` の `askAI`。レポートは `assets/report-read.js` の `COURSE.ai`）。行き先は `ai/?about=<ページの場所>&t=<題名>&k=<種類>`。`ai/` は入力欄の上に札「記事『…』について質問する ×」を出し、札があるあいだ `ai-chat` に `about` を送る。`ai-chat` はそのページの塊（`ai_chunks` の url が同じもの）を先に渡す（読める人だけ。会員の章は題名とリンクだけ）。索引にまだ無い新しい記事は、公開のページを読んで本文を使う。× で札を外すと、ふだんの「何でも聞ける」に戻る。回数の決まりは変えない。ページの場所の決まり（正規表現）は ask-ai.js・ai.js・engine.js・ai-chat の4か所でそろえる。新しい記事の種類や講座を足したときも、`ask_ai` か学習画面を使えば自動で付く
 - 前からの `ask/`（メールで答える無料の質問）は残す。`ask/` とよくある質問から `ai/` へ案内している
+
+## 分野の講座（2026-12-15）
+
+- 佐藤さんの依頼で、メニューの4分野の準備中だった7講座を作った：地球観測の基礎講座（eo-basic）、衛星測位（GNSS・みちびき）の基礎講座（gnss-basic）、測位ビジネス活用講座（gnss-biz）、衛星通信の基礎講座（satcom-basic）、衛星通信ビジネス活用講座（satcom-biz）、気象衛星の基礎講座（wx-basic）、気象データ活用講座（wx-data）。どれも会員プラン（月額1,480円・全講座見放題）に含み、第1章は無料
+- 書き方と形は `docs/field-courses.md`。紹介と目次は `course/fields/<id>/course.json`、無料の第1章は `course/fields/<id>/ch01.json`（このリポジトリ）。第2章からは非公開のリポジトリの `course/fields/<id>/chNN.json` にだけ置き、upload.py が Supabase の `course_files` に name=`<id>-chNN`、course=`sdb` で載せる（講座キーの制約があり、`is_member_of('sdb')` が全講座見放題の判定なので Supabase は変えていない）
+- ページは `scripts/fields.py`：紹介 `courses/<id>/`、学習画面 `learn/<id>/`（`learn/engine.js`。course.js の `allAccess: true` で会員の判定を検定対策講座と同じにする）、目次と第1章の JS はビルドで `course/fields/<id>/course.js`・`ch01.js` に作る。メニューは `scripts/build.py` の `LEARN_MENU`（course.json と ch01.json がそろった講座だけ「公開中」でリンク）
+- 形の確かめは `python scripts/fields_check.py <json>...`。事実・数字・制度には一次資料の出典を付ける

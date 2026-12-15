@@ -134,7 +134,7 @@ function card(c){
   const s = load(SUMMARY_KEY, {})[c.id] || {}, open = !!c.file || !!(c.mocks && c.mocks.length);
   return `<li class="chcard ${open ? "" : "soon"} ${c.kind === "exam" ? "exam" : ""}">
     <div class="chno">${c.kind === "exam" ? tr("模擬試験") : chName(c.no)}</div>
-    <div class="chbody"><h3>${esc(c.title)}</h3>
+    <div class="chbody"><h3>${esc(c.title)}${COURSE.learnHome && c.paid ? ` <span class="chip">会員</span>` : ""}</h3>
      ${open ? `<div class="chprog"><div class="track"><div class="fill" style="width:${s.pct || 0}%"></div></div><span class="pct">${s.pct || 0}%</span></div>
        ${s.last !== undefined && s.last !== null ? `<div class="chskill">${tr("章末テスト 前回 {a} / {b} 問", {a: s.last, b: s.total})}</div>` : ""}` : `<div class="chskill">${tr("準備中")}${INTL ? ` · <a href="${LROOT}#waitlist">${tr("できたら知らせてもらう")}</a>` : ""}</div>`}
      <details class="chtoc"><summary>${tr("この章で学ぶこと")}</summary>
@@ -142,7 +142,7 @@ function card(c){
       ${c.keywords.length ? `<div class="chips">${c.keywords.map(k => `<span class="chip">${esc(k)}</span>`).join("")}</div>` : ""}
      </details>
     </div>
-    ${open ? `<a class="btn ${s.pct ? "" : "warm"}" href="#${c.id}">${tr(s.pct ? (s.pct === 100 ? "復習する" : "続きから") : "始める")}</a>` : ""}
+    ${open ? `<a class="btn ${s.pct ? "" : "warm"}" href="#${c.id}">${COURSE.learnHome && c.paid && !s.pct ? "読む（会員）" : tr(s.pct ? (s.pct === 100 ? "復習する" : "続きから") : "始める")}</a>` : ""}
   </li>`;
 }
 function renderHome(){

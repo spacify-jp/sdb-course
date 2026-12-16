@@ -10,6 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PATH = "agencies/index.html"
 FIELD_LABEL = {"eo": "観測", "gnss": "測位", "com": "通信", "wx": "気象", "cross": "宇宙全般"}
+# 項目の分野から、このサイトで基礎を学ぶ先（どれも第1章は無料。2026-12-17 成長の打ち手）。
+# 機関の動きを読んだ人が、出てくる言葉と仕組みを出典の外国語のページでなく、ここで学べるように
+NEXT = {
+    "eo": ("courses/eo-basic/", "地球観測の基礎講座"),
+    "gnss": ("courses/gnss-basic/", "衛星測位（GNSS・みちびき）の基礎講座"),
+    "com": ("courses/satcom-basic/", "衛星通信の基礎講座"),
+    "wx": ("courses/wx-basic/", "気象衛星の基礎講座"),
+    "cross": ("learn/#ch01", "検定対策講座 第1章「宇宙開発の歴史と今のトレンド」"),
+}
 
 
 def data():
@@ -49,7 +58,17 @@ def build(b):
                 f'<span class="ag-field">{FIELD_LABEL.get(it.get("field"), "")}</span></p>'
                 f'<h3>{esc(it["title"])}</h3><p>{esc(it["body"])}</p>'
                 f'<div class="ag-use"><span class="lb">使う側の見方</span><p>{esc(it["use"])}</p></div>'
-                f'<p class="ag-src-h">出典</p><ul class="ag-src">{srcs}</ul></article>')
+                f'<p class="ag-src-h">出典</p><ul class="ag-src">{srcs}</ul>{nxt(it)}</article>')
+
+    def nxt(it):
+        n = NEXT.get(it.get("field"))
+        if not n:
+            return ""
+        src = f"course/fields/{n[0].split('/')[1]}/ch01.json" if n[0].startswith("courses/") else "course/chapters/ch01.js"
+        if not (ROOT / src).exists():
+            return ""
+        return (f'<p class="ag-next">基礎から学ぶ　<a href="{r}{n[0]}">{esc(n[1])}</a>'
+                f'<span>第1章は無料</span></p>')
 
     counts = {a: sum(1 for it in items if a in [it["agency"]] + it.get("with", [])) for a in ag}
     tabs = '<button type="button" class="on" data-f="">すべて</button>' + "".join(
@@ -67,7 +86,7 @@ def build(b):
   <section class="ag-about"><h2>このページについて</h2>
     <p>各機関のプレスリリースと公式のページ（一次資料）をもとに、Satellite to Decision が日本語でまとめています。日付と数字は出典で確かめたものだけを書き、出典が報道のときはそう書いています。機関名は文字だけで示しています。最新の情報と正確な表現は、各機関の発表で確かめてください。</p>
     <ul>{who}</ul>
-    <p>衛星データの基礎から学ぶときは <a href="{r}courses/">学ぶ</a>、業界ごとの使われ方は <a href="{r}reports/">業界・市場レポート</a>、毎日のニュースは <a href="{r}news/">ニュース</a> へ。分からない言葉は <a href="{r}ai/">AI に聞く</a> で質問できます。</p>
+    <p>衛星データの基礎から学ぶときは <a href="{r}courses/">学ぶ</a>、業界ごとの使われ方は <a href="{r}reports/">業界・市場レポート</a>、毎日のニュースは <a href="{r}news/">ニュース</a> へ。分からない言葉は <a href="{r}ai/">サットAIに聞く</a> で質問できます。</p>
   </section>
 </div>
 <script>

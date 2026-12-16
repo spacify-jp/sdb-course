@@ -1277,6 +1277,9 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .ag-use p{margin:2px 0 0}
 .ag-src-h{font-size:12px;color:var(--faint);margin:0}
 .ag-src{margin:2px 0 0;padding-left:1.2em;font-size:13px}
+.ag-next{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line,#dde3ea);font-size:14px}
+.ag-next a{font-weight:700}
+.ag-next span{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:9px;background:var(--gold-soft);color:var(--gold-ink)}
 .ag-about{margin-top:40px;font-size:15px;color:#3c4855}
 /* 講座のトップの「学習の目安」（忙しい毎日の隙間学習。scripts/study_time.py。2026-12-16） */
 .study-pace{margin:0 0 22px;border-left:5px solid #e0a21b;background:#fffaf0}

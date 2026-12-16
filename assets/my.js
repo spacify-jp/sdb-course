@@ -359,10 +359,10 @@ function pageCourse(){
     if (cur === "text") html = `<div class="ab-row"><p>本文を読んで、理解チェックに答えながら進めます。</p>${audioBadge(true)}</div><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th>科目</th><th style="width:22%">進み具合</th><th class="r">読む目安</th><th></th></tr></thead><tbody>
       ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}${audioTag(p.c)}</td><td style="white-space:nowrap">科目${p.c.subject}</td><td>${bar(p.pct, p.pct === 100 ? "ok" : "")}<span style="font-size:12px;color:var(--muted)">${p.n} / ${p.total}</span></td>
         <td class="r num">約${p.c.steps.reduce((a, s) => a + s.min, 0)}分</td><td class="r"><a class="btn small ${p.n ? "line" : ""}" href="${learn(p.c.id)}">${p.pct === 100 ? "復習" : p.n ? "続きから" : "始める"}</a></td></tr>`).join("")}</tbody></table></div>`;
-    if (cur === "test") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">各章の章末テスト（本番と同じ4択・10問）だけを解きます。7割を目安にしてください。</p><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th class="r">問題</th><th class="r">前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th></th></tr></thead><tbody>
+    if (cur === "test") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">各章の章末テスト（章ごとの練習問題。4択・10問）だけを解きます。7割を目安にしてください。</p><div class="scroll-x"><table class="tbl"><thead><tr><th>章</th><th class="r">問題</th><th class="r">前回</th><th class="r">最高</th><th class="r">間違えたまま</th><th></th></tr></thead><tbody>
       ${progs.map(p => `<tr><td><b>第${p.c.no}章</b>　${esc(p.c.title)}${lockTag(p.c)}</td><td class="r num">${p.c.testCount}</td><td class="r num">${p.last != null ? p.last : "—"}</td><td class="r num">${p.best != null ? p.best : "—"}</td><td class="r num">${p.wrong || "—"}</td>
         <td class="r" style="white-space:nowrap"><a class="btn small" href="${learn(p.c.id, "test")}">解く</a> ${p.wrong ? `<a class="btn small line" href="${ROOT}my/review/?ch=${p.c.id}">復習</a>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
-    if (cur === "mock") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と見直す章が出ます。</p>
+    if (cur === "mock") html = `<p style="margin:0 0 12px;font-size:13.5px;color:var(--muted)">本番の形式に合わせて作った予想問題を、4択で6科目から50問・60分で解きます。終わると、科目ごとの正答率と見直す章が出ます。</p>
       <div style="display:grid;gap:10px">${EXAM.mocks.map((m, i) => { const r = mk[m.id]; return `<div class="panel row between"><div><b>${esc(m.title)}${lockTag(EXAM)}</b><div style="font-size:13px;color:var(--muted)">${m.count}問・${m.minutes}分　${r ? `前回 ${r.n} / ${r.total} 問（${Math.round(r.n / r.total * 100)}%・${fmtDate(r.at)}）` : "未受験"}</div></div><a class="btn ${r ? "line" : "gold"}" href="${ROOT}learn/#exam/${i + 1}">${r ? "もう一度解く" : "受ける"}</a></div>`; }).join("")}</div>`;
     if (cur === "more") html = `<div style="display:grid;gap:10px"><div class="panel row between"><div><b>10問力試し</b><div style="font-size:13px;color:var(--muted)">6科目から10問・約5分。${qz ? `前回 ${qz.n} / ${qz.total} 問（${fmtDate(qz.at)}）` : "どの章から始めるとよいかが分かります"}</div></div><a class="btn" href="${ROOT}learn/#quiz">${qz ? "もう一度" : "始める"}</a></div>
       <div class="panel row between"><div><b>弱点診断（詳細版）</b><div style="font-size:13px;color:var(--muted)">11章それぞれから約30問・10分。弱い章と、次に読む章・ステップが分かります</div></div><a class="btn line" href="${ROOT}learn/#diag">診断する</a></div>
@@ -727,7 +727,7 @@ const PLAN_INCLUDES = [
   ["サテライトデータビジネス検定 対策講座", "第3〜11章と模擬試験2回"],
   ["衛星データビジネス活用講座", "第2〜12章（実務演習・章末問題・実務形式の総合演習）"],
   ["衛星データ解析エンジニア講座 超入門", "全6回（第2〜6回は会員の回）"],
-  ["観測・測位・通信・気象の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用の第2章から"],
+  ["観測・測位・通信・気象・衛星開発の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用・衛星開発の基礎の第2章から"],
   ["業界別 衛星データ利活用レポート", "公開中のすべての業界の本文"],
   ["PDF版「衛星データビジネスの基礎」", "お名前の透かし入りの PDF を受け取れます"],
   ["サットAI", "会員の章とレポートも根拠にして、1日60回まで"]
@@ -763,7 +763,7 @@ function pagePlan(){
     <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
     <tr><th>使い始め</th><td>お支払いが済むと、すぐに上のすべてが使えるようになります</td></tr>
     <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
-    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
+    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座と衛星開発の基礎講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
   const btn = open ? `<button type="button" class="btn gold" data-plan="monthly">月額 ${yen(PLAN.m)} で申し込む</button>` : "";
   const cards = `<div class="plan-cards one">

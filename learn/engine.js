@@ -117,7 +117,7 @@ function renderLocked(meta, mock){
   document.title = `${title}${SEP}${FULL_TITLE()}`;
   mockFrame(title);
   const back = encodeURIComponent("learn/" + location.hash);
-  const list = mock ? `<p>本番と同じ4択で、6科目から50問を60分で解く模擬試験が2回あります。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>`
+  const list = mock ? `<p>本番の形式（4択・50問・60分）に合わせて6科目から作った予想問題の模擬試験が2回あります。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>`
     : `<p>この章で学ぶこと</p><ol class="lock-list">${(meta.sections || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
   $("#view").innerHTML = `<div class="eyebrow">${mock ? "MOCK EXAM" : "CHAPTER " + meta.no}</div><h1>${esc(mock ? "模擬試験" : meta.title)}</h1>
     <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${mock ? "模擬試験" : "この章"}は、会員プランで${mock ? "受けられ" : "読め"}ます</p>
@@ -341,7 +341,7 @@ function renderMock(n){
     document.title = `模擬試験${SEP}${FULL_TITLE()}`; mockFrame("模擬試験");
     const rec = load(MOCK_KEY, {});
     $("#view").innerHTML = `<div class="eyebrow">MOCK EXAM</div><h1>${esc(em.title)}</h1>
-      <div class="prose"><p class="lead">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>
+      <div class="prose"><p class="lead">本番の形式に合わせて作った予想問題です。4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>
       <p>途中でやめても、答えと残り時間が残り、次に開くと続きから解けます（ページを離れているあいだは時間が止まります）。本番の練習には、60分を通して解くのがおすすめです。</p>
       <p>1回目で弱いところを見つけて章を復習し、2回目で仕上がりを確かめる使い方を想定しています。結果はこのブラウザの中に保存されます（問題の改善のため、選んだ選択肢だけを名前なしで集計に使います）。</p></div>
       <ol class="rev">${list.map((f, i) => { const r = rec["mock" + (i + 1)], run0 = mockRun(i + 1), run = run0 && run0.left > 0 ? run0 : null; return `<li><b>第${i + 1}回</b>　${run ? `解きかけ（答えた問題 ${Object.keys(run.picks || {}).length}問・残り ${Math.ceil(run.left / 60)}分）` : r ? `前回 ${r.n} / ${r.total} 問（${esc(r.at.slice(0, 10))}）` : "未受験"}
@@ -745,7 +745,7 @@ function renderTest(){
 }
 function testIntro(){
   const prev = st.test && st.test.last, T = ch.test;
-  $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${COURSE.allAccess ? `章末テスト ${T.length}問` : tr("本番と同じ形で、{n}問", {n: T.length})}</h2>
+  $("#view").innerHTML = `<div class="eyebrow">${tr("章末テスト")}</div><h2>${COURSE.allAccess ? `章末テスト ${T.length}問` : tr("練習問題　4択で{n}問", {n: T.length})}</h2>
    <div class="prose"><p class="lead">${tr(T.some(q => QKIND(q) !== "single") ? "4択から1つ選ぶ問題のほか、すべて選ぶ・並べ替えの問題もあります。" : "4択から1つ。")}${PACE.text}${tr("時間は目安として表示しますが、止まりません。")}</p>
    <p>${tr("終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。")}</p></div>
    ${prev !== undefined && prev !== null ? `<p class="meta"><span>${tr("前回の結果　{n} / {t} 問", {n: prev, t: T.length})}</span></p>` : ""}

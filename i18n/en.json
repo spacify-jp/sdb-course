@@ -82,7 +82,7 @@
   "✕": "False",
   "正解。": "Correct. ",
   "答えは {a}。": "The answer is {a}. ",
-  "本番と同じ形で、{n}問": "{n} questions, 4 choices each",
+  "練習問題　4択で{n}問": "{n} questions, 4 choices each",
   "4択から1つ。": "Choose one of four. ",
   "時間は目安として表示しますが、止まりません。": " The timer is only a guide; it does not stop you.",
   "終わると、点数と、選んだ選択肢ごとの解説が出ます。間違えた問題は「復習リスト」に入り、あとで解き直せます。": "When you finish, you see your score and an explanation for each answer. Questions you miss go to your review list so you can try them again later.",

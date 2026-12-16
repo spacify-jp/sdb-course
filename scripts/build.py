@@ -29,6 +29,7 @@ import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ な
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
+import study_time  # 講座の学習の目安（1日○分で○日。scripts/study_time.py）
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
@@ -1083,11 +1084,13 @@ def build_public(o, arts, vids):
 <ol style="margin:10px 0 4px;font-size:14px">{''.join(f'<li>{esc(x)}</li>' for x in c['sections'])}</ol>
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
+    pace = study_time.sdb(o)
     body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ対策講座です。第1〜2章は無料、第3章からは会員プランです。",
                     ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course") + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
 <div>
+{study_time.panel(pace, esc)}
 {quiz_cta(r)}
 {audio_badge(o, r, extra="sp-only")}
 <p class="sp-cta"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">無料の第1章から</a></p>
@@ -1106,7 +1109,7 @@ def build_public(o, arts, vids):
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>学習の目安</dt><dd>{study_time.short(pace)}<br><span style="font-size:12.5px;color:var(--muted)">本文は約{n['hours']}時間。章末テストと模擬試験を含めて{study_time.hours(pace['total'])}</span></dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
 <p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
@@ -1367,10 +1370,23 @@ def plan_cta(r, label):
             f'<p>{items}が、月額{PLAN_PRICE:,}円（税込）ですべて使えます。いつでも解約できます。</p></div></section>')
 
 
-def lt_card(r, u, t, st, desc="", wait=""):
+def course_paces(o):
+    """講座の紹介ページの場所 → 学習の目安（scripts/study_time.py）"""
+    out = {"courses/sdb/": study_time.sdb(o), "career/intro/": study_time.career(career_intro.STEPS)}
+    for k in _CERTS:
+        v = study_time.certs_course(k)
+        if v:
+            out[f"courses/{k}/"] = v
+    for k, c in _FIELD_COURSES.items():
+        out[f"courses/{k}/"] = study_time.field_course(c)
+    return out
+
+
+def lt_card(r, u, t, st, desc="", wait="", pace=None):
     if u:
+        pc = f'<span class="lt-pace">{esc(study_time.short(pace))}</span>' if pace else ""
         return (f'<a class="lt-card" href="{r}{u}"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>'
-                f'{f"<p>{esc(desc)}</p>" if desc else ""}<em>くわしく見る →</em></a>')
+                f'{f"<p>{esc(desc)}</p>" if desc else ""}{pc}<em>くわしく見る →</em></a>')
     w = f'<a class="lt-wait" href="{r}waitlist/?p={wait}">できたら知らせてもらう →</a>' if wait else ""
     return f'<div class="lt-card soon"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>{f"<p>{esc(desc)}</p>" if desc else ""}{w}</div>'
 
@@ -1379,13 +1395,14 @@ def learn_top(o):
     """学ぶのトップ（courses/）。上は「私たちについて」と同じ帯。一言と見放題 → はじめての方へ → 4分野のタブ → AI に聞く → 分野をまたぐ講座 → 目的から選ぶ → 見放題のボタン"""
     path = "courses/index.html"; r = rel(path)
     desc = {f"courses/{k}/": c["card"] for k, c in _CERTS.items()} | COURSE_DESC
+    paces = course_paces(o)
     groups = dict(LEARN_MENU)
     panels = []
     for k, _ in FIELDS:
-        cards = "".join(lt_card(r, u, t, st, desc.get(u, ""), "" if u else FIELD_WAIT[k]) for u, t, st in groups[k])
+        cards = "".join(lt_card(r, u, t, st, desc.get(u, ""), "" if u else FIELD_WAIT[k], paces.get(u)) for u, t, st in groups[k])
         panels.append((k, f'<p class="fp-lead">{FIELD_LEAD[k]}</p><div class="lt-cards">{cards}</div>'))
     tabs, js = field_tabs(panels, "分野")
-    cross = "".join(lt_card(r, u, t, st, desc.get(u, "")) for u, t, st in groups["cross"])
+    cross = "".join(lt_card(r, u, t, st, desc.get(u, ""), pace=paces.get(u)) for u, t, st in groups["cross"])
     purposes = [("courses/sdb/", "サテライトデータビジネス検定に合格したい", "検定対策講座"),
                 ("courses/marketer/", "仕事で衛星データを使いたい・買いたい", "衛星データビジネス活用講座"),
                 ("courses/analysis/", "自分でコードを書いて解析したい", "衛星データ解析エンジニア講座"),
@@ -1399,6 +1416,7 @@ def learn_top(o):
                    "観測・測位・通信・気象。衛星の4つの分野の講座を、ここから選べます。",
                    f'<p class="lt-price">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></p>') + f"""
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Start here</p><h2>はじめての方は、ここから</h2>
+<p class="ab-sub"><b>{study_time.COPY}</b>に。どの講座も、1つ5〜10分ほどの短い単位で進みます。講座ごとに、1日15分なら何日で一通り終わるかを書いています。</p>
 <div class="lt-starts">{shtml}</div></div></section>
 <section class="ab-sec alt" id="fields"><div class="wrap"><p class="eyebrow">4 fields</p><h2>4つの分野から選ぶ</h2>
 <p class="ab-sub">分野を押すと、その分野の講座に切り替わります。どの講座も第1章は無料で、ログインしなくても読めます。</p>

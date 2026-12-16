@@ -107,7 +107,7 @@ function fieldPanel(){
     const avg = Math.round(fc.chapters.reduce((a, x) => a + ((sum[x.id] || {}).pct || 0), 0) / fc.chapters.length);
     return `<li style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#e3e8ee)">
       <div style="min-width:0"><small style="color:var(--muted)">${esc(fc.field)}の講座</small><br><b>${esc(fc.title)}</b>
-      <div class="rs" style="font-size:13.5px;color:var(--muted)">第${ch.no}章 ${esc(ch.title)}${last.title ? `　ステップ ${last.cur + 1}：${esc(last.title)}` : ""}（講座全体 ${avg}%）</div></div>
+      <div class="rs" style="font-size:13.5px;color:var(--muted)">第${ch.no}章 ${esc(ch.title)}${last.title ? `　ステップ ${last.cur + 1}　${esc(last.title)}` : ""}（講座全体 ${avg}%）</div></div>
       <a class="btn line" href="${ROOT}learn/${fc.id}/">続きから</a></li>`;
   }).join("");
   if (!rows) return;
@@ -123,17 +123,25 @@ function pageTop(){
   const L = lastOpen(), c = L && CHS.find(x => x.id === L.id);
   const orbit = '<svg class="orbit" viewBox="0 0 300 300" fill="none" aria-hidden="true"><ellipse cx="150" cy="150" rx="140" ry="60" transform="rotate(-18 150 150)" stroke="#59a5e0" stroke-dasharray="2 6"/><ellipse cx="150" cy="150" rx="96" ry="40" transform="rotate(-18 150 150)" stroke="#59a5e0"/><circle cx="262" cy="112" r="5" fill="#e0a21b"/></svg>';
   if (c) { const p = chProg(c);
-    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}：${esc(L.title)}` : ""}</div>
+    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}　${esc(L.title)}` : ""}</div>
       <div class="bar"><i style="width:${p.pct}%"></i></div><div class="rs" style="margin-top:4px">${p.n} / ${p.total} ステップ（${p.pct}%）</div></div>
       <a class="btn gold big" href="${learn(c.id)}">${p.pct === 100 ? "復習する" : "続きを学ぶ"}</a></div>`;
+  } else if (quizRec()) {
+    // 10問力試しを終えて、まだ章を開いていない人（力試し → 無料の登録 → この画面、が多い）。「まず10問で」を出し直さず、結果ですすめた章へ（成長の打ち手 2026-12-16）
+    const qz = quizRec(), free = CHS.find(x => !x.paid && x.kind !== "exam"), r = CHS.find(x => x.id === qz.rec);
+    const go = r || free;
+    const why = r ? `10問力試し（${qz.n} / ${qz.total} 問）で間違えた問題の章です。` : `10問力試し（${qz.n} / ${qz.total} 問）を終えました。${free ? `無料の第${free.no}章から順に進めます。` : ""}`;
+    const freeLink = r && r.paid && free ? `<span class="lock-note">　会員の章です。<a style="color:inherit;text-decoration:underline" href="${learn(free.id)}">無料の第${free.no}章から始める ›</a></span>` : "";
+    $("#d-resume").innerHTML = go ? `<div class="resume">${orbit}<div><small>次の一歩</small><b>第${go.no}章 ${esc(go.title)}${lockTag(go)}</b><div class="rs">${why}${freeLink}</div></div>
+      <a class="btn gold big" href="${learn(go.id)}">第${go.no}章を学ぶ</a></div>` : "";
   } else {
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>はじめの一歩</small><b>まず10問で、今の力を確かめる</b><div class="rs">6科目から10問・約5分。結果から、どの章から始めるとよいかが分かります。</div></div>
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
   fieldPanel();
-  // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
-  if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
+  // まだ章を開いていない人には、お知らせより先に「はじめの一歩」（10問を終えた人は「次の一歩」）を出す（成長の打ち手 2026-12-13・12-16）
+  if (!c) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
   // ログインした人に、「最初の1週間の進め方」などのメールを受け取れることを知らせる（成長の打ち手 2026-12-13）
   // 受け取りの選択は「記録と設定」だけで、初めは受け取らない。知らないまま、だれにも届いていなかった。選ぶのは記録と設定の画面のまま
   (async function(){
@@ -240,8 +248,8 @@ function pageTop(){
   function voiceForm(box, score){
     box.innerHTML = `<div class="panel-h"><span>合格の体験を、これから受ける人に</span></div>
       <p style="margin:0 0 10px">よければ、合格までの勉強のしかたや、この講座の使い方を教えてください。これから受ける人のために、サイトやSNSで紹介させていただくことがあります。</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="vo-n" maxlength="20" placeholder="呼び名（例：Tさん。空なら「受講者」）" style="flex:1;min-width:160px"><input id="vo-r" maxlength="30" placeholder="お仕事など（任意。例：建設コンサル）" style="flex:1;min-width:160px"></div>
-      <textarea id="vo-b" maxlength="400" placeholder="20〜400字。例：通勤中に1日3ステップ、試験の2週間前から模擬試験を3回…" style="width:100%;margin-top:8px;min-height:90px"></textarea>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="vo-n" maxlength="20" placeholder="呼び名（たとえば Tさん。空なら「受講者」）" style="flex:1;min-width:160px"><input id="vo-r" maxlength="30" placeholder="お仕事など（任意。たとえば建設コンサル）" style="flex:1;min-width:160px"></div>
+      <textarea id="vo-b" maxlength="400" placeholder="20〜400字。たとえば、通勤中に1日3ステップ、試験の2週間前から模擬試験を3回…" style="width:100%;margin-top:8px;min-height:90px"></textarea>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:8px"><input type="checkbox" id="vo-ok"><span>この文と呼び名を、サイト・X・noteで紹介してよい（文の長さや表記を整えることがあります。載せたあとでも、お問い合わせから取り下げられます）</span></label>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn gold" id="vo-send" type="button">送る</button><button class="btn line" id="vo-no" type="button">今はやめておく</button></div>`;
     $("#vo-no").onclick = () => box.remove();
@@ -455,7 +463,7 @@ function pageReview(){
           <div class="qbox" style="margin-top:14px"><div class="qh"><span class="tag ${it.src === "章末テスト" ? "gold" : it.src === "模擬試験" ? "gray" : ""}">${it.src}</span><span>第${c.no}章 ${esc(c.title || "")}</span>${Q.tag ? `<span class="tag line">${esc(Q.tag)}</span>` : ""}
             <button type="button" class="star" id="r-flag" aria-pressed="${flag}" style="margin-left:auto">${flag ? "★ 印あり" : "☆ あとで見直す"}</button></div>
           <p class="qt">${esc(Q.q)}</p><div class="chs">${Q.choices.map((ch, k) => `<button type="button" class="c ${done ? (ch.ok ? "ok" : k === a ? "ng" : "dim") : ""}" data-k="${k}" ${done ? "disabled" : ""}><span class="k">${KEYS[k]}</span><span>${esc(ch.t)}</span></button>`).join("")}</div>
-          ${done ? `<div class="fb"><b class="${right ? "ok" : "ng"}">${right ? "正解です" : "不正解。正解は " + KEYS[ci]}</b><p>${esc(Q.choices[a].why || "")}</p>${right ? "" : `<p><b>${KEYS[ci]}：</b>${esc(Q.choices[ci].why || "")}</p>`}
+          ${done ? `<div class="fb"><b class="${right ? "ok" : "ng"}">${right ? "正解です" : "不正解。正解は " + KEYS[ci]}</b><p>${esc(Q.choices[a].why || "")}</p>${right ? "" : `<p><b>${KEYS[ci]}　</b>${esc(Q.choices[ci].why || "")}</p>`}
             <p style="font-size:13px"><a href="${it.src === "模擬試験" ? learn(it.ch) : learn(it.ch, it.src === "章末テスト" ? "test" : it.key.split("|")[2].replace(/-\d+$/, ""))}" target="_blank" rel="noopener">本文で確かめる（第${c.no}章）↗</a></p></div>` : ""}</div>
           <div class="row end" style="margin-top:14px">${done ? `<button type="button" class="btn ${S.at === S.list.length - 1 ? "gold" : ""}" id="r-next">${S.at === S.list.length - 1 ? "結果を見る" : "次の問題 →"}</button>` : ""}</div></section>`;
         $$("#r-body .c").forEach(b => b.onclick = () => { const k = +b.dataset.k; S.picks[S.at] = k; const ok = !!Q.choices[k].ok;
@@ -471,7 +479,7 @@ function pageReview(){
         const wrong = rows.filter(r => !r.ok).map(r => r.it);
         $("#r-body").innerHTML = `<section class="panel"><h2>問題復習の結果</h2><div class="row" style="gap:24px;margin-bottom:12px"><div class="ring" style="--p:${rows.length ? Math.round(n / rows.length * 100) : 0}"><div><b class="num">${n}</b><span>/ ${rows.length} 問</span></div></div>
           <p style="margin:0;flex:1;min-width:200px">${n === rows.length ? "すべて正解です。間違えたままの一覧から外れました。" : "間違えた問題は、次の問題復習でもう一度出ます。解説を読んでから、本文に戻ると定着しやすくなります。"}</p></div>
-          <ol class="rev" style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${rows.map(r => `<li class="qbox" style="padding:12px 14px"><b style="color:${r.ok ? "var(--ok)" : "var(--ng)"}">${r.ok ? "○" : "✕"}</b>　${esc(r.it.q.q)}<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.it.src}・第${(chOf(r.it.ch) || {}).no}章　正解：${KEYS[r.it.q.choices.findIndex(c => c.ok)]} ${esc(r.it.q.choices.find(c => c.ok).t)}</div></li>`).join("")}</ol>
+          <ol class="rev" style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${rows.map(r => `<li class="qbox" style="padding:12px 14px"><b style="color:${r.ok ? "var(--ok)" : "var(--ng)"}">${r.ok ? "○" : "✕"}</b>　${esc(r.it.q.q)}<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.it.src}・第${(chOf(r.it.ch) || {}).no}章　正解は ${KEYS[r.it.q.choices.findIndex(c => c.ok)]} ${esc(r.it.q.choices.find(c => c.ok).t)}</div></li>`).join("")}</ol>
           <div class="row end" style="margin-top:16px">${wrong.length ? `<button type="button" class="btn line" id="r-again">間違えた問題だけ（${wrong.length}問）</button>` : ""}<button type="button" class="btn" id="r-back">問題復習のはじめに戻る</button></div></section>`;
         if ($("#r-again")) $("#r-again").onclick = () => session(wrong, "間違えた問題の解き直し");
         $("#r-back").onclick = setup;
@@ -487,12 +495,12 @@ function pageReview(){
 function pageSearch(){
   const steps = CHS.flatMap(c => c.steps.filter(s => s.kind !== "test").map(s => ({c, s})));
   const chOf = id => CHS.find(c => c.id === id) || {};
-  $("#q-body").innerHTML = `<form class="search-big" id="qf" role="search"><input id="q" type="search" placeholder="用語や言葉を入れる（例：SAR、オルソ補正、宇宙活動法）" aria-label="さがす言葉" value="${esc(param("q") || "")}"><button class="btn" type="submit">さがす</button></form>
+  $("#q-body").innerHTML = `<form class="search-big" id="qf" role="search"><input id="q" type="search" placeholder="用語や言葉を入れる（SAR、オルソ補正、宇宙活動法など）" aria-label="さがす言葉" value="${esc(param("q") || "")}"><button class="btn" type="submit">さがす</button></form>
     <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">用語集（${O.glossary.length}語）と、本文のステップの見出し・要約から探します。</p><div id="qres" style="margin-top:18px"></div>`;
   const mark = (s, q) => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
   function run(){
     const q = $("#q").value.trim();
-    if (!q) { $("#qres").innerHTML = `<p style="font-size:13.5px;color:var(--muted)">よく探される言葉：${["SAR", "NDVI", "太陽同期軌道", "オルソ補正", "宇宙活動法", "ライセンス"].map(w => `<a href="#" data-w="${w}">${w}</a>`).join("　")}</p>`;
+    if (!q) { $("#qres").innerHTML = `<p style="font-size:13.5px;color:var(--muted)">よく探される言葉　${["SAR", "NDVI", "太陽同期軌道", "オルソ補正", "宇宙活動法", "ライセンス"].map(w => `<a href="#" data-w="${w}">${w}</a>`).join("　")}</p>`;
       $$("[data-w]").forEach(a => a.onclick = e => { e.preventDefault(); $("#q").value = a.dataset.w; run(); }); return; }
     const lq = q.toLowerCase();
     const g = O.glossary.filter(x => (x.term + " " + x.summary).toLowerCase().includes(lq));
@@ -647,7 +655,7 @@ async function inviteBox(el){
       <div class="row" style="gap:8px;flex-wrap:wrap"><input id="inv-url" readonly value="${url}" style="flex:1;min-width:220px" onclick="this.select()"><button type="button" class="btn" id="inv-copy">コピー</button>
       <a class="btn line" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}">Xで紹介する</a>
       <a class="btn line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">LINEで送る</a></div>
-      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">これまでに会員になった友だち：<b style="color:var(--ink)">${count || 0}人</b>　<a href="${ROOT}terms/#referral">紹介の決まり</a></p></section>`;
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">これまでに会員になった友だちは <b style="color:var(--ink)">${count || 0}人</b>　<a href="${ROOT}terms/#referral">紹介の決まり</a></p></section>`;
     $("#inv-copy").onclick = () => { const i = $("#inv-url"); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast("コピーしました"), () => { document.execCommand("copy"); toast("コピーしました"); }); };
   } catch(e) { el.innerHTML = ""; }
 }
@@ -680,13 +688,15 @@ function pagePlan(){
   const yen = n => n.toLocaleString("ja-JP") + "円";
   const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
   const esc = t => String(t || "").replace(/[<>&"]/g, "");
-  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ul>`;
+  // 会員の範囲の量（scripts/build.py の plan_volume が assets/plan-volume.js に書く。無いページでは出さない）
+  const VOL = window.PLAN_VOLUME || {items: [], total: ""};
+  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b], i) => `<li><b>${a}</b><span>${b}</span>${VOL.items[i] ? `<span class="plan-vol">${VOL.items[i]}</span>` : ""}</li>`).join("")}</ul>${VOL.total ? `<p class="plan-vol-total">${VOL.total}</p>` : ""}`;
   const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
     <tr><th>料金</th><td>月額 ${yen(PLAN.m)}／月（税込）</td></tr>
     <tr><th>使えるもの</th><td>${PLAN_INCLUDES.map(([a, b]) => `${a}（${b}）`).join("、")}。独自資格（衛星データビジネス活用検定〔仮〕）の受験料1,000円は別にかかります</td></tr>
     <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに、同じ日に自動で更新・お支払いとなります</td></tr>
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
-    <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
+    <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
     <tr><th>使い始め</th><td>お支払いが済むと、すぐに上のすべてが使えるようになります</td></tr>
     <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
     <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
@@ -715,7 +725,7 @@ function pagePlan(){
 
   async function render(){
     if (!A || !A.user) {
-      box.innerHTML = `<section class="panel"><h2>会員プラン：月額${yen(PLAN.m)}で全講座見放題</h2><p style="margin:-4px 0 14px">お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p>${refCode() ? `<p class="soon-note" style="margin:0 0 12px">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります。</p>` : ""}<a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/")}">ログインする</a></section>` + cardsNoBtn + terms;
+      box.innerHTML = `<section class="panel"><h2>会員プラン　月額${yen(PLAN.m)}で全講座見放題</h2><p style="margin:-4px 0 14px">お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p>${refCode() ? `<p class="soon-note" style="margin:0 0 12px">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります。</p>` : ""}<a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/")}">ログインする</a></section>` + cardsNoBtn + terms;
       return;
     }
     box.innerHTML = `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
@@ -727,7 +737,7 @@ function pagePlan(){
       const kind = row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : row.plan === "org" ? "法人のライセンス" : "月額プラン";
       const legacy = (row.course && row.course !== "sdb") || row.plan === "buyout" || row.plan === "yearly";
       const what = (legacy && row.course && PLAN_COURSES[row.course] ? PLAN_COURSES[row.course].short + "の" : "") + kind;
-      const until = row.current_period_end ? (row.plan === "buyout" || row.plan === "org" ? "使える期限：" + day(row.current_period_end) + (row.plan === "buyout" ? "（自動の更新はありません）" : "") : "次の更新日：" + day(row.current_period_end)) : "";
+      const until = row.current_period_end ? (row.plan === "buyout" || row.plan === "org" ? "使える期限は " + day(row.current_period_end) + (row.plan === "buyout" ? "（自動の更新はありません）" : "") : "次の更新日は " + day(row.current_period_end)) : "";
       box.innerHTML = `<section class="panel"><h2>会員プラン（全講座見放題）</h2><p style="margin:-4px 0 6px"><b>${what}</b>をご利用中です。${legacy ? "お申し込みのときの料金と期間のまま、下のすべてを使えます。" : ""}${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${until}</p>
         ${incl}
@@ -741,8 +751,8 @@ function pagePlan(){
     const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
     // 特典コード：本の巻末のコードと、紹介パートナーのコード（2026-12-14。初めての方は初回が割引）
     const affNote = DB.affCode && DB.affCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">紹介パートナーのリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが割引になります（Stripe の画面に表示されます）。</p>` : "";
-    const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（本の巻末のコード、または紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(bookCode())}" placeholder="例：BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">本の特典コードを入れて申し込むと、最初の1か月が無料になります（初めての方）。紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
-    box.innerHTML = `<section class="panel"><h2>会員プラン：月額${yen(PLAN.m)}で全講座見放題</h2>${ended}<p style="margin:-4px 0 4px">ログイン中：<b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（本の巻末のコード、または紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(bookCode())}" placeholder="たとえば BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">本の特典コードを入れて申し込むと、最初の1か月が無料になります（初めての方）。紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
+    box.innerHTML = `<section class="panel"><h2>会員プラン　月額${yen(PLAN.m)}で全講座見放題</h2>${ended}<p style="margin:-4px 0 4px">ログイン中は <b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
       const code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
@@ -833,7 +843,7 @@ function pageCareer(){
     const n = ids.filter(id => done[id]).length, pct = Math.round(n / ids.length * 100);
     const cur = st.cur !== undefined && ids[st.cur] && (n || st.cur) ? ids[st.cur] : null;
     const btn = n === ids.length ? `<a class="btn line" href="${go("s1")}">はじめから見直す</a>`
-      : cur ? `<a class="btn gold" href="${go(cur)}">続きから：ステップ${ids.indexOf(cur) + 1}</a>`
+      : cur ? `<a class="btn gold" href="${go(cur)}">続きから　ステップ${ids.indexOf(cur) + 1}</a>`
       : `<a class="btn gold" href="${go("s1")}">ステップ1から始める</a>`;
     box.innerHTML = `<p style="margin:0 0 12px;font-size:14px;color:var(--muted)">全${ids.length}ステップ　進み具合 <b>${pct}%</b>${n === ids.length ? "　すべて終えました" : ""}</p>
       <p style="margin:0 0 12px">${btn}</p>

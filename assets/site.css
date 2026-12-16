@@ -582,6 +582,8 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .plan-incl li{display:flex;flex-direction:column;padding:8px 10px 8px 30px;background:#f6f8fb;border-radius:8px;position:relative;font-size:14px}
 .plan-incl li::before{content:"✓";position:absolute;left:10px;top:8px;color:var(--gold);font-weight:700}
 .plan-incl li span{font-size:12.5px;color:var(--muted)}
+.plan-incl li .plan-vol{color:var(--navy,#12314f);font-weight:600;margin-top:2px}
+.plan-vol-total{font-size:13px;margin:8px 0 0;color:var(--navy,#12314f)}
 .plan-tag{position:absolute;top:-11px;right:14px;background:var(--gold);color:#1a2433;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .plan-terms{width:100%;border-collapse:collapse;font-size:13.5px}
 .plan-terms th,.plan-terms td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;line-height:1.7}
@@ -664,7 +666,7 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 /* 会員の章の印（会員には出さない） */
 .lock-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:var(--gold-ink);background:var(--gold-soft);white-space:nowrap}
 .lock-tag::before{content:"🔒";font-size:10px;margin-right:3px}
-body.is-member .lock-tag{display:none}
+body.is-member .lock-tag,body.is-member .lock-note{display:none}
 [data-acct].is-member span{color:var(--gold-ink)}
 .free-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#1d6b3a;background:#e3f3e8;white-space:nowrap}
 .plan-consent{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13.5px;line-height:1.8}

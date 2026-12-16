@@ -363,16 +363,18 @@ table.cmp tbody th{white-space:nowrap;background:var(--soft)}
 .step-video{margin:10px 0 6px;font-size:15px}
 .step-video a{display:inline-flex;align-items:center;gap:6px;line-height:1.5;color:#1f5f99;font-weight:700}
 .step-video svg{width:18px;height:18px;fill:#e0a21b;flex:none}
-.listen-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;color:#12314f;background:#fff;border:1.5px solid #1f5f99;border-radius:99px;padding:8px 18px 8px 14px;cursor:pointer}
-.listen-btn:hover{background:#eef4fb}
-.listen-btn[aria-expanded="true"]{background:#1f5f99;color:#fff}
+.listen-btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;color:var(--ink);background:var(--surface);border:1.5px solid var(--main);border-radius:99px;padding:8px 18px 8px 14px;cursor:pointer}
+.listen-btn:hover{background:var(--main-soft)}
+.listen-btn[aria-expanded="true"]{background:var(--main);color:var(--bg)}
 .listen-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .listen-btn svg path:first-child{fill:currentColor}
 .listen-player{margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .listen-player audio{width:100%;display:block}
 .listen-rate{display:flex;gap:6px;margin:8px 0 0}
-.listen-rate button{font:inherit;font-size:13px;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.listen-rate button[aria-pressed="true"]{background:#12314f;color:#fff;border-color:#12314f}
+/* 速さのボタンは昼・夜の色の変数で塗る（2026-12-15。夜の色で白い地に薄い文字になり読めなかった） */
+.listen-rate button{font:inherit;font-size:14px;font-weight:700;padding:4px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.listen-rate button:hover{border-color:var(--main)}
+.listen-rate button[aria-pressed="true"]{background:var(--main);color:var(--bg);border-color:var(--main)}
 .listen-credit{margin:8px 0 0;font-size:12px;color:var(--muted)}
 /* 解き直しのボタン（完了の印は消さず、選択と正誤の表示だけを消す） */
 .redo{margin:18px 0 0}
@@ -503,3 +505,31 @@ html:not([lang="ja"]) .tf-btns button{width:auto;min-width:64px;padding:0 10px;f
 .ask-ai.end span:first-of-type{flex:1}
 .ask-ai.end .go{display:inline;color:#e0a21b;font-size:18px}
 @media print{.ask-ai{display:none}}
+
+/* 本文の見た目「カード」（2026-12-15 佐藤さんの決定。まず検定対策講座の無料の第1〜2章だけ。章に look: "card"）
+   話のまとまりは <section><h3>見出し</h3>…</section>（見出しの番号は自動）、要点は <div class="point"><span class="lb">ここがポイント</span><p>…</p></div>。
+   比較表（table.cmp）は、行ごとのタイルにする。コロンで言葉と説明をつながない */
+.look-card{counter-reset:sec}
+.look-card section{counter-increment:sec;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 4px;margin:0 0 16px;box-shadow:0 1px 3px rgba(18,49,79,.06)}
+.look-card section h3{display:flex;gap:10px;align-items:flex-start;font-size:18px;font-weight:800;line-height:1.5;margin:0 0 .6em}
+.look-card section h3::before{content:counter(sec);flex:none;width:30px;height:30px;border-radius:50%;background:var(--main);color:var(--bg);display:grid;place-items:center;font-size:14.5px;font-weight:800;line-height:1;margin-top:-1px}
+.look-card section figure{margin:18px 0}
+.look-card .point{position:relative;border-radius:16px;background:var(--gold-soft);padding:14px 16px 2px 52px;margin:0 0 16px}
+.look-card .point::before{content:"\201C";position:absolute;left:14px;top:6px;font-size:52px;line-height:1;color:var(--gold);font-family:Georgia,serif}
+.look-card .point .lb{display:block;font-size:13px;font-weight:800;color:var(--gold-ink);margin-bottom:2px}
+.look-card .point p{font-size:15.5px;line-height:1.85;margin:0 0 .8em}
+.look-card .point b{background:none}
+.look-card table.cmp,.look-card table.cmp tbody,.look-card table.cmp tr,.look-card table.cmp th,.look-card table.cmp td{display:block;border:0}
+.look-card table.cmp thead{display:none}
+.look-card table.cmp tr{border:2px solid var(--main);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.look-card table.cmp tbody th{background:var(--main);color:var(--bg);font-size:15px;font-weight:800;padding:6px 12px;white-space:normal}
+.look-card table.cmp td{padding:7px 12px;font-size:15px;line-height:1.75}
+.look-card table.cmp td+td{border-top:1px solid var(--line)}
+.look-card table.cmp td[data-label]::before{content:attr(data-label);display:block;font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.5}
+
+/* 10問力試しの結果：会員の章をすすめるとき、会員でない人に無料で続ける道を出す（会員には出さない） */
+.qz-paid{font-size:13px;color:var(--gold-ink);font-weight:700;margin-left:4px}
+.qz-free{margin:12px 0 4px;border:1px solid var(--gold);background:var(--gold-soft);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.qz-free span{font-size:14px;line-height:1.75}
+.qz-free .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.is-member .qz-free,.is-member .qz-paid{display:none}

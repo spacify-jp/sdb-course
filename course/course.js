@@ -3,7 +3,7 @@
 // keywords はシラバスのキーワード（用語そのもの）。
 window.COURSE = {
   title: "サテライトデータビジネス検定 対策講座",
-  subtitle: "運営：Satellite to Decision",
+  subtitle: "Satellite to Decision が運営",
   lead: "衛星データをビジネスで使うための基礎を、章ごとに読む・解く・試すの順で身につけます。検定のシラバスの6科目を11章で順に学び、各章の最後に本番と同じ4択の章末テスト、講座の最後に本番形式の模擬試験があります。",
   disclaimer: "内容はサテライトデータビジネス検定のシラバス（2026年1月20日版）にもとづく作成時点の情報です。最新の試験日程・出題範囲は<a href=\"https://sdba-kentei.studio.site/\" target=\"_blank\" rel=\"noopener\">検定の公式サイト</a>でご確認ください。",
   site: {

@@ -30,6 +30,9 @@ export const WELCOME = [
   "無料で会員登録する",
   SITE + "login/" + FROM,
   "",
+  "▼ このトークで、サットAIに質問できます",
+  "衛星データや講座・料金のことを送ると、サットAIがその場で答えます（無料で3回。会員の方は LINE とつなぐと1日60回）。",
+  "",
   "▼ 毎朝、次に学ぶステップを LINE で",
   "会員登録のあと、学習ページの「記録と設定」で LINE とつなぐと、次に読むステップと、その音声・動画を毎朝1通お届けします。いつでも止められます。",
   SITE + "my/settings/" + FROM + "#line",
@@ -104,24 +107,72 @@ async function daily(line: string, on: boolean, token: string) {
   await send(token, [{ type: "text", text: on ? ON_TEXT : OFF_TEXT, quickReply: QUICK }]);
 }
 
-// ふだんの質問は、サットAI（ai/）へつなぐ（2026-12-16 佐藤さん「基本サットAIに繋げたい」）。
-// リンクを開くと、質問が入力欄に入った状態で始まる（assets/ai.js の ?q=）。LINE の中では答えない。
-// 「はい」「了解」のような短いあいさつには返さない
-export function aiLink(text: string): string | null {
+// ふだんの質問は、LINE の中でサットAIが答える（2026-12-16 佐藤さん「LINEユーザーはその時点で会員登録みたいなものだから、すぐにサットAIを使えるようにして」）。
+// 答えは Edge Function ai-chat が作る（本文に LINE_CHANNEL_SECRET の HMAC を付けて渡す。回数は supabase/ai_line.sql）。
+// サイトとつないでいない友だちは、無料で ai_settings.free_limit 回（3回）。つないだ人はサイトと同じ数え方（会員は1日60回）。
+// 「はい」「了解」のような短い言葉には返さない。答えが出るまで、トーク画面に「入力中」を出す
+export function aiLink(text: string): string {
   const t = text.normalize("NFKC").replace(/\s+/g, " ").trim();
-  if (t.length < 4) return null;
   return SITE + "ai/?from=line-ai&q=" + encodeURIComponent(t.slice(0, 300));
 }
-async function askAI(token: string, text: string) {
-  const url = aiLink(text);
-  if (!url) return;
-  await send(token, [{ type: "text", text: [
-    "ご質問ありがとうございます。",
-    "サイトの「サットAI」が、講座や資料をもとにその場でお答えします。下のリンクを開くと、いまの質問が入った状態で始まります。",
-    url,
-    "",
-    "無料の登録で3回まで、会員の方は1日60回まで質問できます。講座や料金などサービスについての質問にも答えます。",
-  ].join("\n") }]);
+// サットAIの答え（マークダウン）を、LINE のトークで読める文にする
+export function lineText(d: { text: string; sources?: { n: number; title: string; url: string }[] }): string {
+  let t = (d.text || "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\(([A-Za-z0-9][A-Za-z0-9_\-\/]*(?:\?[A-Za-z0-9=&_\-]*)?(?:#[A-Za-z0-9_\-\/]+)?)\)/g, (_m, name, path) => `${name}（${SITE}${path}）`)
+    .replace(/\n{3,}/g, "\n\n").trim();
+  const used = new Set([...t.matchAll(/\[(\d+)\]/g)].map((m) => +m[1]));
+  const src = (d.sources || []).filter((s) => used.has(s.n)).slice(0, 5);
+  if (src.length) t += "\n\n出典\n" + src.map((s) => `[${s.n}] ${s.title}\n${SITE}${s.url}`).join("\n");
+  return t;
+}
+const PLAN_URL = SITE + "my/plan/?from=line-ai";
+export function aiError(d: any, q: string): string {
+  if (d.error === "quota") return d.linked === false || d.linked === undefined
+    ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。\n${PLAN_URL}`
+    : `無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。\n${PLAN_URL}`;
+  if (d.error === "daily") return "今日の質問の回数（60回）を使い切りました。明日またお送りください。";
+  if (d.error === "busy") return "前の質問に答えているところです。答えが届いてから、次の質問を送ってください。";
+  if (d.error === "length") return "質問は2000文字までで送ってください。";
+  return "いま答えを作れませんでした。少し時間をおいてもう一度送るか、サイトのサットAIでお試しください。\n" + aiLink(q);
+}
+async function relaySig(raw: string) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(Deno.env.get("LINE_CHANNEL_SECRET") || ""), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode("ai-chat:" + raw)));
+  return btoa(String.fromCharCode(...mac));
+}
+async function lineApi(path: string, body: unknown) {
+  return fetch("https://api.line.me/v2/bot/" + path, {
+    method: "POST", headers: { Authorization: "Bearer " + Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN"), "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+}
+async function askAI(token: string, line: string, text: string) {
+  const q = text.normalize("NFKC").trim();
+  if (q.replace(/\s/g, "").length < 4) return;
+  lineApi("chat/loading/start", { chatId: line, loadingSeconds: 60 }).catch(() => {});
+  let d: any;
+  try {
+    const raw = JSON.stringify({ q: q.slice(0, 2000), line_user: line });
+    const r = await fetch(Deno.env.get("SUPABASE_URL") + "/functions/v1/ai-chat", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-s2d-line": await relaySig(raw) }, body: raw, signal: AbortSignal.timeout(120_000),
+    });
+    d = await r.json();
+  } catch (e) { console.error("ai-chat", String(e)); d = { error: "api" }; }
+  let out = d.error ? aiError(d, q) : lineText(d);
+  if (!d.error && d.linked === false && typeof d.free_left === "number") {
+    out += d.free_left > 0
+      ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員の方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
+      : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ ${PLAN_URL} ）`;
+  }
+  const messages = [{ type: "text", text: out.slice(0, 4900) }];
+  // 答えに時間がかかって返信の期限が切れたときだけ、プッシュで送る
+  const r = await lineApi("message/reply", { replyToken: token, messages });
+  if (!r.ok) {
+    console.error("LINE reply", r.status, await r.text());
+    const p = await lineApi("message/push", { to: line, messages });
+    if (!p.ok) console.error("LINE push", p.status, await p.text());
+  }
 }
 
 type Ev = { type: string; replyToken?: string; source?: { userId?: string }; message?: { type: string; text?: string }; postback?: { data?: string } };
@@ -137,7 +188,7 @@ async function handle(e: Ev) {
   }
   if (e.type !== "message" || e.message?.type !== "text") return;
   const it = intent(e.message.text || "");
-  if (!it) return askAI(token, e.message.text || "");
+  if (!it) return askAI(token, line, e.message.text || "");
   if (it.kind === "link") {
     const r = await rpc("line_link_by_code", { p_code: it.code, p_line: line });
     return send(token, [{ type: "text", quickReply: QUICK, text: r === "ok"
@@ -157,6 +208,10 @@ Deno.serve(async (req) => {
   let events: Ev[] = [];
   try { events = JSON.parse(body).events || []; } catch { return new Response("bad body", { status: 400 }); }
   // LINE の「検証」ボタンは events が空で来る。200 を返すだけ
-  await Promise.all(events.map((e) => handle(e).catch((err) => console.error("line-webhook", e.type, String(err)))));
+  // サットAIの答えには10〜20秒かかるので、LINE にはすぐ 200 を返し、答えは裏で作って返す
+  const work = Promise.all(events.map((e) => handle(e).catch((err) => console.error("line-webhook", e.type, String(err)))));
+  // deno-lint-ignore no-explicit-any
+  const rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(work); else await work;
   return new Response("ok");
 });

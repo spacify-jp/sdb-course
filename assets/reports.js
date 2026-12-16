@@ -24,12 +24,12 @@
       if (!A()) return;
       await A().ready;
       if (!A().user) return loginFirst();
-      $$("[data-sub],[data-buy]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
+      $$("[data-sub]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
       try { const d = await call("stripe-checkout", Object.assign({course: "report", back: location.origin + location.pathname, aff: window.S2D.store.affCode ? window.S2D.store.affCode() : ""}, body(b))); location.href = d.url; }
-      catch(e) { say(e.message === "already" ? "すでに読めるようになっています。「本文を読む」からどうぞ。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-sub],[data-buy]").forEach(x => x.disabled = false); }
+      catch(e) { say(e.message === "already" ? "すでに読めるようになっています。「本文を読む」からどうぞ。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-sub]").forEach(x => x.disabled = false); }
     };
     $$("[data-sub]").forEach(b => b.onclick = go(x => ({plan: x.dataset.sub})));
-    $$("[data-buy]").forEach(b => b.onclick = go(x => ({plan: "buyout", item: x.dataset.buy})));
+    // 1業界の買い切り（data-buy）は 2026-12-15 に受付を終了し、2026-12-16 にボタンのつなぎも外した（佐藤さんの指示）
   }
 
   // レポートの本文を読む画面（reports/read/）は、2026-12-10 から assets/report-read.js（学習画面と同じ形）

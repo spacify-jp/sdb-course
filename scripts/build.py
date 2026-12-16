@@ -28,6 +28,7 @@ import career_intro  # 無料の「宇宙業界の仕事入門」（scripts/care
 import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
+import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 import agencies  # 宇宙機関の新しい動き（agencies/、トップの機関名の帯。scripts/agencies.py、data/agencies.json）
@@ -1341,6 +1342,7 @@ def build_public(o, arts, vids):
 <table><tbody><tr><th>送信先</th><td>Google LLC（Google フォーム）</td></tr><tr><th>送られるとき</th><td>お問い合わせのフォームで「送信する」を押したときだけ</td></tr><tr><th>送られる情報</th><td>フォームに入力した内容と、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>お問い合わせを受け付けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener">Google プライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき、無料の質問を送ったとき、1問アンケートに答えたとき、力試し・テスト・模擬試験を解き終わったとき、はじめてこのサイトを開いたとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
+<table><tbody><tr><th>送信先</th><td>国土交通省 国土地理院（地理院タイル）</td></tr><tr><th>送られるとき</th><td>要件の相談（<a href="{r}business/rfp/">business/rfp/</a>）で「地図を開いて描く」を押したときだけ</td></tr><tr><th>送られる情報</th><td>表示する地図の場所と縮尺、通信に含まれる情報（IPアドレスなど）。描いた範囲や入力した内容は送られません</td></tr><tr><th>目的</th><td>対象の範囲を地図に描けるようにするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイルについて（国土地理院）</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
 <table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「サットAI」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「サットAI」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
@@ -1555,6 +1557,7 @@ def business_body(r):
     opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
                    for p in d["price"])
     return f"""<div class="prose">
+<div class="rf-top"><p><b>衛星データで調べたいことがある方へ。</b><br>要件（RFI・RFP）を入れると、当社が整えて解析事業者に取り次ぎます。</p><a class="btn gold" href="#rfp">要件の相談について</a></div>
 <h2 id="scenes">こんな課題に</h2>
 <div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
 <tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス。何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
@@ -1566,6 +1569,7 @@ def business_body(r):
 <h2 id="services">法人向けのサービス</h2>
 <p>部署やチームの困りごとに合わせて選べます。料金は、どのサービスも内容と量をうかがってお見積もりします（独自資格の団体受験は1人1,000円・税込）。<a href="#quote">お見積もりの依頼</a>で品目に数を入れてください。どのサービスも {SITE_NAME}（Spacify合同会社）が独自に行うもので、サテライトデータビジネス検定の運営団体とは関係ありません。</p>
 {services}
+{rfp.business_section(r)}
 <h2 id="municipal">自治体の職員研修パッケージ</h2>
 <p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
 <ul>
@@ -1577,7 +1581,7 @@ def business_body(r):
 <h2>料金表</h2>
 <div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
 <h2>お支払いと条件</h2><ul>{terms}</ul>
-<p>個別の調査（受託調査）はお受けしていません。研修は<a href="#services">法人研修</a>をご覧ください。</p>
+<p>個別の調査（受託調査）は当社では行っていません。衛星データで調べたいことがあるときは、<a href="#rfp">要件の相談</a>から解析事業者に取り次ぎます。研修は<a href="#services">法人研修</a>をご覧ください。</p>
 <h2 id="paperwork">見積書・請求書・領収書</h2>
 <ul>
 <li><b>見積書</b><br>下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</li>
@@ -2226,7 +2230,7 @@ def build_brand_pages(notices):
     path = "business/index.html"; r = rel(path)
     body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座のチームライセンス、勉強会と研修、説明用の資料、顧問とPoCの相談まで、部署や団体でまとめて使えます。見積書・請求書・領収書に対応します。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
-    pub_page(path, "法人の方へ　衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/")
+    pub_page(path, "法人の方へ　衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/", extra_head=f'<link rel="stylesheet" href="{r}assets/rfp.css">\n')
 
     # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
     path = "ask/index.html"; r = rel(path)
@@ -2557,6 +2561,7 @@ def main():
     certs.build_learn(sys.modules[__name__])
     fields.build(sys.modules[__name__])
     usetime.build(sys.modules[__name__])
+    rfp.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # sitemap.xml（Search Console に、このアドレスを送る）

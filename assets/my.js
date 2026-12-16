@@ -57,6 +57,22 @@ function chProg(c){
     mins: c.steps.filter(x => d[x.id]).reduce((a, x) => a + (x.min || 0), 0)};
 }
 const mocks = () => DB.get("sdb-mock-v1", {});
+// 読み終えたい日（記録と設定で決める。sdb-focus-v1 の by）までの、1日あたりのステップ数の目安
+function pace(v){
+  v = v || focus(); if (!v.by) return null;
+  const end = new Date(v.by + "T12:00:00"), now = daysAgo(0), days = Math.round((end - now) / 864e5) + 1;
+  let left = 0, mins = 0; CHS.forEach(c => { const d = (chState(c).done) || {}; c.steps.forEach(x => { if (!d[x.id]) { left++; mins += x.min || 0; } }); });
+  if (days < 1 || !left) return {by: v.by, days, left, mins, per: 0};
+  return {by: v.by, days, left, mins, per: Math.ceil(left / days), perMin: Math.ceil(mins / days)};
+}
+function paceText(p){
+  if (!p) return "";
+  const md = `${+p.by.slice(5, 7)}/${+p.by.slice(8, 10)}`;
+  if (!p.left) return `${md}までに読み終える目標：すべてのステップを終えました。章末テストと模擬試験で仕上げましょう。`;
+  if (p.days < 1) return `${md}を過ぎました。<a href="${ROOT}my/settings/#pace">読み終えたい日を決め直す</a>`;
+  return `${md}まで 今日を含めて<b>${p.days}日</b>・残り<b>${p.left}ステップ</b>（約${p.mins < 60 ? p.mins + "分" : Math.round(p.mins / 60) + "時間"}）→ 1日 <b>約${p.per}ステップ</b>（約${p.perMin}分）`;
+}
+
 const quizRec = () => DB.get("sdb-quiz-v1", null);
 const lastOpen = () => DB.get("sdb-focus-last", null);
 const reviewDB = () => Object.assign({items:{}, history:[], flags:{}}, DB.get("sdb-review-v1", {}));
@@ -285,6 +301,7 @@ function pageTop(){
   const mk = mocks();
   $("#d-exam").innerHTML = `<div class="panel-h"><span>試験情報</span></div><dl class="kv"><dt>試験</dt><dd>サテライトデータビジネス検定</dd><dt>範囲</dt><dd>シラバス 6科目（2026年1月20日版）</dd>
     <dt>模擬試験</dt><dd>${EXAM.mocks.map((m, i) => { const r = mk[m.id]; return `第${i + 1}回 ${r ? `${r.n} / ${r.total}` : "未受験"}`; }).join("　")}</dd></dl>
+    ${(() => { const p = pace(); return p ? `<p style="margin:10px 0 0;font-size:13.5px">${paceText(p)}</p>` : `<p style="margin:10px 0 0;font-size:13px;color:var(--muted)"><a href="${ROOT}my/settings/#pace">読み終えたい日を決める</a>と、1日に進める数の目安が出ます。</p>`; })()}
     <p style="margin:12px 0 0;font-size:13px"><a href="${ROOT}exam/">試験情報を見る ›</a>　<a href="https://sdba-kentei.studio.site/" target="_blank" rel="noopener">公式サイト ›</a></p>`;
   // お役立ち情報
   const A = (window.ARTICLES || []).slice(0, 4);
@@ -597,7 +614,10 @@ function pageSettings(){
     const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">最初の1週間の進め方や、始めて数日たったころの「5分だけ、続きから」、講座の続きや料金のご案内（友だちの紹介など）を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
     $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + lineBox(u) + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
-      <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
+      <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div>
+      <div class="field" id="pace" style="margin-top:16px"><span>読み終えたい日（任意）</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">決めると、残りのステップ（会員の章を含む全章）から、1日に進める数の目安を出します。次の試験の日程が出たら、その2〜3週前にすると、章末テストと模擬試験の時間が取れます。</p>
+        <div class="row"><input type="date" id="g-by" value="${v.by || ""}" min="${today()}" style="font-size:15px;padding:6px 8px">${v.by ? '<button type="button" class="btn ghost" id="g-by-x">外す</button>' : ""}</div>
+        <p id="g-pace" style="font-size:13.5px;margin:8px 0 0" role="status">${paceText(pace(v))}${(() => { const p = pace(v); if (!p || !p.per || p.days < 1) return ""; if (p.per > 5) return `<br><span style="color:var(--muted)">今日の目標は5ステップまでなので、5ステップずつでは間に合いません。日付を後ろにするか、1日に${p.per}ステップ以上進めてください。</span>`; const g = [1, 3, 5].find(n => n >= p.per); return g !== v.goal ? `　<button type="button" class="btn line" data-goal="${g}" style="padding:2px 10px;font-size:13px">今日の目標を${g}ステップにする</button>` : ""; })()}</p></div></section>
 <section class="panel"><h2>ご意見をお寄せください</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=記録と設定">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
       <div class="field"><span>別の端末に移す</span><p style="font-size:13px;color:var(--muted);margin:0 0 8px">いまの記録をファイルに書き出し、別の端末やブラウザの「読み込む」で取り込めます。</p>
@@ -619,6 +639,8 @@ function pageSettings(){
         if (location.hash === "#mail" && $("#mail")) { $("#mail").scrollIntoView({block: "center"}); $("#mail").style.outline = "2px solid var(--gold, #e0a21b)"; } }).catch(() => {}); }
     if (u) lineWire(render);
     if ($("#g-out")) $("#g-out").onclick = async () => { $("#g-out").disabled = true; await A.signOut(); render(); toast("ログアウトしました"); };
+    if ($("#g-by")) $("#g-by").onchange = e => { const f = focus(); if (e.target.value) f.by = e.target.value; else delete f.by; DB.set("sdb-focus-v1", f); render(); };
+    if ($("#g-by-x")) $("#g-by-x").onclick = () => { const f = focus(); delete f.by; DB.set("sdb-focus-v1", f); render(); toast("読み終えたい日を外しました"); };
     $$("[data-goal]").forEach(b => b.onclick = () => { const f = focus(); f.goal = +b.dataset.goal; DB.set("sdb-focus-v1", f); render(); toast("目標を変えました"); });
     $("#g-exp").onclick = () => { const blob = new Blob([JSON.stringify(DB.exportAll(), null, 1)], {type:"application/json"}); const a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = `sdb-course-記録-${today()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); $("#g-msg").textContent = "書き出しました。"; };

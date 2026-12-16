@@ -28,6 +28,7 @@ import career_intro  # 無料の「宇宙業界の仕事入門」（scripts/care
 import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
+import space  # サットSPACE（事業と人の交流の場）。space/・space/app/（scripts/space.py、assets/space.js、supabase/space.sql、data/space.json）
 import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
@@ -340,7 +341,7 @@ def pub_foot(r):
     <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを名刺や履歴書に書きたいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}glossary/">用語集</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
   <div><h4>業界・市場レポート</h4><ul><li><a href="{r}reports/">業界・市場レポート</a></li><li><a href="{r}articles/">業界から事例を探す</a></li><li><a href="{r}news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
-  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}ai/">サットAIに聞く</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}partner/">紹介パートナー（アフィリエイト）</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
+  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}ai/">サットAIに聞く</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}space/">サットSPACE（交流の場）</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}partner/">紹介パートナー（アフィリエイト）</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営会社　Spacify合同会社（{SITE_NAME}）</p>
 </div></footer>"""
 
@@ -440,7 +441,7 @@ SIDE = [
      ("learn/#diag", "diag", "弱点診断", ""), ("learn/#cards", "cards", "暗記カード", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
-    [("my/plan/", "user", "会員プラン", ""), ("ai/", "help", "サットAIに聞く", "")],
+    [("my/plan/", "user", "会員プラン", ""), ("ai/", "help", "サットAIに聞く", ""), ("space/app/", "user", "サットSPACE", "")],
 ]
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
@@ -1333,6 +1334,7 @@ def build_public(o, arts, vids):
 <tr><td>予約・お知らせの登録（メールアドレス、商品、任意のご要望）</td><td>「予約・お知らせの登録」で送ったときだけ Supabase に保存され、その商品ができたときのお知らせを1回送るためと、どの商品が求められているかを数えるためにだけ使います。</td></tr>
 <tr><td>業界別レポートの購入（どのレポートを買ったか）</td><td>買い切りで購入したときに Supabase に保存され、本文を読めるようにするために使います。</td></tr>
 <tr><td>PDF版のご注文（メールアドレス、透かしに入れるお名前、注文番号）</td><td>PDF版を購入したときに Supabase に保存され、お名前と注文番号の透かしを入れたファイルを作ってお送りするためと、お問い合わせに答えるためにだけ使います。ファイルは Supabase の非公開の置き場に保存し、ご本人だけがダウンロードできます。</td></tr>
+<tr><td>サットSPACE のプロフィール・つながり・メッセージ（表示の名前、会社・肩書き、ラベル、自己紹介、申請とメッセージの本文、だれのページを見たか、ブロックと通報）</td><td>サットSPACE に登録したときだけ Supabase に保存されます。プロフィールは、サットSPACE に登録したログイン中の方に見えます。メッセージは、つながった2人のあいだだけで見えます。運営は、通報があったときと決まりに反するおそれがあるときに内容を確かめます。メールアドレスは相手に見せません。登録をやめると消えます。</td></tr>
 <tr><td>アクセスの記録（IPアドレス、日時、ブラウザの種類、閲覧したページ）</td><td>サイトの配信事業者（GitHub）のサーバに、通常の運用として記録されることがあります。</td></tr>
 </tbody></table>
 <p>パスワードは使わないため、お預かりしていません。アクセス解析は、Cookie を使わず個人を追わない Cloudflare Web Analytics だけを使っています（下の「外部送信について」）。広告タグと、Cookie を使った追跡は使っていません。文字は端末に入っている書体で表示し、外部から読み込んでいません。使い始めるものがあるときは、このページを先に更新します。</p>
@@ -2457,6 +2459,13 @@ def build_brand_pages(notices):
 <li>パートナー自身や家族の申し込み、複数のアカウント、その他不正な方法による報酬は支払いません。前項または本項に反したときは、当社は、報酬の支払いを止め、支払った報酬の返還を求め、パートナーの登録を取り消すことができます。</li>
 <li>報酬にかかる税の申告は、パートナーが自分で行います。当社は、紹介された方の名前やメールアドレスをパートナーに知らせません。</li>
 <li>当社は、事前に本サイトで知らせたうえで、紹介パートナーの仕組みを終えることがあります。終える前に付いた報酬は、本条のとおり支払います。</li></ol>
+<h2 id="space">第14条の10（サットSPACE）</h2><ol>
+<li>サットSPACE は、会員プランの方（当社が別に定めるときは、そのほかの登録者）が、プロフィールと当社の用意したラベルでお互いを探し、つながりの申請と承認のあとにメッセージをやりとりする交流の場です。</li>
+<li>利用者は、自分と所属について正しい内容を載せます。他人や実在しない会社・団体になりすましてはいけません。所属の確認済みの印は、当社が確かめた方にだけ付けます。</li>
+<li>利用者は、同じ文面の申請やメッセージを多くの方に送る営業・勧誘、断られた方への繰り返しの申請、いやがらせ、法令や公序良俗に反する内容の送信、マルチ商法などへの誘い、本サイトの外の連絡先を集めることだけを目的とした利用をしてはいけません。</li>
+<li>取引・契約・出資・業務の委託などは、利用者どうしの責任で行うものとし、当社は仲介・紹介・保証をせず、利用者のあいだの争いに責任を負いません。当社は、職業紹介や求人・求職の情報の提供を行いません。</li>
+<li>当社は、通報があったときや決まりに反すると判断したとき、プロフィールやメッセージの内容を確かめ、事前に知らせることなく、表示を止めたり、利用を止めたりすることがあります。</li>
+<li>申請の数やメッセージの数などの上限は、<a href="{r}space/">サットSPACE のページ</a>に載せたとおりとし、当社が変えることがあります。検索の並び順は、ログイン・登録・更新の新しい順などの決まった基準によるもので、当社が選んで上に出すことはしません。</li></ol>
 <h2>第15条（反社会的勢力の排除）</h2><p>利用者は、暴力団、暴力団員その他の反社会的勢力に当たらないこと、これらと関係を持たないことを約束します。当社は、利用者がこれに反すると分かった場合、事前に知らせることなくアカウントの利用を止め、契約を解除できます。</p>
 <h2>第16条（権利の譲渡の禁止）</h2><p>利用者は、本規約にもとづく地位や権利を、当社の書面による同意なく第三者に譲ったり、担保に入れたりすることはできません。</p>
 <h2>第17条（規約の変更）</h2><ol>
@@ -2562,6 +2571,7 @@ def main():
     fields.build(sys.modules[__name__])
     usetime.build(sys.modules[__name__])
     rfp.build(sys.modules[__name__])
+    space.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # sitemap.xml（Search Console に、このアドレスを送る）

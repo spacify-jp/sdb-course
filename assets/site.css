@@ -1237,12 +1237,17 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .b-ask-a sup{margin-left:2px}
 .b-ask-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-top:12px;border-top:1px solid #e3eaf1;font-size:13px;color:var(--blue)}
 @media(max-width:860px){.b-ask .in{grid-template-columns:1fr;gap:40px}}
-/* トップの最初の画面の右側の衛星（PC だけ。2026-12-16） */
-.b-sats{display:none}
+/* トップの最初の画面の衛星（写実的な画像。2026-12-16） */
+.b-sats{list-style:none;margin:-14px 0 26px;padding:4px 2px 6px;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.b-sats::-webkit-scrollbar{display:none}
+.b-sats li{flex:0 0 auto;width:132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
+.b-sats img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(18,49,79,.22))}
+.b-sats span{font-size:11.5px;font-weight:700;color:var(--band);background:#fff;border:1px solid #d6e0ea;border-radius:999px;padding:3px 10px;white-space:nowrap}
 @media (min-width:1180px){
-  .b-sats{display:block;position:absolute;top:-40px;right:-10px;width:clamp(400px,34vw,500px);height:auto;pointer-events:none}
-  .b-sats text{font-size:13.5px;font-weight:700;fill:#12314f;letter-spacing:.02em}
-  .sat-bob{animation:sat-bob 7s ease-in-out infinite}
+  .b-sats{position:absolute;top:-30px;right:-20px;width:clamp(420px,36vw,540px);aspect-ratio:5/6;margin:0;padding:0;display:block;overflow:visible;pointer-events:none}
+  .b-sats li{position:absolute;left:var(--x);top:var(--y);width:var(--w);gap:4px;animation:sat-bob 8s ease-in-out infinite;animation-delay:var(--d)}
+  .b-sats img{height:auto;filter:drop-shadow(0 18px 22px rgba(18,49,79,.25))}
+  .b-sats span{font-size:12.5px;padding:3px 12px}
 }
-@keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (prefers-reduced-motion:reduce){.sat-bob{animation:none}}
+@keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.b-sats li{animation:none}}

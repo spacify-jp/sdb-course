@@ -714,6 +714,14 @@ const PLAN_INCLUDES = [
 const PLAN_COURSES = {
   sdb: {short: "検定対策講座"}, marketer: {short: "ビジネス活用講座"}, analysis: {short: "解析エンジニア講座"}, report: {short: "業界別レポート 個人版"}
 };
+// 会員プランの「すぐ使える資料」（2026-12-14 佐藤さんの依頼。PDF は scripts/downloads.mjs で作る。中身は公開している範囲だけ）
+const PLAN_DL = [
+  ["sdb-study-plan.pdf", "学習計画表（試験日から逆算する）", "1日30分・15分の2通り。日付を書き込んで使う"],
+  ["sdb-checklist.pdf", "6科目の要点チェックリスト", "各ステップの要点を1行ずつ。説明できたら印を付ける"],
+  ["sdb-glossary.pdf", "用語集（80語）", "章ごとに一言の説明。覚えた言葉に印を付ける"],
+  ["report-transport-summary.pdf", "業界別レポート 鉄道会社向け（要約版）", "衛星データで鉄道のどの判断が変わるか。出典つき"],
+  ["eo-company-map.pdf", "衛星データの事業者の地図（一部）", "種類ごとに事業者を並べた1枚。順位なし"]
+];
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
   const preview = qs.get("preview") === "1";
@@ -768,11 +776,14 @@ function pagePlan(){
     const row = rows[0] || null, live = isLive(row);
     if (live && !A.member) A.refreshMember();
     if (live) {
+      const justPaid = qs.get("done") === "1";
+      // 2026-12-14（成長の打ち手）：お支払いの直後に、学び始める入口がなく「契約の確認・解約」だけが出ていた
+      const startBox = `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">全講座の会員の章が使えます。検定対策講座の会員の章は第3章からです。</p><a class="btn gold" href="${ROOT}learn/#ch03">第3章から学ぶ</a><h3 style="margin:18px 0 6px;font-size:15px">すぐ使える資料（PDF・${PLAN_DL.length}つ）</h3><ul style="margin:0;padding-left:1.2em;font-size:14px">${PLAN_DL.map(d => `<li style="margin:0 0 6px"><a href="${ROOT}assets/dl/${d[0]}" download>${d[1]}</a><br><span style="font-size:12.5px;color:var(--muted)">${d[2]}</span></li>`).join("")}</ul>${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>`;
       const kind = row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : row.plan === "org" ? "法人のライセンス" : "月額プラン";
       const legacy = (row.course && row.course !== "sdb") || row.plan === "buyout" || row.plan === "yearly";
       const what = (legacy && row.course && PLAN_COURSES[row.course] ? PLAN_COURSES[row.course].short + "の" : "") + kind;
       const until = row.current_period_end ? (row.plan === "buyout" || row.plan === "org" ? "使える期限は " + day(row.current_period_end) + (row.plan === "buyout" ? "（自動の更新はありません）" : "") : "次の更新日は " + day(row.current_period_end)) : "";
-      box.innerHTML = `<section class="panel"><h2>会員プラン（全講座見放題）</h2><p style="margin:-4px 0 6px"><b>${what}</b>をご利用中です。${legacy ? "お申し込みのときの料金と期間のまま、下のすべてを使えます。" : ""}${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+      box.innerHTML = startBox + `<section class="panel"><h2>会員プラン（全講座見放題）</h2><p style="margin:-4px 0 6px"><b>${what}</b>をご利用中です。${legacy ? "お申し込みのときの料金と期間のまま、下のすべてを使えます。" : ""}${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
         <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${until}</p>
         ${incl}
         ${row.plan === "buyout" || row.plan === "org" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
@@ -787,6 +798,7 @@ function pagePlan(){
     const affNote = DB.affCode && DB.affCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">紹介パートナーのリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが割引になります（Stripe の画面に表示されます）。</p>` : "";
     const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（本の巻末のコード、または紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(bookCode())}" placeholder="たとえば BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">本の特典コードを入れて申し込むと、最初の1か月が無料になります（初めての方）。紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
     box.innerHTML = `<section class="panel"><h2>会員プラン　月額${yen(PLAN.m)}で全講座見放題</h2>${ended}<p style="margin:-4px 0 4px">ログイン中は <b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    if (qs.get("done") === "1") $$("[data-plan]").forEach(x => x.disabled = true);   // お支払いの確認を待つあいだは、二重に申し込めないようにする
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
       const code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
@@ -797,7 +809,8 @@ function pagePlan(){
 
   // お支払いのあと：Stripe からの知らせが届くまで、少し待って読み直す
   if (qs.get("done") === "1") {
-    let n = 0; const tick = async () => { await render(); if (!$("#pl-portal") && ++n < 8) { say("お支払いを確かめています。少しお待ちください…"); setTimeout(tick, 2500); } };
+    // 20秒たっても確かめられないときは、二重に申し込まないよう案内する（2026-12-14）
+    let n = 0; const tick = async () => { await render(); if ($("#pl-portal")) return; if (++n < 8) { say("お支払いを確かめています。少しお待ちください…"); setTimeout(tick, 2500); } else { $$("[data-plan]").forEach(x => x.disabled = true); say("お支払いの確認に時間がかかっています。もう一度申し込まずに、数分たってからこのページを読み直してください。それでも会員にならないときは、お問い合わせからご連絡ください。", true); } };
     (A ? A.ready : Promise.resolve()).then(tick);
   } else {
     (A ? A.ready : Promise.resolve()).then(render);

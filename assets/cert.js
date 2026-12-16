@@ -128,7 +128,7 @@ async function pageExamApply(){
       ${pick}
       <label>合格証に載せるお名前<span class="req">必須</span><input type="text" name="name" required maxlength="40" autocomplete="name" placeholder="たとえば 衛星 太郎"></label>
       <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input type="text" name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="たとえば Taro Eisei"></label>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。受験は、お支払いのあと1時間ほどでメールでお送りする受験コード（お一人ずつ）で、試験会場のページに入って受けます。${r.auto ? "お申し込みの日から14日以内なら、平日も土日もいつでも始められます。合否は提出のあと自動で判定し、メールでお知らせします。" : ""}前に受けた日から30日のあいだは、次の回に申し込めません。</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。受験は、お支払いのあとすぐ学習ページの受験の一覧に出る受験コード（お一人ずつ。メールでもお送りします）で、試験会場のページに入って受けます。${r.auto ? "お申し込みの日から14日以内なら、平日も土日もいつでも始められます。合否は提出のあと自動で判定し、メールでお知らせします。" : ""}前に受けた日から30日のあいだは、次の回に申し込めません。</p>
       <p class="no-refund" style="margin:0 0 10px;padding:10px 12px;border:1px solid #e0a21b;border-radius:8px;background:#fff8e6;font-size:14px"><b>お申し込み後の返金はできません。</b>お支払いのあとは、ご都合による取り消し・受験しなかった場合も含めて、受験料はお返しできません（当社の都合で試験を中止した場合を除きます）。</p>
       <label class="check"><input type="checkbox" name="agree" required> <span>お申し込み後の返金はできないことを確かめ、<a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/#exam" target="_blank" rel="noopener">利用規約</a>に同意します</span></label>
       <p style="margin:14px 0 0"><button class="btn gold" type="submit">受験料 ${yen(r.fee)}（税込）を支払って申し込む</button></p>
@@ -183,6 +183,10 @@ async function pageExams(){
   const pend = list.filter(x => x.status === "pending" && x.stripe_session_id);
   if (pend.length) { await Promise.all(pend.map(x => call("confirm", {entry: x.id}).catch(() => null))); list = await rows("exam_entries"); }
   const R = id => rounds.find(r => r.id === id) || {};
+  // いつでも受験：受験コードは、受験票を開いたその場で付けて見せる（supabase/exam_now.sql の exam_my_code。メールでも届く）
+  await Promise.all(list.filter(x => x.status === "paid" && !x.access_code && R(x.round_id).auto && canTake(x, R(x.round_id))).map(async x => {
+    try { const {data} = await (await A().client()).rpc("exam_my_code", {p_entry: x.id}); if (data) x.access_code = data; } catch(e) {}
+  }));
   const ticket = qs.get("ticket") || (qs.get("paid") ? qs.get("entry") : "");
   const t = ticket && list.find(x => x.id === ticket && x.exam_no);
   if (t) return renderTicket(box, t, R(t.round_id));
@@ -200,7 +204,7 @@ async function pageExams(){
   box.innerHTML = paidNote + study + `<section class="panel"><h2>検定の申し込み</h2>
     ${list.length ? `<table class="plan-terms"><tbody>${list.map(x => `<tr><th>${esc(R(x.round_id).title || x.round_id)}</th>
       <td>${esc(x.auto_note === "retake" ? "判定なし（操作の記録が多かったため。無料の受け直しを用意しました）" : x.retake_of && x.status === "paid" ? "申し込み済み（無料の受け直し）" : ENTRY_STATUS[x.status] || x.status)}${x.exam_no ? `　受験番号 <b>${esc(x.exam_no)}</b>` : ""}${lv(x)}
-      ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>${canTake(x, R(x.round_id)) ? ` <a class="btn gold small" href="${ROOT}exam/room/">試験会場へ（受験コードを入れる）</a>` : ""}` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
+      ${x.exam_no ? `<br><a href="?ticket=${x.id}">受験票を見る・印刷する</a>${canTake(x, R(x.round_id)) ? (x.access_code ? `<br>受験コード <b class="t-code">${esc(fmtCode(x.access_code))}</b> <a class="btn gold small" href="${ROOT}exam/room/?code=${encodeURIComponent(x.access_code)}">試験会場へ</a>` : ` <a class="btn gold small" href="${ROOT}exam/room/">試験会場へ（受験コードを入れる）</a>`) : ""}` : x.status === "pending" ? `<br><a href="${ROOT}courses/${x.cert}/exam/">お支払いに進む</a>` : ""}</td></tr>`).join("")}</tbody></table>`
       : `<p>まだ申し込みはありません。</p>`}
     <p style="margin:12px 0 0;font-size:14px"><a href="${ROOT}courses/marketer/exam/">衛星データビジネス活用検定〔仮〕に申し込む</a>　<a href="${ROOT}courses/analysis/exam/">衛星データ解析実技検定 基礎級に申し込む</a></p></section>
     <section class="panel"><h2>合格証とデジタルバッジ</h2>
@@ -234,13 +238,16 @@ function canTake(x, r){
   const now = Date.now();
   return x.status === "paid" && r.starts_at && r.ends_at && r.minutes && now >= Date.parse(r.starts_at) && now <= Date.parse(r.ends_at);
 }
+// 受験コードの見せ方（ABCD-2345-EFGH）
+function fmtCode(c){ return String(c || "").replace(/(.{4})(?=.)/g, "$1-"); }
 function renderTicket(box, t, r){
   const K = CERTS[t.cert] || {};
   box.innerHTML = `<div class="ticket" id="ticket">
     <p class="t-eyebrow">受験票</p><h2>${esc(r.title || K.exam)}</h2>
     <dl class="kv"><dt>受験番号</dt><dd class="t-no">${esc(t.exam_no)}</dd><dt>お名前</dt><dd>${esc(t.name)}（${esc(t.name_en)}）</dd>
       <dt>受験期間</dt><dd>${esc(r.window_text || "決まりしだいお知らせします")}</dd><dt>受け方</dt><dd>${r.auto ? `オンライン受験（自宅や職場から）。受験期間の中なら、平日も土日も好きなときに始められます${r.minutes ? `（始めてから${Number(r.minutes)}分）` : ""}` : "オンライン受験（自宅や職場から）。決めた日時に一斉に受けます。日時は決まりしだいお知らせします"}</dd>
-      <dt>当日に用意するもの</dt><dd>パソコンかスマートフォンと、安定したインターネット。${r.auto ? "お支払いのあと1時間ほどでメールで届く受験コード" : "試験の2日前にメールで届く受験コード"}</dd>
+      <dt>${r.auto ? "受けるときに用意するもの" : "当日に用意するもの"}</dt><dd>パソコンかスマートフォンと、安定したインターネット。${r.auto ? (t.access_code && canTake(t, r) ? "下の受験コード（メールでもお送りします）" : "メールで届く受験コード") : "試験の2日前にメールで届く受験コード"}</dd>
+      ${r.auto && t.access_code && canTake(t, r) ? `<dt>受験コード</dt><dd class="t-no">${esc(fmtCode(t.access_code))}<br><a class="btn gold small no-print" href="${ROOT}exam/room/?code=${encodeURIComponent(t.access_code)}">試験会場へ（このコードで入る）</a><br><span style="font-size:13px">お一人だけ・この回だけ使えるコードです。ほかの人に渡さないでください。</span></dd>` : ""}
       <dt>受験料</dt><dd>${t.amount ? yen(t.amount) + "（お支払い済み）" : "お支払い済み"}　${t.paid_at ? day(t.paid_at) : ""}</dd></dl>
     <p class="t-note">この受験票は、受験のときに受験番号を確かめるために使います。印刷するか、画面を保存しておいてください。運営会社　Spacify合同会社</p></div>
     <p class="no-print" style="margin-top:14px"><button class="btn gold" type="button" onclick="print()">印刷する</button> <a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a></p>`;

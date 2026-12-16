@@ -342,7 +342,7 @@ begin
       c := public.exam_new_code();
       exit when not exists (select 1 from public.exam_entries where access_code = c);
     end loop;
-    update public.exam_entries set access_code = c where id = e.id;
+    update public.exam_entries set access_code = c where id = e.id and access_code is null;   -- 受験票で先に付いたコードを上書きしない（exam_now.sql）
   end loop;
   return query select x.id, x.email, x.name, x.exam_no, x.access_code, r.title, r.starts_at, r.ends_at, r.minutes
     from public.exam_entries x join public.exam_rounds r on r.id = x.round_id

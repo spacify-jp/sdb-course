@@ -598,6 +598,52 @@ def clean_lines(lines, case_slugs, base_dir=""):
     return out
 
 
+# note の原稿の画像の指定「（ここに 名前.png）」「（ここに 名前.png｜URL）」「（ここに図：…）」（2026-12-16 成長の打ち手）。
+# 前は fig-1.png の形だけを図にし、ほかは文のまま出ていたので、検索から来た人に編集用の指定と note 用の URL（utm_source=note）が見えていた。
+# 図（fig-time.png など名前つきも）は図として出す。note の頭の帯（ban-*）は、サイトでは最初の画面に10問力試しの入口があるので出さない。
+# 続きへの案内のカード（link-*）は、行き先をサイトの中の場所に直して（utm を外し、旧サイトの事例はこのサイトの活用事例へ）画像のリンクで出す。
+# 画像が無いもの・形の分からないものは出さない（指定の文を読む人に見せない）
+NOTE_LINK_ALT = {"link-quiz": "10問力試しを解く", "link-ai": "サットAIに聞く", "link-yt": "動画で見る",
+                 "link-case": "関連の活用事例を読む", "link-news": "関連のニュースを読む"}
+
+
+def note_placeholder(l, folder, dst, case_slugs):
+    m = re.fullmatch(r"（ここに\s*([^）]*)）", l.strip())
+    if not m:
+        return None
+    spec = m.group(1).strip()
+    fm = re.fullmatch(r"([\w.-]+)\.png(?:\s*[｜|]\s*(\S+))?", spec)
+    if not fm:
+        return []
+    name, url = fm.group(1), (fm.group(2) or "").strip("<>")  # clean_lines が URL を <…> で囲む
+    if name.startswith("ban-"):
+        return []
+    if not url:
+        for ext in ("svg", "png"):
+            if copy(folder / f"{name}.{ext}", dst + f"{name}.{ext}"):
+                return ["", f'<figure><img src="{name}.{ext}" alt="図" loading="lazy"></figure>', ""]
+        return []
+    if not copy(folder / f"{name}.png", dst + f"{name}.png"):
+        return []
+    depth = "../" * dst.strip("/").count("/") + "../"
+    site = SITE_URL.rstrip("/") + "/"
+    if url.startswith(site):
+        path, _, frag = url[len(site):].partition("#")
+        path = path.split("?")[0]
+        href = depth + path + (("#" + frag) if frag else "")
+    else:
+        cm = re.fullmatch(re.escape(OLD_SITE) + r"casebook/([\w-]+)\.html", url)
+        nm = re.fullmatch(re.escape(OLD_SITE) + r"news/([\w-]+)\.html", url)
+        if cm and cm.group(1) in case_slugs:
+            href = f"{depth}articles/cases/{cm.group(1)}/"
+        elif nm and (folder.parent / nm.group(1) / "article.md").exists():
+            href = f"{depth}articles/news/{nm.group(1)}/"
+        else:
+            href = url
+    alt = next((v for k, v in NOTE_LINK_ALT.items() if name.startswith(k)), "続きを読む")
+    return ["", f'<p class="note-link"><a href="{esc(href)}"><img src="{name}.png" alt="{esc(alt)}" loading="lazy"></a></p>', ""]
+
+
 def copy(src, dst):
     if src.exists():
         d = OUT / dst
@@ -664,13 +710,9 @@ def collect_articles(case_vids):
         dst = f"articles/news/{folder.name}/"
         body = []
         for l in clean_lines(lines, case_slugs, "note"):
-            fig = re.fullmatch(r"（ここに (fig-\d+)\.png）", l.strip())
-            if fig:
-                n = fig.group(1)
-                for ext in ("svg", "png"):
-                    if copy(folder / f"{n}.{ext}", dst + f"{n}.{ext}"):
-                        body += ["", f'<figure><img src="{n}.{ext}" alt="図" loading="lazy"></figure>', ""]
-                        break
+            ph = note_placeholder(l, folder, dst, case_slugs)
+            if ph is not None:
+                body += ph
                 continue
             body.append(l)
         thumb = dst + "thumb.png" if copy(folder / "thumbnail.png", dst + "thumb.png") else None
@@ -721,6 +763,10 @@ def collect_articles(case_vids):
         title = next((l[2:].strip() for l in lines if l.startswith("# ")), folder.name)
         out, pay = [], False
         for l in clean_lines(lines, case_slugs, "note"):
+            ph = note_placeholder(l, folder, f"articles/reports/{folder.name[7:]}/", case_slugs)
+            if ph is not None:
+                out += ph
+                continue
             if l.startswith("## ") and "有料" in l:
                 out += ['<div class="paybox" markdown="1">', "", f"<b>{esc(l[3:].strip())}</b>", ""]
                 pay = True

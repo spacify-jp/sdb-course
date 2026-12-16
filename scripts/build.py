@@ -28,6 +28,7 @@ import career_intro  # 無料の「宇宙業界の仕事入門」（scripts/care
 import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
+import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -264,8 +265,11 @@ def _report_menu():
     eo = [(f"reports/{it['id']}/", re.sub(r"^.*（(.+)）$", r"\1", it["industry"]) + "の業界別レポート", "公開中")
           for it in reps if it.get("ready") and (ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists()]
     eo.append(("articles/", "業界から活用事例を探す", "無料"))
+    cross = [("reports/#market", "市場レポート（一部公開）", "無料"), ("reports/#map", "業界マップ（一部）", "無料")]
+    if usetime.ready(ROOT):   # 使いどきカレンダーは、実証の中身が入って見本でなくなってからメニューに載せる
+        cross.insert(0, ("articles/calendar/", "衛星データの使いどきカレンダー", "無料"))
     return ([("eo", eo)] + [(k, [("", REPORT_FIELD_INDUSTRIES[k], "準備中")]) for k in ("gnss", "com", "wx")]
-            + [("cross", [("reports/#market", "市場レポート（一部公開）", "無料"), ("reports/#map", "業界マップ（一部）", "無料")])])
+            + [("cross", cross)])
 
 
 REPORT_MENU = _report_menu()
@@ -2519,6 +2523,7 @@ def main():
     certs.build_exam(sys.modules[__name__])
     certs.build_learn(sys.modules[__name__])
     fields.build(sys.modules[__name__])
+    usetime.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # sitemap.xml（Search Console に、このアドレスを送る）

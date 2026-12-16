@@ -338,12 +338,45 @@ def pub_foot(r):
 </div></footer>"""
 
 
-def pagehead(title, lead="", crumbs=(), eyebrow=""):
+def team_band(r=""):
+    """運営・監修メンバーの帯（data/team.json）。紺の見出しの帯の中に置く。show が false なら何も出さない。
+    トップ・学ぶ・各講座・業界・市場レポート・市場を読むに出す（2026-12-16 佐藤さんの依頼。機関の名前は在籍の確認がとれたものだけ）"""
+    p = ROOT / "data" / "team.json"
+    t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not (t.get("show") or os.environ.get("TEAM_PREVIEW")) or not t.get("orgs"):
+        return ""
+    orgs = "".join(f"<b>{esc(o)}</b>" for o in t["orgs"])
+    note = f'<small>{esc(t["note"])}</small>' if t.get("note") else ""
+    more = f'<a href="{r}{t["link"]}">メンバーを見る →</a>' if t.get("link") else ""
+    return (f'<div class="team-band"><span class="tb-lb">{esc(t.get("label", "運営・監修"))}</span>'
+            f'<p><span class="tb-orgs">{orgs}</span><span class="tb-txt">{esc(t.get("text", ""))}</span>{more}</p>{note}</div>')
+
+
+def team_section():
+    """「私たちについて」の運営・監修メンバー（about/#team）。data/team.json の members（{name, career}）。show が false なら出さない"""
+    p = ROOT / "data" / "team.json"
+    t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if not (t.get("show") or os.environ.get("TEAM_PREVIEW")) or not t.get("orgs"):
+        return ""
+    rows = "".join(f'<li><b>{esc(m["name"])}</b><span>{esc(m["career"])}</span></li>' for m in t.get("members", []))
+    orgs = "・".join(esc(o) for o in t["orgs"])
+    return f"""<section class="ab-sec" id="team"><div class="wrap narrow0"><p class="eyebrow rv">Team</p><h2 class="rv">運営・監修メンバー</h2>
+<p class="ab-sub rv">{orgs}{esc(t.get("text", ""))}。{esc(t.get("note", ""))}。</p>
+{f'<ul class="team-list rv">{rows}</ul>' if rows else ''}</div></section>
+"""
+
+
+def pagehead(title, lead="", crumbs=(), eyebrow="", team=False):
     cr = ""
     if crumbs:
         cr = '<div class="crumbs">' + '<span>›</span>'.join(f'<a href="{u}">{esc(t)}</a>' if u else esc(t) for u, t in crumbs) + "</div>"
     return f"""<div class="pagehead">{ORBIT}<div class="wrap">{cr}
-  {f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''}<h1>{esc(title)}</h1>{f'<p>{lead}</p>' if lead else ''}</div></div>"""
+  {f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''}<h1>{esc(title)}</h1>{f'<p>{lead}</p>' if lead else ''}{team_band(_r_of(crumbs)) if team else ''}</div></div>"""
+
+
+def _r_of(crumbs):
+    """見出しのパンくずの最初（トップ）の行き先から、サイトのいちばん上への相対パスを取る"""
+    return crumbs[0][0] if crumbs and crumbs[0][0] else ""
 
 
 AB_ORBITS = """<svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none">
@@ -353,12 +386,12 @@ AB_ORBITS = """<svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" f
   <circle cx="400" cy="400" r="54" fill="#1f5f99" fill-opacity=".45"/><circle cx="400" cy="400" r="54" stroke="#59a5e0" stroke-opacity=".5"/></svg>"""
 
 
-def ab_hero(r, eyebrow, h1, lead, extra=""):
+def ab_hero(r, eyebrow, h1, lead, extra="", team=False):
     """「私たちについて」と同じ見出しの帯（紺の背景に回る軌道）。学ぶ・業界・市場レポートのトップでも使う（2026-12-14）"""
     return f"""<section class="ab-hero">{AB_ORBITS}
   <div class="wrap"><div class="crumbs"><a href="{r}">トップ</a></div><p class="eyebrow">{eyebrow}</p>
   <h1>{h1}</h1>
-  <p class="ab-lead">{lead}</p>{extra}</div>
+  <p class="ab-lead">{lead}</p>{extra}{team_band(r) if team else ''}</div>
   <span class="ab-stars" aria-hidden="true"></span></section>
 """
 
@@ -1084,7 +1117,7 @@ def build_public(o, arts, vids):
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
     body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ対策講座です。第1〜2章は無料、第3章からは会員プランです。",
-                    ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course") + f"""
+                    ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course", team=True) + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
 <div>
@@ -1218,7 +1251,7 @@ def build_public(o, arts, vids):
 <section class="ab-nums"><div class="wrap">{nums_html}</div></section>
 <section class="ab-sec" id="policy"><div class="wrap"><p class="eyebrow rv">Neutrality</p><h2 class="rv">中立性の方針</h2>
 <ol class="ab-pols">{pol_html}</ol></div></section>
-<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
+{team_section()}<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
 <div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
 <div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
 <details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>
@@ -1397,7 +1430,7 @@ def learn_top(o):
     shtml = "".join(f'<a class="lt-start" href="{r}{u}"><span class="lt-st free">{esc(m)}</span><b>{esc(t)}</b><p>{esc(d)}</p></a>' for u, t, m, d in start)
     body = ab_hero(r, "Learn", "衛星を、<br>仕事の判断に使える力へ。",
                    "観測・測位・通信・気象。衛星の4つの分野の講座を、ここから選べます。",
-                   f'<p class="lt-price">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></p>') + f"""
+                   f'<p class="lt-price">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></p>', team=True) + f"""
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Start here</p><h2>はじめての方は、ここから</h2>
 <div class="lt-starts">{shtml}</div></div></section>
 <section class="ab-sec alt" id="fields"><div class="wrap"><p class="eyebrow">4 fields</p><h2>4つの分野から選ぶ</h2>
@@ -2045,7 +2078,7 @@ def build_brand(notices):
   <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座</p>
   <h1>衛星を軸に。</h1>
   {plan_banner(r, hero=True)}
-  <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>
+  <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>{team_band(r)}
   <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>
   <a class="b-ai" href="ai/"><span class="b-ai-ico" aria-hidden="true">{ico("help")}</span><span class="b-ai-txt"><b>衛星のこと、AI に聞いてみる</b><small>講座と記事をもとに、出典つきでその場で答えます。無料の登録で3回まで、会員は1日60回まで。</small></span><span class="b-ai-go">聞く →</span></a>
 </div></section>

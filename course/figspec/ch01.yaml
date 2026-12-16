@@ -41,9 +41,9 @@ figures:
   - title: 衛星をつくった機関
     role: satellite
     items:
-    - ランドサット：NASA（USGSと組んで開発）
-    - センチネル：ESA
-    - ひまわり：気象庁の衛星
+    - ランドサット　NASA（USGSと組んで開発）
+    - センチネル　ESA
+    - ひまわり　気象庁の衛星
     scene:
       sky: plain
       ground: none
@@ -53,9 +53,9 @@ figures:
   - title: データを配る機関
     role: human
     items:
-    - ランドサット：USGSのEROSセンター
-    - センチネル：ESAが取りまとめ（方針はEUの法令）
-    - ひまわり：気象庁
+    - ランドサット　USGSのEROSセンター
+    - センチネル　ESAが取りまとめ（方針はEUの法令）
+    - ひまわり　気象庁
     scene:
       sky: plain
       ground: none
@@ -276,7 +276,7 @@ figures:
     items:
     - 安く上げやすい
     - 軌道と日程は、主となる衛星に合わせる
-    - 例：H-IIAで、しずくと小型の副衛星
+    - たとえば H-IIAで、しずくと小型の副衛星
     scene:
       sky: plain
       ground: none
@@ -289,7 +289,7 @@ figures:
     items:
     - 小型衛星に合わせて選びやすい
     - 決めた軌道に、決めた時期に足していける
-    - 例：QPS研究所の衛星をエレクトロンで
+    - たとえば QPS研究所の衛星をエレクトロンで
     scene:
       sky: plain
       ground: none

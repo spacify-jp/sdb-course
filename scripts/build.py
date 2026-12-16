@@ -2021,6 +2021,27 @@ var q=new URLSearchParams(location.search);st.cat=nav.querySelector('[data-cat="
             f'<nav class="b-newsfields" aria-label="分野">{fb}</nav>'), js
 
 
+# トップの「AI に聞ける」の大枠（「私たちが、していること」とお知らせの間。2026-12-16 佐藤さんの依頼）。
+# 入力欄の文は ai/?q= で AI に聞くページの入力欄に入る（assets/ai.js）。
+ASK_EXAMPLES = ["SAR と光学衛星の使い分けは", "検定の勉強は何から始めればいい", "農業で衛星データはどう使われている", "宇宙業界に転職するには何を学べばいい"]
+
+
+def ask_ai_section():
+    from urllib.parse import quote
+    chips = "".join(f'<a href="ai/?q={quote(q)}">{esc(q)}</a>' for q in ASK_EXAMPLES)
+    return f"""<section class="b-sec b-ask"><div class="in">
+  <div class="b-ask-head"><p class="b-eyebrow">ASK AI</p><h2>分からないことは、その場で AI に聞ける</h2>
+  <p>講座と記事をもとに、出典つきで答えます。勧める章や記事には、そのままリンクします。</p></div>
+  <form class="b-ask-box" action="ai/" method="get">
+    <label class="b-ask-lb" for="b-ask-q">AI に聞きたいこと</label>
+    <textarea id="b-ask-q" name="q" rows="2" maxlength="2000" placeholder="例　SAR と光学衛星は、どう使い分けますか" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){{event.preventDefault();this.form.requestSubmit()}}"></textarea>
+    <button class="btn gold" type="submit">聞く →</button>
+  </form>
+  <div class="b-ask-chips"><span>よく聞かれること</span>{chips}</div>
+  <p class="b-ask-note">無料の登録で3回まで、会員は1日60回まで。</p>
+</div></section>"""
+
+
 def build_brand(notices):
     """トップページ（ブランドのページ）。売り込みのボタンは置かず、考え方と入口だけを見せる。
     見出しと最初の導線は、発信の2つの読者（①検定を受けようとしている社会人、②宇宙業界への転職を考えている人。
@@ -2033,8 +2054,7 @@ def build_brand(notices):
     does = [("courses/sdb/", "学ぶ", "サテライトデータビジネス検定の対策講座（全11章・模擬試験2回）。1ステップ約5分で、通勤や昼休みにも進められます。第1〜2章は無料。", "講座を見る"),
             (LINE_URL, "続ける", "ひとりでも続くように、LINE で火曜と金曜の朝に新しい記事を1本（無料）。火曜は衛星データのことを社内で聞ける人がいない方へ、金曜は会社の研修がなくひとりで学ぶ方へ、ニュースと活用事例を届けます。", "LINE で受け取る"),
             ("exam/", "示す", "学んだことを、名刺や履歴書に書ける形に。サテライトデータビジネス検定の勉強法と過去問についての説明と、当社の独自資格（合格者は「SD認定」と書けます）。", "試験情報と勉強法"),
-            ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る"),
-            ("ai/", "AI に聞ける", "分からない言葉や、自分の仕事にどう使えるかを、その場で質問できます。講座と記事をもとに出典つきで答え、勧める章や記事にはそのままリンクします。無料の登録で3回まで、会員は1日60回まで。", "AI に聞いてみる")]
+            ("articles/", "市場を読む", "検定の範囲の話が、ニュースや活用事例ではどう使われているか。公開資料をもとに、出典つきで整理しています。", "読みものを見る")]
     write("index.html", head("", "衛星を軸に。社内で聞ける人がいない新しい分野でも（衛星データ 入門・独学）、宇宙業界への転職で自分で学ぶときも、できることを示す物差し（サテライトデータビジネス検定の勉強法・対策）がほしいときも。月額1,480円で全講座見放題、第1〜2章と10問力試しは無料。", r, intl.alternates()) + f"""<body class="brand">
 <header class="b-head"><div class="in">
   <a class="b-logo" href="./">{LOGO}<span>{SITE_NAME}</span></a>
@@ -2062,6 +2082,7 @@ def build_brand(notices):
   <p class="b-eyebrow">WHAT WE DO</p><h2>私たちが、していること</h2>
   <div class="b-rows">{''.join(f'<a href="{u}"{' target="_blank" rel="noopener"' if u.startswith('http') else ''}><b>{h}</b><span>{d}</span><em>{l} →</em></a>' for u, h, d, l in does)}</div>
 </div></section>
+{ask_ai_section()}
 <section class="b-sec b-news"><div class="in">
   <div><p class="b-eyebrow">NEWS</p><h2>お知らせ</h2><a href="news/">すべて見る →</a></div>
   <ul>{news_items(notices, 4).replace('{r}', r)}</ul>

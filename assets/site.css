@@ -1218,3 +1218,18 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .ask-ai-fab:hover{background:#c98f12;color:#2b1d00;text-decoration:none}
 .ask-ai-fab .ico{width:17px;height:17px;fill:#12314f;stroke:none}
 @media print{.ask-ai,.ask-ai-fab{display:none}}
+/* トップの「AI に聞ける」の大枠（scripts/build.py の ask_ai_section） */
+.b-ask{background:#eef4fa}
+.b-ask-head{max-width:760px}
+.b-ask h2{margin-bottom:18px}
+.b-ask-head p:last-child{margin:0 0 36px;color:#3c4855;font-size:17px;line-height:2}
+.b-ask-box{display:flex;gap:12px;align-items:stretch;max-width:860px;padding:14px;border-radius:20px;background:#fff;border:2px solid var(--band);box-shadow:0 14px 34px rgba(18,49,79,.14)}
+.b-ask-box textarea{flex:1;min-width:0;border:0;resize:none;font:inherit;font-size:17px;line-height:1.7;padding:8px 10px;outline:none;background:transparent;color:var(--band)}
+.b-ask-box .btn{flex:none;align-self:center;padding:14px 26px;font-size:16px}
+.b-ask-chips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 0;max-width:860px}
+.b-ask-chips span{font-size:14px;color:var(--muted);margin-right:4px}
+.b-ask-chips a{padding:8px 16px;border-radius:999px;background:#fff;border:1px solid #c9d6e3;font-size:14px;color:var(--band)!important;text-decoration:none!important}
+.b-ask-chips a:hover{border-color:var(--band)}
+.b-ask-note{margin:22px 0 0;font-size:14px;color:var(--muted)}
+@media(max-width:640px){.b-ask-box{flex-direction:column}.b-ask-box .btn{align-self:stretch;text-align:center}}
+.b-ask-lb{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

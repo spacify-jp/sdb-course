@@ -104,6 +104,26 @@ async function daily(line: string, on: boolean, token: string) {
   await send(token, [{ type: "text", text: on ? ON_TEXT : OFF_TEXT, quickReply: QUICK }]);
 }
 
+// ふだんの質問は、サットAI（ai/）へつなぐ（2026-12-16 佐藤さん「基本サットAIに繋げたい」）。
+// リンクを開くと、質問が入力欄に入った状態で始まる（assets/ai.js の ?q=）。LINE の中では答えない。
+// 「はい」「了解」のような短いあいさつには返さない
+export function aiLink(text: string): string | null {
+  const t = text.normalize("NFKC").replace(/\s+/g, " ").trim();
+  if (t.length < 4) return null;
+  return SITE + "ai/?from=line-ai&q=" + encodeURIComponent(t.slice(0, 300));
+}
+async function askAI(token: string, text: string) {
+  const url = aiLink(text);
+  if (!url) return;
+  await send(token, [{ type: "text", text: [
+    "ご質問ありがとうございます。",
+    "サイトの「サットAI」が、講座や資料をもとにその場でお答えします。下のリンクを開くと、いまの質問が入った状態で始まります。",
+    url,
+    "",
+    "無料の登録で3回まで、会員の方は1日60回まで質問できます。講座や料金などサービスについての質問にも答えます。",
+  ].join("\n") }]);
+}
+
 type Ev = { type: string; replyToken?: string; source?: { userId?: string }; message?: { type: string; text?: string }; postback?: { data?: string } };
 async function handle(e: Ev) {
   const line = e.source?.userId || "", token = e.replyToken || "";
@@ -117,7 +137,7 @@ async function handle(e: Ev) {
   }
   if (e.type !== "message" || e.message?.type !== "text") return;
   const it = intent(e.message.text || "");
-  if (!it) return;   // ふだんのメッセージには返さない（Official Account Manager の応答に任せる）
+  if (!it) return askAI(token, e.message.text || "");
   if (it.kind === "link") {
     const r = await rpc("line_link_by_code", { p_code: it.code, p_line: line });
     return send(token, [{ type: "text", quickReply: QUICK, text: r === "ok"

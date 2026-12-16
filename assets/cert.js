@@ -24,6 +24,9 @@ const CERTS = {
     bodyEn: name => `This is to certify that ${name} has passed the Satellite Data Business Application examination (provisional name), and has demonstrated the knowledge and ability to make sound decisions on acquiring and applying satellite data, from defining needs to procurement and internal approval.`,
     badge: "衛星データの基礎、市場と制度、分野別の使い方、調達と商流、社内説明（稟議・予算要求）とPoCの進め方について、民間と政府・自治体の両方の立場から判断できることを示します。",
     criteria: "選択式のオンライン試験で、合格基準を満たすこと",
+    // 照会のページで、採用・取引の相手に水準を伝える（course/certs.json の exam・sylLead と同じ事実だけ）
+    scope: ["試験は、オンラインの実務形式の60問・90分です（事例の連問、図・グラフの読み取り、計算、並べ替え、誤り探しなど）。", "出題範囲は、衛星データの基礎・市場と制度・分野別の利活用・調達と商流・利活用戦略の5つの大分類です。", "合格の目安は正答率70%以上です。プログラミングや数式の暗記は問いません。"],
+    page: "courses/marketer/",
     color: "#1f5f99", mark: "M",
     // 試験の分野（大分類。exam_items.subject）と、講座で学び直す章。分野の名前は course/certs.json の syllabus と同じ。
     // 非公開のリポジトリの ops/exam/notify.py の STUDY と同じにする（不合格の人への結果のメール）
@@ -43,6 +46,7 @@ const CERTS = {
     bodyEn: name => `This is to certify that ${name} has passed the Satellite Data Analysis Practical Certification, Basic Level, and has demonstrated the knowledge and skills to search, load and analyze open satellite data, compute indices and changes, and report the results with maps and explanations.`,
     badge: "公開の衛星データの検索と選択、雲のマスク、植生などの指数、2時期の変化の抽出と面積の計算、図と説明文の作成を、Python のノートブックで行えることを示します。",
     criteria: "知識問題（4択）と、ノートブックを使う実技の試験で、合格基準を満たすこと",
+    page: "courses/analysis/",
     color: "#12314f", mark: "A"
   }
 };
@@ -300,7 +304,9 @@ function renderVerify(box, c, K, name, match){
   </section>
   <p style="font-size:14px"><a href="./">別の番号を確かめる</a></p></div>
   <div><section class="panel" style="font-size:14px"><h2 style="font-size:17px">この認定が示すこと</h2><p style="margin:0 0 8px">${esc(K.badge)}</p>
-    <p style="margin:0 0 8px;color:var(--muted)">取得の条件は、${esc(K.criteria)}。有効期限はありません。得点は公開しません。</p>
+    ${K.scope ? `<ul class="cv-scope" style="margin:0 0 8px;padding-left:1.2em">${K.scope.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : `<p style="margin:0 0 8px;color:var(--muted)">取得の条件は、${esc(K.criteria)}。</p>`}
+    <p style="margin:0 0 8px;color:var(--muted)">有効期限はありません。得点は公開しません。</p>
+    ${K.page ? `<p style="margin:0 0 8px"><a href="${ROOT}${K.page}syllabus/">出題範囲（シラバス）を見る</a>　<a href="${ROOT}${K.page}">資格と講座の紹介</a></p>` : ""}
     <p style="margin:0;color:var(--muted)">${aboutCert(K)}</p></section>
   <section class="panel" style="font-size:13.5px;color:var(--muted)"><h2 style="font-size:16px;color:inherit">照会で表示するもの</h2>
     <p style="margin:0">番号だけで分かるのは、本物か（有効か取り消しか）・認定の名前・合格日です。お名前は、ご本人が共有のリンクを渡した相手にだけ表示します。照合は、ご本人が申し込みのときに届け出たお名前と比べます。</p></section></div></div>`;
@@ -321,7 +327,11 @@ function verifyForm(box, err, id){
     <p style="font-size:13px;color:var(--muted);margin:12px 0 0">結果のページで、履歴書などのお名前と一致するかも確かめられます。</p></section></div>
   <div><section class="panel" style="font-size:13.5px;color:var(--muted)"><h2 style="font-size:16px;color:inherit">照会で表示するもの</h2>
     <p style="margin:0 0 8px">本物か（有効か取り消しか）・認定の名前・合格日だけです。お名前と得点は表示しません。お名前は、入れたものと一致するかだけをお答えします。</p>
-    <p style="margin:0">SD認定は Spacify合同会社（Satellite to Decision）の独自の認定で、サテライトデータビジネス検定（外部の検定）とは別のものです。</p></section></div></div>`;
+    <p style="margin:0">SD認定は Spacify合同会社（Satellite to Decision）の独自の認定で、サテライトデータビジネス検定（外部の検定）とは別のものです。</p></section>
+  <section class="panel" style="font-size:13.5px"><h2 style="font-size:16px">${esc(CERTS.marketer.sd)}が示すこと</h2>
+    <p style="margin:0 0 6px">${esc(CERTS.marketer.badge)}</p>
+    <ul style="margin:0 0 8px;padding-left:1.2em;color:var(--muted)">${CERTS.marketer.scope.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p style="margin:0"><a href="${ROOT}${CERTS.marketer.page}syllabus/">出題範囲（シラバス）を見る</a>　<a href="${ROOT}${CERTS.marketer.page}">資格と講座の紹介</a></p></section></div></div>`;
 }
 // 本人だけ：共有のリンク、名刺・履歴書に書く文、バッジ
 function ownerTools(c, K, vurl, shareUrl){

@@ -28,6 +28,8 @@ import career_intro  # 無料の「宇宙業界の仕事入門」（scripts/care
 import intl  # 日本語以外の言語のページ（scripts/intl.py。/en/ など）
 import market  # 「市場を読む」のトップと業界のページ（scripts/market.py）
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
+import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
+import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
@@ -73,7 +75,7 @@ def faq_page():
     body = pagehead("よくある質問", "講座・料金・ログイン・試験について、よくいただく質問をまとめています。届いたご質問をもとに、少しずつ足しています。",
                     ((r, "トップ"),), "FAQ") + \
         f'''<div class="narrow" style="padding-top:10px;padding-bottom:60px">{"".join(secs)}
-<p style="margin-top:28px">ここに無いことは、<a href="{r}ai/">AI に聞く</a>（出典つきでその場で答えます。無料の登録で3回まで）、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
+<p style="margin-top:28px">ここに無いことは、<a href="{r}ai/">サットAIに聞く</a>（出典つきでその場で答えます。無料の登録で3回まで）、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
     pub_page(path, "よくある質問", "サテライトデータビジネス検定の対策講座 Satellite to Decision の、よくある質問。未経験・社内に詳しい人がいなくても学べるか、宇宙業界への転職に役立つか、学んだことをどう示すか、料金と試験。", body, "", head_ld)
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -221,29 +223,91 @@ SCENES = [("新しい分野", "衛星データのことを、社内で聞ける�
            "宇宙業界への転職を考えていると、社内の研修には頼れません。業界の仕事の地図と、今の経験との対応表、最後まで進める学ぶ順番を用意しました。",
            [("career/intro/", "無料の「宇宙業界の仕事入門」"), ("career/", "宇宙業界で働きたい方へ"), ("career/#skills", "経験と仕事の対応表")]),
           ("評価の物差しがない", "名刺や履歴書に書いて、知識の水準を伝えたい",
-           "新しい分野では、どれだけ分かっているかを、名刺や履歴書で伝える方法が限られます。外部のサテライトデータビジネス検定の準備に加えて、当社の独自資格の合格者は、名刺や履歴書に「SD認定」と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。",
+           "新しい分野では、どれだけ分かっているかを、名刺や履歴書で伝える方法が限られます。外部のサテライトデータビジネス検定の準備に加えて、当社の独自資格の合格者は、名刺や履歴書に「SD認定」と書けます。「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。",
            [("exam/", "試験情報と勉強法"), ("exam/#kakomon", "過去問について"), ("courses/#certs", "独自資格（SD認定）を見る")]),
           ("業界の事例", "担当業界の最新活用事例が少ない",
            "衛星データの活用事例は増えていますが、自分の担当業界の新しい事例を探すのは手間がかかります。公開資料をもとに、業界ごとの活用事例とニュースを、出典つきで整理しています。",
            [("articles/", "業界から事例を探す"), ("articles/all/", "新しい活用事例とニュース"), ("reports/", "業界別レポート")])]
-PUB_NAV = [("about/", "私たちについて"), ("courses/", "学ぶ"), ("articles/", "市場を読む"), ("ai/", "AI に聞く"), ("business/", "法人の方へ"), ("news/", "お知らせ")]
-# 「学ぶ」のドロップダウンに出す講座（url が空のものは準備中）
-COURSE_MENU = [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), ("career/intro/", "宇宙業界の仕事入門", "無料")] + certs.menu(certs.load(ROOT))
+# 上のメニュー（2026-12-14 佐藤さんの決定）。私たちについて → AI に聞く → 学ぶ → 業界・市場レポート → 法人の方へ → ニュース（いちばん下）
+# 学ぶ・レポート・ニュースの中は、衛星の4分野（観測・測位・通信・気象）の見出しで分ける。1つのページが複数の分野に出てよい（コピーはしない）
+PUB_NAV = [("about/", "私たちについて"), ("ai/", "サットAI"), ("courses/", "学ぶ"), ("reports/", "業界・市場レポート"), ("business/", "法人の方へ"), ("news/", "ニュース")]
+FIELDS = [("eo", "観測"), ("gnss", "測位"), ("com", "通信"), ("wx", "気象")]
+FIELD_NAME = dict(FIELDS + [("cross", "分野をまたぐ"), ("pol", "政策")])
+_CERTS = {c["id"]: c for c in certs.load(ROOT)["certs"]}
+
+
+def _cert_row(cid):
+    c = _CERTS[cid]
+    return (f"courses/{cid}/", c["course"], certs.status(c))
+
+
+# 「学ぶ」の中身。url が空のものは準備中（メニューではリンクにしない。学ぶのトップでは予約の入口を出す）
+# 分野の講座（scripts/fields.py。course/fields/<id>/ に course.json と ch01.json がそろったものだけ「公開中」でリンクにする）
+_FIELD_COURSES = {c["id"]: c for c in fields.load(ROOT)}
+
+
+def _field_row(cid, title):
+    c = _FIELD_COURSES.get(cid)
+    return (f"courses/{cid}/", c["title"], "公開中") if c else ("", title, "準備中")
+
+
+LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")]),
+              ("gnss", [_field_row("gnss-basic", "衛星測位（GNSS・みちびき）の基礎講座"), _field_row("gnss-biz", "測位ビジネス活用講座")]),
+              ("com", [_field_row("satcom-basic", "衛星通信の基礎講座"), _field_row("satcom-biz", "衛星通信ビジネス活用講座")]),
+              ("wx", [_field_row("wx-basic", "気象衛星の基礎講座"), _field_row("wx-data", "気象データ活用講座")]),
+              ("cross", [_cert_row("marketer"), ("career/intro/", "宇宙業界の仕事入門", "無料")])]
+# 分野ごとの業界（業界・市場レポートの中）。観測は data/reports.json の公開中のレポートと、業界から事例を探す（articles/）
+REPORT_FIELD_INDUSTRIES = {"gnss": "建設・農機の自動運転・物流・ドローン", "com": "海運・山間地と離島・災害時の通信・IoT", "wx": "エネルギー・農業・小売・航空と海運"}
+
+
+def _report_menu():
+    reps = json.loads((ROOT / "data" / "reports.json").read_text(encoding="utf-8")).get("items", [])
+    eo = [(f"reports/{it['id']}/", re.sub(r"^.*（(.+)）$", r"\1", it["industry"]) + "の業界別レポート", "公開中")
+          for it in reps if it.get("ready") and (ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists()]
+    eo.append(("articles/", "業界から活用事例を探す", "無料"))
+    cross = [("reports/#market", "市場レポート（一部公開）", "無料"), ("reports/#map", "業界マップ（一部）", "無料")]
+    if usetime.ready(ROOT):   # 使いどきカレンダーは、実証の中身が入って見本でなくなってからメニューに載せる
+        cross.insert(0, ("articles/calendar/", "衛星データの使いどきカレンダー", "無料"))
+    return ([("eo", eo)] + [(k, [("", REPORT_FIELD_INDUSTRIES[k], "準備中")]) for k in ("gnss", "com", "wx")]
+            + [("cross", cross)])
+
+
+REPORT_MENU = _report_menu()
+NEWS_MENU = [(k, [(f"news/?f={k}", f"{n}のニュース", "")]) for k, n in FIELDS] + [("cross", [("news/?f=pol", "政策の解説", "")])]
+# (メニュー, 上に置く「トップへ」の行)。学ぶは「学ぶ」を押せばトップに行くので、トップへの行は置かない（佐藤さんの指示）
+NAV_MENUS = {"courses/": (LEARN_MENU, ""), "reports/": (REPORT_MENU, "業界・市場レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}
+NAV_ALIAS = {"articles/": "reports/"}   # 業界から事例を探す（articles/）は、業界・市場レポートの中
+CARET = '<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>'
+
+
+def field_rows(groups, r):
+    """分野の見出し（色つきの札）と、その下の行"""
+    out = []
+    for k, rows in groups:
+        items = "".join(
+            (f'<a href="{r}{u}"><span>{esc(t)}</span>{f"<small>{esc(st)}</small>" if st else ""}</a>' if u else
+             f'<span class="dd-soon"><span>{esc(t)}</span><small>{esc(st)}</small></span>') for u, t, st in rows)
+        out.append(f'<div class="dd-grp"><p class="dd-field f-{k}">{FIELD_NAME[k]}</p>{items}</div>')
+    return "".join(out)
 
 
 def nav_links(r, active=""):
-    """公開側の上部メニュー。「学ぶ」は、カーソルを合わせると講座の一覧が開く。"""
+    """公開側の上部メニュー。学ぶ・業界・市場レポート・ニュースは、カーソルを合わせると4分野ごとの中身が開く。
+    スマホでは右の ∨ を押すと開く（項目の名前を押すと、それぞれのトップへ行く）"""
+    active = NAV_ALIAS.get(active, active)
     out = []
     for u, t in PUB_NAV:
         cur = ' aria-current="page"' if u == active else ""
-        if u != "courses/":
+        if u not in NAV_MENUS:
             out.append(f'<a href="{r}{u}"{cur}>{t}</a>')
             continue
-        items = "".join(
-            (f'<a href="{r}{cu}"><span>{ct}</span><small>{st}</small></a>' if cu else
-             f'<span class="dd-soon"><span>{ct}</span><small>{st}</small></span>') for cu, ct, st in COURSE_MENU)
-        out.append(f'<div class="dd"><a href="{r}{u}"{cur} aria-haspopup="true">{t}<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></a>'
-                   f'<div class="dd-menu" role="menu"><p class="dd-head">講座一覧</p>{items}<a class="dd-all" href="{r}{u}">すべての講座を見る →</a></div></div>')
+        groups, top = NAV_MENUS[u]
+        toplink = f'<a class="dd-top" href="{r}{u}">{top} →</a>' if top else ""
+        side = " dd-r" if u in ("reports/", "news/") else ""
+        out.append(f'<div class="dd nav-dd{side}"><a href="{r}{u}"{cur} aria-haspopup="true">{t}{CARET}</a>'
+                   f'<button type="button" class="dd-tog" aria-expanded="false" aria-label="{t}の中を開く" '
+                   f'onclick="var d=this.parentNode;d.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',d.classList.contains(\'open\'))">{CARET}</button>'
+                   f'<div class="dd-menu dd-fields" role="menu">{toplink}<div class="dd-grid">{field_rows(groups, r)}</div></div></div>')
     out.append(intl.lang_menu(r, "ja", ico))   # 言語の切り替え（右上のメニューのいちばん右）
     return "".join(out)
 
@@ -272,9 +336,9 @@ def pub_foot(r):
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを名刺や履歴書に書きたいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}glossary/">用語集</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
-  <div><h4>市場を読む</h4><ul><li><a href="{r}articles/">業界から選ぶ</a></li><li><a href="{r}articles/news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
-  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}reports/">業界別レポート</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}partner/">紹介パートナー（アフィリエイト）</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
-  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営：Spacify合同会社（{SITE_NAME}）</p>
+  <div><h4>業界・市場レポート</h4><ul><li><a href="{r}reports/">業界・市場レポート</a></li><li><a href="{r}articles/">業界から事例を探す</a></li><li><a href="{r}news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
+  <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}ai/">サットAIに聞く</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}partner/">紹介パートナー（アフィリエイト）</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
+  <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営会社　Spacify合同会社（{SITE_NAME}）</p>
 </div></footer>"""
 
 
@@ -286,6 +350,23 @@ def pagehead(title, lead="", crumbs=(), eyebrow=""):
   {f'<p class="eyebrow">{eyebrow}</p>' if eyebrow else ''}<h1>{esc(title)}</h1>{f'<p>{lead}</p>' if lead else ''}</div></div>"""
 
 
+AB_ORBITS = """<svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none">
+  <g class="ab-ring r1"><ellipse cx="400" cy="400" rx="360" ry="150" stroke="#59a5e0" stroke-opacity=".35" stroke-dasharray="2 8"/><circle cx="760" cy="400" r="7" fill="#e0a21b"/></g>
+  <g class="ab-ring r2"><ellipse cx="400" cy="400" rx="270" ry="112" stroke="#59a5e0" stroke-opacity=".5"/><circle cx="130" cy="400" r="4.5" fill="#fff"/></g>
+  <g class="ab-ring r3"><ellipse cx="400" cy="400" rx="180" ry="75" stroke="#59a5e0" stroke-opacity=".4" stroke-dasharray="1 6"/><circle cx="580" cy="400" r="3.5" fill="#9fd0ff"/></g>
+  <circle cx="400" cy="400" r="54" fill="#1f5f99" fill-opacity=".45"/><circle cx="400" cy="400" r="54" stroke="#59a5e0" stroke-opacity=".5"/></svg>"""
+
+
+def ab_hero(r, eyebrow, h1, lead, extra=""):
+    """「私たちについて」と同じ見出しの帯（紺の背景に回る軌道）。学ぶ・業界・市場レポートのトップでも使う（2026-12-14）"""
+    return f"""<section class="ab-hero">{AB_ORBITS}
+  <div class="wrap"><div class="crumbs"><a href="{r}">トップ</a></div><p class="eyebrow">{eyebrow}</p>
+  <h1>{h1}</h1>
+  <p class="ab-lead">{lead}</p>{extra}</div>
+  <span class="ab-stars" aria-hidden="true"></span></section>
+"""
+
+
 # ---------------------------------------------------------------- 学習側の枠
 SIDE = [
     [("my/", "home", "講座トップ", ""), ("my/flow/", "flow", "学習フロー", ""), ("my/course/", "book", "コース", "")],
@@ -293,7 +374,7 @@ SIDE = [
      ("learn/#diag", "diag", "弱点診断", ""), ("learn/#cards", "cards", "暗記カード", "")],
     [("my/note/", "note", "マイノート", ""), ("my/sticky/", "sticky", "メモ", ""), ("my/challenge/", "flag", "チャレンジ", "")],
     [("my/notice/", "bell", "お知らせ", ""), ("my/guide/", "help", "操作ガイド", ""), ("my/settings/", "gear", "記録と設定", "")],
-    [("my/plan/", "user", "会員プラン", ""), ("ai/", "help", "AI に聞く", "")],
+    [("my/plan/", "user", "会員プラン", ""), ("ai/", "help", "サットAIに聞く", "")],
 ]
 COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my/course/", "コース")]
 
@@ -338,7 +419,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
 {body}
   </div>
 </div>
-<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　運営：Spacify合同会社</span></footer>
+<footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　運営会社　Spacify合同会社</span></footer>
 <script>document.addEventListener("click", e => document.querySelectorAll("details.m-menu[open]").forEach(d => {{ if (!d.contains(e.target)) d.open = false; }}));</script>
 {js}</body></html>
 """)
@@ -625,6 +706,23 @@ def quiz_cta(r, lead="6科目から10問。どの章から始めるとよいか�
             f'<a class="btn gold" href="{r}learn/#quiz">解いてみる</a></div>')
 
 
+# 記事・講座のページから「AI に聞く」（2026-12-14 佐藤さんの依頼）。押すと ai/ に飛び、入力欄の上に「記事『…』について質問する ×」の札が付く。
+# 札が付いているあいだ、AI はそのページの内容を先に使って答える（Edge Function ai-chat の about）。右下の小さなボタンは assets/ask-ai.js が出し入れする。
+# 新しく記事の種類やページを足したときも、本文の上と下にこの2つ（と fab=True の右下）を置けば同じ動きになる
+AI_SPARK = ('<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/>'
+            '<path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>')
+
+
+def ask_ai(r, url, title, kind="記事", label=None, fab=False):
+    from urllib.parse import urlencode
+    href = f"{r}ai/?" + urlencode({"about": url, "t": title[:120], "k": kind})
+    label = label or f"この{kind}についてサットAIに聞く"
+    h = f'<a class="ask-ai" href="{esc(href)}">{AI_SPARK}<span>{esc(label)}</span><span class="go" aria-hidden="true">→</span></a>'
+    if fab:
+        h += f'<a class="ask-ai-fab" href="{esc(href)}" aria-label="{esc(label)}">{AI_SPARK}<span>サットAI</span></a>'
+    return h
+
+
 def unverified_marks(html, r, slug=""):
     """原稿に【要確認】の印が残っていても、読む人には見せない（2026-12-13 佐藤さんの決定。中身は佐藤さんが確認済み。
     旧サイトの原稿からも印を外し、旧サイトの点検は印を「止める」にした）。前の「※未確認」の印と注記は出さない。"""
@@ -666,13 +764,15 @@ def build_articles(arts, vids):
 <div class="crumbs"><a href="{r}">トップ</a><span>›</span><a href="{r}articles/">市場を読む</a><span>›</span><a href="{r}articles/{a['kind']}/">{kl}</a></div>
 <h1>{esc(a['title'])}</h1>{sub}
 <div class="ameta"><span class="tag {tag}">{kl}</span>{''.join(f'<span class="tag line">{esc(t)}</span>' for t in a.get('tags', []))}<span>{esc(a['date'])}</span></div>
+{ask_ai(r, a['url'], a['title'], kl, 'この記事についてサットAIに聞く')}
 {quiz_cta(r, '衛星データの基礎を、検定の6科目から10問で確かめられます。')}
 {hero}{vid}
 <div class="prose">{unverified_marks(md_html(a['md']), r, a['slug'])}</div>
+{ask_ai(r, a['url'], a['title'], kl, 'この記事についてサットAIに聞く', fab=True)}
 {ind_box}<div class="aside-box"><h3>検定の対策講座で、基礎から学ぶ</h3><p style="margin:0 0 10px;font-size:14px;color:var(--muted)">衛星データの種類、補正、市場、法律まで。第1〜2章は無料で読めます。</p><a class="btn small" href="{r}courses/sdb/">講座の内容を見る</a></div>
 </div>
 <section class="sec alt"><div class="wrap"><h2 style="font-size:19px;margin-bottom:16px">{rel_h}</h2><div class="cards">{''.join(acard(x, r) for x in related)}</div></div></section>"""
-        pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/")
+        pub_page(path, a["title"], a["desc"] or a["title"], body, "articles/", scripts=("assets/ask-ai.js",))
     # 一覧
     def list_page(kind):
         path = "articles/all/index.html" if kind is None else f"articles/{kind}/index.html"
@@ -765,7 +865,64 @@ def audio_chapters():
 # 会員プラン（2026-12-15 佐藤さんの決定：個人向けは月額1,480円の1つで全部見放題。トップには「月額1,480円で見放題！」と大きく出す）
 # 中身は assets/my.js の PLAN_INCLUDES とそろえる
 PLAN_PRICE = 1480
-PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "業界別レポート", "PDF版", "AI に聞く"]
+PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象の講座", "業界別レポート", "PDF版", "サットAI"]
+
+
+def plan_volume():
+    """会員プランで読める量（会員の範囲だけ）。my/plan/ の「次のすべてが使えます」の各行に添える（assets/plan-volume.js）。
+    数は目次の控え・講座の目次から数える。時間は目次に目安があるものだけ（ビジネス活用講座は目安が無いので時間を書かない）"""
+    def cjs(path):
+        t = (ROOT / path).read_text(encoding="utf-8")
+        return json.loads(t[t.index("{"):t.rindex("}") + 1])
+    def hm(m):
+        h = m / 60
+        return f"約{round(h)}時間" if h >= 2 else f"約{m}分"
+    items, total_steps, total_min = [], 0, 0
+    # 検定対策講座：第3〜11章と模擬試験（outline-paid.json）
+    o = json.loads((ROOT / "course" / "outline-paid.json").read_text(encoding="utf-8"))
+    chs = [v for k, v in o.items() if k.startswith("ch")]
+    mocks = [v for k, v in o.items() if k.startswith("mock")]
+    st = sum(len(v.get("steps", [])) for v in chs)
+    mn = sum(x.get("min", 0) for v in chs for x in v.get("steps", []))
+    tq = sum(v.get("testCount") or 0 for v in chs)
+    mq = sum(v.get("count") or 0 for v in mocks)
+    mm = sum(v.get("minutes") or 0 for v in mocks)
+    items.append(f"{len(chs)}章・{st}ステップ（読む目安 {hm(mn)}）、章末テスト{tq}問、模擬試験{len(mocks)}回・{mq}問")
+    total_steps += st; total_min += mn + mm
+    # ビジネス活用講座：第2〜12章（目次に時間の目安が無い）
+    c = cjs("course/certs/marketer/course.js")
+    pc = [ch for ch in c["chapters"] if ch.get("paid")]
+    st = sum(len(ch.get("sections", [])) for ch in pc)
+    items.append(f"{len(pc)}章・{st}節（実務演習・章末問題つき）")
+    total_steps += st
+    # 解析エンジニア講座：第2〜6回（各回の「約N分」）
+    c = cjs("course/certs/analysis/course.js")
+    pc = [ch for ch in c["chapters"] if ch.get("paid")]
+    mn = sum(int(re.search(r"約(\d+)分", ch.get("time", "")).group(1)) for ch in pc if re.search(r"約(\d+)分", ch.get("time", "")))
+    st = sum(len(ch.get("sections", [])) for ch in pc)
+    items.append(f"{len(pc)}回・{st}節（解説と演習の目安 {hm(mn)}）")
+    total_steps += st; total_min += mn
+    # 分野の講座：各講座の第2章から（course.json の chapters の time）
+    n_c = n_ch = st = mn = 0
+    for f in sorted((ROOT / "course" / "fields").glob("*/course.json")):
+        if not (f.parent / "ch01.json").exists():
+            continue
+        cj = json.loads(f.read_text(encoding="utf-8"))
+        n_c += 1
+        for ch in cj.get("chapters", [])[1:]:
+            n_ch += 1
+            st += len(ch.get("sections", []))
+            m = re.search(r"約(\d+)分", ch.get("time", ""))
+            mn += int(m.group(1)) if m else 0
+    items.append(f"{n_c}講座・{n_ch}章・{st}節（目安 {hm(mn)}）")
+    total_steps += st; total_min += mn
+    # 業界別レポート：いま読める業界の数
+    reps = json.loads((ROOT / "data" / "reports.json").read_text(encoding="utf-8")).get("items", [])
+    items.append(f"いま読めるのは{sum(1 for x in reps if x.get('ready'))}業界（準備中の業界は予約できます）")
+    items += ["", ""]
+    total = (f"会員の範囲は、合わせて{total_steps}のステップ・節です。時間の目安がある講座だけで{hm(total_min)}分あります"
+             "（ビジネス活用講座は目安が無いため含めていません）。")
+    return {"items": items, "total": total}
 
 
 def plan_banner(r="", hero=False):
@@ -829,7 +986,7 @@ def career_page(o, n):
 <h2>こんなことで迷っていませんか</h2>
 <ul><li>宇宙業界は高度な技術が要りそうで、自分には関係ないと思っている</li><li>自分の経験が通用するのか、判断がつかない</li><li>宇宙業界の求人を、どこで、どんな言葉で探せばよいか分からない</li><li>求人を読んでも、どんな人が求められているのかよく分からない</li><li>業界の全体像と、自分が入れそうな場所が見えない</li></ul>
 <p>このページは、そうした迷いを整理するための入口です。</p>
-<div class="callout"><p><b>無料のミニ講座「<a href="{r}career/intro/">宇宙業界の仕事入門</a>」</b>：業界の地図、仕事の種類、今の経験との対応、できないこと、学ぶ順番、学んだことの示し方を、練習問題つきの6ステップで（1ステップ10分前後）。</p></div>
+<div class="callout"><p><b>無料のミニ講座「<a href="{r}career/intro/">宇宙業界の仕事入門</a>」</b>では、業界の地図、仕事の種類、今の経験との対応、できないこと、学ぶ順番、学んだことの示し方を、練習問題つきの6ステップで（1ステップ10分前後）。</p></div>
 <h2>宇宙業界には、どんな仕事があるか</h2>
 <p>宇宙業界というとロケットや衛星をつくる技術者を思い浮かべがちですが、衛星データを売る・届ける・使う仕事も大きな部分です。営業、企画、事業開発、調達など、今の仕事の経験がそのまま生きる職種もあります。この講座の第8章「宇宙産業の構造と市場」では、業界全体の流れを学びます。</p>
 {rows}
@@ -846,9 +1003,9 @@ def career_page(o, n):
 <p>面接では、「宇宙が好き」に加えて、「どのデータで、誰の、どんな課題を解きたいか」を今の経験の言葉で言えると伝わりやすくなります。上の表の言葉を使って、1文で言ってみてください。</p>
 <h2 id="jobs">求人の探し方</h2>
 <p>「宇宙」という言葉だけで求人を探すと、衛星データの仕事の一部しか見えません。上の「衛星データを使う側」のように、保険、インフラ、農業、官公庁などの側にも、衛星データを扱う仕事があるためです。探すときは、次の3つを組み合わせてみてください。</p>
-<ul><li><b>仕事の言葉で探す</b>：「宇宙」に加えて、「衛星データ」「リモートセンシング」「地球観測」「SAR」などの言葉でも探します。「リモートセンシング」「地球観測衛星」「SARセンサ」の意味は、<a href="{r}learn/#glossary">用語集</a>（無料）で確かめられます。</li>
-<li><b>流れのどこにいる会社かを見て、採用ページを直接見る</b>：「つくる・打ち上げる」「売る・届ける」「解析する」「使う」のどこにいる会社かの見当をつけてから、各社の採用ページを見ます。宇宙機関や研究機関の募集も、各機関のページで確かめてください。</li>
-<li><b>求人票は「誰を相手に、何を決める仕事か」で読む</b>：仕事の名前より、相手と決めることを見ると、今の経験が生きるかを判断しやすくなります（<a href="{r}career/intro/">仕事入門</a>のステップ2・3）。</li></ul>
+<ul><li><b>仕事の言葉で探す</b><br>「宇宙」に加えて、「衛星データ」「リモートセンシング」「地球観測」「SAR」などの言葉でも探します。「リモートセンシング」「地球観測衛星」「SARセンサ」の意味は、<a href="{r}learn/#glossary">用語集</a>（無料）で確かめられます。</li>
+<li><b>流れのどこにいる会社かを見て、採用ページを直接見る</b><br>「つくる・打ち上げる」「売る・届ける」「解析する」「使う」のどこにいる会社かの見当をつけてから、各社の採用ページを見ます。宇宙機関や研究機関の募集も、各機関のページで確かめてください。</li>
+<li><b>求人票は「誰を相手に、何を決める仕事か」で読む</b><br>仕事の名前より、相手と決めることを見ると、今の経験が生きるかを判断しやすくなります（<a href="{r}career/intro/">仕事入門</a>のステップ2・3）。</li></ul>
 <p style="font-size:13.5px;color:var(--muted)">この講座は、特定の会社や求人サービスを勧めるものではありません。</p>
 <h2>最初に知っておきたい言葉</h2>
 <p>衛星データの仕事で基本になる言葉です。意味は講座の用語集（全{n['glossary']}語。<a href="{r}learn/#glossary">用語集</a>は無料）のとおりです。「会員」の印の章は会員プランで読めます。無料で読めるのは第1〜2章です。</p>
@@ -860,11 +1017,11 @@ def career_page(o, n):
 <ol><li>無料の<a href="{r}career/intro/">宇宙業界の仕事入門</a>（6ステップ）で、業界の地図と自分の位置をつかむ</li>
 <li><a href="{r}learn/#quiz">10問力試し</a>（無料・約5分）で、今の力と、どの章から始めるとよいかを確かめる</li>
 <li>無料の<a href="{r}learn/#ch01">第1章「宇宙開発の歴史と今のトレンド」</a>と第2章「人工衛星の種類と軌道」を読む</li>
-<li>続きの第3〜11章と模擬試験は<a href="{r}my/plan/">会員プラン</a>（月額1,480円・税込。ほかの講座・業界別レポート・PDF版・AI に聞くも見放題）で</li></ol>
+<li>続きの第3〜11章と模擬試験は<a href="{r}my/plan/">会員プラン</a>（月額1,480円・税込。ほかの講座・業界別レポート・PDF版・サットAIも見放題）で</li></ol>
 <p>新しい記事を受け取りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料・火曜と金曜の朝）もどうぞ。試験の日程と申し込みは、<a href="{r}exam/">試験情報と勉強法</a>と<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <p style="font-size:13px;color:var(--muted)">この講座は、合格や転職の結果を保証するものではありません。特定の会社への就職をあっせんするものでもありません。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
-    pub_page(path, "宇宙業界に転職したい方へ：自習の道筋", "宇宙業界 転職を考えている方へ。社内研修の外でも、学ぶ順番はここにある。無料のミニ講座「宇宙業界の仕事入門」、宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、求人の探し方、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか。", body, "courses/")
+    pub_page(path, "宇宙業界に転職したい方へ　自習の道筋", "宇宙業界 転職を考えている方へ。社内研修の外でも、学ぶ順番はここにある。無料のミニ講座「宇宙業界の仕事入門」、宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、求人の探し方、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか。", body, "courses/")
 
 
 def glossary_page(o, n):
@@ -891,12 +1048,19 @@ def glossary_page(o, n):
     ld = {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "衛星データビジネスの用語集",
           "hasDefinedTerm": [{"@type": "DefinedTerm", "name": g["term"], "description": g["summary"]} for g in o["glossary"]]}
     head_ld = '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+    # 分野の講座（観測・測位・通信・気象）の言葉は、各講座の紹介のページ（#words）にある。ここからは入口だけ（2026-12-15 成長の打ち手）
+    fl = [(c, len(fields.glossary(c))) for c in _FIELD_COURSES.values()]
+    fl = [(c, k) for c, k in fl if k]
+    field_words = (f'<h2 id="g-fields" style="font-size:20px;margin:34px 0 8px">分野の講座の言葉（観測・測位・通信・気象）</h2>'
+                   f'<p>みちびき・CLAS・静止衛星・数値予報など、分野の講座で出てくる言葉は、各講座の紹介のページに一言の説明つきでまとめています（第1章の言葉。無料）。</p><ul>'
+                   + "".join(f'<li><a href="{r}courses/{c["id"]}/#words">{esc(c["title"])}</a>（{k}語）</li>' for c, k in fl) + "</ul>") if fl else ""
     body = pagehead("衛星データビジネスの用語集", f"サテライトデータビジネス検定のシラバスの6科目に沿った当講座の章から、主な言葉{len(o['glossary'])}語を章の順にまとめました。一言の説明と、講座の本文の場所つき。用語集は無料です。",
                     ((r, "トップ"), (f"{r}courses/sdb/", "検定対策講座")), "Glossary") + f"""
 <div class="narrow" style="padding-top:24px;padding-bottom:60px"><div class="prose">
 <p>説明は、講座の本文の言葉にそろえています。「無料」の章（第1〜2章）は、ログインなしで本文まで読めます。「会員」の章の本文は会員プランで読めます。言葉を覚えるなら、<a href="{r}learn/#cards/s1">暗記カード</a>（科目1・2は登録なしで使えます）もどうぞ。</p>
-<ul>{"".join(toc)}</ul>
+<ul>{"".join(toc)}{'<li><a href="#g-fields">分野の講座の言葉（観測・測位・通信・気象）</a></li>' if field_words else ""}</ul>
 {"".join(secs)}
+{field_words}
 <h2>次の一歩</h2>
 <p>どの言葉があいまいかを確かめるなら、<a href="{r}learn/#quiz">10問力試し</a>（無料・約5分・登録なし）が早道です。結果から、どの章から読むとよいかが分かります。</p>
 </div><p style="margin-top:28px"><a class="btn gold" href="{r}learn/#quiz">まず10問力試し（無料）</a>　<a class="btn" href="{r}learn/#ch01">無料の第1章から読む</a></p></div>"""
@@ -907,51 +1071,7 @@ def glossary_page(o, n):
 
 def build_public(o, arts, vids):
     n = counts(o)
-    # トップ
-    r = "./"
-    latest = "".join(acard(a, r) for a in arts[:6])
-    # 学ぶと何ができるようになるか。約束（合格・転職・年収）はしない。独自資格の合格証は有効期限がないので「更新制」とは書かない
-    gains = [("選択肢を、偏りなく比べられる", "特定の衛星会社や解析会社を勧めない講座です。光学かSARか、無償のデータか商用のデータかを、目的に照らして自分で比べる軸が身につきます。営業資料を読むときにも、何を確かめればよいかが分かります。"),
-             ("発注側と解析側が、同じ言葉で話せる", "分解能、回帰日数、処理レベル、オルソ補正。要件を決める場で行き違いが起きやすい言葉を、意味の違いから押さえます。発注する側は伝わる要件を書けるようになり、解析する側は相手の言葉で説明できるようになります。"),
-             ("空振りの実証を、始める前に見抜ける", "雲の多い季節は光学では撮れない、欲しい頻度では撮れない、小さすぎて写らない。衛星データでできないことを、よくある思い込みとセットで学びます。お金と時間をかける前に、立ち止まる判断の材料になります。"),
-             ("稟議の前に、費用の桁をつかめる", "データの価格が何で決まるか（面積、分解能、新しく撮るか過去の画像か、ライセンス）と、調達の流れを学びます。見積りを取る前に、おおよその桁を外さずに予算の相談を始められます。"),
-             ("変わり続ける業界の「今」を追える", "衛星の数も、データの価格も、毎年のように変わります。講座は新しい公開情報と届いたご意見をもとに見直しを続け、数字には出典を付けています。学んだあとも、新しいニュースを自分で読み解く基礎が残ります。"),
-             ("考えたことが、提案書の骨組みになる", "目的、使うデータ、費用、できないこと。問題を解きながら整理する観点は、そのまま提案書や仕様書、稟議書の骨組みに使えます。学んだことを、職場で形にしやすくしています。")]
-    outcomes = "".join(f'<div><span class="no">{i:02d}</span><h3>{h}</h3><p>{d}</p></div>' for i, (h, d) in enumerate(gains, 1))
-    subj = "".join(f'<li><b>科目{s["no"]}　{esc(s["title"])}</b><span>{esc(s["goal"])}</span></li>' for s in o["subjects"])
-    body = f"""<section class="hero">{ORBIT}<div class="wrap">
-  <div><p class="eyebrow">サテライトデータビジネス検定 対策講座</p>
-    <h1>社内に先輩がいなくても、<br>検定の範囲を<em>11章</em>で。</h1>
-    <p class="lead">衛星を軸に。検定のシラバスの6科目を、読む・解く・試すの順に1ステップずつ。章末テストと模擬試験で、本番と同じ4択に慣れていきます。第1〜2章と10問力試しは無料です。</p>
-    <div class="cta"><a class="btn gold big" href="my/">無料で学習を始める</a><a class="btn line big" href="courses/sdb/">講座の内容を見る</a></div>
-    {audio_badge(o, r)}
-    <div class="facts"><div><b class="num">{n['chapters']}章</b><span>シラバス6科目</span></div><div><b class="num">{n['questions']}問</b><span>理解チェック・章末テスト・模擬試験</span></div><div><b class="num">約{n['hours']}時間</b><span>読む目安の合計</span></div></div></div>
-  {hero_card()}
-</div></section>
-<section class="sec alt" id="outcomes"><div class="wrap"><p class="eyebrow">Outcomes</p><h2>学び終えたとき、仕事でできるようになること</h2><p class="sub">検定の合格は、ゴールの1つです。そのうえで、衛星データの仕事の現場で求められる次の6つを身につけることを目指しています。検定を受ける方にも、宇宙業界で働きたい方にも、同じ土台になります。</p>
-<div class="feat">{outcomes}</div></div></section>
-<section class="sec"><div class="wrap"><p class="eyebrow">Features</p><h2>続けられるように、1ステップを短く</h2><p class="sub">1ステップは読む目安5分前後。答えるとすぐに解説が出て、間違えた問題はあとで出し直せます。</p>
-<div class="feat">
- <div><div class="pic">{feat_pic(1)}</div><span class="no">01</span><h3>読む・解く・試すの順に進む</h3><p>短い本文のあとに理解チェック。章の最後に本番と同じ4択の章末テストがあります。</p></div>
- <div><div class="pic">{feat_pic(2)}</div><span class="no">02</span><h3>間違えた問題を出し直す</h3><p>問題復習で、間違えたままの問題だけを集めて解き直せます。章や問題数も選べます。</p></div>
- <div><div class="pic">{feat_pic(3)}</div><span class="no">03</span><h3>学習の記録が残る</h3><p>連続日数、章ごとの進み具合、テストの結果を学習レポートで見られます。</p></div>
-</div></div></section>
-<section class="sec" id="routes"><div class="wrap"><p class="eyebrow">Routes</p><h2>あなたの場面からの、学ぶ順番</h2><p class="sub">検定対策講座の章はシラバスの順ですが、どこから読んでもかまいません。3つの場面ごとに、おすすめの順番をまとめました。</p>
-{scene_routes(r)}</div></section>
-<section class="sec alt"><div class="wrap"><p class="eyebrow">Syllabus</p><h2>シラバスの6科目を、11章で</h2><p class="sub">検定のシラバス（2026年1月20日版）の科目の順に学びます。</p>
-<ol class="steps-h three">{subj}</ol>
-<p style="margin-top:28px"><a class="btn line" href="courses/sdb/">章の一覧を見る</a></p></div></section>
-<section class="sec"><div class="wrap"><p class="eyebrow">Courses</p><h2>講座一覧</h2>
-{plan_banner(r)}
-{course_cards(r)}</div></section>
-<section class="sec alt"><div class="wrap"><div class="row between" style="margin-bottom:18px"><div><p class="eyebrow">Features</p><h2 style="margin:0">新しい特集記事</h2></div><a href="articles/all/">記事をすべて見る →</a></div>
-<div class="cards">{latest}</div></div></section>
-{voices_html()}<section class="sec"><div class="narrow"><p class="eyebrow">FAQ</p><h2>よくある質問</h2><div class="faq">
-{faq_html(FAQ_TOP)}
-</div><p style="margin-top:18px">{f'<a href="faq/">よくある質問をすべて見る（{len(faq_items())}件）→</a><br>' if len(faq_items()) > FAQ_TOP else ''}ほかに分からないことは、<a href="ai/">AI に聞く</a>（講座の内容をもとに、出典つきでその場で答えます。無料の登録で3回まで）か、<a href="ask/">AI に質問する</a>（無料。1日以内にメールでお答えします）。</p></div></section>"""
-    # 学ぶ（講座の入口）。もとはトップページだった内容
-    body = re.sub(r'(href|src)="(?!https?:|#|\.\./|/)', r'\1="../', body)
-    pub_page("courses/index.html", "学ぶ：衛星データの入門・検定対策・宇宙業界の仕事入門", "衛星を軸に。社内で聞ける人がいない方（衛星データ 入門・独学）、宇宙業界への転職を考えている方（無料の仕事入門）、できることを示す物差しがほしい方（サテライトデータビジネス検定の勉強法・対策、独自資格）の、場面ごとの学ぶ順番と講座一覧。第1〜2章と10問力試しは無料。", body, "courses/")
+    learn_top(o)
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -984,13 +1104,13 @@ def build_public(o, arts, vids):
 <h3 id="mock" style="margin:28px 0 10px;font-size:16px"><span class="tag gold">総仕上げ</span>　模擬試験</h3>
 {''.join(f'<div class="panel" style="margin-bottom:8px"><b>{esc(m["title"])}</b><span class="lock-tag">会員</span>　<span style="font-size:13px;color:var(--muted)">{m["count"]}問・{m["minutes"]}分</span></div>' for m in mocks)}
 <div class="panel plan-cta" id="apply"><h3 style="margin:0 0 6px;font-size:17px">第3〜11章と模擬試験2回は、月額1,480円の会員プランで</h3>
-<p style="margin:0 0 12px;font-size:14px">月額1,480円（税込）で、この講座のほか、ビジネス活用講座・解析エンジニア講座・業界別レポート・PDF版・AI に聞くも見放題です。いつでも解約できます。第1〜2章と10問力試しは、登録なしで無料です。</p>
+<p style="margin:0 0 12px;font-size:14px">月額1,480円（税込）で、この講座のほか、ビジネス活用講座・解析エンジニア講座・業界別レポート・PDF版・サットAIも見放題です。いつでも解約できます。第1〜2章と10問力試しは、登録なしで無料です。</p>
 <p class="plan-cta-btns"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">先に無料の第1章を読む</a></p></div>
 
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
 <p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
@@ -1020,13 +1140,13 @@ def build_public(o, arts, vids):
 <ul><li>章末テストと模擬試験は、4択で作っています。模擬試験は1回50問・60分（1問あたり約72秒）です。</li>
 <li>合格ラインは公開されていないため、この講座では<b>章ごとに正答率7割</b>を目安にしています。</li>
 <li>問題はすべてこの講座のために作ったもので、検定の過去問や本試験の問題は使っていません。</li></ul>
-<h2 id="study">勉強法：何から、どの順に</h2>
+<h2 id="study">勉強法　何から、どの順に</h2>
 <ol><li><b><a href="{r}learn/#quiz">まず10問力試し</a>（約5分・無料）。</b>6科目から10問を解くと、どの章から始めるとよいかが分かります。</li>
 <li><b>第1章から順に読む。</b>1ステップは読む目安5分前後で、全{n['chapters']}章・約{n['hours']}時間です。読んだあとの理解チェックで、言葉を覚えたかをすぐ確かめます。通勤や昼休みの1〜2ステップずつでも進められます。</li>
 <li><b>章末テストで7割を目安に。</b>届かなかった章は、問題復習で間違えた問題だけを解き直します。</li>
 <li><b>最後に<a href="{r}courses/sdb/#mock">模擬試験</a>。</b>本番に近い1回50問・60分を2回。点の低い科目の章に戻ります。</li></ol>
 <div class="panel plan-cta" id="apply"><h3 style="margin:0 0 6px;font-size:17px">第3〜11章と模擬試験2回は、会員プランで</h3>
-<p style="margin:0 0 12px;font-size:14px">月額1,480円（税込）で、全講座・業界別レポート・PDF版・AI に聞くが見放題です。第1〜2章と10問力試しは、登録なしで無料です。登録はメールアドレスだけで、パスワードは使いません。</p>
+<p style="margin:0 0 12px;font-size:14px">月額1,480円（税込）で、全講座・業界別レポート・PDF版・サットAIが見放題です。第1〜2章と10問力試しは、登録なしで無料です。登録はメールアドレスだけで、パスワードは使いません。</p>
 <p class="plan-cta-btns"><a class="btn gold" href="{r}my/plan/">会員登録する</a><a class="btn line" href="{r}courses/sdb/">講座の内容を見る</a></p></div>
 <p>勉強の合間に、検定の範囲の話が実際のニュースや活用事例でどう使われているかを知りたい方は、<a href="{LINE_URL}" target="_blank" rel="noopener">LINE の記事の配信</a>（無料）もどうぞ。火曜と金曜の朝に、新しい記事を1本ずつお届けします。</p>
 <h2 id="tips">覚えたことを、使える形にする4つのコツ</h2>
@@ -1039,10 +1159,10 @@ def build_public(o, arts, vids):
 <p>この講座の理解チェック・章末テスト・模擬試験（合わせて{n['questions']}問）は、検定のシラバスにそってこの講座が作ったオリジナルの4択です。検定の過去問や本試験の問題ではありません。公式の問題や参考図書は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <h2 id="resume">合格したら、名刺や履歴書にどう書く？</h2>
 <p>第1回の発表では、合格した人には、サテライトデータビジネス委員会が認定する合格証とオープンバッジ（Web で示せるバッジ）が出るとされています（<a href="https://ascii.jp/elem/000/004/376/4376356/" target="_blank" rel="noopener">ASCII 2026年2月25日の記事</a>）。名前の書き方やバッジの使い方の決まりは、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>と合格証の表記に合わせてください。</p>
-<ul><li><b>履歴書の資格欄</b>は、ほかの検定と同じく、合格した年月と検定の名前を略さずに書くのが基本です。例：「20XX年X月　サテライトデータビジネス検定 合格」（年月は、合格証に書かれた日付を使います）。</li>
+<ul><li><b>履歴書の資格欄</b>は、ほかの検定と同じく、合格した年月と検定の名前を略さずに書くのが基本です。たとえば「20XX年X月　サテライトデータビジネス検定 合格」（年月は、合格証に書かれた日付を使います）。</li>
 <li><b>職務経歴書や面接</b>では、名前だけでは何ができるかが伝わりにくいので、「どのデータで、誰の、どんな課題を解けるか」を1〜2行で添えます。考え方は、無料の<a href="{r}learn/career/#ch01/s6">宇宙業界の仕事入門のステップ6「学んだことを、外から見える形で示す」</a>にあります。</li>
 <li><b>名刺</b>に資格を載せてよいかは、会社の決まりを確かめてください。</li></ul>
-<p>検定のほかに、当社の独自資格（<a href="{r}courses/#certs">SD認定</a>）の合格者は「SD認定 衛星データビジネス活用」のように書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>
+<p>検定のほかに、当社の独自資格（<a href="{r}courses/#certs">SD認定</a>）の合格者は「SD認定 衛星データビジネス活用」のように書けます。「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>
 <h2 id="career">宇宙業界への転職を考えている方へ</h2>
 <p>検定の6科目は、宇宙業界、とくに衛星データの仕事で毎日のように出てくる言葉と仕組みの範囲です。業界にどんな仕事があり、どの章の知識がどこで要るかを、<a href="{r}career/">宇宙業界で働きたい方へ</a>にまとめました。</p>
 <h2>公式の情報</h2>
@@ -1091,15 +1211,8 @@ def build_public(o, arts, vids):
     pol_html = "".join(f'<li class="ab-pol rv" style="--d:{k * 100}ms"><div class="ab-badge sm">{IC[ic]}</div><div><b>{h}</b><p>{d}</p></div></li>' for k, (ic, h, d) in enumerate(pol))
     nums = [(n["chapters"], "章", "検定対策講座"), (n["questions"], "問", "理解チェック・章末テスト・模擬試験"), (n["glossary"], "語", "用語集"), (2, "回", "模擬試験")]
     nums_html = "".join(f'<div class="rv" style="--d:{k * 90}ms"><b class="ab-num" data-to="{v}">{v}</b><span class="ab-unit">{u}</span><p>{t}</p></div>' for k, (v, u, t) in enumerate(nums))
-    body = f"""<section class="ab-hero"><svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" fill="none">
-  <g class="ab-ring r1"><ellipse cx="400" cy="400" rx="360" ry="150" stroke="#59a5e0" stroke-opacity=".35" stroke-dasharray="2 8"/><circle cx="760" cy="400" r="7" fill="#e0a21b"/></g>
-  <g class="ab-ring r2"><ellipse cx="400" cy="400" rx="270" ry="112" stroke="#59a5e0" stroke-opacity=".5"/><circle cx="130" cy="400" r="4.5" fill="#fff"/></g>
-  <g class="ab-ring r3"><ellipse cx="400" cy="400" rx="180" ry="75" stroke="#59a5e0" stroke-opacity=".4" stroke-dasharray="1 6"/><circle cx="580" cy="400" r="3.5" fill="#9fd0ff"/></g>
-  <circle cx="400" cy="400" r="54" fill="#1f5f99" fill-opacity=".45"/><circle cx="400" cy="400" r="54" stroke="#59a5e0" stroke-opacity=".5"/></svg>
-  <div class="wrap"><div class="crumbs"><a href="{r}">トップ</a></div><p class="eyebrow">About</p>
-  <h1>衛星データを、<br>自分で判断に使える人を<br>増やすために。</h1>
-  <p class="ab-lead">{SITE_NAME} は、衛星データの講座と練習問題、検定の準備をまとめた学びの場所です。</p></div>
-  <span class="ab-stars" aria-hidden="true"></span></section>
+    body = ab_hero(r, "About", "衛星データを、<br>自分で判断に使える人を<br>増やすために。",
+                   f"{SITE_NAME} は、衛星データの講座と練習問題、検定の準備をまとめた学びの場所です。") + f"""
 <section class="ab-sec"><div class="wrap"><p class="eyebrow rv">Our name</p><h2 class="rv">衛星から、判断まで。</h2>
 <p class="ab-sub rv">名前の Satellite to Decision には、衛星（Satellite）のデータを、仕事の判断（Decision）につなげる人を増やしたい、という思いを込めています。</p>
 <div class="ab-flow">{flow_html}</div></div></section>
@@ -1128,10 +1241,10 @@ def build_public(o, arts, vids):
     path = "privacy/index.html"; r = rel(path)
     body = pagehead("プライバシーポリシー", "学習の記録とメールアドレスの扱い、外部への送信について。", ((r, "トップ"),), "Privacy") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
-<h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。所在地：東京都台東区。連絡先：customer.hub@satellite-to-decision.com（<a href="{r}contact/">お問い合わせフォーム</a>からもご連絡いただけます）。番地などの詳しい住所は、ご請求があれば遅滞なくお知らせします。</p>
+<h2>1. 運営者</h2><p>Spacify合同会社（{SITE_NAME}）。所在地は東京都台東区、連絡先は customer.hub@satellite-to-decision.com（<a href="{r}contact/">お問い合わせフォーム</a>からもご連絡いただけます）。番地などの詳しい住所は、ご請求があれば遅滞なくお知らせします。</p>
 <h2>2. 取得する情報</h2>
 <table><thead><tr><th>情報</th><th>どこに残るか</th></tr></thead><tbody>
-<tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>ログインしていないとき</b>：お使いのブラウザの中（localStorage）だけに保存されます（下の「問題の選択の集計」を除き、運営者には送られません）。<br><b>ログインしているとき</b>：ほかの端末でも続きから学べるように、下の「外部送信について」の Supabase にも保存されます。</td></tr>
+<tr><td>学習の記録（進み具合、問題への解答、テストの点数、ノートとメモ）</td><td><b>ログインしていないとき</b>は、お使いのブラウザの中（localStorage）だけに保存されます（下の「問題の選択の集計」を除き、運営者には送られません）。<br><b>ログインしているとき</b>は、ほかの端末でも続きから学べるように、下の「外部送信について」の Supabase にも保存されます。</td></tr>
 <tr><td>メールアドレス（ログインした場合）</td><td>ログインのメールを送るためと、会員を見分けるために、Supabase に保存されます。</td></tr>
 <tr><td>お問い合わせの内容（お名前、メールアドレス、本文など）</td><td>お問い合わせいただいた場合だけ、運営者が受け取ります（下の「外部送信について」）。</td></tr>
 <tr><td>法人のお見積りの依頼（会社名・団体名、ご担当者のお名前、メールアドレス、品目と数、ご要望）</td><td>「法人の方へ」のフォームで依頼したときだけ、Supabase に保存され、お見積書の作成と送付に使います。</td></tr>
@@ -1158,12 +1271,12 @@ def build_public(o, arts, vids):
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
-<table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「AI に聞く」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「AI に聞く」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
+<table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「サットAI」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「サットAI」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
 <h2>8. 改定</h2><p>有料の販売を始めるときは、このポリシーを改定し、内容と実施日をこのページで事前にお知らせします。</p>
-<p style="color:var(--muted);font-size:13px">制定：2026年12月6日　改定：2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介、合格の体験、法人ライセンスの受講者を追加）、2026年12月8日（有料顧問チャットを追加）、2026年12月8日（問題の選択の集計を追加）、2026年12月8日（予約・お知らせの登録、業界別レポートの購入を追加）、2026年12月8日（PDF版のご注文を追加）、2026年12月10日（はじめて来た経路を追加）</p>
+<p style="color:var(--muted);font-size:13px">2026年12月6日制定。改定は2026年12月6日（ログインと学習記録の保存を追加）、2026年12月8日（アクセス解析、ログインのメールの送信元、決済の外部送信、法人のお見積りの依頼を追加。連絡先を変更）、2026年12月8日（無料の質問と AI による回答、1問アンケート、ご案内のメールを追加）、2026年12月8日（友だちの紹介、合格の体験、法人ライセンスの受講者を追加）、2026年12月8日（有料顧問チャットを追加）、2026年12月8日（問題の選択の集計を追加）、2026年12月8日（予約・お知らせの登録、業界別レポートの購入を追加）、2026年12月8日（PDF版のご注文を追加）、2026年12月10日（はじめて来た経路を追加）</p>
 </div></div>"""
     pub_page(path, "プライバシーポリシー", "学習の記録とメールアドレスの扱いと、外部送信について。", body)
 
@@ -1184,11 +1297,11 @@ ROUTES = [("場面1　新しい分野", "社内で聞ける人がいない", "�
            [("learn/#quiz", "10問力試し", "無料"), ("learn/#ch05", "第5章 衛星データの種類と特性", "目的に合うデータを選ぶ"),
             ("learn/#ch06", "第6章 制約と可能性", "できないことを知る"), ("learn/#ch07", "第7章 活用の事例", "2つの事例を比べる"),
             ("learn/#ch09", "第9章 モデルと価格", "費用の桁をつかむ"), ("learn/#ch11", "第11章 プラットフォームと調達", "データを手に入れる"),
-            ("courses/marketer/", "次に：衛星データビジネス活用講座", "買う判断と社内への説明")]),
+            ("courses/marketer/", "次に、衛星データビジネス活用講座", "買う判断と社内への説明")]),
           ("場面2　転職", "ひとりで学ぶしかない", "社内研修の外で、ひとりで学ぶ方へ。業界の地図から入って、最後まで。",
            [("career/intro/", "宇宙業界の仕事入門", "無料・6ステップ"), ("learn/#ch01", "第1〜2章", "無料"),
             ("learn/#ch08", "第8章 宇宙産業の構造と市場", "どんな会社と仕事があるか"),
-            ("courses/sdb/", "第3〜11章を順に", "章末テスト7割を目安に"), ("courses/analysis/", "技術の仕事なら：衛星データ解析エンジニア講座", "手を動かして示す")]),
+            ("courses/sdb/", "第3〜11章を順に", "章末テスト7割を目安に"), ("courses/analysis/", "技術の仕事なら、衛星データ解析エンジニア講座", "手を動かして示す")]),
           ("場面3　評価の物差しがない", "名刺や履歴書に書きたい", "学んだことを、名刺や履歴書に書いて伝えたい方へ。",
            [("learn/#quiz", "10問力試し", "弱い科目を知る"), ("exam/", "試験情報と勉強法", "範囲と学ぶ順番"),
             ("courses/sdb/", "第1〜11章と章末テスト", "シラバスの6科目"), ("courses/sdb/#mock", "模擬試験2回", "50問・60分"),
@@ -1217,8 +1330,92 @@ def course_cards(r):
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
 <div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li>{f'<li class="cc-audio">音声版解説あり（{"・".join(f"第{n}章" for n in audio_chapters())}）。移動中も耳で</li>' if audio_chapters() else ""}</ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 </div>
-<h3 class="cc-group" id="certs">独自資格（SD認定）</h3><p class="cc-group-sub">Satellite to Decision（運営：Spacify合同会社）が作る資格と、その講座です。合格者は、名刺や履歴書に「SD認定」と書けます（サテライトデータビジネス検定とは別のものです）。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
+<h3 class="cc-group" id="certs">独自資格（SD認定）</h3><p class="cc-group-sub">Satellite to Decision（Spacify合同会社が運営）が作る資格と、その講座です。合格者は、名刺や履歴書に「SD認定」と書けます（サテライトデータビジネス検定とは別のものです）。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
+
+
+
+# ---------------------------------------------------------------- 学ぶ・業界・市場レポートのトップ（2026-12-14）
+FIELD_LEAD = {"eo": "地球を撮る衛星の画像とデータ。光学とSARで何がわかり、何がわからないかから。",
+              "gnss": "GNSS・みちびきで、位置と時刻を知る。建設・農機・物流・ドローンの自動化を支える分野です。",
+              "com": "宇宙を経由してつなぐ。山間地・離島・海の上や、災害で地上の回線が切れたときに。",
+              "wx": "ひまわりなどの気象衛星と、気象データ。エネルギー・小売・農業の判断に使われます。"}
+# 準備中の講座・レポートの予約（data/waitlist.json に同じ id がある）
+FIELD_WAIT = {"eo": "course-eo-basic", "gnss": "course-gnss", "com": "course-satcom", "wx": "course-weather"}
+COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章末テストと模擬試験2回つき。第1〜2章は無料。",
+               "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"} | {f"courses/{k}/": c["card"] for k, c in _FIELD_COURSES.items()}
+
+
+def field_tabs(panels, label):
+    """4分野のタブ。panels は [(分野, 中身の HTML)]。?f=<分野> で開いた状態を残す。JS が無ければ全部が縦に並ぶ"""
+    tabs = "".join(f'<button type="button" role="tab" class="ft f-{k}" data-f="{k}" aria-selected="{"true" if i == 0 else "false"}">{FIELD_NAME[k]}</button>'
+                   for i, (k, _) in enumerate(panels))
+    pans = "".join(f'<div class="fpanel f-{k}" role="tabpanel" data-f="{k}"><p class="fp-head"><span class="dd-field f-{k}">{FIELD_NAME[k]}</span></p>{h}</div>' for k, h in panels)
+    js = """<script>(function(){document.querySelectorAll('.ftabs').forEach(function(box){var bs=box.querySelectorAll('[role=tab]'),ps=box.querySelectorAll('[role=tabpanel]');
+function show(f,push){if(!box.querySelector('[role=tab][data-f="'+f+'"]'))f=bs[0].dataset.f;bs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.f===f?'true':'false')});
+ps.forEach(function(p){p.hidden=p.dataset.f!==f});box.classList.add('js');if(push){var u=new URL(location.href);u.searchParams.set('f',f);history.replaceState(null,'',u)}}
+box.addEventListener('click',function(e){var b=e.target.closest('[role=tab]');if(b)show(b.dataset.f,true)});show(new URLSearchParams(location.search).get('f')||'',false)})})();</script>"""
+    return f'<div class="ftabs"><div class="ft-list" role="tablist" aria-label="{label}">{tabs}</div>{pans}</div>', js
+
+
+def ai_buy(r, what="講座の中身"):
+    """「月額1,480円で、AIに答えを聞く」＝会員の登録へ（佐藤さんの指示。見放題のボタンとは別の場所に置く）"""
+    return (f'<a class="ai-buy" href="{r}my/plan/"><span class="ai-buy-ico" aria-hidden="true">{ico("help")}</span>'
+            f'<span><b>月額{PLAN_PRICE:,}円で、AIに答えを聞く</b><small>わからないことは、{what}をもとに AI がその場で出典つきで答えます</small></span><em>会員になる →</em></a>')
+
+
+def plan_cta(r, label):
+    """いちばん下の、見放題のボタン1つ"""
+    items = "・".join(PLAN_INCLUDES)
+    return (f'<section class="ab-sec lt-cta"><div class="wrap"><a class="btn gold big" href="{r}my/plan/">{label}</a>'
+            f'<p>{items}が、月額{PLAN_PRICE:,}円（税込）ですべて使えます。いつでも解約できます。</p></div></section>')
+
+
+def lt_card(r, u, t, st, desc="", wait=""):
+    if u:
+        return (f'<a class="lt-card" href="{r}{u}"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>'
+                f'{f"<p>{esc(desc)}</p>" if desc else ""}<em>くわしく見る →</em></a>')
+    w = f'<a class="lt-wait" href="{r}waitlist/?p={wait}">できたら知らせてもらう →</a>' if wait else ""
+    return f'<div class="lt-card soon"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>{f"<p>{esc(desc)}</p>" if desc else ""}{w}</div>'
+
+
+def learn_top(o):
+    """学ぶのトップ（courses/）。上は「私たちについて」と同じ帯。一言と見放題 → はじめての方へ → 4分野のタブ → AI に聞く → 分野をまたぐ講座 → 目的から選ぶ → 見放題のボタン"""
+    path = "courses/index.html"; r = rel(path)
+    desc = {f"courses/{k}/": c["card"] for k, c in _CERTS.items()} | COURSE_DESC
+    groups = dict(LEARN_MENU)
+    panels = []
+    for k, _ in FIELDS:
+        cards = "".join(lt_card(r, u, t, st, desc.get(u, ""), "" if u else FIELD_WAIT[k]) for u, t, st in groups[k])
+        panels.append((k, f'<p class="fp-lead">{FIELD_LEAD[k]}</p><div class="lt-cards">{cards}</div>'))
+    tabs, js = field_tabs(panels, "分野")
+    cross = "".join(lt_card(r, u, t, st, desc.get(u, "")) for u, t, st in groups["cross"])
+    purposes = [("courses/sdb/", "サテライトデータビジネス検定に合格したい", "検定対策講座"),
+                ("courses/marketer/", "仕事で衛星データを使いたい・買いたい", "衛星データビジネス活用講座"),
+                ("courses/analysis/", "自分でコードを書いて解析したい", "衛星データ解析エンジニア講座"),
+                ("career/intro/", "宇宙業界に転職したい", "宇宙業界の仕事入門"),
+                ("exam/", "学んだことを名刺や履歴書に書きたい", "試験情報と、独自資格（SD認定）")]
+    prow = "".join(f'<a href="{r}{u}"><span>{esc(q)}</span><b>{esc(a)} →</b></a>' for u, q, a in purposes)
+    start = [("learn/#quiz", "10問力試し", "無料・約5分・登録なし", "6科目から10問。どの章から始めるとよいかが分かります。"),
+             ("career/intro/", "宇宙業界の仕事入門", "無料・6ステップ", "業界の地図と仕事の種類から。転職を考えている方の最初の一歩に。")]
+    shtml = "".join(f'<a class="lt-start" href="{r}{u}"><span class="lt-st free">{esc(m)}</span><b>{esc(t)}</b><p>{esc(d)}</p></a>' for u, t, m, d in start)
+    body = ab_hero(r, "Learn", "衛星を、<br>仕事の判断に使える力へ。",
+                   "観測・測位・通信・気象。衛星の4つの分野の講座を、ここから選べます。",
+                   f'<p class="lt-price">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></p>') + f"""
+<section class="ab-sec"><div class="wrap"><p class="eyebrow">Start here</p><h2>はじめての方は、ここから</h2>
+<div class="lt-starts">{shtml}</div></div></section>
+<section class="ab-sec alt" id="fields"><div class="wrap"><p class="eyebrow">4 fields</p><h2>4つの分野から選ぶ</h2>
+<p class="ab-sub">分野を押すと、その分野の講座に切り替わります。どの講座も第1章は無料で、ログインしなくても読めます。</p>
+{tabs}
+{ai_buy(r)}</div></section>
+<section class="ab-sec" id="certs"><div class="wrap"><p class="eyebrow">Across fields</p><h2>分野をまたいで学ぶ</h2>
+<div class="lt-cards two">{cross}</div>
+<p class="lt-note">衛星データビジネス活用講座と衛星データ解析エンジニア講座は、当社（Satellite to Decision、Spacify合同会社が運営）独自の資格（SD認定）の講座です。合格者は名刺や履歴書に「SD認定」と書けます。サテライトデータビジネス検定とは別のものです。</p></div></section>
+<section class="ab-sec alt" id="routes"><div class="wrap"><p class="eyebrow">Purpose</p><h2>目的から選ぶ</h2>
+<div class="lt-purpose">{prow}</div></div></section>
+{plan_cta(r, f"月額{PLAN_PRICE:,}円で全講座を見放題にする")}
+{js}"""
+    pub_page(path, "学ぶ　衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（地球観測の基礎、衛星測位〔GNSS・みちびき〕の基礎、測位ビジネス活用、衛星通信の基礎、衛星通信ビジネス活用、気象衛星の基礎、気象データ活用、サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
 
 
 def business_body(r):
@@ -1255,7 +1452,7 @@ def business_body(r):
               card("slide_kit", "衛星データでできること・できないこと、光学とSARの違い、データの選び方と費用の考え方を、社内の説明に使えるスライドにまとめた素材です。社名を入れ、図や文を直して使えます（社内での利用に限ります）")
               + card("template_review", "衛星データを使う社内の提案書、データや事業者の比較表、発注仕様書のテンプレートです。貴社が書いたものを添削し、抜けやすい点（撮影の頻度、雲、納期、ライセンスの範囲など）にコメントを付けて返します"))
         + group("同僚にも学ばせたいが、社内に教えられる人がいない",
-                "<tr><th>チームライセンス</th><td>会員プランと同じ中身（検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート・AI に聞く）を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</td>"
+                "<tr><th>チームライセンス</th><td>会員プランと同じ中身（検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート・サットAI）を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</td>"
                 "<td style='white-space:nowrap'>個別にお見積もり<br><span style='font-size:12.5px;color:var(--muted)'>1席・1か月か1年</span></td></tr>"
                 + card("pdf_corp", "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れるライセンスです（会員プランで受け取る PDF は、受け取った本人だけが読めます）", f'（<a href="{r}shop/pdf/">PDF版について</a>）')
                 + card("study_pack", "講師がいなくても、社内の方が進行役になって開ける勉強会のセットです。60〜90分の台本、説明用のスライド、ワークシート、確認テスト10問（解説つき）が入ります")
@@ -1271,7 +1468,7 @@ def business_body(r):
     return f"""<div class="prose">
 <h2 id="scenes">こんな課題に</h2>
 <div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
-<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス：何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
+<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス。何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
 <tr><th>異動や中途採用の人が、ひとりで学ぶしかない</th><td>1ステップ約5分の講座と練習問題、場面ごとの<a href="{r}courses/#routes">学ぶ順番</a>。通勤や昼休みにも進められます</td></tr>
 <tr><th>できる人を見分ける物差しがない</th><td>サテライトデータビジネス検定（外部の検定）の準備と模擬試験の点、当社の独自資格（<a href="{r}courses/marketer/">ビジネス活用</a>・<a href="{r}courses/analysis/">解析実技</a>）の団体受験</td></tr>
 </tbody></table></div>
@@ -1283,9 +1480,9 @@ def business_body(r):
 <h2 id="municipal">自治体の職員研修パッケージ</h2>
 <p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
 <ul>
-<li><b>講座ライセンス（人数分・1年）</b>：衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</li>
-<li><b>自治体向けの事例集</b>：<a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</li>
-<li><b>研修キット</b>：90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</li>
+<li><b>講座ライセンス（人数分・1年）</b><br>衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</li>
+<li><b>自治体向けの事例集</b><br><a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</li>
+<li><b>研修キット</b><br>90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</li>
 </ul>
 <p>料金は、人数と期間をうかがってお見積もりします。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れ、人数をご要望の欄に書いてください。請求書払いに対応します。</p>
 <h2>料金表</h2>
@@ -1294,9 +1491,9 @@ def business_body(r):
 <p>個別の調査（受託調査）はお受けしていません。研修は<a href="#services">法人研修</a>をご覧ください。</p>
 <h2 id="paperwork">見積書・請求書・領収書</h2>
 <ul>
-<li><b>見積書</b>：下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</li>
-<li><b>請求書</b>：請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</li>
-<li><b>領収書</b>：発行が可能です</li>
+<li><b>見積書</b><br>下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</li>
+<li><b>請求書</b><br>請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</li>
+<li><b>領収書</b><br>発行が可能です</li>
 </ul>
 <p>稟議や経費精算で決まった書式（宛名、但し書き、発行日など）があるときは、ご要望の欄に書いてください。個人で申し込んだ会員プランを会社の経費にするときも、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から見積書・領収書をご依頼いただけます。</p>
 <h2 id="quote">お見積もりの依頼</h2>
@@ -1355,10 +1552,10 @@ def business_body(r):
 
 def ask_body(r):
     """無料の質問（AI が答える）。questions 表に入り、非公開のリポジトリの定期処理が回答をメールで返す"""
-    return f"""<div class="panel" style="margin-bottom:14px"><b>その場で答えがほしいときは、<a href="{r}ai/">AI に聞く</a></b>（チャット）。講座と活用事例の内容をもとに、出典つきですぐに答えます。無料の登録で3回まで無料、会員の方は続けて使えます。このページは、AI が答えたあとに別の AI が点検し、メールでお送りする受け口です。</div>
+    return f"""<div class="panel" style="margin-bottom:14px"><b>その場で答えがほしいときは、<a href="{r}ai/">サットAIに聞く</a></b>（チャット）。講座と活用事例の内容をもとに、出典つきですぐに答えます。無料の登録で3回まで無料、会員の方は続けて使えます。このページは、AI が答えたあとに別の AI が点検し、メールでお送りする受け口です。</div>
 <div class="panel" style="border-left:4px solid var(--gold)"><b>AI がお答えします。</b> 講座や検定の勉強についての質問に、Claude（Anthropic の AI）が講座の本文と公開の資料をもとに答え、別の AI が誤りがないかを点検してから、ご入力のメールアドレスにお送りします（通常1日以内）。回答には根拠のページを付けます。AI が自信を持てない質問、特定の会社や製品のおすすめ、法律や契約のご相談は、AI では答えず、運営者がお返事します。</div>
 <form class="form" id="af" novalidate style="margin-top:22px">
-  <div class="f" data-need="email"><label for="a-email">メールアドレス<span class="req">必須</span></label><input type="email" id="a-email" autocomplete="email" maxlength="200"><p class="help">回答はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
+  <div class="f" data-need="email"><label for="a-email">メールアドレス<span class="req">必須</span></label><input type="email" id="a-email" autocomplete="email" maxlength="200"><p class="help">回答はこのアドレスに送ります。</p><p class="err">メールアドレスの形を確かめてください（たとえば name@example.com）。</p></div>
   <div class="f"><label for="a-topic">質問の種類</label><select id="a-topic"><option value="study" selected>講座の内容・勉強のしかた</option><option value="exam">検定の試験について</option><option value="course">講座の使い方・料金</option><option value="other">その他</option></select></div>
   <div class="f" data-need="1"><label for="a-body">質問<span class="req">必須</span></label><textarea id="a-body" maxlength="2000"></textarea><p class="help">講座の章やステップについての質問は、その番号を添えてください。お名前や会社名など、個人や会社が分かることは書かないでください。</p><p class="err">質問を入れてください（5文字以上）。</p></div>
   <div class="hp" aria-hidden="true"><label for="a-web">この欄は空のままにしてください</label><input type="text" id="a-web" tabindex="-1" autocomplete="off"></div>
@@ -1367,7 +1564,7 @@ def ask_body(r):
   <p class="err" id="a-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
 </form>
 <div class="done-box" id="a-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">質問を受け付けました</h2><p>回答は、ご入力のメールアドレスにお送りします（通常1日以内）。届かないときは、迷惑メールのフォルダもご確認ください。</p></div>
-<p style="font-size:13.5px;margin-top:18px">業務での衛星データの使い方など、踏み込んだ相談は<a href="{r}ai/">AI に聞く</a>（会員プランに含む）をお使いください。法人の顧問は<a href="{r}business/">法人の方へ</a>からお見積もりします。</p>
+<p style="font-size:13.5px;margin-top:18px">業務での衛星データの使い方など、踏み込んだ相談は<a href="{r}ai/">サットAIに聞く</a>（会員プランに含む）をお使いください。法人の顧問は<a href="{r}business/">法人の方へ</a>からお見積もりします。</p>
 <p style="color:var(--muted);font-size:13px;margin-top:18px">試験の日程や申し込みの最新の情報は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <script>
 (function(){{
@@ -1376,7 +1573,7 @@ def ask_body(r):
   var pre = new URLSearchParams(location.search);
   if (/^(study|exam|course|other)$/.test(pre.get("topic") || "")) $("a-topic").value = pre.get("topic");
   var ref = (pre.get("ref") || "").replace(/[^\w\u3040-\u30ff\u4e00-\u9fff ー-]/g, "").slice(0, 40);
-  if (ref) $("a-body").value = "【" + ref + "】の内容について：\\n";
+  if (ref) $("a-body").value = "【" + ref + "】の内容について\\n";
   form.addEventListener("submit", function(e){{
     e.preventDefault();
     if ($("a-web").value) return;
@@ -1405,11 +1602,11 @@ def build_ai():
     """サイトの内容で答える AI チャット（2026-12-14 佐藤さんの依頼。画面は assets/ai.js・ai.css、回答は Edge Function ai-chat、表は supabase/ai.sql）。
     よくあるチャットの形（左に履歴、真ん中に会話、下に入力欄）。ログイン（無料の登録）で3回まで無料、会員は続けて使える"""
     path = "ai/index.html"; r = rel(path)
-    t, d = "AI に聞く", "衛星データ・宇宙ビジネス・サテライトデータビジネス検定の疑問に、講座と活用事例の内容をもとに AI がその場で答えます。出典つき。無料の登録で3回まで無料。"
+    t, d = "サットAI（衛星データのことを AI に聞く）", "衛星データ・宇宙ビジネス・サテライトデータビジネス検定の疑問に、講座と活用事例の内容をもとに サットAI がその場で答えます。出典つき。無料の登録で3回まで無料。"
     write(path, head(t, d, r, f'<link rel="stylesheet" href="{r}assets/ai.css">\n') + f"""<body class="ai-app ai-empty" data-page="ai" data-root="{r}">
 <div class="ai">
 <aside class="ai-side" aria-label="会話の履歴">
-  <div class="ai-side-top"><a class="ai-brand" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>AI に聞く</small></span></a></div>
+  <div class="ai-side-top"><a class="ai-brand" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>サットAI</small></span></a></div>
   <button type="button" class="ai-newbtn" id="ai-new">{ico('note')}新しいチャット</button>
   <div class="ai-threads" id="ai-threads"></div>
   <div class="ai-side-foot">
@@ -1421,14 +1618,17 @@ def build_ai():
 <main class="ai-main">
   <header class="ai-top">
     <button type="button" class="ai-icon-btn" id="ai-menu" aria-label="会話の履歴を開く">{ico('menu')}</button>
-    <a class="ai-brand" href="{r}">{LOGO}<span><b>AI に聞く</b></span></a>
+    <a class="ai-brand" href="{r}">{LOGO}<span><b>サットAI</b></span></a>
     <button type="button" class="ai-icon-btn" id="ai-new2" aria-label="新しいチャット">{ico('note')}</button>
   </header>
   <div class="ai-scroll" id="ai-scroll"><div class="ai-log" id="ai-log" aria-live="polite"></div></div>
   <div class="ai-foot">
+    <div class="ai-ctx">
     <div class="ai-agent">
       <button type="button" class="ai-agent-btn" id="ai-agent-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="ai-modes" title="相談の種類を変える"><span id="ai-agent-name">総合</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="ai-agent-menu" id="ai-modes" role="menu" aria-label="相談の種類" hidden></div>
+    </div>
+    <div class="ai-about" id="ai-about" hidden></div>
     </div>
     <form class="ai-form" id="ai-form">
       <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>
@@ -1460,7 +1660,7 @@ def partner_body(r):
 <table class="plan-terms"><tbody>
 <tr><th>はじめの{a["intro_months"]}か月</th><td>お支払い額の<b>{a["intro"]}%</b>（紹介した方の最初のお支払いから{a["intro_months"]}か月のあいだのお支払い）</td></tr>
 <tr><th>{a["intro_months"] + 1}か月目から</th><td>お支払い額の<b>{a["rate"]}%</b>。紹介した方が会員を続けるかぎり、毎月ずっと</td></tr>
-<tr><th>対象</th><td>このサイトで Stripe でお支払いいただくもの：会員プラン（月額1,480円。全講座見放題）と、独自資格の受験料</td></tr>
+<tr><th>対象</th><td>このサイトで Stripe でお支払いいただくものは、会員プラン（月額1,480円。全講座見放題）と、独自資格の受験料</td></tr>
 <tr><th>対象外</th><td>法人の契約、Kindle・紙の本・note（ほかの売り場で売っているもの）</td></tr>
 <tr><th>計算のもと</th><td>実際のお支払い額（税込・割引のあとの額）。返金や、カードの支払いへの異議申し立てがあったお支払いには付きません</td></tr>
 </tbody></table>
@@ -1469,8 +1669,8 @@ def partner_body(r):
 <p>あなたのリンクかコードから、初めてお申し込みいただく方は、初回のお支払いが<b>{a["discount"]}%引き</b>になります（受験料を除く）。</p>
 <h2>紹介の記録のしかた</h2>
 <ul>
-<li><b>紹介のリンク</b>：<code>https://satellite-to-decision.com/?aff=あなたのコード</code>。どのページのアドレスの後ろに付けても使えます。リンクから来た方のブラウザに{a["days"]}日のあいだ覚えておき、そのあいだのお申し込みをあなたの紹介として記録します。</li>
-<li><b>紹介のコード</b>：動画や音声など、リンクを押してもらいにくい所では、コード（例：SORA）を伝えてください。申し込みの画面の「特典コード」に入れると、あなたの紹介になります。</li>
+<li><b>紹介のリンク</b><br><code>https://satellite-to-decision.com/?aff=あなたのコード</code>。どのページのアドレスの後ろに付けても使えます。リンクから来た方のブラウザに{a["days"]}日のあいだ覚えておき、そのあいだのお申し込みをあなたの紹介として記録します。</li>
+<li><b>紹介のコード</b><br>動画や音声など、リンクを押してもらいにくい所では、コード（たとえば SORA）を伝えてください。申し込みの画面の「特典コード」に入れると、あなたの紹介になります。</li>
 <li>だれの紹介かは、その方の最初のお支払いのときに決まり、あとから変わりません。ご自身のリンクやコードでご自身が申し込んだ分は対象外です。</li>
 </ul>
 <h2>報酬の受け取り</h2>
@@ -1482,7 +1682,7 @@ def partner_body(r):
 <p>パートナーのページでは、あなたのリンクから来た人の数（検索エンジンなどの機械のアクセスを除いた、人だけの数）、登録した人・購入した人の数、報酬の明細を見られます。だれが買ったか（お名前やメールアドレス）はお知らせしません。報酬の所得の申告は、パートナーご自身で行ってください。</p>
 <h2 id="rules">守っていただくこと</h2>
 <ul>
-<li><b>広告であることを必ず書いてください。</b>紹介料を受け取って紹介する投稿は広告です。投稿・動画・記事の見てすぐ分かる所に「PR」「広告」「プロモーション」などを入れてください（例：投稿の最初に「#PR」、動画なら画面と概要欄の最初に）。2023年10月から、広告であることを隠した宣伝（ステルスマーケティング）は景品表示法で禁止されています。</li>
+<li><b>広告であることを必ず書いてください。</b>紹介料を受け取って紹介する投稿は広告です。投稿・動画・記事の見てすぐ分かる所に「PR」「広告」「プロモーション」などを入れてください（たとえば投稿の最初に「#PR」、動画なら画面と概要欄の最初に）。2023年10月から、広告であることを隠した宣伝（ステルスマーケティング）は景品表示法で禁止されています。</li>
 <li>「合格できる」「転職できる」「年収が上がる」など、結果を約束する書き方はしないでください。当社もしていません。</li>
 <li>当社の講座や独自資格を、サテライトデータビジネス検定の公式・公認・監修のように読める書き方はしないでください。当社の講座は独自のものです。</li>
 <li>迷惑メール、ほかの人の投稿への無差別な書き込み、当社の名前やサイトの名前での検索広告は使わないでください。</li>
@@ -1505,13 +1705,13 @@ def feedback_body(r):
     """ご意見の受け口。名前もメールも取らない。Supabase の survey 表に kind=fb で入れる"""
     return f"""<div class="prose">
 <p>講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、週2回の教材の見直しと、画面の改善に使います。名前やメールアドレスは送りません（お返事が必要なときは<a href="{r}contact/">お問い合わせ</a>からどうぞ）。</p>
-<p>本文や問題の誤りは、各ステップの下の「このステップについて質問する」からも送れます。LINE でも受け付けています：<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
+<p>本文や問題の誤りは、各ステップの下の「このステップについて質問する」からも送れます。LINE でも受け付けています。<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
 </div>
 <section class="panel" id="fb-box" style="margin-top:18px">
 <div class="field"><span>どんなご意見ですか</span><div class="seg" role="group" id="fb-kind">
 <button type="button" data-k="感想" aria-pressed="true">感想</button><button type="button" data-k="要望" aria-pressed="false">要望</button><button type="button" data-k="使いにくい所" aria-pressed="false">使いにくい所</button><button type="button" data-k="その他" aria-pressed="false">その他</button></div></div>
 <div class="field" style="margin-top:14px"><span>満足度（任意）</span><div class="row" style="gap:8px;flex-wrap:wrap" id="fb-score">{"".join(f'<button class="btn line" type="button" data-s="{n}">{n}{"（不満）" if n == 1 else "（満足）" if n == 5 else ""}</button>' for n in range(1, 6))}</div></div>
-<div class="field" style="margin-top:14px"><span>ご意見</span><textarea id="fb-text" maxlength="480" style="width:100%;min-height:120px" placeholder="例：模擬試験の解説に、どの章を読めばよいかが欲しい"></textarea></div>
+<div class="field" style="margin-top:14px"><span>ご意見</span><textarea id="fb-text" maxlength="480" style="width:100%;min-height:120px" placeholder="たとえば、模擬試験の解説に、どの章を読めばよいかが欲しい"></textarea></div>
 <p style="margin:12px 0 0"><button class="btn gold" id="fb-send" type="button">送る</button></p>
 <p id="fb-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
 </section>
@@ -1593,7 +1793,7 @@ def contact_form(r):
 <form class="form" id="cf" novalidate>
   <div class="f" data-need="1"><label for="c-name">お名前<span class="req">必須</span></label><input type="text" id="c-name" autocomplete="name" maxlength="100"><p class="err">お名前を入れてください。</p></div>
   <div class="f"><label for="c-org">会社名・団体名<span class="opt">任意</span></label><input type="text" id="c-org" autocomplete="organization" maxlength="150"></div>
-  <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。会員の方は、ログインに使っているアドレスだと、ご契約を早く確かめられます。</p><p class="err">メールアドレスの形を確かめてください（例：name@example.com）。</p></div>
+  <div class="f" data-need="email"><label for="c-email">メールアドレス<span class="req">必須</span></label><input type="email" id="c-email" autocomplete="email" maxlength="200"><p class="help">お返事はこのアドレスに送ります。会員の方は、ログインに使っているアドレスだと、ご契約を早く確かめられます。</p><p class="err">メールアドレスの形を確かめてください（たとえば name@example.com）。</p></div>
   <div class="f"><label for="c-kind">お問い合わせの種類</label><select id="c-kind">{opts}</select>
     <div class="soon-note" id="c-self" style="display:none;margin-top:10px"></div></div>
   <div class="f" data-need="1"><label for="c-body">お問い合わせの内容<span class="req">必須</span></label><textarea id="c-body" maxlength="4000"></textarea><p class="help">講座の誤りのご指摘は、章とステップの番号を添えていただけると助かります。カードの番号は書かないでください。</p><p class="err">内容を入れてください（5文字以上）。</p></div>
@@ -1614,10 +1814,10 @@ def contact_form(r):
   var form = document.getElementById("cf"), $ = function(id){{ return document.getElementById(id); }};
   // 種類ごとの「すぐにご自分でできること」（待たずに済むものは先に案内する）
   var SELF = {{
-    login: '急ぎの方へ：<a href="{r}login/">ログインの画面</a>で、メールのリンクのかわりに<b>6桁の番号</b>でも入れます。メールが届かないときは、迷惑メールのフォルダと、customer.hub@satellite-to-decision.com からのメールが受け取れる設定かをご確認ください。',
+    login: 'お急ぎなら、<a href="{r}login/">ログインの画面</a>で、メールのリンクのかわりに<b>6桁の番号</b>でも入れます。メールが届かないときは、迷惑メールのフォルダと、customer.hub@satellite-to-decision.com からのメールが受け取れる設定かをご確認ください。',
     cancel: '解約は、ログインして<a href="{r}my/plan/">会員プラン</a>の「契約の確認・解約」から、いつでもご自分でできます。解約しても、お支払い済みの期間の終わりまで使えます。手続きがうまくいかないときは、このままお送りください。',
     billing: 'カードの変更と、お支払いの記録（領収書）は、<a href="{r}my/plan/">会員プラン</a>の「契約の確認・解約」から開く画面で確かめられます。返金の決まりは<a href="{r}legal/">特定商取引法に基づく表示</a>のとおりです。二重の決済などは、このままお送りください。',
-    paperwork: 'お申し込みのメールアドレス、買ったもの（例：会員プランの月額）、宛名、必要な書類（見積書・請求書・領収書）を書いてください。',
+    paperwork: 'お申し込みのメールアドレス、買ったもの（たとえば会員プランの月額）、宛名、必要な書類（見積書・請求書・領収書）を書いてください。',
     privacy: '学習の記録は<a href="{r}my/settings/">記録と設定</a>からご自分で消せます。メールアドレスを含めて会員の情報をすべて消したいときは、このままお送りください。'
   }};
   function hint(){{ var k = $("c-kind").value, box = $("c-self"); box.innerHTML = SELF[k] || ""; box.style.display = SELF[k] ? "block" : "none";
@@ -1652,13 +1852,16 @@ def build_member():
     member_page("my/index.html", "top", "マイページ", """<div class="m-cols"><div>
 <section class="panel" id="d-notice"></section>
 <section id="d-resume"></section>
+<section class="panel" id="d-fields" hidden></section>
 <section class="panel" id="d-week"></section>
 <section class="panel" id="d-chal"></section>
 </div><div>
 <section class="panel"><h2>学習ツール</h2><div class="tiles" id="d-tools"></div></section>
 <section class="panel" id="d-exam"></section>
 <section class="panel" id="d-articles"></section>
-</div></div>""", tabs=True)
+</div></div>
+<script>/* 分野の講座（scripts/fields.py）。学んだことがある講座への入口を assets/my.js の fieldPanel が出す */
+window.FIELD_COURSES = """ + json.dumps([{"id": c["id"], "title": c["title"], "field": FIELD_NAME.get(c["field"], ""), "chapters": [{"id": x["id"], "no": x["no"], "title": x["title"]} for x in c["chapters"]]} for c in _FIELD_COURSES.values()], ensure_ascii=False).replace("</", "<\\/") + """;</script>""", tabs=True)
     member_page("my/flow/index.html", "flow", "学習フロー", """<section class="panel" id="f-plan"></section>
 <section class="panel"><div class="panel-h"><span>学習フロー</span><span style="font-size:12.5px;color:var(--muted);font-weight:400">上から順に進めると、講座全体を一周できます</span></div><div id="f-list"></div></section>""", tabs=True)
     member_page("my/course/index.html", "course", "コース", '<div id="c-body"></div>', tabs=True)
@@ -1670,7 +1873,8 @@ def build_member():
     member_page("my/challenge/index.html", "challenge", "チャレンジ", '<div id="h-body"></div>')
     member_page("my/notice/index.html", "notice", "お知らせ", '<section class="panel"><h2>お知らせ</h2><div id="o-body"></div></section>')
     member_page("my/settings/index.html", "settings", "記録と設定", '<div id="g-body"></div>')
-    member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>')
+    write("assets/plan-volume.js", "// 自動で作る。手で直さない（scripts/build.py の plan_volume）\nwindow.PLAN_VOLUME = " + json.dumps(plan_volume(), ensure_ascii=False) + ";\n")
+    member_page("my/plan/index.html", "plan", "会員プラン", '<div id="g-body"></div>', scripts=("assets/plan-volume.js",))
     # 有料顧問チャット（supabase/advisor.sql、assets/advisor.js。下書きは非公開のリポジトリの ops/advisor/）
     member_page("my/advisor/index.html", "advisor", "有料顧問チャット", '<div id="adv-body"></div>', scripts=("assets/advisor.js",))
     member_page("my/org/index.html", "org", "法人の受講者", '<div id="g-body"></div>')
@@ -1680,13 +1884,13 @@ def build_member():
     member_page("my/guide/index.html", "guide", "操作ガイド", f"""<section class="panel guide">
 <h2>この学習ページでできること</h2>
 <p>{COURSE_NAME}を、決まった順に進めたり、問題だけ解いたり、間違えた問題を出し直したりできます。第1〜2章はログインしなくても使えます。記録はこのブラウザの中に残り、ログインすると、ほかの端末でも続きから学べます。</p>
-<h2>学習フロー：順に進める</h2>
+<h2>学習フロー　順に進める</h2>
 <p>10問力試し → 第1章〜第11章 → 模擬試験2回 の順に並んでいます。次にやるところに印が付きます。受験日を入れると、残りの日数と、1日あたりに進めるステップ数の目安が出ます。</p>
-<h2>コース：読むだけ・解くだけを選ぶ</h2>
+<h2>コース　読むだけ・解くだけを選ぶ</h2>
 <p>「テキスト」は本文を読む章の一覧、「問題集」は章末テストだけを解く一覧、「模擬試験」は本番形式の2回分です。</p>
 <h2>学習画面の使い方</h2>
 <ul><li>上の帯の細い線が、章のステップです。押すとそのステップに移ります。</li><li>「目次」で、章のステップの一覧が開きます。</li><li>選択肢は 1〜4（または A〜D）のキーでも選べます。→ キーで次へ、← キーで前へ進みます。</li><li>章末テストは1問ごとに正誤と解説が出て、「次の問題 →」で進みます。間違えた問題は「間違えた問題だけ」で解き直せます。</li></ul>
-<h2>問題復習：間違えた問題を出し直す</h2>
+<h2>問題復習　間違えた問題を出し直す</h2>
 <p>理解チェックと章末テストで間違えた問題を集めて、出し直します。「間違えたまま」「一度でも間違えた」「まだ解いていない」「すべて」から選び、章と問題数を決めて始めます。気になる問題には「あとで見直す」の印を付けられます。</p>
 <h2>学習レポート</h2>
 <p>連続日数、終えたステップの数、解いた問題の数、章ごとの進み具合と章末テストの結果、模擬試験の結果を見られます。学習時間は測っていないため、終えたステップの「読む目安」の合計を学習量の目安として出しています。</p>
@@ -1761,11 +1965,42 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
          '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
 
 
+# トップの最初の画面の衛星（2026-12-16 佐藤さんの依頼「右側に衛星っぽい何かを、測位衛星、地球観測衛星とかの多種類を」
+# → 平面の絵は「酷すぎる。写実的なやつがいい」「スマホ版とPC版の両方」）。画像は assets/sats/*.webp。
+# NASA の公開の3Dモデル（Landsat 8、GOES-R、TDRS、SMAP。NASA の著作物でパブリックドメイン）を、背景を透明にして描き出したもの。
+# 測位衛星は NASA に公開モデルが無いので、当社が3Dで作った一般的な形（特定の衛星の再現ではない）。
+# PC は見出しの右側に散らして置き、せまい画面とスマホは見出しの下に横1列（横に送れる）で出す。
+SAT_ITEMS = [  # (ファイル, 札, PC の位置 left%, top%, 幅%)。PC は左右に互い違いに並べ、重ならないようにする
+    ("tdrs", "通信衛星", 52, 0, 40),
+    ("gps", "測位衛星", 0, 26, 46),
+    ("goes", "気象衛星", 58, 38, 34),
+    ("landsat", "地球観測衛星（光学）", 4, 54, 44),
+    ("smap", "地球観測衛星（レーダー）", 62, 72, 22),
+]
+SATS = ('<ul class="b-sats" aria-label="衛星の種類">' + "".join(
+    f'<li style="--x:{x}%;--y:{y}%;--w:{w}%;--d:{i * .9:.1f}s"><img src="assets/sats/{f}.webp" alt="" loading="eager" decoding="async"><span>{lb}</span></li>'
+    for i, (f, lb, x, y, w) in enumerate(SAT_ITEMS)) + '</ul>')
+
+
 # お知らせの分類（news/ のタブ）。data/notices.json の cat、記事は kind（news・cases）から決める
 NEWS_CATS = [("site", "講座・サイトの更新"), ("cases", "活用事例"), ("news", "業界ニュース")]
 NEWS_CAT_NAME = dict(NEWS_CATS)
 NEWS_PER_KIND = 10
 NEWS_EXTRA = []  # news/ にだけ出す記事（main() が入れる）
+
+
+# 記事の分野（ニュースの絞り込み。上のメニューの「ニュース」の中）。言葉で振り分け、1つの記事が複数の分野に入ってよい
+FIELD_WORDS = {"gnss": r"GNSS|測位|みちびき|QZSS|準天頂|MADOCA",
+               "com": r"衛星通信|通信衛星|Starlink|スターリンク|衛星ブロードバンド|衛星直接通信|衛星インターネット",
+               "wx": r"気象衛星|ひまわり|気象予報|天気予報|気象データ|雨量|天候|降水",
+               "pol": r"内閣府|宇宙基本計画|宇宙戦略基金|宇宙活動法|政策|国土交通省|国交省|農水省|農林水産省|総務省|経済産業省|経産省|文部科学省|閣議|予算"}
+
+
+def fields_of(text):
+    fs = [k for k, p in FIELD_WORDS.items() if re.search(p, text)]
+    if re.search(r"衛星データ|衛星画像|SAR|光学|観測|干渉", text) or not ({"gnss", "com", "wx"} & set(fs)):
+        fs.insert(0, "eo")
+    return fs
 
 
 def news_cat(x):
@@ -1778,23 +2013,55 @@ def news_items(notices, n=None, tagged=False):
     for x in items:
         c = news_cat(x)
         tag = f'<span class="b-newscat c-{c}">{NEWS_CAT_NAME[c]}</span>' if tagged else ""
-        out.append(f'<li data-cat="{c}"><time>{esc(x["date"].replace("-", "."))}</time>{tag}<a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>')
+        fd = (f' data-f="{" ".join(x["fields"])}"' if x.get("fields") else "") + (' data-more="1" hidden' if x.get("more") else "")
+        out.append(f'<li data-cat="{c}"{fd}><time>{esc(x["date"].replace("-", "."))}</time>{tag}<a href="{{r}}{esc(x["url"])}">{esc(x["title"])}</a></li>')
     return "".join(out)
 
 
 def news_tabs(items):
-    """お知らせのタブ。?cat=<分類> で開いた状態を残す。JS が無くても、全部が並ぶ。"""
-    counts = {c: sum(1 for x in items if news_cat(x) == c) for c, _ in NEWS_CATS}
-    tabs = [("all", "すべて", len(items))] + [(c, t, counts[c]) for c, t in NEWS_CATS if counts[c]]
+    """ニュースのタブ。上は分類（?cat=）、下は分野（?f=。観測・測位・通信・気象・政策）。JS が無くても、全部が並ぶ。"""
+    base = [x for x in items if not x.get("more")]
+    counts = {c: sum(1 for x in base if news_cat(x) == c) for c, _ in NEWS_CATS}
+    tabs = [("all", "すべて", len(base))] + [(c, t, counts[c]) for c, t in NEWS_CATS if counts[c]]
     btns = "".join(f'<a role="tab" href="?cat={c}" data-cat="{c}" aria-selected="{"true" if c == "all" else "false"}">{t}<small>{k}</small></a>' for c, t, k in tabs)
-    js = """<script>(function(){var nav=document.querySelector('.b-newstabs'),list=document.querySelector('.b-newslist');if(!nav||!list)return;
-function show(c,push){var ok=nav.querySelector('[data-cat="'+c+'"]');if(!ok)c='all';
-nav.querySelectorAll('[role=tab]').forEach(function(a){a.setAttribute('aria-selected',a.dataset.cat===c?'true':'false')});
-list.querySelectorAll('li').forEach(function(li){li.hidden=c!=='all'&&li.dataset.cat!==c});
-if(push){var u=new URL(location.href);if(c==='all')u.searchParams.delete('cat');else u.searchParams.set('cat',c);history.replaceState(null,'',u)}}
-nav.addEventListener('click',function(e){var a=e.target.closest('[role=tab]');if(!a)return;e.preventDefault();show(a.dataset.cat,true)});
-show(new URLSearchParams(location.search).get('cat')||'all',false)})();</script>"""
-    return f'<nav class="b-newstabs" role="tablist" aria-label="お知らせの分類">{btns}</nav>', js
+    fk = [k for k, _ in FIELDS] + ["pol"]
+    fc = {k: sum(1 for x in items if k in (x.get("fields") or [])) for k in fk}
+    fb = '<a href="?" data-f="" aria-pressed="true">すべての分野</a>' + "".join(
+        f'<a href="?f={k}" data-f="{k}" class="f-{k}" aria-pressed="false">{FIELD_NAME[k]}<small>{fc[k]}</small></a>' for k in fk)
+    js = """<script>(function(){var nav=document.querySelector('.b-newstabs'),fn=document.querySelector('.b-newsfields'),list=document.querySelector('.b-newslist'),em=document.querySelector('.b-newsempty');if(!nav||!list)return;
+var st={cat:'all',f:''};
+function draw(push){var n=0;nav.querySelectorAll('[role=tab]').forEach(function(a){a.setAttribute('aria-selected',a.dataset.cat===st.cat?'true':'false')});
+if(fn)fn.querySelectorAll('a').forEach(function(a){a.setAttribute('aria-pressed',a.dataset.f===st.f?'true':'false')});
+list.querySelectorAll('li').forEach(function(li){var h=(st.cat!=='all'&&li.dataset.cat!==st.cat)||(!st.f&&li.dataset.more)||(st.f&&(' '+(li.dataset.f||'')+' ').indexOf(' '+st.f+' ')<0);li.hidden=h;if(!h)n++});
+if(em)em.hidden=n>0;
+if(push){var u=new URL(location.href);if(st.cat==='all')u.searchParams.delete('cat');else u.searchParams.set('cat',st.cat);if(st.f)u.searchParams.set('f',st.f);else u.searchParams.delete('f');history.replaceState(null,'',u)}}
+nav.addEventListener('click',function(e){var a=e.target.closest('[role=tab]');if(!a)return;e.preventDefault();st.cat=a.dataset.cat;draw(true)});
+if(fn)fn.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;e.preventDefault();st.f=a.dataset.f;draw(true)});
+var q=new URLSearchParams(location.search);st.cat=nav.querySelector('[data-cat="'+q.get('cat')+'"]')?q.get('cat'):'all';st.f=fn&&fn.querySelector('[data-f="'+q.get('f')+'"]')?q.get('f'):'';draw(false)})();</script>"""
+    return (f'<nav class="b-newstabs" role="tablist" aria-label="ニュースの分類">{btns}</nav>'
+            f'<nav class="b-newsfields" aria-label="分野">{fb}</nav>'), js
+
+
+# トップの「サットAI」の大枠（「私たちが、していること」とお知らせの間。2026-12-16 佐藤さんの依頼、案B 会話の見本つき）。
+# 右の会話は見本（動かない）。答えの中身は用語集の「SARセンサ」「光学センサ」（第4章）と同じことだけを書く。
+def ask_ai_section():
+    feats = [("出典つき", "答えの根拠になった講座の章や記事を、番号で示します"),
+             ("次に読む章へ", "勧める章や記事には、そのままリンクします"),
+             ("相談の種類を選べる", "学習コーチ、衛星・データ選び、キャリア相談など")]
+    return f"""<section class="b-sec b-ask"><div class="in">
+  <div class="b-ask-l"><p class="b-eyebrow">ASK SAT AI</p><h2>聞ける人がいなくても、<br>サットAIに聞ける</h2>
+  <p class="b-ask-lead">衛星データのことを社内で聞ける人がいないときも、ひとりで学んでいるときも。サットAIが、講座と記事をもとにその場で答えます。</p>
+  <ul class="b-ask-feat">{''.join(f'<li><b>{h}</b>{d}</li>' for h, d in feats)}</ul>
+  <a class="btn gold big" href="ai/">サットAIに聞いてみる →</a>
+  <p class="b-ask-note">無料の登録で3回まで、会員は1日60回まで。</p></div>
+  <div class="b-ask-chat" aria-hidden="true">
+    <p class="b-ask-tag">サットAIの答えの例</p>
+    <p class="b-ask-q">SAR と光学衛星は、どう使い分けますか</p>
+    <div class="b-ask-a"><p>雲が多い日や夜も地表の変化を見たいなら、SAR が向いています。自分で出した電波の跳ね返りを見るので、天気と時間に左右されにくいからです<sup>1</sup>。</p>
+    <p>色や形を見て判断したいなら、光学衛星です。ただし雲と夜には弱いので、撮れない日がある前提で計画します<sup>2</sup>。</p>
+    <p class="b-ask-src"><span>1</span>第4章　SARセンサ<span>2</span>第4章　光学センサ</p></div>
+  </div>
+</div></section>"""
 
 
 def build_brand(notices):
@@ -1820,9 +2087,11 @@ def build_brand(notices):
 <section class="b-hero">{EARTH}<div class="in">
   <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座</p>
   <h1>衛星を軸に。</h1>
+  {SATS}
   {plan_banner(r, hero=True)}
   <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>
   <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>
+  <a class="b-ai" href="ai/"><span class="b-ai-ico" aria-hidden="true">{ico("help")}</span><span class="b-ai-txt"><b>衛星のこと、サットAIに聞いてみる</b><small>講座と記事をもとに、出典つきでその場で答えます。無料の登録で3回まで、会員は1日60回まで。</small></span><span class="b-ai-go">聞く →</span></a>
 </div></section>
 <section class="b-sec" id="for"><div class="in">
   <p class="b-eyebrow">FOUR SCENES</p><h2>4つの場面の、学ぶ場所です</h2>
@@ -1836,6 +2105,7 @@ def build_brand(notices):
   <p class="b-eyebrow">WHAT WE DO</p><h2>私たちが、していること</h2>
   <div class="b-rows">{''.join(f'<a href="{u}"{' target="_blank" rel="noopener"' if u.startswith('http') else ''}><b>{h}</b><span>{d}</span><em>{l} →</em></a>' for u, h, d, l in does)}</div>
 </div></section>
+{ask_ai_section()}
 <section class="b-sec b-news"><div class="in">
   <div><p class="b-eyebrow">NEWS</p><h2>お知らせ</h2><a href="news/">すべて見る →</a></div>
   <ul>{news_items(notices, 4).replace('{r}', r)}</ul>
@@ -1857,15 +2127,16 @@ def build_brand_pages(notices):
     path = "news/index.html"; r = rel(path)
     items = sorted(notices + NEWS_EXTRA, key=lambda x: x["date"], reverse=True)
     tabs, js = news_tabs(items)
-    body = pagehead("お知らせ", "講座・サイトの更新と、新しい活用事例・業界ニュースの記事のお知らせです。", ((r, "トップ"),), "News") + \
-        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{tabs}<ul class="b-newslist">{news_items(items, tagged=True).replace("{r}", r)}</ul></div>{js}'
-    pub_page(path, "お知らせ", "Satellite to Decision のお知らせ。", body, "news/")
+    body = pagehead("ニュース", "衛星の業界ニュースと活用事例の記事、講座・サイトの更新のお知らせです。分野（観測・測位・通信・気象・政策）でも絞り込めます。", ((r, "トップ"),), "News") + \
+        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{tabs}<ul class="b-newslist">{news_items(items, tagged=True).replace("{r}", r)}</ul>' \
+        f'<p class="b-newsempty" hidden>この分野の記事は、まだありません。これから足していきます。</p></div>{js}'
+    pub_page(path, "ニュース　衛星の観測・測位・通信・気象と政策", "衛星の業界ニュースと活用事例の解説、講座・サイトの更新のお知らせ。観測・測位・通信・気象・政策の分野で絞り込めます。", body, "news/")
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
     body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座のチームライセンス、勉強会と研修、説明用の資料、顧問とPoCの相談まで、部署や団体でまとめて使えます。見積書・請求書・領収書に対応します。", ((r, "トップ"),), "For Organizations") + \
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
-    pub_page(path, "法人の方へ：衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/")
+    pub_page(path, "法人の方へ　衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/")
 
     # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
     path = "ask/index.html"; r = rel(path)
@@ -1924,9 +2195,9 @@ def build_brand_pages(notices):
         kinds = [x for x, u in (("Kindle 版", ku), ("紙の本", pu)) if u]
         bk = f'<p>「{bt}」は、Amazon で{"と".join(kinds)}を販売しています。</p><ul>'
         if ku:
-            bk += f'<li>Kindle 版：{esc(book.get("price", ""))}</li>'
+            bk += f'<li>Kindle 版　{esc(book.get("price", ""))}</li>'
         if pu:
-            bk += f'<li>紙の本（ペーパーバック）：{esc(book.get("paperback_price", ""))}</li>'
+            bk += f'<li>紙の本（ペーパーバック）　{esc(book.get("paperback_price", ""))}</li>'
         bk += '</ul><p style="display:flex;gap:10px;flex-wrap:wrap">'
         if ku:
             bk += f'<a class="btn gold" href="{esc(ku)}" rel="noopener">Kindle 版を Amazon で見る</a>'
@@ -1960,13 +2231,13 @@ def build_brand_pages(notices):
 <tr id="address"><th>所在地</th><td>{esc(COMPANY["address"]) if COMPANY.get("address") else "ご請求があれば、遅滞なく開示します"}</td></tr>
 <tr><th>電話番号</th><td>ご請求があれば、遅滞なく開示します。お問い合わせは、下のメールアドレスか<a href="{r}contact/">お問い合わせフォーム</a>からお願いします</td></tr>
 <tr><th>メールアドレス</th><td>customer.hub@satellite-to-decision.com</td></tr>
-<tr><th>サービス名</th><td>{SITE_NAME} 会員プラン（{COURSE_NAME}、衛星データビジネス活用講座、衛星データ解析エンジニア講座、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、AI に聞く）、衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
-<tr><th>販売価格</th><td>会員プラン：月額 1,480円／月（税込）。1つの契約で、{COURSE_NAME}・衛星データビジネス活用講座・衛星データ解析エンジニア講座 超入門（第2〜6回は準備中）の会員向けの内容、業界別 衛星データ利活用レポート（公開中の全業界）、PDF版「衛星データビジネスの基礎」の受け取り、AI に聞く（1日60回まで）を利用できます。本の特典コードで初めて申し込んだ方は、最初の30日が無料です（<a href="{r}terms/#book">利用規約 第14条の7</a>）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕：1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級：9,200円（準備中のため、受付を止めています）<br>法人・自治体向けのサービス：個別のお見積り（<a href="{r}business/">法人の方へ</a>）<br>2026年12月14日までに申し込まれた契約（検定対策講座の買い切り3,800円・年額、ビジネス活用講座の月額・年額、業界別レポート 個人版、有料顧問チャットなど）は、そのときの料金と条件のまま続きます。新しい受付は終了しました</td></tr>
+<tr><th>サービス名</th><td>{SITE_NAME} 会員プラン（{COURSE_NAME}、衛星データビジネス活用講座、衛星データ解析エンジニア講座、観測・測位・通信・気象の講座、業界別 衛星データ利活用レポート、PDF版「衛星データビジネスの基礎」、サットAI）、衛星データビジネス活用検定〔仮〕、衛星データ解析実技検定 基礎級</td></tr>
+<tr><th>販売価格</th><td>会員プランは月額 1,480円／月（税込）。1つの契約で、{COURSE_NAME}・衛星データビジネス活用講座・衛星データ解析エンジニア講座 超入門（全6回）、観測・測位・通信・気象の講座（地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用）の会員向けの内容、業界別 衛星データ利活用レポート（公開中の全業界）、PDF版「衛星データビジネスの基礎」の受け取り、サットAI（AI に質問できるチャット。1日60回まで）を利用できます。本の特典コードで初めて申し込んだ方は、最初の30日が無料です（<a href="{r}terms/#book">利用規約 第14条の7</a>）<br>受験料（一回払い・税込）<br>衛星データビジネス活用検定〔仮〕　1,000円（1回ごと）<br>衛星データ解析実技検定 基礎級　9,200円（準備中のため、受付を止めています）<br>法人・自治体向けのサービス　個別のお見積り（<a href="{r}business/">法人の方へ</a>）<br>2026年12月14日までに申し込まれた契約（検定対策講座の買い切り3,800円・年額、ビジネス活用講座の月額・年額、業界別レポート 個人版、有料顧問チャットなど）は、そのときの料金と条件のまま続きます。新しい受付は終了しました</td></tr>
 <tr><th>商品代金以外に必要な料金</th><td>インターネットの接続にかかる通信料は、お客様のご負担です</td></tr>
 <tr><th>支払方法</th><td>クレジットカード（決済は Stripe を使います）。法人のお申し込みは、請求書払い（銀行振込）もできます（<a href="{r}business/#paperwork">法人の方へ</a>）</td></tr>
 <tr><th>見積書・請求書・領収書</th><td>個人のお申し込みでも、見積書・請求書・領収書の発行が可能です。<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください</td></tr>
 <tr><th>支払時期</th><td>申し込みのときに最初の料金をお支払いいただきます。その後は、契約が続くかぎり、1か月ごとに同じカードへ自動で請求します（前から年額プランの方は1年ごと）。受験料は、申し込みのときに一回だけお支払いいただきます</td></tr>
-<tr><th>提供時期</th><td>会員プランは、決済が終わると、すぐに全講座の会員向けの内容・業界別レポート・AI に聞くを使えます。PDF版は、会員が<a href="{r}shop/pdf/">PDF版のページ</a>で受け取りを申し込むと、お名前と注文番号の透かしを入れたファイルを作り、メールとそのページでお渡しします（多くの場合1時間以内）。受験料は、決済が終わると受験番号と受験票を発行し、試験は当社がお知らせする受験期間に受けていただきます</td></tr>
+<tr><th>提供時期</th><td>会員プランは、決済が終わると、すぐに全講座の会員向けの内容・業界別レポート・サットAIを使えます。PDF版は、会員が<a href="{r}shop/pdf/">PDF版のページ</a>で受け取りを申し込むと、お名前と注文番号の透かしを入れたファイルを作り、メールとそのページでお渡しします（多くの場合1時間以内）。受験料は、決済が終わると受験番号と受験票を発行し、試験は当社がお知らせする受験期間に受けていただきます</td></tr>
 <tr><th>契約の期間と自動更新</th><td>会員プランは1か月ごとに自動で更新します（前から年額プランの方は1年ごと）。解約しないかぎり続きます。前に申し込まれた検定対策講座の買い切りは自動で更新しません。使える期間は購入日から1年間で、次回の検定の日程が発表されたあとは「次回の試験日の90日後」と比べて遅い日までです</td></tr>
 <tr><th>解約の方法</th><td>学習ページの<a href="{r}my/plan/">会員プラン</a>（前から有料顧問チャットを契約中の方は<a href="{r}my/advisor/">顧問チャット</a>）から、いつでも解約の手続きができます。次の更新日の前までに解約すると、その次からの料金はかかりません。解約しても、支払い済みの期間の終わりまでは使えます</td></tr>
 <tr><th>返品・返金</th><td>デジタルの講座のため、申し込み後の返金はいたしません（期間の途中で解約した場合の日割りの返金もありません）。ただし、二重に決済された場合や、当社の不具合で使えない状態が続いた場合は、全額を返金します。受験料は、お申し込み（お支払い）のあとの取り消し・返金はできません。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は全額を返金します（くわしくは各検定の<a href="{r}courses/marketer/exam/#rules">受験の決まり</a>）。前に購入された検定対策講座の買い切り、業界別レポートの買い切り、PDF版は、デジタルの商品のため、お支払いのあとの返品・返金はいたしません（ファイルが開けないなど当社の不具合のときは、直したものをお渡しするか全額を返金します）。ご連絡は上のメールアドレスまでお願いします</td></tr>
@@ -1984,10 +2255,10 @@ def build_brand_pages(notices):
 <li><a href="{r}legal/">特定商取引法に基づく表示</a>、申し込みの最終確認画面の表示、<a href="{r}privacy/">プライバシーポリシー</a>は、本規約の一部をなします。本規約とこれらの内容が異なる場合は、申し込んだ有料のサービスについては最終確認画面の表示を優先します。</li>
 <li>本サイトは日本国内にお住まいの個人の方を対象としています。法人での利用は、当社と別に取り決めます。</li></ol>
 <h2>第2条（言葉の意味）</h2><ol>
-<li>「利用者」：本サイトを利用するすべての方</li>
-<li>「会員」：本サイトにメールアドレスでログインした利用者</li>
-<li>「有料会員」：当社が定める料金を支払い、有料の範囲を利用できる会員</li>
-<li>「有料の範囲」：本講座の章、模擬試験などのうち、有料会員だけが利用できるもの</li></ol>
+<li>「利用者」は、本サイトを利用するすべての方をいいます</li>
+<li>「会員」は、本サイトにメールアドレスでログインした利用者をいいます</li>
+<li>「有料会員」は、当社が定める料金を支払い、有料の範囲を利用できる会員をいいます</li>
+<li>「有料の範囲」は、本講座の章、模擬試験などのうち、有料会員だけが利用できるものをいいます</li></ol>
 <h2>第3条（本講座の性質）</h2><ol>
 <li>本講座は、サテライトデータビジネス検定の受験準備のために当社が独自に作成した教材です。</li>
 <li>本講座の問題は当社が独自に作成したもので、実際の検定の問題ではありません。</li>
@@ -2003,7 +2274,7 @@ def build_brand_pages(notices):
 <li>有料会員の契約は、会員が申し込みの最終確認画面で内容、料金、更新と解約の条件を確かめ、本規約に同意して申し込み、決済が終わった時点で成立します。</li>
 <li>料金は税込で表示します。支払いはクレジットカードで、決済は当社が委託する決済代行事業者（Stripe）を通じて行います。当社はカード番号を受け取りません。</li>
 <li>有料会員の契約は、会員が解約するまで、申し込んだ期間（1か月。2026年12月14日までに年額で申し込んだ方は1年）ごとに自動で更新し、更新のたびに料金をお支払いいただきます。ただし、検定対策講座の買い切り（第14条の8）は自動で更新しません。</li>
-<li>有料会員（会員プラン）は、1つの契約で、本サイトのすべての講座の会員向けの内容、業界別 衛星データ利活用レポート（第14条の4）、PDF版の受け取り（第14条の5）、AI に聞く（会員の回数）を利用できます。検定の受験料（第14条の6）は別にお支払いいただきます。2026年12月14日までに講座ごとに申し込まれた契約（買い切り・年額・業界別レポート 個人版を含む）も、そのときの料金と期間のまま、同じ範囲を利用できます。</li></ol>
+<li>有料会員（会員プラン）は、1つの契約で、本サイトのすべての講座の会員向けの内容、業界別 衛星データ利活用レポート（第14条の4）、PDF版の受け取り（第14条の5）、サットAI（AI に質問できるチャット。会員の回数）を利用できます。検定の受験料（第14条の6）は別にお支払いいただきます。2026年12月14日までに講座ごとに申し込まれた契約（買い切り・年額・業界別レポート 個人版を含む）も、そのときの料金と期間のまま、同じ範囲を利用できます。</li></ol>
 <h2>第6条（解約）</h2><ol>
 <li>有料会員は、本サイトの会員用の画面から、いつでも解約できます。</li>
 <li>解約すると次回から更新されません。支払い済みの期間の終わりまでは、有料の範囲を利用できます。</li></ol>
@@ -2035,7 +2306,7 @@ def build_brand_pages(notices):
 <li>当社は、システムの保守、障害、災害その他やむを得ない場合に、本サイトを一時的に止めることがあります。</li>
 <li>当社が本サイトの提供を終える場合は、30日以上前に本サイトでお知らせし、有料会員の更新を止めます。支払い済みの期間が残っていても、料金の返金は行いません。</li></ol>
 <h2>第13条（責任の範囲）</h2><ol>
-<li>当社は、本サイトに関して利用者に生じた損害について、当社に故意または重大な過失がある場合を除き、次の額を上限として責任を負います。<ol><li>有料の範囲に関する損害：損害が生じた月（年額の場合はその年）に、その利用者が当社に支払った料金の額</li><li>無料の範囲に関する損害：通常生じる直接の損害の範囲</li></ol></li>
+<li>当社は、本サイトに関して利用者に生じた損害について、当社に故意または重大な過失がある場合を除き、次の額を上限として責任を負います。<ol><li>有料の範囲に関する損害は、損害が生じた月（年額の場合はその年）に、その利用者が当社に支払った料金の額</li><li>無料の範囲に関する損害は、通常生じる直接の損害の範囲</li></ol></li>
 <li>当社に故意または重大な過失がある場合は、前項の上限は適用しません。</li>
 <li>当社は、利用者の通信環境、端末、外部のサービス（メール、決済の Stripe など）の不具合で生じた損害について、当社に故意または過失がない限り責任を負いません。</li></ol>
 <h2>第14条（個人情報、学習の記録、お知らせのメール）</h2><ol>
@@ -2099,7 +2370,7 @@ def build_brand_pages(notices):
 <h2>第18条（一部が無効となった場合）</h2><p>本規約の一部が法令により無効とされた場合でも、残りの部分は引き続き効力を持ちます。</p>
 <h2>第19条（準拠法と裁判所）</h2><p>本規約は日本法に従って解釈します。本サイトに関して争いが生じ、裁判で解決する必要がある場合は、法令で定める裁判所のほか、東京地方裁判所または東京簡易裁判所に訴えを起こすことができるものとします。</p>
 <h2>第20条（お問い合わせ）</h2><p>本サイトについてのお問い合わせは、<a href="{r}contact/">お問い合わせフォーム</a>、または customer.hub@satellite-to-decision.com までお送りください。</p>
-<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>制定：2026年12月6日　改定：2026年12月8日（第14条の2、第14条の3、第14条の4、第14条の5を追加。第14条の4に生成AIでの利用を追加、第14条の7を追加）、2026年12月14日（第14条の9〔紹介パートナー〕を追加）、2026年12月15日（会員プランを月額1,480円の1つにまとめ、全講座・業界別レポート・PDF版・AI に聞くを含めた。第5条、第14条の3〜5、第14条の7〜9を改定）</p>
+<p style="color:var(--muted);font-size:13px">Spacify合同会社（東京都台東区）<br>2026年12月6日制定。改定は2026年12月8日（第14条の2、第14条の3、第14条の4、第14条の5を追加。第14条の4に生成AIでの利用を追加、第14条の7を追加）、2026年12月14日（第14条の9〔紹介パートナー〕を追加）、2026年12月15日（会員プランを月額1,480円の1つにまとめ、全講座・業界別レポート・PDF版・サットAIを含めた。第5条、第14条の3〜5、第14条の7〜9を改定）</p>
 </div></div>
 """
     pub_page(path, "利用規約", "利用規約。", body)
@@ -2122,6 +2393,24 @@ def write_readings():
     rows = (yaml.safe_load((ROOT / "scripts" / "audio_readings.yaml").read_text(encoding="utf-8")) or {}).get("readings", [])
     cards = [[str(r.get("word", r["from"])), str(r.get("say", r["to"]))] for r in rows if isinstance(r, dict) and r.get("card")]
     (OUT / "learn" / "readings.js").write_text("window.SDB_READINGS = " + json.dumps(cards, ensure_ascii=False) + ";\n", encoding="utf-8")
+
+
+
+def colon_check():
+    """全角のコロン「：」を、サイトのページの文に使わない（2026-12-15 佐藤さんの決定「本文以外のサイトページも消したい」）。
+    作ったページの見える文に残っていたら、場所を出す（ビルドは止めない）。旧サイトから取り込む記事・動画のページは、旧サイトのリポジトリで直すので数えない"""
+    hits = []
+    for f in sorted(OUT.rglob("*.html")):
+        rel_path = f.relative_to(OUT).as_posix()
+        if rel_path.startswith(("articles/", "videos/", "news/20", "admin/", "exam/desk/", "support/desk/", "advisor/desk/")):
+            continue
+        s = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->", "", f.read_text(encoding="utf-8"), flags=re.S)
+        s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+        hits += [(rel_path, m.group(0)) for m in re.finditer(r".{0,15}：.{0,15}", s)]
+    if hits:
+        print(f"全角のコロン「：」が、ページの文に {len(hits)} か所あります（文にするか、全角の空白・改行にする）")
+        for p, x in hits[:10]:
+            print(f"  {p}  {x.strip()}")
 
 
 def main():
@@ -2148,12 +2437,19 @@ def main():
         build_videos(vids)
         write_step_videos(vids)
         # 新しい記事を、お知らせにも少しだけ出す
+        fo = lambda a: fields_of(f"{a['title']} {a.get('sub', '')} {a.get('desc', '')}")
         for a in arts[:3]:
-            notices.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
+            notices.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"], "fields": fo(a)})
         # お知らせのページ（news/）には、活用事例と業界ニュースを、それぞれ新しい順に NEWS_PER_KIND 本まで並べる
+        shown = {a["url"] for a in arts[:3]}
         for k in ("cases", "news"):
             for a in [a for a in arts[3:] if a["kind"] == k][:NEWS_PER_KIND - sum(1 for b in arts[:3] if b["kind"] == k)]:
-                NEWS_EXTRA.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"]})
+                NEWS_EXTRA.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"], "fields": fo(a)})
+                shown.add(a["url"])
+        # 測位・通信・気象・政策の記事は少ないので、分野で絞ったときだけ、それより前の記事も出す（more。「すべての分野」では隠す）
+        for a in arts:
+            if a["kind"] in ("cases", "news") and a["url"] not in shown and {"gnss", "com", "wx", "pol"} & set(fo(a)):
+                NEWS_EXTRA.append({"date": a["date"], "kind": "新着記事", "akind": a["kind"], "title": a["title"], "url": a["url"], "fields": fo(a), "more": True})
     else:
         print("記事の取り込み元がありません：", CONTENT)
         write("assets/articles.js", "window.ARTICLES = [];\n")
@@ -2168,6 +2464,8 @@ def main():
     certs.build(sys.modules[__name__])
     certs.build_exam(sys.modules[__name__])
     certs.build_learn(sys.modules[__name__])
+    fields.build(sys.modules[__name__])
+    usetime.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     # sitemap.xml（Search Console に、このアドレスを送る）
@@ -2194,6 +2492,7 @@ def main():
   <nav class="nf-links" aria-label="ほかのページへ"><a class="btn" href="{B}">トップへ戻る</a><a class="btn line" href="{B}learn/#ch05/sar">SARのしくみを学ぶ（第5章）</a></nav>
 </div></main>
 </body></html>""")
+    colon_check()
     print(f"できました：記事 {len(arts)} 本（ニュース {sum(a['kind'] == 'news' for a in arts)}・事例 {sum(a['kind'] == 'cases' for a in arts)}・レポート {sum(a['kind'] == 'reports' for a in arts)}）、動画 {len(vids)} 本")
 
 

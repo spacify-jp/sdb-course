@@ -51,7 +51,7 @@ const ENTRY_STATUS = {pending: "お支払い待ち", paid: "申し込み済み�
 async function call(action, body){
   const sb = await A().client();
   const {data, error} = await sb.functions.invoke("exam", {body: Object.assign({action}, body)});
-  if (error) { let m = ""; try { const j = await error.context.json(); m = j.error + (j.message ? "：" + j.message : ""); } catch(e) {} throw new Error(m || error.message); }
+  if (error) { let m = ""; try { const j = await error.context.json(); m = j.error + (j.message ? "（" + j.message + "）" : ""); } catch(e) {} throw new Error(m || error.message); }
   return data;
 }
 async function rows(table, q){
@@ -74,7 +74,7 @@ function pageCertHome(){
     const avg = chs.length ? Math.round(chs.reduce((a, c) => a + ((s[c.id] || {}).pct || 0), 0) / chs.length) : 0;
     const resume = L && chs.find(c => c.id === L.id);
     box.innerHTML = `<p style="margin:-4px 0 12px;font-size:14px;color:var(--muted)">全${chs.length}${cid === "analysis" ? "回" : "章"}　講座全体の進み具合 <b>${avg}%</b>${member ? "" : "　<span class=\"lock-tag\">会員</span> 会員プランで全部を学べます"}</p>
-      ${resume ? `<p style="margin:0 0 12px"><a class="btn gold" href="${ROOT}learn/${cid}/#${resume.id}">続きから：${esc(unitName(cid, resume))}</a></p>` : ""}
+      ${resume ? `<p style="margin:0 0 12px"><a class="btn gold" href="${ROOT}learn/${cid}/#${resume.id}">続きから　${esc(unitName(cid, resume))}</a></p>` : ""}
       <ol class="cert-chs">${chs.map(c => { const x = s[c.id] || {};
         return `<li><a href="${ROOT}learn/${cid}/#${c.id}"><span class="no">${cid === "analysis" ? "第" + c.no + "回" : "第" + c.no + "章"}</span><b>${esc(c.title)}</b>
           <span class="bar"><i style="width:${x.pct || 0}%"></i></span><span class="pct">${x.pct || 0}%</span></a></li>`; }).join("")}</ol>
@@ -111,7 +111,7 @@ async function pageExamApply(){
   const done = id => mine.find(x => x.round_id === id && x.status !== "pending");
   const avail = rounds.filter(x => !done(x.id));
   const booked = rounds.filter(x => done(x.id)).map(x => done(x.id));
-  const bookedNote = booked.length ? `<p class="ok-note">お申し込み済みの回：${booked.map(b => `${esc((rounds.find(x => x.id === b.round_id) || {}).title || "")}（受験番号 <b>${esc(b.exam_no || "")}</b>、<a href="${ROOT}my/exams/?ticket=${b.id}">受験票</a>）`).join("、")}</p>` : "";
+  const bookedNote = booked.length ? `<p class="ok-note">お申し込み済みの回　${booked.map(b => `${esc((rounds.find(x => x.id === b.round_id) || {}).title || "")}（受験番号 <b>${esc(b.exam_no || "")}</b>、<a href="${ROOT}my/exams/?ticket=${b.id}">受験票</a>）`).join("、")}</p>` : "";
   if (!avail.length) { box.innerHTML = roundsInfo(rounds) + bookedNote; return; }
   const want = qs.get("round");
   let r = avail.find(x => x.id === want) || avail[0];
@@ -122,8 +122,8 @@ async function pageExamApply(){
     ${qs.get("cancel") ? `<p class="soon-note">お支払いは取り消されました。もう一度お申し込みいただけます。</p>` : ""}
     <form id="ex-form" class="form" style="margin-top:14px">
       ${pick}
-      <label>合格証に載せるお名前<span class="req">必須</span><input type="text" name="name" required maxlength="40" autocomplete="name" placeholder="例：衛星 太郎"></label>
-      <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input type="text" name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="例：Taro Eisei"></label>
+      <label>合格証に載せるお名前<span class="req">必須</span><input type="text" name="name" required maxlength="40" autocomplete="name" placeholder="たとえば 衛星 太郎"></label>
+      <label>英語の合格証に載せるお名前（ローマ字）<span class="req">必須</span><input type="text" name="name_en" required maxlength="60" pattern="[A-Za-z][A-Za-z .'\\-]*" autocomplete="name" placeholder="たとえば Taro Eisei"></label>
       <p style="font-size:13px;color:var(--muted);margin:0 0 10px">お名前は、受験票と合格証にそのまま載ります。受験は、お支払いのあとすぐ学習ページの受験の一覧に出る受験コード（お一人ずつ。メールでもお送りします）で、試験会場のページに入って受けます。${r.auto ? "お申し込みの日から14日以内なら、平日も土日もいつでも始められます。合否は提出のあと自動で判定し、メールでお知らせします。" : ""}前に受けた日から30日のあいだは、次の回に申し込めません。</p>
       <p class="no-refund" style="margin:0 0 10px;padding:10px 12px;border:1px solid #e0a21b;border-radius:8px;background:#fff8e6;font-size:14px"><b>お申し込み後の返金はできません。</b>お支払いのあとは、ご都合による取り消し・受験しなかった場合も含めて、受験料はお返しできません（当社の都合で試験を中止した場合を除きます）。</p>
       <label class="check"><input type="checkbox" name="agree" required> <span>お申し込み後の返金はできないことを確かめ、<a href="#rules">受験の決まり</a>と<a href="${ROOT}terms/#exam" target="_blank" rel="noopener">利用規約</a>に同意します</span></label>
@@ -191,7 +191,7 @@ async function pageExams(){
   const levels = {}, results = {};
   await Promise.all(list.filter(x => x.decided_at).map(async x => { try { const {data} = await (await A().client()).rpc("exam_my_result", {p_entry: x.id}); if (data && data.levels) { levels[x.id] = data.levels; results[x.id] = data; } } catch(e) {} }));
   const fname = (x, k) => { const f = ((CERTS[x.cert] || {}).fields || {})[k]; return f ? `分野${esc(k)}（${esc(f[0])}）` : `分野${esc(k)}`; };
-  const lv = x => levels[x.id] ? `<br><span style="font-size:13px">分野ごとの理解の目安：${Object.keys(levels[x.id]).sort().map(k => `${fname(x, k)} ${esc(levels[x.id][k])}`).join("　")}（A＝よく理解している、B＝おおむね理解している、C＝見直しが必要）</span>` : "";
+  const lv = x => levels[x.id] ? `<br><span style="font-size:13px">分野ごとの理解の目安　${Object.keys(levels[x.id]).sort().map(k => `${fname(x, k)} ${esc(levels[x.id][k])}`).join("　")}（A＝よく理解している、B＝おおむね理解している、C＝見直しが必要）</span>` : "";
   // 不合格だった回のうち、いちばん新しいものについて、学び直す章と、次に申し込める回を出す
   const lastFail = list.filter(x => x.status === "failed" && results[x.id]).sort((a, b) => String(b.decided_at).localeCompare(String(a.decided_at)))[0];
   let member = false;
@@ -221,13 +221,13 @@ function studyPanel(x, res, rounds, member){
   const auto = rounds.some(r => r.cert === x.cert && r.auto);
   const learn = ch => `${ROOT}learn/${x.cert}/#${ch}`;
   const chLink = ([ch, t, free]) => `<a href="${learn(ch)}">第${Number(ch.slice(2))}章 ${esc(t)}</a>${free ? "（無料）" : ""}`;
-  const rows = F ? weak.map(k => `<li><b>${esc(lv[k] === "C" ? "まず見直す" : "余裕があれば")}</b>　分野${esc(k)}（${esc(F[k] ? F[k][0] : "")}）：${F[k] ? F[k][1].map(chLink).join("、") : ""}</li>`).join("") : "";
+  const rows = F ? weak.map(k => `<li><b>${esc(lv[k] === "C" ? "まず見直す" : "余裕があれば")}</b>　分野${esc(k)}（${esc(F[k] ? F[k][0] : "")}）　${F[k] ? F[k][1].map(chLink).join("、") : ""}</li>`).join("") : "";
   return `<section class="panel"><h2>次の回に向けて</h2>
     <p style="margin:0 0 8px">前回の結果から、講座で学び直すとよい章です。各章の終わりの実務演習と章末問題は、本番と同じ形の問題です。</p>
     ${rows ? `<ul style="margin:0 0 8px;padding-left:1.2em">${rows}</ul>` : ""}
     ${K.drill ? `<p style="margin:0 0 8px">仕上げに、<a href="${learn(K.drill[0])}">第${Number(K.drill[0].slice(2))}章 ${esc(K.drill[1])}</a>で、本番と同じ形で時間を計って解いてみてください。</p>` : ""}
     ${member ? "" : `<p style="margin:0 0 8px;font-size:14px">第1章はだれでも無料で読めます。第2章からは会員プラン（${esc(K.price || "月額1,480円・全講座見放題")}・税込）で読めます。<a href="${ROOT}my/plan/">会員プランを見る</a></p>`}
-    <p style="margin:0;font-size:14px">${auto ? `${after ? `次は、${day(after + 86400000)}から申し込めます（前に受けた日から30日あけます）。` : ""}<a href="${ROOT}courses/${esc(x.cert)}/exam/">申し込みのページ</a>から、その日以降の好きな日に申し込めます。` : `${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回：<a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}`}</p></section>`;
+    <p style="margin:0;font-size:14px">${auto ? `${after ? `次は、${day(after + 86400000)}から申し込めます（前に受けた日から30日あけます）。` : ""}<a href="${ROOT}courses/${esc(x.cert)}/exam/">申し込みのページ</a>から、その日以降の好きな日に申し込めます。` : `${after ? `次は、${day(after)}より後に始まる回に申し込めます（前に受けた日から30日あけます）。` : ""}${next ? `受付中の回は <a href="${ROOT}courses/${esc(x.cert)}/exam/">${esc(next.title || "次の回")}</a>` : "次の回の受付が始まったら、メールでお知らせします。"}`}</p></section>`;
 }
 // 受験期間の中で、支払い済み（受験の途中も含む）なら「受験する」を出す。受けられるかの最後の判断はサーバー（exam_start）
 function canTake(x, r){
@@ -245,7 +245,7 @@ function renderTicket(box, t, r){
       <dt>${r.auto ? "受けるときに用意するもの" : "当日に用意するもの"}</dt><dd>パソコンかスマートフォンと、安定したインターネット。${r.auto ? (t.access_code && canTake(t, r) ? "下の受験コード（メールでもお送りします）" : "メールで届く受験コード") : "試験の2日前にメールで届く受験コード"}</dd>
       ${r.auto && t.access_code && canTake(t, r) ? `<dt>受験コード</dt><dd class="t-no">${esc(fmtCode(t.access_code))}<br><a class="btn gold small no-print" href="${ROOT}exam/room/?code=${encodeURIComponent(t.access_code)}">試験会場へ（このコードで入る）</a><br><span style="font-size:13px">お一人だけ・この回だけ使えるコードです。ほかの人に渡さないでください。</span></dd>` : ""}
       <dt>受験料</dt><dd>${t.amount ? yen(t.amount) + "（お支払い済み）" : "お支払い済み"}　${t.paid_at ? day(t.paid_at) : ""}</dd></dl>
-    <p class="t-note">この受験票は、受験のときに受験番号を確かめるために使います。印刷するか、画面を保存しておいてください。運営：Spacify合同会社</p></div>
+    <p class="t-note">この受験票は、受験のときに受験番号を確かめるために使います。印刷するか、画面を保存しておいてください。運営会社　Spacify合同会社</p></div>
     <p class="no-print" style="margin-top:14px"><button class="btn gold" type="button" onclick="print()">印刷する</button> <a class="btn line" href="${ROOT}my/exams/">申し込みの一覧へ</a></p>`;
 }
 
@@ -300,14 +300,14 @@ function renderVerify(box, c, K, name, match){
     <dl class="kv"><dt>合格証の番号</dt><dd><b>${esc(c.id)}</b></dd>
       <dt>認定</dt><dd>${esc(sdName(K))}<br><small style="color:var(--muted)">${esc(c.title)}に合格</small></dd>
       <dt>合格日</dt><dd>${day(c.issued_on)}</dd><dt>発行</dt><dd>Spacify合同会社（Satellite to Decision）</dd>
-      ${name != null ? `<dt>お名前</dt><dd>${match ? `<b class="cv-yes">一致しました</b>（入れたお名前：${esc(name)}）` : `<b class="cv-no">一致しませんでした</b>（入れたお名前：${esc(name)}）<br><small>旧姓・通称・ローマ字の綴りの違いのこともあります。ご本人に、合格証の共有のリンクをお尋ねください。</small>`}</dd>` : ""}</dl>
-    <form class="form cv-name" id="cv-name" style="margin-top:14px"><label>履歴書などのお名前と照らし合わせる<input name="name" maxlength="60" autocomplete="off" placeholder="例：衛星 太郎　または　Taro Eisei"></label>
+      ${name != null ? `<dt>お名前</dt><dd>${match ? `<b class="cv-yes">一致しました</b>（入れたお名前は ${esc(name)}）` : `<b class="cv-no">一致しませんでした</b>（入れたお名前は ${esc(name)}）<br><small>旧姓・通称・ローマ字の綴りの違いのこともあります。ご本人に、合格証の共有のリンクをお尋ねください。</small>`}</dd>` : ""}</dl>
+    <form class="form cv-name" id="cv-name" style="margin-top:14px"><label>履歴書などのお名前と照らし合わせる<input name="name" maxlength="60" autocomplete="off" placeholder="たとえば 衛星 太郎　または　Taro Eisei"></label>
       <p style="margin:8px 0 0"><button class="btn gold small" type="submit">一致するか確かめる</button></p>
       <p style="font-size:12.5px;color:var(--muted);margin:6px 0 0">合格証に載るお名前は表示しません。入れたお名前が一致するかだけをお答えします（空白や大文字・小文字の違いは問いません）。入れたお名前は保存しません。</p></form>
   </section>
   <p style="font-size:14px"><a href="./">別の番号を確かめる</a></p></div>
   <div><section class="panel" style="font-size:14px"><h2 style="font-size:17px">この認定が示すこと</h2><p style="margin:0 0 8px">${esc(K.badge)}</p>
-    <p style="margin:0 0 8px;color:var(--muted)">取得の条件：${esc(K.criteria)}。有効期限はありません。得点は公開しません。</p>
+    <p style="margin:0 0 8px;color:var(--muted)">取得の条件は、${esc(K.criteria)}。有効期限はありません。得点は公開しません。</p>
     <p style="margin:0;color:var(--muted)">${aboutCert(K)}</p></section>
   <section class="panel" style="font-size:13.5px;color:var(--muted)"><h2 style="font-size:16px;color:inherit">照会で表示するもの</h2>
     <p style="margin:0">番号だけで分かるのは、本物か（有効か取り消しか）・認定の名前・合格日です。お名前は、ご本人が共有のリンクを渡した相手にだけ表示します。照合は、ご本人が申し込みのときに届け出たお名前と比べます。</p></section></div></div>`;
@@ -321,7 +321,7 @@ function renderVerify(box, c, K, name, match){
 }
 function verifyForm(box, err, id){
   box.innerHTML = `<div class="m-cols wide-side"><div><section class="panel"><h2>合格証の照会</h2>
-    <p style="font-size:14px">${esc(CERTS.marketer.sd)}・${esc(CERTS.analysis.sd)}の合格証の番号（例：SDM-2027-00001）を入れると、Spacify合同会社が発行した有効な合格証かを確かめられます。採用や配属のときの確認にお使いください。</p>
+    <p style="font-size:14px">${esc(CERTS.marketer.sd)}・${esc(CERTS.analysis.sd)}の合格証の番号（たとえば SDM-2027-00001）を入れると、Spacify合同会社が発行した有効な合格証かを確かめられます。採用や配属のときの確認にお使いください。</p>
     ${err ? `<p class="soon-note" style="border-color:var(--red)">${err}</p>` : ""}
     <form class="form" method="get"><label>合格証の番号<input name="id" required maxlength="30" value="${esc(id || "")}" placeholder="SDM-2027-00001" autocapitalize="characters" spellcheck="false"></label>
     <p style="margin:10px 0 0"><button class="btn gold" type="submit">確かめる</button></p></form>
@@ -360,7 +360,7 @@ function ownerTools(c, K, vurl, shareUrl){
 }
 function cardText(c, K, vurl){
   const d = new Date(c.issued_on);
-  return `${sdName(K)}（${d.getFullYear()}年${d.getMonth() + 1}月取得、合格証番号 ${c.id}）\n※Spacify合同会社の独自の認定です（サテライトデータビジネス検定とは別のものです）\n照会：${vurl}`;
+  return `${sdName(K)}（${d.getFullYear()}年${d.getMonth() + 1}月取得、合格証番号 ${c.id}）\n※Spacify合同会社の独自の認定です（サテライトデータビジネス検定とは別のものです）\n照会 ${vurl}`;
 }
 function bindOwner(box, c, K, vurl){
   box.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {

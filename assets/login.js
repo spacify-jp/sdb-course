@@ -7,8 +7,10 @@
   const qs = new URLSearchParams(location.search);
   // 戻る先は、このサイトの中のページだけにする。?course=marketer や ?entry=… も残す
   // （残さないと、ほかの講座の申し込みや受験の画面から来た人が、検定対策講座の学習ページに戻されてしまう）
+  // 「+」「*」も通す（2026-12-15）。URLSearchParams は空白を「+」にするので、AI に聞く（ai/?about=…&t=第1章 …&q=…）から
+  // ログインした人が、学習ページに戻されて記事・ステップの札と書いた質問を失っていた
   const raw = qs.get("next") || "my/";
-  const next = /^[a-z0-9_\-\/]*(\?[A-Za-z0-9_\-=&%.]*)?(#[A-Za-z0-9_\-\/]*)?$/i.test(raw) && !raw.startsWith("/") ? raw : "my/";
+  const next = /^[a-z0-9_\-\/]*(\?[A-Za-z0-9_\-=&%.+*]*)?(#[A-Za-z0-9_\-\/]*)?$/i.test(raw) && !raw.startsWith("/") ? raw : "my/";
   const box = $("#login");
   const cameBack = location.hash.includes("access_token");   // メールのリンクから戻ってきた
   let email = "";

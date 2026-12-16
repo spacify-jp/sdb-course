@@ -44,7 +44,7 @@ async function init(){
 function codeForm(note){
   view(`<section class="panel take-code"><h2>受験コードを入れてください</h2>
     <p>お申し込みのメールアドレスへ「受験コード」（12文字）をお送りしています。いつでも受けられる検定は、ログインして<a href="${ROOT}my/exams/">学習ページの受験の一覧</a>を開くと、その場でコードが出ます（メールが届くまで待たなくて大丈夫です）。日程を決めて行う検定は試験の2日前に届きます。コードはお一人ずつ、この回だけ使えます。ほかの人に教えないでください。</p>
-    <form id="t-code-form"><label>受験コード<input id="t-code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="例：ABCD-2345-EFGH" maxlength="20"></label>
+    <form id="t-code-form"><label>受験コード<input id="t-code" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="たとえば ABCD-2345-EFGH" maxlength="20"></label>
       <p><button class="btn gold" type="submit">入る</button> <span class="t-note" id="t-code-note">${note || ""}</span></p></form>
     <p class="t-note">メールが届かないときは、迷惑メールのフォルダもご確認のうえ、<a href="${ROOT}contact/?kind=cert">お問い合わせ</a>ください。</p></section>`);
   $("#t-code-form").onsubmit = e => { e.preventDefault(); enter($("#t-code").value); };
@@ -179,7 +179,7 @@ function go(i, scroll){
   } else if (kind === "order") {
     const seq = Array.isArray(a) ? a : [];
     body = `<p class="take-how">${HOW.order}</p><div class="take-choices" role="group">${it.choices.map((c, k) => { const p = seq.indexOf(k); return `<button type="button" aria-pressed="${p >= 0}" data-k="${k}" class="take-choice order${p >= 0 ? " on" : ""}"><i class="take-num" aria-hidden="true">${p >= 0 ? p + 1 : ""}</i><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`; }).join("")}</div>
-      <p class="take-seq">あなたの順：${seq.length ? seq.map(k => KANA[k]).join(" → ") : "（まだ）"}${seq.length && seq.length < it.choices.length ? `　あと${it.choices.length - seq.length}つ` : ""}
+      <p class="take-seq">あなたの順　${seq.length ? seq.map(k => KANA[k]).join(" → ") : "（まだ）"}${seq.length && seq.length < it.choices.length ? `　あと${it.choices.length - seq.length}つ` : ""}
         ${seq.length ? `<button class="btn line small" type="button" id="t-reset">順番を消す</button>` : ""}</p>`;
   } else {
     body = `<div class="take-choices" role="radiogroup">${it.choices.map((c, k) => `<button type="button" role="radio" aria-checked="${a === k}" data-k="${k}" class="take-choice${a === k ? " on" : ""}"><b>${KANA[k]}</b><span>${esc(c.t)}</span></button>`).join("")}</div>`;

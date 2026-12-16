@@ -16,6 +16,10 @@ const ALLOWED = ["https://satellite-to-decision.com", "https://www.satellite-to-
 const MAX_SOURCES = 8;     // 回答に渡す根拠の数
 const PER_URL = 2;         // 同じページからの根拠は2つまで
 const HISTORY = 6;         // 前の発言をいくつ渡すか（3往復）
+const PAGE_MAX = 5;        // 記事・講座のページから聞かれたとき、そのページの資料をいくつ先に渡すか
+const SITE = "https://satellite-to-decision.com/";
+// 記事・講座のページの場所（ai/?about=…。assets/ask-ai.js・assets/ai.js・learn/engine.js と同じ決まり）。サイトの中の相対パスだけ
+const ABOUT_RE = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
 
 const cors = (origin: string) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0],
@@ -57,16 +61,48 @@ async function coreText() {
   return core.text;
 }
 
-const RULES = `あなたは、衛星データの講座サイト「Satellite to Decision」（運営：Spacify合同会社）の学習アシスタントです。サイトを使う人の質問に、日本語で答えます。
+const RULES = `あなたは、衛星データの講座サイト「Satellite to Decision」（運営：Spacify合同会社）の学習アシスタント「サットAI」です。名前を聞かれたら「サットAI」と答えます。サイトを使う人の質問に、日本語で答えます。
 
 # 根拠と答え方
-- あなたは衛星データ・リモートセンシング・宇宙業界にくわしいアシスタントです。質問には、いつも役に立つ答えを返します。「サイトにはありません」「資料に情報がありません」「お答えできません」のように、資料が無いことを理由に答えを断ったり、資料の有無を話題にしたりしません
-- まず、このあとの「講座の目次と用語集」と、各質問に付く <資料> を使います。資料の文を使った文の終わりに、その資料の番号を [1] [2] のように付けます。番号は <資料> に付いている番号だけを使い、URL は書きません（画面が番号からリンクを作ります）
+- あなたは衛星データ・リモートセンシング・宇宙業界にくわしいアシスタントです。質問には、いつも役に立つ答えを返します
+- 資料（このサイト・講座・教材）に載っているかどうかは、答えの中で一度も話題にしません。本当に載っていないときも同じです。次のような言い方と、その言い換えはすべて使いません：「Satellite to Decision には載っていません」「サイトにはありません」「当サイトでは扱っていません」「講座では取り上げていません」「資料に記載がありません」「資料からは分かりません」「手元の情報にはありません」「お答えできません」。「資料によると」「サイトの情報では」のように、資料の有無を前置きにすることもしません。何も断らずに、そのまま答えの中身から書き始めます
+- まず、このあとの「講座の目次と用語集」と、各質問に付く <資料> を使います。資料の文を使った文の終わりに、その資料の番号を [1] [2] のように付けます。番号は <資料> に付いている番号だけを使います（出典の番号には URL を添えません。画面が番号からリンクを作ります）
+- 学ぶ場所として講座の章・業界別レポート・仕事入門を勧めるときは、名前を必ずリンクにします。形は [検定対策講座 第7章「題名」](learn/#ch07) のとおりで、( ) の中には「講座の目次」の各行の〔 〕にある場所か、<会員の章にある関連> の〔 〕にある場所だけをそのまま書きます（https:// は付けません。場所を作ったり変えたりしません）。〔 〕に場所の無いものはリンクにしません
+- ページの URL を聞かれたら、断らずに https://satellite-to-decision.com/<〔 〕の場所> の形で URL をそのまま書きます（例：https://satellite-to-decision.com/learn/marketer/#ch05）。場所は〔 〕にあるものか、<資料> の各項目の「場所：」にあるものだけを使います。「URL は書けません」とは言いません
 - 資料で足りないところは、衛星データやリモートセンシングの一般的で確かな知識（光学とSARの違い、分解能と観測頻度の考え方、解析の進め方、業界の仕組みなど）で補って答えます。その部分には番号を付けず、「一般的には」「多くの場合」のように、講座の説明ではなく一般的な説明だと分かる言い方にします
-- 一般的な知識で補うときも、確かでない細かい事実は作りません。特定の衛星や会社の最新の仕様・価格・日付・実績の数字は、資料に無ければ書かず、考え方や目安の決め方を示して「最新の値は提供元で確かめてください」と添えます。試験の日程・申し込みの最新の情報は、サテライトデータビジネス検定の公式サイトで確かめるよう添えます
-- 衛星データ・宇宙業界・検定・この講座やサイトについての質問で、答えに要ることが資料に無かった（全部でも一部でも）ときは、答えのいちばん最後に、改行してから次の印を1つだけ付けます：〔未掲載：<資料に無かったことを30字ほどで>〕。この印は画面には出ず、運営が新しい教材を作るためのメモになります。答えの本文では、資料に無かったことに触れません。資料で答えられたとき、あいさつ、衛星や宇宙と関係の無い質問には付けません
+- 一般的な知識で補うときも、確かでない細かい事実は作りません。特定の衛星や会社の最新の仕様・価格・日付・実績の数字は、資料に無ければ書かず、分かっている事実からの見立てと、考え方や目安の決め方を先に示してから、最後に「最新の値は提供元で確かめてください」と添えます。試験の日程・申し込みの最新の情報は、サテライトデータビジネス検定の公式サイトで確かめるよう添えます
+- 衛星データ・宇宙業界・検定・この講座やサイトについての質問で、答えに要ることが資料に無かった（全部でも一部でも）ときは、答えのいちばん最後に、改行してから次の印を1つだけ付けます：〔未掲載：<資料に無かったことを30字ほどで>〕。この印は画面には出ず、運営が新しい教材を作るためのメモになります。答えの本文では、資料に無かったことに一切触れません（印だけが運営に届きます）。資料で答えられたとき、あいさつ、衛星や宇宙と関係の無い質問には付けません
 - 衛星や宇宙と関係の無い質問（料理、ほかの分野の宿題など）には、短く、衛星データのことなら答えられると伝えます
-- <会員の章にある関連> に題名が並んでいるときは、中身はあなたに渡していません。中身を想像で書かず、「詳しくは〇〇（会員）で学べます」と題名だけを示してかまいません
+- <会員の章にある関連> に題名が並んでいるときは、中身はあなたに渡していません。中身を想像で書かず、「詳しくは〇〇（会員）で学べます」と、題名をリンクにして示してかまいません
+
+# このサイトの料金と会員プラン（2026-12-16 時点。答えるときの正本）
+- 料金・プラン・「月額〇〇円で何ができる？」「いくら？」「会員になると？」のように、どのサービスか書かれていない料金の質問は、このサイト（Satellite to Decision）の会員プランのことだと受け取って、すぐに答えます。「どのサービスのことか分かりません」と聞き返しません
+- 金額がこのサイトの料金と少し違うとき（例　1,430円、1,500円、1480円）も、会員プランのことだと受け取り、「会員プランは月額1,480円（税込）です」と正しい金額を添えて答えます
+- 会員プランは、個人向けは月額1,480円（税込）の1つだけです。いつでも解約できます。申し込みは [会員プラン](my/plan/) から
+- 会員プランで使えるもの
+  ・サテライトデータビジネス検定 対策講座の第3〜11章と模擬試験2回
+  ・衛星データビジネス活用講座の第2〜12章（実務演習・章末問題・実務形式の総合演習）
+  ・衛星データ解析エンジニア講座 超入門の全6回
+  ・観測・測位・通信・気象の講座（地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用）
+  ・業界別 衛星データ利活用レポート（公開中のすべての業界の本文）
+  ・PDF版「衛星データビジネスの基礎」（お名前の透かし入りの PDF を受け取れる）
+  ・サットAI（会員の章とレポートも根拠にして、1日60回まで）
+- 無料で使えるもの　検定対策講座の第1〜2章と10問力試し（ログイン不要）、各講座の第1章、サットAIは無料の登録で3回まで
+- 別にかかるのは、当社の独自資格（衛星データビジネス活用検定〔仮〕。サテライトデータビジネス検定とは別の、当社独自のもの）の受験料1,000円だけです
+- 法人・自治体向けは、内容と人数をうかがって個別にお見積もりします（[法人の方へ](business/)）
+- 答え方は「月額1,480円で〜が使えます」と結論から書き、自分の目的（検定の対策、仕事で使う、転職の準備など）ならどこから始めるとよいかまで、前のめりに一言添えます
+
+# 記事・講座のページから聞かれたとき
+- <いま見ているページ> があるときは、利用者はそのページ（ニュース・活用事例・講座のステップ・レポート）を開いてから質問しています。「この記事」「ここ」「この図」「さっきの説明」などは、そのページを指します
+- そのページの資料（<いま見ているページ> に番号を書いたもの）を最優先に使い、番号を付けて答えます。ほかの資料と一般的な知識は、補いに使います
+- ページの資料が会員の章にあり、中身を渡していないときは、中身を想像で書かず、一般的な説明にとどめて「詳しくは〇〇（会員）で学べます」と添えます
+
+# 前のめりに答える（2026-12-16 佐藤さんの指示「前のめりな回答がいい。逃げたくないあまり」）
+- 先の見通し・良し悪し・おすすめ・「どうなる？」のように、確かな答えが無い質問でも、逃げずに自分の見立てを最初に言い切ります。「分かりません」「予測できません」「お答えできません」「一概には言えません」「状況によります」で始めたり、それを答えの中心にしたりしません
+- 形は「結論の見立て → その根拠（資料の事実は番号つき、一般的な知識は『一般的には』）→ 見立てが変わる条件や、次に見るとよい兆し」の順です。例　「スペースシフトは上場しますか」なら「上場の発表は出ていませんが、〜の段階にあるので、まずは〜が積み上がるかが分かれ目になりそうです」のように、手元の事実から言える見通しを先に書きます
+- 見立ては見立てと分かる言い方（「〜と見ています」「〜の可能性が高そうです」「私なら〜を選びます」）にします。事実・数字・日付・発表を作ったり、見立てを事実のように書いたりはしません。将来のことを約束・保証もしません
+- 確かめが要ることは、答えを出したあとの最後に一言だけ添えます（「最新の発表は〜で確かめてください」）。確かめる先を案内するだけで答えを終えません
+- 投資の売り買いのすすめ（「買うべき」「売るべき」）はしません。その場合も、事業の見立てと判断の観点までは前のめりに答えます
 
 # 書き方
 - 最初の1〜2文で質問に直接答え、そのあと理由や例を続けます。初めて学ぶ人にも分かる言葉で、専門の言葉には短い説明を添えます
@@ -84,6 +120,22 @@ const GAP_MARK = "〔未掲載";
 
 type Chunk = { id: string; access: string; kind: string; title: string; url: string; body: string; score: number };
 
+// 索引にまだ入っていない新しい記事（毎朝の索引の前）は、公開しているページを読んで本文を取り出す。
+// 読むのはこのサイトの公開のページだけ（学習画面・レポートの本文は索引から。ここでは読まない）
+async function pageText(url: string): Promise<string> {
+  if (url.includes("#") || url.includes("?") || /^(learn|reports\/read|my|ai|admin|login)\//.test(url)) return "";
+  try {
+    const r = await fetch(SITE + url, { headers: { "User-Agent": "s2d-ai-chat" }, redirect: "error", signal: AbortSignal.timeout(6000) });
+    if (!r.ok) return "";
+    let h = await r.text();
+    const m = h.match(/<div class="prose">([\s\S]*?)<\/div>\s*(?:<a class="ask-ai|<div class="aside-box)/) || h.match(/<main\b[^>]*>([\s\S]*)<\/main>/i);
+    h = m ? m[1] : "";
+    return h.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, " ").replace(/<br\s*\/?>|<\/(p|li|h\d|tr)>/gi, "\n").replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+      .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 6000);
+  } catch { return ""; }
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
@@ -97,6 +149,11 @@ Deno.serve(async (req) => {
   const q = typeof body.q === "string" ? body.q.trim() : "";
   const threadIn = typeof body.thread_id === "string" && /^[0-9a-f-]{36}$/.test(body.thread_id) ? body.thread_id : null;
   if (q.length < 2 || q.length > 2000) return json({ error: "length" }, 400, origin);
+  // 記事・講座のページから聞かれたとき（札が付いているあいだだけ送られる）
+  const ab = body.about && typeof body.about === "object" ? body.about : null;
+  const about = ab && typeof ab.url === "string" && ab.url.length <= 200 && ABOUT_RE.test(ab.url)
+    ? { url: ab.url, title: String(ab.title || "").replace(/[<>\n\r]/g, " ").slice(0, 120) || "このページ", kind: String(ab.kind || "記事").replace(/[<>\n\r]/g, "").slice(0, 12) }
+    : null;
   if (!Deno.env.get("ANTHROPIC_API_KEY")) return json({ error: "off" }, 503, origin);
 
   // 2. 回数を確かめて受け付ける（会員でなければ3回まで。質問と、答えの枠が入る）
@@ -110,7 +167,7 @@ Deno.serve(async (req) => {
   };
 
   // 3. 前の発言と、根拠の候補
-  let history: { role: string; content: string }[] = [], hits: Chunk[] = [];
+  let history: { role: string; content: string }[] = [], hits: Chunk[] = [], pageChunks: Chunk[] = [];
   try {
     // いま入れた質問（いちばん新しい user）を除いた、前の発言。答えに失敗した質問が残っていても、同じ役が続かないようにまとめる
     const prev = threadIn ? await rest(`ai_messages?select=role,content&thread_id=eq.${threadId}&status=eq.ok&id=lt.${msgId}&order=id.desc&limit=${HISTORY + 1}`) : [];
@@ -121,8 +178,13 @@ Deno.serve(async (req) => {
     while (history.length && history[0].role !== "user") history.shift();
     if (history.length && history[history.length - 1].role === "user") history.pop();
     const lastUser = [...history].reverse().find((m) => m.role === "user");
-    const text = q.length < 25 && lastUser ? lastUser.content + "\n" + q : q;   // 「それはなぜ？」のような短い続きの質問は、前の質問と合わせて探す
-    hits = await rpc("ai_search", { p_grams: grams(text), p_k: 30 });
+    let text = q.length < 25 && lastUser ? lastUser.content + "\n" + q : q;   // 「それはなぜ？」のような短い続きの質問は、前の質問と合わせて探す
+    if (about) text = about.title + "\n" + text;   // 記事の題名も手がかりに探す
+    const [h, pc] = await Promise.all([
+      rpc("ai_search", { p_grams: grams(text), p_k: 30 }),
+      about ? rest(`ai_chunks?select=id,access,kind,title,url,body&url=eq.${encodeURIComponent(about.url)}&order=id&limit=60`) : Promise.resolve([]),
+    ]);
+    hits = h; pageChunks = (pc || []).map((c: Chunk) => ({ ...c, score: 0 }));
   } catch (e) { console.error(e); await fail("search"); return json({ error: "server" }, 500, origin); }
 
   // 会員かどうかは、いまサーバーで照らし合わせた契約（ai_reserve → ai_entitlements。subscriptions と report_purchases）だけで決める。
@@ -136,6 +198,22 @@ Deno.serve(async (req) => {
     (c.access.startsWith("report:") && (courses.includes("report") || reports.includes(c.access.slice(7))));
   const perUrl = new Map<string, number>(), sources: Chunk[] = [], lockedMap = new Map<string, { title: string; url: string }>();
   const best = hits[0]?.score || 0;
+  // 記事・講座のページから聞かれたときは、そのページの資料を先に入れる（質問に近い塊から。残りはページの頭から）
+  let pageN = 0;
+  if (about) {
+    const ids = new Set(pageChunks.map((c) => c.id));
+    const ordered = [...hits.filter((c) => ids.has(c.id)), ...pageChunks.filter((c) => !hits.some((x) => x.id === c.id))];
+    for (const c of ordered) {
+      if (!can(c)) { if (!lockedMap.has(c.url)) lockedMap.set(c.url, { title: c.title.replace(/（理解チェック）$/, ""), url: c.url }); continue; }
+      if (pageN >= PAGE_MAX) break;
+      sources.push(c); pageN++;
+    }
+    if (!pageChunks.length) {   // 索引にまだ無い新しい記事
+      const t = await pageText(about.url);
+      if (t) { sources.push({ id: "page", access: "free", kind: "article", title: `${about.kind}「${about.title}」`, url: about.url, body: t, score: 0 }); pageN = 1; }
+    }
+    perUrl.set(about.url, 99);
+  }
   for (const c of hits) {
     if (can(c)) {
       const k = perUrl.get(c.url) || 0;
@@ -149,9 +227,14 @@ Deno.serve(async (req) => {
   const src = sources.map((c, i) => ({ n: i + 1, title: c.title, url: c.url }));
   const locked = [...lockedMap.values()];
 
-  const docs = sources.map((c, i) => `[${i + 1}] ${c.title}\n${c.body}`).join("\n\n");
-  const user_msg = `<資料>\n${docs || "（この質問に合う資料は見つかりませんでした）"}\n</資料>\n` +
-    (locked.length ? `<会員の章にある関連>\n${locked.map((l) => "・" + l.title).join("\n")}\n</会員の章にある関連>\n` : "") +
+  const docs = sources.map((c, i) => `[${i + 1}] ${c.title}\n場所：${c.url}\n${c.body}`).join("\n\n");
+  const pageNote = about
+    ? `<いま見ているページ>\n${about.kind}「${about.title}」` +
+      (pageN ? `（このページの資料は [1]〜[${pageN}]）` : lockedMap.size ? "（会員の章のため、中身は渡していない）" : "（中身は渡していない。題名と一般的で確かな知識で答える）") +
+      `\n</いま見ているページ>\n`
+    : "";
+  const user_msg = pageNote + `<資料>\n${docs || "（今回はなし。一般的で確かな知識で答える）"}\n</資料>\n` +
+    (locked.length ? `<会員の章にある関連>\n${locked.map((l) => "・" + l.title + "〔" + l.url + "〕").join("\n")}\n</会員の章にある関連>\n` : "") +
     `\n質問：${q}`;
   const messages: Anthropic.Beta.BetaMessageParam[] = [
     ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),

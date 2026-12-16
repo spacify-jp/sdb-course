@@ -9,7 +9,7 @@
   const A = window.S2D && window.S2D.auth;
   const PRICE = 9800, QUOTA = 3, DAYS = 3;   // 個人の月額（税込）、月の質問数、回答までの営業日
   // 2026-12-15：個人の有料顧問チャットは新しい受付を終了（佐藤さんの決定）。今の契約者は解約まで今までどおり使える。法人の顧問は見積もり
-  const CLOSED = `<section class="panel"><h2>有料顧問チャット（個人）の受付は終了しました</h2><p style="margin:0 0 10px">新しいお申し込みは受け付けていません（すでにご契約中の方は、解約まで今までどおりお使いいただけます）。</p><p style="margin:0 0 12px">衛星データの使い方の相談は、<a href="${ROOT}ai/">AI に聞く</a>（会員プラン 月額1,480円に含む・出典つきで、その場で答えます）をお使いください。法人の顧問は<a href="${ROOT}business/">法人の方へ</a>からお見積もりします。</p><a class="btn gold" href="${ROOT}ai/">AI に聞く</a></section>`;
+  const CLOSED = `<section class="panel"><h2>有料顧問チャット（個人）の受付は終了しました</h2><p style="margin:0 0 10px">新しいお申し込みは受け付けていません（すでにご契約中の方は、解約まで今までどおりお使いいただけます）。</p><p style="margin:0 0 12px">衛星データの使い方の相談は、<a href="${ROOT}ai/">サットAIに聞く</a>（会員プラン 月額1,480円に含む・出典つきで、その場で答えます）をお使いください。法人の顧問は<a href="${ROOT}business/">法人の方へ</a>からお見積もりします。</p><a class="btn gold" href="${ROOT}ai/">サットAIに聞く</a></section>`;
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const yen = n => n.toLocaleString("ja-JP") + "円";
@@ -95,7 +95,7 @@
       box.innerHTML = `<section class="panel"><div class="panel-h"><span>有料顧問チャット</span><span style="font-size:13px;font-weight:400;color:var(--muted)">今月の残り <b>${left}</b> / ${st.quota}問</span></div>
         <div class="adv-thread" id="adv-thread">${thread || '<p style="color:var(--muted);margin:0">まだ質問はありません。下の欄から送ってください。</p>'}</div></section>
         <section class="panel"><h2>質問を送る</h2>
-        ${left ? `<textarea id="adv-q" class="adv-input" maxlength="4000" placeholder="例：自治体で、農地の作付けの確認に衛星データを使いたいと考えています。光学と SAR のどちらで考えるべきでしょうか。前提として…"></textarea>
+        ${left ? `<textarea id="adv-q" class="adv-input" maxlength="4000" placeholder="たとえば、自治体で、農地の作付けの確認に衛星データを使いたいと考えています。光学と SAR のどちらで考えるべきでしょうか。前提として…"></textarea>
         <p style="font-size:12.5px;color:var(--muted);margin:6px 0 10px">背景（業種、目的、予算や期限の感じ）を書いていただくと、具体的にお答えできます。個人のお名前や、社外秘の情報は書かないでください。</p>
         <button type="button" class="btn gold" id="adv-send">送る</button>` : `<p style="margin:0">今月の質問の数（${st.quota}問）を使い切りました。来月1日から、また送れます。</p>`}
         <p id="adv-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section>
@@ -194,7 +194,7 @@
         const next = items.filter(it => group(it) === "ready" && it.id !== done).sort((a, b) => a.id - b.id)[0];
         cur = next || items.find(it => it.id === done) || null; tab = next ? "ready" : "sent"; armed = false;
         await paint(); say(`#${done} を送りました。顧客の画面に出て、1時間以内にメールでも知らせます。${next ? "次の質問を開きました。" : ""}`);
-      } catch(e) { b.disabled = false; armed = false; b.textContent = "顧客に送る"; say("送れませんでした：" + e.message, true); }
+      } catch(e) { b.disabled = false; armed = false; b.textContent = "顧客に送る"; say("送れませんでした（" + e.message + "）", true); }
     }
     async function select(id){
       if ($("#d-text") && !$("#d-text").readOnly && cur && $("#d-text").value !== (cur.edited ?? cur.draft ?? "")) await save();
@@ -207,7 +207,7 @@
       box.innerHTML = `<section class="panel"><p>読み込んでいます…</p></section>`;
       let st = {};
       try { st = await rpc("advisor_status"); } catch(e) {}
-      if (!st.staff) { box.innerHTML = `<section class="panel"><p style="margin:0">この画面は、確認する人だけが使えます（ログイン中：${esc(A.user.email)}）。</p></section>`; return; }
+      if (!st.staff) { box.innerHTML = `<section class="panel"><p style="margin:0">この画面は、確認する人だけが使えます（ログイン中は ${esc(A.user.email)}）。</p></section>`; return; }
       await load();
       const want = Number(qs.get("id"));
       cur = items.find(it => it.id === want) || items.filter(it => group(it) === "ready").sort((a, b) => a.id - b.id)[0] || null;

@@ -86,7 +86,7 @@
   // 大事な操作は2回押しで確定（ダイアログを使わない）
   function twice(btn, key, note, fn){
     if (armed !== key) { armed = key; say(note); setTimeout(() => { if (armed === key) { armed = ""; say(""); } }, 6000); return; }
-    armed = ""; btn.disabled = true; fn().catch(e => say("できませんでした：" + e.message, true)).finally(() => { btn.disabled = false; });
+    armed = ""; btn.disabled = true; fn().catch(e => say("できませんでした　" + e.message, true)).finally(() => { btn.disabled = false; });
   }
   // 操作の記録の時刻（始めてから何分何秒か）
   function showLog(sit){
@@ -95,7 +95,7 @@
     const t0 = Date.parse(r.started_at);
     const at = t => { const s = Math.max(0, Math.round((Date.parse(t) - t0) / 1000)); return `${Math.floor(s / 60)}分${String(s % 60).padStart(2, "0")}秒`; };
     row.hidden = false;
-    row.firstElementChild.innerHTML = `<p class="t-note">始めてからの時間：${(r.log || []).map(x => `${esc(at(x.t))} ${esc(EV[x.k] || x.k)}`).join("、")}</p>`;
+    row.firstElementChild.innerHTML = `<p class="t-note">始めてからの時間　${(r.log || []).map(x => `${esc(at(x.t))} ${esc(EV[x.k] || x.k)}`).join("、")}</p>`;
   }
   document.addEventListener("DOMContentLoaded", init);
   if (document.readyState !== "loading") init();

@@ -16,7 +16,7 @@ import json
 
 import study_time  # 講座の学習の目安（scripts/study_time.py）
 
-ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data"]
+ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data", "space-dc"]
 PRICE = "月額1,480円・税込。全講座見放題"
 
 
@@ -122,7 +122,7 @@ def build(b):
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0;font-size:13px;color:var(--muted)">分からないところは、<a href="{r}ai/">サットAIに聞く</a>で、講座の中身をもとに出典つきで答えます。</p></div>"""
         crumbs = ((r, "トップ"), (f"{r}courses/", "学ぶ"))
-        body = b.pagehead(title, esc(c["lead"]), crumbs, f"{fname}の講座" if fname else "Course", team=True) + f"""
+        body = b.pagehead(title, esc(c["lead"]), crumbs, ("分野をまたぐ講座" if c["field"] == "cross" else f"{fname}の講座") if fname else "Course", team=True) + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 <p class="cert-tag"><span class="dd-field f-{c['field']}">{esc(fname)}</span>　{esc(c['card'])}</p>
 {study_time.panel(study_time.field_course(c), esc)}

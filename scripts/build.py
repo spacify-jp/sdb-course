@@ -30,6 +30,7 @@ import market  # 「市場を読む」のトップと業界のページ（script
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
+import agencies  # 宇宙機関の新しい動き（agencies/、トップの機関名の帯。scripts/agencies.py、data/agencies.json）
 import study_time  # 講座の学習の目安（1日○分で○日。scripts/study_time.py）
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -274,7 +275,7 @@ def _report_menu():
 
 
 REPORT_MENU = _report_menu()
-NEWS_MENU = [(k, [(f"news/?f={k}", f"{n}のニュース", "")]) for k, n in FIELDS] + [("cross", [("news/?f=pol", "政策の解説", "")])]
+NEWS_MENU = [(k, [(f"news/?f={k}", f"{n}のニュース", "")]) for k, n in FIELDS] + [("cross", [("news/?f=pol", "政策の解説", ""), ("agencies/", "宇宙機関の新しい動き", "ESA・NASA・JAXA・ISRO")])]
 # (メニュー, 上に置く「トップへ」の行)。学ぶは「学ぶ」を押せばトップに行くので、トップへの行は置かない（佐藤さんの指示）
 NAV_MENUS = {"courses/": (LEARN_MENU, ""), "reports/": (REPORT_MENU, "業界・市場レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}
 NAV_ALIAS = {"articles/": "reports/"}   # 業界から事例を探す（articles/）は、業界・市場レポートの中
@@ -2111,6 +2112,7 @@ def build_brand(notices):
   <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>
   <a class="b-ai" href="ai/"><span class="b-ai-ico" aria-hidden="true">{ico("help")}</span><span class="b-ai-txt"><b>衛星のこと、サットAIに聞いてみる</b><small>講座と記事をもとに、出典つきでその場で答えます。無料の登録で3回まで、会員は1日60回まで。</small></span><span class="b-ai-go">聞く →</span></a>
 </div></section>
+{agencies.band(r)}
 <section class="b-sec" id="for"><div class="in">
   <p class="b-eyebrow">FOUR SCENES</p><h2>4つの場面の、学ぶ場所です</h2>
   <div class="b-for four">{''.join(f'<div><p class="b-scene">場面{i + 1}　{sc}</p><h3>{head}</h3><p>{d}</p><ul>{"".join(f'<li><a href="{u}">{t} →</a></li>' for u, t in links)}</ul></div>' for i, (sc, head, d, links) in enumerate(SCENES))}</div>
@@ -2162,6 +2164,7 @@ def build_brand_pages(notices):
         f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{ask_body(r)}</div>'
     pub_page(path, "AI に質問する", "講座と検定の勉強についての質問に、AI が根拠を付けて無料でお答えします。", body, "ask/")
     build_ai()
+    agencies.build(sys.modules[__name__])   # 宇宙機関の新しい動き（agencies/）
     # ご意見の受け口（サイトの各所の「ご意見を送る」がここに来る。survey 表に kind=fb で入る）
     path = "feedback/index.html"; r = rel(path)
     body = pagehead("ご意見を送る", "講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。", ((r, "トップ"),), "Feedback") + \

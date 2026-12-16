@@ -18,7 +18,7 @@
 
 ```json
 {
- "id": "gnss-basic", "field": "gnss",   // eo・gnss・com・wx、分野をまたぐ講座は cross
+ "id": "gnss-basic", "field": "gnss",   // eo・gnss・com・wx、分野をまたぐ講座は cross（例 space-dc）
  "title": "衛星測位（GNSS・みちびき）の基礎講座",
  "card": "講座一覧のカードに出す1文（60字くらい）",
  "lead": "紹介ページと学習画面の最初に出す2〜3文",

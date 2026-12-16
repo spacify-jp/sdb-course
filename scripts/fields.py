@@ -16,7 +16,7 @@ import json
 
 import study_time  # 講座の学習の目安（scripts/study_time.py）
 
-ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data", "satdev-basic", "space-transport"]
+ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data", "satdev-basic", "space-dc", "space-transport"]
 PRICE = "月額1,480円・税込。全講座見放題"
 
 

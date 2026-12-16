@@ -7,6 +7,10 @@
 // LINE Developers の「Messaging API 設定」で、Webhook URL を https://<プロジェクト>.supabase.co/functions/v1/line-webhook にし、
 // 「Webhookの利用」をオン。LINE Official Account Manager の「あいさつメッセージ」はオフにする（二重に届くため）。
 // 文面を変えたら、sdb-course の CLAUDE.md の「LINE」の行と、scripts/build.py の LINE の案内の言い方もそろえる。
+// 2026-12-16 から「毎日の学習案内」（supabase/line.sql）も受ける：
+//   サイトの「記録と設定」で出した6桁のコードが送られてきたら、本人とつなぐ（line_link_by_code）。
+//   「停止」「再開」の言葉か、学習案内の下のボタン（postback の daily=off / daily=on）で、受け取るかを切り替える。友だちを外したら止める。
+//   この部分は SUPABASE_URL と SUPABASE_SERVICE_ROLE_KEY（自動で入る）を使う。
 const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
 const FROM = "?from=LINE-welcome";
 const enc = new TextEncoder();
@@ -25,6 +29,10 @@ export const WELCOME = [
   "",
   "無料で会員登録する",
   SITE + "login/" + FROM,
+  "",
+  "▼ 毎朝、次に学ぶステップを LINE で",
+  "会員登録のあと、学習ページの「記録と設定」で LINE とつなぐと、次に読むステップと、その音声・動画を毎朝1通お届けします。いつでも止められます。",
+  SITE + "my/settings/" + FROM + "#line",
 ].join("\n");
 
 const BUTTONS = {
@@ -48,13 +56,75 @@ async function validSignature(body: string, sig: string, secret: string) {
   return sig.length === b64.length && [...sig].reduce((a, c, i) => a | (c.charCodeAt(0) ^ b64.charCodeAt(i)), 0) === 0;
 }
 
-async function reply(token: string) {
+async function send(token: string, messages: unknown[]) {
   const r = await fetch("https://api.line.me/v2/bot/message/reply", {
     method: "POST",
     headers: { Authorization: "Bearer " + Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN"), "Content-Type": "application/json" },
-    body: JSON.stringify({ replyToken: token, messages: [{ type: "text", text: WELCOME }, BUTTONS] }),
+    body: JSON.stringify({ replyToken: token, messages }),
   });
   if (!r.ok) console.error("LINE reply", r.status, await r.text());
+}
+
+// ---- 毎日の学習案内（supabase/line.sql）
+const keyOf = (legacy: string, multi: string) => Deno.env.get(legacy) || (() => {
+  try { const o = JSON.parse(Deno.env.get(multi) || "{}"); return (o.default || Object.values(o)[0] || "") as string; } catch { return ""; }
+})();
+async function rpc(name: string, args: Record<string, unknown>) {
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const r = await fetch(SB + "/rest/v1/rpc/" + name, {
+    method: "POST", headers: { apikey: SR, "Content-Type": "application/json" }, body: JSON.stringify(args),
+  });
+  if (!r.ok) throw new Error("Supabase " + name + ": " + r.status + " " + (await r.text()));
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+// 学習案内の下に出すボタン（daily.py の QUICK と同じ）
+export const QUICK = { items: [
+  { type: "action", action: { type: "postback", label: "学習案内を止める", data: "daily=off", displayText: "停止" } },
+  { type: "action", action: { type: "postback", label: "学習案内を受け取る", data: "daily=on", displayText: "再開" } },
+] };
+const SETTINGS = SITE + "my/settings/?from=line-daily#line";
+const NOT_LINKED = "毎朝の学習案内は、サイトの学習ページとつなぐと届きます。\n「記録と設定」の「LINE とつなぐ」を押すと出る6桁のコードを、ここに送ってください。\n" + SETTINGS;
+const ON_TEXT = "毎朝の学習案内を受け取る設定にしました。毎朝7時半ごろ、次に学ぶステップと、その音声・動画をお届けします。\n止めるときは「停止」と送るか、下のボタンを押してください。";
+const OFF_TEXT = "毎朝の学習案内を止めました。火曜と金曜の記事の配信は今までどおり届きます。\nまた受け取るときは「再開」と送るか、下のボタンを押してください。";
+
+// 送られた言葉から、することを決める（6桁のコード・停止・再開）。関係ない言葉は null（何も返さない）
+export function intent(text: string): { kind: "link"; code: string } | { kind: "on" | "off" } | null {
+  const t = text.normalize("NFKC").trim();
+  const m = t.match(/^(?:連携コード|コード)?\s*(\d{6})$/);   // サイトのボタンで開くと「連携コード 123456」が入っている
+  if (m) return { kind: "link", code: m[1] };
+  if (/^(停止|学習案内を?(止める|停止)|配信停止|ストップ)$/.test(t)) return { kind: "off" };
+  if (/^(再開|学習案内を?(受け取る|再開))$/.test(t)) return { kind: "on" };
+  return null;
+}
+
+async function daily(line: string, on: boolean, token: string) {
+  const r = await rpc("line_daily_by_line", { p_line: line, p_on: on });
+  if (r === "none") return send(token, [{ type: "text", text: NOT_LINKED }]);
+  await send(token, [{ type: "text", text: on ? ON_TEXT : OFF_TEXT, quickReply: QUICK }]);
+}
+
+type Ev = { type: string; replyToken?: string; source?: { userId?: string }; message?: { type: string; text?: string }; postback?: { data?: string } };
+async function handle(e: Ev) {
+  const line = e.source?.userId || "", token = e.replyToken || "";
+  if (e.type === "follow" && token) return send(token, [{ type: "text", text: WELCOME }, BUTTONS]);
+  if (e.type === "unfollow" && line) return rpc("line_unfollow", { p_line: line });
+  if (!line || !token) return;
+  if (e.type === "postback") {
+    const d = e.postback?.data || "";
+    if (d === "daily=on" || d === "daily=off") return daily(line, d === "daily=on", token);
+    return;
+  }
+  if (e.type !== "message" || e.message?.type !== "text") return;
+  const it = intent(e.message.text || "");
+  if (!it) return;   // ふだんのメッセージには返さない（Official Account Manager の応答に任せる）
+  if (it.kind === "link") {
+    const r = await rpc("line_link_by_code", { p_code: it.code, p_line: line });
+    return send(token, [{ type: "text", quickReply: QUICK, text: r === "ok"
+      ? "サイトの学習ページとつながりました。\n" + ON_TEXT
+      : "コードが違うか、期限（30分）が切れています。サイトの「記録と設定」で「LINE とつなぐ」をもう一度押し、新しいコードを送ってください。\n" + SETTINGS }]);
+  }
+  return daily(line, it.kind === "on", token);
 }
 
 Deno.serve(async (req) => {
@@ -64,9 +134,9 @@ Deno.serve(async (req) => {
   if (!secret || !(await validSignature(body, req.headers.get("x-line-signature") || "", secret))) {
     return new Response("bad signature", { status: 401 });
   }
-  let events: { type: string; replyToken?: string }[] = [];
+  let events: Ev[] = [];
   try { events = JSON.parse(body).events || []; } catch { return new Response("bad body", { status: 400 }); }
   // LINE の「検証」ボタンは events が空で来る。200 を返すだけ
-  await Promise.all(events.filter((e) => e.type === "follow" && e.replyToken).map((e) => reply(e.replyToken!)));
+  await Promise.all(events.map((e) => handle(e).catch((err) => console.error("line-webhook", e.type, String(err)))));
   return new Response("ok");
 });

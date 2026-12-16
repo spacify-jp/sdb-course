@@ -1238,11 +1238,11 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .b-ask-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-top:12px;border-top:1px solid #e3eaf1;font-size:13px;color:var(--blue)}
 @media(max-width:860px){.b-ask .in{grid-template-columns:1fr;gap:40px}}
 /* トップの最初の画面の衛星（写実的な画像。2026-12-16） */
-.b-sats{list-style:none;margin:-14px 0 26px;padding:4px 2px 6px;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.b-sats{list-style:none;margin:-14px 0 26px;padding:4px 2px 6px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .b-sats::-webkit-scrollbar{display:none}
-.b-sats li{flex:0 0 auto;width:132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
+.b-sats li{flex:0 0 auto;width:148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
 .b-sats img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(18,49,79,.22))}
-.b-sats span{font-size:11.5px;font-weight:700;color:var(--band);background:#fff;border:1px solid #d6e0ea;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.b-sats span{font-size:11px;font-weight:700;color:var(--band);background:#fff;border:1px solid #d6e0ea;border-radius:999px;padding:3px 8px;white-space:nowrap}
 @media (min-width:1180px){
   .b-sats{position:absolute;top:-30px;right:-20px;width:clamp(420px,36vw,540px);aspect-ratio:5/6;margin:0;padding:0;display:block;overflow:visible;pointer-events:none}
   .b-sats li{position:absolute;left:var(--x);top:var(--y);width:var(--w);gap:4px;animation:sat-bob 8s ease-in-out infinite;animation-delay:var(--d)}

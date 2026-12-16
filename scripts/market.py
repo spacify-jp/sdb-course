@@ -1,6 +1,6 @@
 """「市場を読む」のトップと業界のページ（build.py の build_articles から呼ぶ）。
 
-- articles/                 トップ：業界を選ぶ → レポートに含まれるもの（事業者の地図の一部など）→ 記事の入口 → 新しいニュース（いちばん下）
+- articles/                 トップ：現場の生声と4つの問い（data/market-outlook.json）→ 業界を選ぶ → レポートに含まれるもの（事業者の地図の一部など）→ 記事の入口 → 新しいニュース（いちばん下）
 - articles/industry/<id>/   業界のページ：有料パッケージ（業界別レポート）→ 無料の事例集 → 有料パッケージの無料で読める範囲
 - articles/all/             記事をすべて（前の「特集記事」の一覧）
 業界の分け方は data/industries.json（日本標準産業分類の大分類に準じて加工）。事業者の地図の一部は data/market-map.json。
@@ -109,6 +109,31 @@ def build(b, arts, acard):
         return f"""<ul class="inc">{items}</ul>
 <p class="inc-ai"><b>約{REPORT_PAGES}ページ。あなたの AI へのインプットになります。</b>本文はテキストでも保存でき、ChatGPT や Claude などに読み込ませて、自社向けの企画や比較表づくりの下調べに使えます（ご自身の利用の範囲で。<a href="{{r}}terms/#report">利用規約 第14条の4</a>）。</p>"""
 
+    def outlook_html(r):
+        """飽和・チャンス・成長・夢と現実の4つの問い（data/market-outlook.json。数字は出典を開いて確かめたものだけ）"""
+        o = _j(b.ROOT, "market-outlook.json", None)
+        if not o:
+            return ""
+        srcs = o["sources"]
+        order = []
+        for q in o["qs"]:
+            order += [k for k in q["src"] if k not in order]
+        num = {k: i + 1 for i, k in enumerate(order)}
+        cards = "".join(
+            f'<div class="ol-q"><span class="ol-n">問い{n}</span><h3>{esc(q["q"])}</h3><p class="ol-a">{esc(q["a"])}</p>'
+            f'<ul>{"".join(f"<li>{esc(x)}</li>" for x in q["facts"])}</ul>'
+            f'<p class="ol-src">出典 {"、".join(f"[{num[k]}]" for k in q["src"])}</p></div>'
+            for n, q in enumerate(o["qs"], 1))
+        refs = "".join(f'<li>[{num[k]}] <a href="{esc(srcs[k]["url"])}" target="_blank" rel="noopener">{esc(srcs[k]["t"])}</a>（{esc(srcs[k]["checked"])} に確認）</li>' for k in order)
+        return f"""<section class="sec ol"><div class="wrap">
+<p class="eyebrow">Market Outlook</p><h2 style="margin:0 0 6px">{esc(o["title"])}</h2>
+<p style="color:var(--muted);margin:0 0 18px">{esc(o["lead"])}</p>
+<div class="ol-grid">{cards}</div>
+<p class="ol-sum">{esc(o["sum"])}</p>
+<details class="ol-refs"><summary>出典の一覧（{len(order)}件）</summary><ol>{refs}</ol>
+<p>市場の大きさは、調べる会社ごとに数える範囲が違います。可能性の推計と、いまの売上の数字を混ぜずに読んでください。特定の会社をすすめるものではありません（<a href="{r}about/#policy">中立性の方針</a>）。</p></details>
+</div></section>"""
+
     css = """<style>
 .ind-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .ind{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:16px 16px 14px;text-decoration:none;color:var(--ink)}
@@ -144,7 +169,20 @@ div.ind:hover b{color:var(--main)}
 .more-cases[open]>summary{display:none}
 .step-h{display:flex;gap:10px;align-items:baseline;margin:0 0 14px}
 .step-h .n{font-size:12px;color:#fff;background:var(--navy,#12314f);border-radius:999px;padding:2px 10px}
-@media(max-width:860px){.ind-grid{grid-template-columns:1fr 1fr}.mm{grid-template-columns:1fr 1fr}.inc{grid-template-columns:1fr}}
+.ol-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ol-q{background:#fff;border:1px solid var(--line);border-top:4px solid var(--main,#1f5f99);border-radius:var(--r2);padding:16px 18px}
+.ol-q h3{margin:4px 0 6px;font-size:18px;color:var(--navy,#12314f)}
+.ol-n{font-size:12px;color:#fff;background:var(--navy,#12314f);border-radius:999px;padding:2px 10px}
+.ol-a{margin:0 0 8px;font-weight:700;color:#8a5a00;background:#fff8e6;border-radius:6px;padding:8px 10px;font-size:15px}
+.ol-q ul{margin:0;padding-left:20px;font-size:14px;line-height:1.75}
+.ol-q li{margin-bottom:6px}
+.ol-src{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.ol-sum{margin:16px 0 0;padding:14px 16px;border-left:4px solid var(--gold);background:#fff;border-radius:6px;font-size:15px}
+.ol-refs{margin-top:12px;font-size:13.5px}
+.ol-refs summary{cursor:pointer;color:var(--main,#1f5f99)}
+.ol-refs ol{list-style:none;padding-left:0}
+.ol-refs p{color:var(--muted)}
+@media(max-width:860px){.ol-grid{grid-template-columns:1fr}.ind-grid{grid-template-columns:1fr 1fr}.mm{grid-template-columns:1fr 1fr}.inc{grid-template-columns:1fr}}
 @media(max-width:560px){.ind-grid{grid-template-columns:1fr}}
 </style>"""
 
@@ -160,7 +198,13 @@ div.ind:hover b{color:var(--main)}
         cards.append(f'<div class="ind"><span class="jsic">大分類 {esc(i["jsic"])}</span><b><a class="ind-link" href="{r}articles/industry/{i["id"]}/">{esc(i["name"])}</a></b>'
                      f'<p>{esc(i["lead"])}</p><span class="meta"><span>活用事例 {len(cases[i["id"]])}件</span>{side}</span></div>')
     newsc = "".join(acard(a, r) for a in news[:6])
-    body = css + pagehead("市場を読む", "社内に先輩がいなくても、他社の使い方から学べます。衛星データが、どの業界の、どの判断に使われているか。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Market") + f"""
+    ncases = sum(1 for a in arts if a["kind"] == "cases")
+    # 「現場の生声を集めました」（2026-12-16 佐藤さんの依頼。転職の前に、市場の現場の答えを知りたかった）。
+    # 声は、導入した会社・自治体が公表した結果と限界（活用事例）と、実務者への聞き取りの調査。当社が聞き取ったものではないので、出どころを添える
+    lead = (f"<b style=\"color:#f3c35a;font-size:1.12em\">市場の、現場の生声を集めました。</b>衛星データを実際に使った会社・自治体が公表した結果と、うまくいかなかったところ（活用事例 {ncases}件）、"
+            "使う側の実務者への聞き取りの調査、市場の数字を、出典つきでまとめています。"
+            "社内に先輩がいなくても、他社の使い方から学べます。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。")
+    body = css + pagehead("市場を読む", lead, ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Market") + outlook_html(r) + f"""
 <section class="sec"><div class="wrap">
 <div class="row between" style="margin-bottom:14px"><h2 style="margin:0">業界から選ぶ</h2><span style="font-size:13px;color:var(--muted)">業界の分け方は、日本標準産業分類（大分類）に準じて加工しています</span></div>
 <div class="ind-grid">{"".join(cards)}</div>
@@ -177,7 +221,7 @@ div.ind:hover b{color:var(--main)}
 <section class="sec"><div class="wrap">
 <h2 style="margin:0 0 14px">読みものから探す</h2>
 <div class="ind-grid">
-<a class="ind" href="{r}articles/cases/"><b>活用事例</b><p>衛星データを業務で使った事例を、限界と費用まで。</p><span class="meta">{sum(1 for a in arts if a["kind"] == "cases")}件</span></a>
+<a class="ind" href="{r}articles/cases/"><b>活用事例（現場の生声）</b><p>衛星データを業務で使った会社・自治体の結果を、限界と費用まで。</p><span class="meta">{ncases}件</span></a>
 <a class="ind" href="{r}articles/reports/"><b>市場レポート（記事）</b><p>分野ごとの市場と事例の整理。前半を公開しています。</p><span class="meta">{sum(1 for a in arts if a["kind"] == "reports")}件</span></a>
 <a class="ind" href="{r}videos/"><b>動画</b><p>講義と活用事例を、動画でも。</p><span class="meta">YouTube</span></a>
 </div>
@@ -187,7 +231,7 @@ div.ind:hover b{color:var(--main)}
 <div class="row between" style="margin-bottom:14px"><h2 style="margin:0;font-size:19px">新しいニュース</h2><a href="{r}articles/news/">ニュースをすべて見る →</a></div>
 <div class="cards">{newsc}</div>
 </div></section>"""
-    pub_page(path, "市場を読む", "衛星データが、どの業界の、どの判断に使われているか。業界別レポート、活用事例、ニュースの解説。", body, "articles/")
+    pub_page(path, "市場を読む", "衛星データの市場の現場の生声と数字。飽和しているか、チャンスはあるか、成長するか、夢と現実を出典つきで。どの業界の、どの判断に使われているか、業界別レポート、活用事例、ニュースの解説も。", body, "articles/")
 
     # 国や公的機関の無料の手引き（2026-12-16 成長の打ち手）。社内に聞ける人がいない担当者が、
     # 国の手引きを見つけられず、見つけても講座とつながらなかった。事実は data/industries.json の guides に、開いて確かめたものだけ

@@ -12,7 +12,7 @@
   // 相談の種類（2026-12-14 佐藤さんの依頼）。いまは選べるだけで、答え方はどのタブも同じ（総合）。
   // タブごとの課題と答え方は検討中。mode は ai-chat に送るが、まだ使っていない
   const MODES = [
-    {id: "general", tab: "総合", h: "衛星データのこと、何でも聞いてください", lead: "講座・用語集・活用事例など、Satellite to Decision の内容をもとに、出典つきで答えます。", ph: "衛星データや検定のことを質問する", ex: [
+    {id: "general", tab: "総合", h: "衛星データのこと、サットAIに何でも聞いてください", lead: "講座・用語集・活用事例など、Satellite to Decision の内容をもとに、出典つきで答えます。", ph: "衛星データや検定のことを質問する", ex: [
       ["SARと光学衛星の違いは？", "雲や夜でも撮れるのはどちらか、使い分けも教えて"],
       ["回帰日数と再訪間隔の違い", "試験でまちがえやすい点もあわせて"],
       ["検定の勉強の進め方", "サテライトデータビジネス検定に向けて、何から、どの順に学べばいい？"],
@@ -26,7 +26,7 @@
     {id: "select", tab: "衛星・データ選び", h: "目的に合う衛星とデータを選びます", lead: "やりたいこと・場所・頻度・予算から、光学かSARか、どのくらいの細かさが要るか、できないことを整理します。", ph: "やりたいこと・場所・頻度・予算を書く", ex: [
       ["農地を見たい", "農地の様子を月1回見たい。どんな衛星データが合う？費用の目安は？"],
       ["雲が多い地域", "雨の多い地域で、毎週の変化を見たい。何を選べばいい？"]]},
-    {id: "cases", tab: "活用事例さがし", h: "あなたの業界の活用事例を探します", lead: "業界や業務を入れると、サイトの記事とレポートから事例を探し、比べて紹介します。", ph: "業界や業務を書く（例：物流、保険、自治体の防災）", ex: [
+    {id: "cases", tab: "活用事例さがし", h: "あなたの業界の活用事例を探します", lead: "業界や業務を入れると、サイトの記事とレポートから事例を探し、比べて紹介します。", ph: "業界や業務を書く（物流、保険、自治体の防災など）", ex: [
       ["物流での使い方", "物流の会社では、衛星データをどう使っている？"],
       ["保険での使い方", "損害保険で、災害のあとに衛星データを使う例を教えて"]]},
     {id: "vendor", tab: "ベンダー選定", h: "解析を頼む会社の選び方を整理します", lead: "比べる観点、見積りで聞くこと、発注仕様書に書くことを整理します。特定の会社は勧めません。", ph: "頼みたいことと、気になっている点を書く", ex: [
@@ -50,9 +50,45 @@
   const curMode = () => MODES.find(x => x.id === mode) || MODES[0];
   let thread = null, busy = false, status = null, ctl = null;
 
+  // ---- 記事・講座のページから来たとき（2026-12-14 佐藤さんの依頼）。ai/?about=<ページの場所>&t=<題名>&k=<種類>
+  // 入力欄の上に札「記事『…』について質問する ×」を出し、札があるあいだは ai-chat に about を送る（AI はそのページを先に使って答える）。
+  // × で外すと、ふだんの「何でも聞ける」に戻る。ページの場所の決まりは assets/ask-ai.js・ai-chat の ABOUT_RE と同じ
+  const ABOUT_OK = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
+  let about = (() => {
+    const p = new URLSearchParams(location.search), url = p.get("about") || "", t = (p.get("t") || "").trim();
+    if (!url || url.length > 200 || !ABOUT_OK.test(url)) return null;
+    return {url, title: t.slice(0, 120) || "このページ", kind: (p.get("k") || "記事").slice(0, 12)};
+  })();
+  const aboutQS = () => about ? "?" + new URLSearchParams({about: about.url, t: about.title, k: about.kind}).toString() : "";
+  const aboutEl = $("#ai-about");
+  function paintAbout(){
+    if (!about) { aboutEl.hidden = true; aboutEl.innerHTML = ""; return; }
+    aboutEl.hidden = false;
+    aboutEl.innerHTML = `<svg class="doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>` +
+      `<a class="t" href="${ROOT}${esc(about.url)}" title="${esc(about.kind)}「${esc(about.title)}」を開く">${esc(about.kind)}「<b>${esc(about.title)}</b>」について質問する</a>` +
+      `<button type="button" class="ai-about-x" aria-label="${esc(about.kind)}の指定を外す" title="${esc(about.kind)}の指定を外して、ほかのことも聞く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    aboutEl.querySelector(".ai-about-x").onclick = () => {
+      about = null; paintAbout(); input.placeholder = curMode().ph;
+      history.replaceState(null, "", location.pathname + location.hash);
+      if (document.body.classList.contains("ai-empty")) empty();
+      input.focus();
+    };
+  }
+  const NOUN = {"講座": "ステップ", "レポート": "見出し"};   // 「この〇〇について」の言い方
+  const noun = () => NOUN[about.kind] || about.kind;
+  const SUGG = {
+    "講座": ["このステップの要点をまとめて", "例を使って、もう一度やさしく説明して", "試験ではどう問われやすい？"],
+    "レポート": ["この部分の要点をまとめて", "自分の会社で使うなら、何から始める？", "出てくる言葉をやさしく説明して"],
+    "": ["この記事の要点を3つにまとめて", "出てくる専門用語をやさしく説明して", "自分の業界の仕事では、どう使える？"],
+  };
+
   // ---- 文の整形（見出し・箇条書き・表・太字・出典の番号）。HTML は先にすべてエスケープする
   function inline(s, src){
     return s.replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>")
+      // 講座の章・レポートへのリンク [題名](learn/marketer/#ch05)。このサイトの中の場所だけ（http などは付けない）
+      .replace(/\[([^\]\n]{2,120})\]\((?:https:\/\/satellite-to-decision\.com)?\/?([A-Za-z][A-Za-z0-9\/#?=._-]{0,160})\)/g, (m, t, u) => `<a class="ai-link" href="${ROOT}${u}">${t}</a>`)
+      // そのまま書かれたこのサイトの URL もリンクにする
+      .replace(/(?<![">\/])https:\/\/satellite-to-decision\.com\/([A-Za-z0-9\/#?=._-]{0,160})/g, (m, u) => `<a class="ai-link" href="${ROOT}${u}">${m}</a>`)
       .replace(/\[(\d{1,2})\]/g, (m, n) => { const x = src && src.find(v => v.n === +n); return x ? `<a class="cite" href="${ROOT}${esc(x.url)}" title="${esc(x.title)}" target="_blank" rel="noopener">${n}</a>` : ""; });
   }
   function md(text, src){
@@ -85,16 +121,26 @@
   }
   function empty(){
     document.body.classList.add("ai-empty");
+    if (about) {
+      const sg = SUGG[about.kind] || SUGG[""];
+      log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
+        <h1>この${esc(noun())}について、何でも聞いてください</h1>
+        <p>「${esc(about.title)}」の内容をもとに、出典つきで答えます。ほかのことを聞くときは、入力欄の上の札の × を押してください。</p>
+        <div class="ai-sugg">${sg.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+        </div>`;
+      log.querySelectorAll(".ai-sugg button").forEach(b => b.onclick = () => { if (!busy) ask(b.dataset.q); });
+      return;
+    }
     log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
       <h1>${esc(curMode().h)}</h1>
       <p>${esc(curMode().lead)}</p>
       </div>`;
   }
-  function addUser(text){
+  function addUser(text, on){
     document.body.classList.remove("ai-empty");
     if (log.querySelector(".ai-hello")) log.innerHTML = "";
-    const d = document.createElement("div"); d.className = "ai-msg me";
-    d.innerHTML = `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
+    const d = document.createElement("div"); d.className = "ai-msg me" + (on ? " with-on" : "");
+    d.innerHTML = (on ? `<span class="ai-on">${esc(on.kind)}「${esc(on.title)}」について</span>` : "") + `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
     log.appendChild(d); scrollDown(true);
   }
   function addBot(){
@@ -120,11 +166,13 @@
   }
   const PLAN_NOTE = `<a class="ai-btn gold" href="${ROOT}my/plan/?from=ai">会員プランを見る</a><a class="ai-btn line" href="${ROOT}courses/?from=ai">講座の一覧</a>`;
   function loginCard(q){
-    const next = "ai/" + (q ? "?q=" + encodeURIComponent(q.slice(0, 300)) : "");
+    const qs = new URLSearchParams(aboutQS().slice(1));
+    if (q) qs.set("q", q.slice(0, 300));
+    const next = "ai/" + (qs.toString() ? "?" + qs.toString() : "");
     notice(`<b>無料の登録をすると、3回まで無料で質問できます。</b><p>メールアドレスに届くリンクか6桁の番号でログインします（パスワードは要りません）。会話の履歴も残ります。</p><a class="ai-btn gold" href="${ROOT}login/?next=${encodeURIComponent(next)}&from=ai">ログインして質問する</a>`, "login");
   }
   function errorCard(code){
-    if (code === "quota") return notice(`<b>無料の3回を使い切りました。</b><p>会員プラン（どれかの講座・業界別レポート・有料顧問チャット）の方は、続けて質問できます（1日${status && status.member_daily || 60}回まで）。検定対策講座の会員プランは月額1,480円（税込）です。</p>${PLAN_NOTE}`, "quota");
+    if (code === "quota") return notice(`<b>無料の3回を使い切りました。</b><p>会員プラン（月額1,480円・税込。全講座見放題）の方は、続けて質問できます（1日${status && status.member_daily || 60}回まで）。</p>${PLAN_NOTE}`, "quota");
     if (code === "daily") return notice(`<b>今日の質問の上限に達しました。</b><p>日本時間の0時に戻ります。</p>`, "quota");
     if (code === "crowded") return notice(`<b>いま、無料の質問がとても混み合っています。</b><p>時間をおいてお試しください。会員の方は、いつでも質問できます。</p>${PLAN_NOTE}`, "quota");
     if (code === "busy") return notice(`<b>前の質問に答えている途中です。</b><p>答えが出てから、もう一度送ってください。</p>`);
@@ -137,11 +185,11 @@
   function paintStatus(){
     const el = $("#ai-quota"), acct = $("#ai-acct");
     const a = auth(), u = a && a.user;
-    if (!u) { el.textContent = "無料の登録で3回まで質問できます"; acct.innerHTML = `<a class="ai-login" href="${ROOT}login/?next=ai/&from=ai">ログイン・無料の登録</a>`; return; }
+    if (!u) { el.textContent = "無料の登録で3回まで質問できます"; acct.innerHTML = `<a class="ai-login" href="${ROOT}login/?next=${encodeURIComponent("ai/" + aboutQS())}&from=ai">ログイン・無料の登録</a>`; return; }
     acct.innerHTML = `<span class="ai-who">${esc(u.email || "ログイン中")}</span><span class="ai-plan">${status && status.member ? "会員" : "無料"}</span>`;
     if (!status) { el.textContent = ""; return; }
     if (status.enabled === false) el.textContent = "ただいま回答を止めています";
-    else if (status.member) el.textContent = `会員：1日${status.member_daily}回まで（今日 ${status.today} 回）`;
+    else if (status.member) el.textContent = `会員は1日${status.member_daily}回まで（今日 ${status.today} 回）`;
     else el.innerHTML = status.free_left > 0 ? `無料であと <b>${status.free_left}</b> 回質問できます` : `無料の3回を使い切りました。<a href="${ROOT}my/plan/?from=ai">会員プラン</a>で続けられます`;
   }
   async function refreshStatus(){
@@ -209,7 +257,8 @@
   async function ask(q){
     const a = auth();
     if (a && a.ready) await a.ready;
-    addUser(q);
+    const on = about ? {...about} : null;
+    addUser(q, on);
     if (!a || !a.user) { loginCard(q); return; }
     if (status && !status.member && status.free_left <= 0) { errorCard("quota"); return; }
     const {data: sess} = await (await a.client()).auth.getSession();
@@ -223,7 +272,7 @@
     try {
       const res = await fetch(FN, {method: "POST", signal: ctl.signal,
         headers: {Authorization: "Bearer " + token, apikey: KEY, "Content-Type": "application/json"},
-        body: JSON.stringify({q, thread_id: thread, mode})});
+        body: JSON.stringify({q, thread_id: thread, mode, about: on ? {url: on.url, title: on.title, kind: on.kind} : null})});
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => ({}));
         d.remove();
@@ -283,7 +332,7 @@
   function paintModes(){
     $("#ai-agent-name").textContent = curMode().tab;
     modesEl.innerHTML = MODES.map(m => `<button type="button" role="menuitemradio" class="ai-mode" data-mode="${m.id}" aria-checked="${m.id === mode}"><b>${esc(m.tab)}</b><span>${esc(m.h)}</span></button>`).join("");
-    input.placeholder = curMode().ph;
+    input.placeholder = about ? `この${noun()}について質問する` : curMode().ph;
   }
   function menu(open){
     modesEl.hidden = !open; agentBtn.setAttribute("aria-expanded", String(open));
@@ -317,7 +366,8 @@
   // ---- はじめ
   empty();
   const pre = new URLSearchParams(location.search).get("q");
-  if (pre) { input.value = pre.slice(0, 2000); history.replaceState(null, "", location.pathname + location.hash); }
+  if (pre) { input.value = pre.slice(0, 2000); history.replaceState(null, "", location.pathname + aboutQS() + location.hash); }
+  paintAbout();
   grow();
   const start = async () => {
     const a = auth();

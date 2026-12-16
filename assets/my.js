@@ -95,6 +95,25 @@ const chalHTML = x => `<div class="chal ${x.got ? "got" : ""}"><div class="badge
   ${x.got ? "" : `<a class="btn small line" href="${x.go}">挑戦する</a>`}</div>`;
 
 // ---------------------------------------------------------------- マイページ（講座トップ）
+// 分野の講座（観測・測位・通信・気象）で学んだことがある講座に、続きからの入口を出す（成長の打ち手 2026-12-15）
+// 講座の一覧は my/index.html の window.FIELD_COURSES（scripts/build.py が scripts/fields.py から作る）。記録は学習画面と同じキー
+function fieldPanel(){
+  const box = $("#d-fields"), FC = window.FIELD_COURSES || [];
+  if (!box || !FC.length) return;
+  const rows = FC.map(fc => {
+    const last = DB.get(`sdb-cert-${fc.id}-last`, null); if (!last) return "";
+    const ch = fc.chapters.find(x => x.id === last.id) || fc.chapters[0]; if (!ch) return "";
+    const sum = DB.get(`sdb-cert-${fc.id}-summary`, {});
+    const avg = Math.round(fc.chapters.reduce((a, x) => a + ((sum[x.id] || {}).pct || 0), 0) / fc.chapters.length);
+    return `<li style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#e3e8ee)">
+      <div style="min-width:0"><small style="color:var(--muted)">${esc(fc.field)}の講座</small><br><b>${esc(fc.title)}</b>
+      <div class="rs" style="font-size:13.5px;color:var(--muted)">第${ch.no}章 ${esc(ch.title)}${last.title ? `　ステップ ${last.cur + 1}　${esc(last.title)}` : ""}（講座全体 ${avg}%）</div></div>
+      <a class="btn line" href="${ROOT}learn/${fc.id}/">続きから</a></li>`;
+  }).join("");
+  if (!rows) return;
+  box.innerHTML = `<div class="panel-h"><span>学んでいる講座（観測・測位・通信・気象）</span></div><ul style="list-style:none;margin:0;padding:0">${rows}</ul>`;
+  box.hidden = false;
+}
 function pageTop(){
   const N = (window.NOTICES || []).slice(0, 3);
   const kindTag = k => k === "新着記事" ? "green" : k === "お知らせ" ? "gray" : "";
@@ -104,16 +123,25 @@ function pageTop(){
   const L = lastOpen(), c = L && CHS.find(x => x.id === L.id);
   const orbit = '<svg class="orbit" viewBox="0 0 300 300" fill="none" aria-hidden="true"><ellipse cx="150" cy="150" rx="140" ry="60" transform="rotate(-18 150 150)" stroke="#59a5e0" stroke-dasharray="2 6"/><ellipse cx="150" cy="150" rx="96" ry="40" transform="rotate(-18 150 150)" stroke="#59a5e0"/><circle cx="262" cy="112" r="5" fill="#e0a21b"/></svg>';
   if (c) { const p = chProg(c);
-    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}：${esc(L.title)}` : ""}</div>
+    $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>続きから</small><b>第${c.no}章 ${esc(c.title)}${lockTag(c)}</b><div class="rs">${L.title ? `ステップ ${L.cur + 1}　${esc(L.title)}` : ""}</div>
       <div class="bar"><i style="width:${p.pct}%"></i></div><div class="rs" style="margin-top:4px">${p.n} / ${p.total} ステップ（${p.pct}%）</div></div>
       <a class="btn gold big" href="${learn(c.id)}">${p.pct === 100 ? "復習する" : "続きを学ぶ"}</a></div>`;
+  } else if (quizRec()) {
+    // 10問力試しを終えて、まだ章を開いていない人（力試し → 無料の登録 → この画面、が多い）。「まず10問で」を出し直さず、結果ですすめた章へ（成長の打ち手 2026-12-16）
+    const qz = quizRec(), free = CHS.find(x => !x.paid && x.kind !== "exam"), r = CHS.find(x => x.id === qz.rec);
+    const go = r || free;
+    const why = r ? `10問力試し（${qz.n} / ${qz.total} 問）で間違えた問題の章です。` : `10問力試し（${qz.n} / ${qz.total} 問）を終えました。${free ? `無料の第${free.no}章から順に進めます。` : ""}`;
+    const freeLink = r && r.paid && free ? `<span class="lock-note">　会員の章です。<a style="color:inherit;text-decoration:underline" href="${learn(free.id)}">無料の第${free.no}章から始める ›</a></span>` : "";
+    $("#d-resume").innerHTML = go ? `<div class="resume">${orbit}<div><small>次の一歩</small><b>第${go.no}章 ${esc(go.title)}${lockTag(go)}</b><div class="rs">${why}${freeLink}</div></div>
+      <a class="btn gold big" href="${learn(go.id)}">第${go.no}章を学ぶ</a></div>` : "";
   } else {
     $("#d-resume").innerHTML = `<div class="resume">${orbit}<div><small>はじめの一歩</small><b>まず10問で、今の力を確かめる</b><div class="rs">6科目から10問・約5分。結果から、どの章から始めるとよいかが分かります。</div></div>
       <a class="btn gold big" href="${ROOT}learn/#quiz">10問力試しを始める</a></div>`;
   }
   { const t = $("#d-resume .resume > div"); if (t) t.insertAdjacentHTML("beforeend", audioBadge(true)); }
-  // はじめて来た人（続きも10問力試しの記録も無い人）には、お知らせより先に「はじめの一歩」を出す（成長の打ち手 2026-12-13）
-  if (!c && !quizRec()) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
+  fieldPanel();
+  // まだ章を開いていない人には、お知らせより先に「はじめの一歩」（10問を終えた人は「次の一歩」）を出す（成長の打ち手 2026-12-13・12-16）
+  if (!c) { const r = $("#d-resume"), n = $("#d-notice"); if (r && n && n.parentNode === r.parentNode) n.parentNode.insertBefore(r, n); }
   // ログインした人に、「最初の1週間の進め方」などのメールを受け取れることを知らせる（成長の打ち手 2026-12-13）
   // 受け取りの選択は「記録と設定」だけで、初めは受け取らない。知らないまま、だれにも届いていなかった。選ぶのは記録と設定の画面のまま
   (async function(){
@@ -126,7 +154,7 @@ function pageTop(){
     } catch(e) { return; }
     const box = document.createElement("section"); box.className = "panel"; box.id = "d-mailask"; box.style.marginTop = "14px";
     box.innerHTML = `<div class="panel-h"><span>進め方を、メールでも受け取れます</span></div>
-      <p style="margin:0 0 10px">「最初の1週間の進め方」と、始めて数日たったころの「5分だけ、続きから」などを、多くて月2通お送りします。講座の続きや料金のご案内（買い切り・友だちの紹介など）が入ることもあります。いつでも止められます。いまは<b>受け取らない</b>設定です。</p>
+      <p style="margin:0 0 10px">「最初の1週間の進め方」と、始めて数日たったころの「5分だけ、続きから」などを、多くて月2通お送りします。講座の続きや料金のご案内（友だちの紹介など）が入ることもあります。いつでも止められます。いまは<b>受け取らない</b>設定です。</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn line" href="${ROOT}my/settings/#mail">記録と設定で選ぶ</a><button type="button" class="btn ghost" id="ma-no">今は受け取らない</button></div>`;
     const at = $("#d-resume"); if (!at) return; at.parentNode.insertBefore(box, at.nextSibling);
     $("#ma-no").addEventListener("click", () => { DB.set("sdb-mailask-v1", {skip: today()}); box.remove(); });
@@ -220,8 +248,8 @@ function pageTop(){
   function voiceForm(box, score){
     box.innerHTML = `<div class="panel-h"><span>合格の体験を、これから受ける人に</span></div>
       <p style="margin:0 0 10px">よければ、合格までの勉強のしかたや、この講座の使い方を教えてください。これから受ける人のために、サイトやSNSで紹介させていただくことがあります。</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="vo-n" maxlength="20" placeholder="呼び名（例：Tさん。空なら「受講者」）" style="flex:1;min-width:160px"><input id="vo-r" maxlength="30" placeholder="お仕事など（任意。例：建設コンサル）" style="flex:1;min-width:160px"></div>
-      <textarea id="vo-b" maxlength="400" placeholder="20〜400字。例：通勤中に1日3ステップ、試験の2週間前から模擬試験を3回…" style="width:100%;margin-top:8px;min-height:90px"></textarea>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="vo-n" maxlength="20" placeholder="呼び名（たとえば Tさん。空なら「受講者」）" style="flex:1;min-width:160px"><input id="vo-r" maxlength="30" placeholder="お仕事など（任意。たとえば建設コンサル）" style="flex:1;min-width:160px"></div>
+      <textarea id="vo-b" maxlength="400" placeholder="20〜400字。たとえば、通勤中に1日3ステップ、試験の2週間前から模擬試験を3回…" style="width:100%;margin-top:8px;min-height:90px"></textarea>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin-top:8px"><input type="checkbox" id="vo-ok"><span>この文と呼び名を、サイト・X・noteで紹介してよい（文の長さや表記を整えることがあります。載せたあとでも、お問い合わせから取り下げられます）</span></label>
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn gold" id="vo-send" type="button">送る</button><button class="btn line" id="vo-no" type="button">今はやめておく</button></div>`;
     $("#vo-no").onclick = () => box.remove();
@@ -435,7 +463,7 @@ function pageReview(){
           <div class="qbox" style="margin-top:14px"><div class="qh"><span class="tag ${it.src === "章末テスト" ? "gold" : it.src === "模擬試験" ? "gray" : ""}">${it.src}</span><span>第${c.no}章 ${esc(c.title || "")}</span>${Q.tag ? `<span class="tag line">${esc(Q.tag)}</span>` : ""}
             <button type="button" class="star" id="r-flag" aria-pressed="${flag}" style="margin-left:auto">${flag ? "★ 印あり" : "☆ あとで見直す"}</button></div>
           <p class="qt">${esc(Q.q)}</p><div class="chs">${Q.choices.map((ch, k) => `<button type="button" class="c ${done ? (ch.ok ? "ok" : k === a ? "ng" : "dim") : ""}" data-k="${k}" ${done ? "disabled" : ""}><span class="k">${KEYS[k]}</span><span>${esc(ch.t)}</span></button>`).join("")}</div>
-          ${done ? `<div class="fb"><b class="${right ? "ok" : "ng"}">${right ? "正解です" : "不正解。正解は " + KEYS[ci]}</b><p>${esc(Q.choices[a].why || "")}</p>${right ? "" : `<p><b>${KEYS[ci]}：</b>${esc(Q.choices[ci].why || "")}</p>`}
+          ${done ? `<div class="fb"><b class="${right ? "ok" : "ng"}">${right ? "正解です" : "不正解。正解は " + KEYS[ci]}</b><p>${esc(Q.choices[a].why || "")}</p>${right ? "" : `<p><b>${KEYS[ci]}　</b>${esc(Q.choices[ci].why || "")}</p>`}
             <p style="font-size:13px"><a href="${it.src === "模擬試験" ? learn(it.ch) : learn(it.ch, it.src === "章末テスト" ? "test" : it.key.split("|")[2].replace(/-\d+$/, ""))}" target="_blank" rel="noopener">本文で確かめる（第${c.no}章）↗</a></p></div>` : ""}</div>
           <div class="row end" style="margin-top:14px">${done ? `<button type="button" class="btn ${S.at === S.list.length - 1 ? "gold" : ""}" id="r-next">${S.at === S.list.length - 1 ? "結果を見る" : "次の問題 →"}</button>` : ""}</div></section>`;
         $$("#r-body .c").forEach(b => b.onclick = () => { const k = +b.dataset.k; S.picks[S.at] = k; const ok = !!Q.choices[k].ok;
@@ -451,7 +479,7 @@ function pageReview(){
         const wrong = rows.filter(r => !r.ok).map(r => r.it);
         $("#r-body").innerHTML = `<section class="panel"><h2>問題復習の結果</h2><div class="row" style="gap:24px;margin-bottom:12px"><div class="ring" style="--p:${rows.length ? Math.round(n / rows.length * 100) : 0}"><div><b class="num">${n}</b><span>/ ${rows.length} 問</span></div></div>
           <p style="margin:0;flex:1;min-width:200px">${n === rows.length ? "すべて正解です。間違えたままの一覧から外れました。" : "間違えた問題は、次の問題復習でもう一度出ます。解説を読んでから、本文に戻ると定着しやすくなります。"}</p></div>
-          <ol class="rev" style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${rows.map(r => `<li class="qbox" style="padding:12px 14px"><b style="color:${r.ok ? "var(--ok)" : "var(--ng)"}">${r.ok ? "○" : "✕"}</b>　${esc(r.it.q.q)}<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.it.src}・第${(chOf(r.it.ch) || {}).no}章　正解：${KEYS[r.it.q.choices.findIndex(c => c.ok)]} ${esc(r.it.q.choices.find(c => c.ok).t)}</div></li>`).join("")}</ol>
+          <ol class="rev" style="list-style:none;padding:0;margin:0;display:grid;gap:8px">${rows.map(r => `<li class="qbox" style="padding:12px 14px"><b style="color:${r.ok ? "var(--ok)" : "var(--ng)"}">${r.ok ? "○" : "✕"}</b>　${esc(r.it.q.q)}<div style="font-size:12.5px;color:var(--muted);margin-top:4px">${r.it.src}・第${(chOf(r.it.ch) || {}).no}章　正解は ${KEYS[r.it.q.choices.findIndex(c => c.ok)]} ${esc(r.it.q.choices.find(c => c.ok).t)}</div></li>`).join("")}</ol>
           <div class="row end" style="margin-top:16px">${wrong.length ? `<button type="button" class="btn line" id="r-again">間違えた問題だけ（${wrong.length}問）</button>` : ""}<button type="button" class="btn" id="r-back">問題復習のはじめに戻る</button></div></section>`;
         if ($("#r-again")) $("#r-again").onclick = () => session(wrong, "間違えた問題の解き直し");
         $("#r-back").onclick = setup;
@@ -467,12 +495,12 @@ function pageReview(){
 function pageSearch(){
   const steps = CHS.flatMap(c => c.steps.filter(s => s.kind !== "test").map(s => ({c, s})));
   const chOf = id => CHS.find(c => c.id === id) || {};
-  $("#q-body").innerHTML = `<form class="search-big" id="qf" role="search"><input id="q" type="search" placeholder="用語や言葉を入れる（例：SAR、オルソ補正、宇宙活動法）" aria-label="さがす言葉" value="${esc(param("q") || "")}"><button class="btn" type="submit">さがす</button></form>
+  $("#q-body").innerHTML = `<form class="search-big" id="qf" role="search"><input id="q" type="search" placeholder="用語や言葉を入れる（SAR、オルソ補正、宇宙活動法など）" aria-label="さがす言葉" value="${esc(param("q") || "")}"><button class="btn" type="submit">さがす</button></form>
     <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">用語集（${O.glossary.length}語）と、本文のステップの見出し・要約から探します。</p><div id="qres" style="margin-top:18px"></div>`;
   const mark = (s, q) => esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
   function run(){
     const q = $("#q").value.trim();
-    if (!q) { $("#qres").innerHTML = `<p style="font-size:13.5px;color:var(--muted)">よく探される言葉：${["SAR", "NDVI", "太陽同期軌道", "オルソ補正", "宇宙活動法", "ライセンス"].map(w => `<a href="#" data-w="${w}">${w}</a>`).join("　")}</p>`;
+    if (!q) { $("#qres").innerHTML = `<p style="font-size:13.5px;color:var(--muted)">よく探される言葉　${["SAR", "NDVI", "太陽同期軌道", "オルソ補正", "宇宙活動法", "ライセンス"].map(w => `<a href="#" data-w="${w}">${w}</a>`).join("　")}</p>`;
       $$("[data-w]").forEach(a => a.onclick = e => { e.preventDefault(); $("#q").value = a.dataset.w; run(); }); return; }
     const lq = q.toLowerCase();
     const g = O.glossary.filter(x => (x.term + " " + x.summary).toLowerCase().includes(lq));
@@ -566,9 +594,9 @@ function pageSettings(){
     const acct = u ? `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px"><b>${esc(u.email)}</b> でログインしています。学習の記録は、ほかの端末と同じになります${A.status === "error" ? "が、<b style=\"color:var(--ng)\">いまは保存できていません。通信を確かめてください。</b>" : "。"}</p>
         <button type="button" class="btn line" id="g-out">ログアウト</button><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">ログアウトすると、このブラウザの中の学習記録は消えます（保存先には残るので、ログインし直すと戻ります）。</p></section>`
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
-    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">最初の1週間の進め方や、始めて数日たったころの「5分だけ、続きから」、講座の続きや料金のご案内（買い切り・友だちの紹介など）を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
+    const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">最初の1週間の進め方や、始めて数日たったころの「5分だけ、続きから」、講座の続きや料金のご案内（友だちの紹介など）を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
-    $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
+    $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + lineBox(u) + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
 <section class="panel"><h2>ご意見をお寄せください</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=記録と設定">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
@@ -589,6 +617,7 @@ function pageSettings(){
     if (u && render.mail === undefined) { render.mail = null;
       A.client().then(sb => sb.from("profiles").select("marketing_ok").eq("id", u.id).maybeSingle()).then(({data}) => { render.mail = !!(data && data.marketing_ok); render();
         if (location.hash === "#mail" && $("#mail")) { $("#mail").scrollIntoView({block: "center"}); $("#mail").style.outline = "2px solid var(--gold, #e0a21b)"; } }).catch(() => {}); }
+    if (u) lineWire(render);
     if ($("#g-out")) $("#g-out").onclick = async () => { $("#g-out").disabled = true; await A.signOut(); render(); toast("ログアウトしました"); };
     $$("[data-goal]").forEach(b => b.onclick = () => { const f = focus(); f.goal = +b.dataset.goal; DB.set("sdb-focus-v1", f); render(); toast("目標を変えました"); });
     $("#g-exp").onclick = () => { const blob = new Blob([JSON.stringify(DB.exportAll(), null, 1)], {type:"application/json"}); const a = document.createElement("a");
@@ -601,6 +630,39 @@ function pageSettings(){
   if (location.hash === "#account") setTimeout(() => { const a = $("#account"); if (a) a.scrollIntoView(); }, 0);
 }
 
+
+// ---- LINE の毎朝の学習案内（2026-12-16。supabase/line.sql、送るのは非公開のリポジトリの ops/line/daily.py）
+// 受け取るかどうかを本人がボタンで選ぶ。初めは受け取らない。つなぐには、6桁のコードを公式アカウントに送る（送る文が入った状態で LINE が開く）
+const LINE_ID = "@690hrwei";
+function lineBox(u){
+  const head = `<section class="panel" id="line"><h2>LINE で毎朝の学習案内</h2><p style="font-size:13.5px;margin:-4px 0 12px">次に学ぶステップと、そのステップに音声解説や動画があればその案内を、毎朝7時半ごろに LINE で1通お届けします。続きのステップは、学習の記録から選びます。いつでも止められます。</p>`;
+  if (!u) return head + `<p style="font-size:13.5px;margin:0">ログインすると使えます。</p></section>`;
+  const v = lineBox.v;
+  if (v === undefined || v === null) return head + `<p style="font-size:13px;color:var(--muted);margin:0">読み込んでいます…</p></section>`;
+  if (v === false) return head + `<p style="font-size:13px;margin:0">いまは読み込めませんでした。時間をおいて開き直してください。</p></section>`;
+  if (v.linked) return head + `<div class="seg" role="group" aria-label="毎朝の学習案内"><button type="button" data-line="on" aria-pressed="${v.daily_on}">受け取る</button><button type="button" data-line="off" aria-pressed="${!v.daily_on}">受け取らない</button></div>
+      <p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status">${v.daily_on ? "いまは受け取る設定です。" : "いまは受け取らない設定です。"}LINE の中でも、「停止」「再開」と送るか、学習案内の下のボタンで切り替えられます。</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">火曜と金曜の記事の配信は、ここの設定にかかわらず届きます。<button type="button" id="ln-unlink" style="background:none;border:0;padding:0;color:var(--blue,#1f5f99);text-decoration:underline;cursor:pointer;font-size:inherit">LINE とのつながりを外す</button></p></section>`;
+  const code = lineBox.code;
+  if (!code) return head + `<p style="font-size:13px;margin:0 0 10px">はじめに、LINE の公式アカウントとこの学習ページをつなぎます。</p><button type="button" class="btn gold" id="ln-link">LINE とつなぐ</button><p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>`;
+  const msg = "連携コード " + code;
+  return head + `<ol style="font-size:13.5px;margin:0 0 10px;padding-left:1.4em;line-height:1.9"><li>まだなら、公式アカウントを友だちに追加します。<a href="https://line.me/R/ti/p/${LINE_ID}" target="_blank" rel="noopener">友だちに追加する</a></li>
+      <li>下のボタンで LINE を開き、入っている文をそのまま送ります。コードは <b style="font-size:16px;letter-spacing:.1em">${code}</b>（30分有効）</li>
+      <li>LINE に「つながりました」と届いたら完了です。このページの「確かめる」で表示が変わります。</li></ol>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn gold" href="https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINE を開いてコードを送る</a><button type="button" class="btn line" id="ln-check">確かめる</button></div>
+      <p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>`;
+}
+function lineWire(render){
+  const A = window.S2D.auth; if (!A || !A.client) return;
+  const fail = () => { const m = $("#ln-msg"); if (m) m.textContent = "変えられませんでした。時間をおいてもう一度お試しください。"; };
+  const call = (fn, args) => A.client().then(sb => sb.rpc(fn, args || {})).then(({data, error}) => { if (error) throw error; return data; });
+  const load = () => call("line_me").then(v => { lineBox.v = v || {linked: false, daily_on: false}; if (lineBox.v.linked) lineBox.code = null; render(); }, () => { lineBox.v = false; render(); });
+  if (lineBox.v === undefined) { lineBox.v = null; load().then(() => { const el = $("#line"); if (location.hash === "#line" && el) { el.scrollIntoView({block: "center"}); el.style.outline = "2px solid var(--gold, #e0a21b)"; } }); return; }
+  $$("[data-line]").forEach(b => b.onclick = () => { b.disabled = true; call("line_daily_set", {p_on: b.dataset.line === "on"}).then(v => { lineBox.v = v; render(); toast(v.daily_on ? "毎朝の学習案内を受け取る設定にしました" : "毎朝の学習案内を止めました"); }).catch(() => { b.disabled = false; fail(); }); });
+  if ($("#ln-link")) $("#ln-link").onclick = e => { e.target.disabled = true; call("line_link_code").then(c => { lineBox.code = c; render(); }).catch(() => { e.target.disabled = false; fail(); }); };
+  if ($("#ln-check")) $("#ln-check").onclick = () => load().then(() => { if (!(lineBox.v && lineBox.v.linked) && $("#ln-msg")) $("#ln-msg").textContent = "まだつながっていません。LINE でコードを送ってから、もう一度押してください。"; });
+  if ($("#ln-unlink")) $("#ln-unlink").onclick = () => call("line_unlink").then(v => { lineBox.v = v; render(); toast("LINE とのつながりを外しました"); }).catch(fail);
+}
 
 // ---- 友だちの紹介
 // 紹介のリンクで来た人の番号（60日まで）
@@ -627,57 +689,57 @@ async function inviteBox(el){
       <div class="row" style="gap:8px;flex-wrap:wrap"><input id="inv-url" readonly value="${url}" style="flex:1;min-width:220px" onclick="this.select()"><button type="button" class="btn" id="inv-copy">コピー</button>
       <a class="btn line" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}">Xで紹介する</a>
       <a class="btn line" target="_blank" rel="noopener" href="https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}">LINEで送る</a></div>
-      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">これまでに会員になった友だち：<b style="color:var(--ink)">${count || 0}人</b>　<a href="${ROOT}terms/#referral">紹介の決まり</a></p></section>`;
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">これまでに会員になった友だちは <b style="color:var(--ink)">${count || 0}人</b>　<a href="${ROOT}terms/#referral">紹介の決まり</a></p></section>`;
     $("#inv-copy").onclick = () => { const i = $("#inv-url"); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(() => toast("コピーしました"), () => { document.execCommand("copy"); toast("コピーしました"); }); };
   } catch(e) { el.innerHTML = ""; }
 }
 
-// ---- 会員プラン（申し込み・契約の確認）。講座ごとに1つずつ（?course=sdb / marketer / analysis）
+// ---- 会員プラン（申し込み・契約の確認）
+// 2026-12-15 から、個人向けの会員プランは月額1,480円の1つだけ（佐藤さんの決定）。1つの契約で、全講座・業界別レポート・PDF版・AI に聞くが使える
+// （判定は supabase/all_access.sql の is_member_of）。前からの買い切り・年額・講座ごとの契約は、その料金と期限のまま続き、同じように全部使える（佐藤さんの決定）
 // 特商法の表示と利用規約が整うまでは、申し込みのボタンを出さない（?preview=1 のときだけ出す。動作の確認用）
 const SALES_OPEN = true;
-// 講座ごとの料金（税込）。ready が false の講座は、SALES_OPEN でも申し込みのボタンを出さない（中身ができてから開く）
+const PLAN = {m: 1480, name: "会員プラン（全講座見放題）"};
+// 会員プランに含まれるもの（scripts/build.py の PLAN_INCLUDES と同じ。直すときは両方）
+const PLAN_INCLUDES = [
+  ["サテライトデータビジネス検定 対策講座", "第3〜11章と模擬試験2回"],
+  ["衛星データビジネス活用講座", "第2〜12章（実務演習・章末問題・実務形式の総合演習）"],
+  ["衛星データ解析エンジニア講座 超入門", "全6回（第2〜6回は会員の回）"],
+  ["観測・測位・通信・気象の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用の第2章から"],
+  ["業界別 衛星データ利活用レポート", "公開中のすべての業界の本文"],
+  ["PDF版「衛星データビジネスの基礎」", "お名前の透かし入りの PDF を受け取れます"],
+  ["サットAI", "会員の章とレポートも根拠にして、1日60回まで"]
+];
+// 前からの講座ごとの契約の名前（ご利用中の表示だけに使う）
 const PLAN_COURSES = {
-  sdb: {name: "サテライトデータビジネス検定 対策講座", short: "検定対策講座", what: "第3〜11章と模擬試験", free: "第1〜2章と10問力試し", m: 1480, buy: 3800, buyNote: "一回のお支払いで、購入日から1年間（次回の試験日の90日後のほうが遅ければ、その日まで）。自動の更新はありません", ready: true},
-  marketer: {name: "衛星データビジネス活用講座", short: "ビジネス活用講座", what: "第2〜12章（実務演習・章末問題・実務形式の総合演習）", free: "第1章（実務演習つき）、模擬試験 第1回（40問）とシラバス", m: 1980, y: 19800, yNote: "2か月分お得。受験まで続けて学ぶ方に", ready: true},
-  // 解析は 2026-12-13 に「超入門」（全6回・月額480円だけ）に作り直した。第2〜6回ができるまで申し込みは開かない（ready: false）
-  analysis: {name: "衛星データ解析エンジニア講座 超入門", short: "解析エンジニア講座", what: "超入門の第2〜6回（解説・Colab で動くノートブック・練習問題）", free: "第1回（ノートブックつき）とシラバス", m: 480, ready: false, wait: "waitlist/?p=analysis-intro"}
+  sdb: {short: "検定対策講座"}, marketer: {short: "ビジネス活用講座"}, analysis: {short: "解析エンジニア講座"}, report: {short: "業界別レポート 個人版"}
 };
 function pagePlan(){
   const A = window.S2D.auth, box = $("#g-body"), qs = new URLSearchParams(location.search);
-  const course = PLAN_COURSES[qs.get("course")] ? qs.get("course") : "sdb";
-  const C = PLAN_COURSES[course];
-  // 上の帯の講座のタブも、いま見ている講座に合わせる
-  // タブには「仕事入門」もあるので、並び順ではなくリンク先（my/<講座>/）で見分ける
-  $$(".course-switch a").forEach(a => { const m = (a.getAttribute("href") || "").match(/my\/(\w+)\/$/); if ((m ? m[1] : "sdb") === course) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const preview = qs.get("preview") === "1";
-  const open = (SALES_OPEN && C.ready) || preview;
-  // このページのアドレスの「?」以降（検定対策講座は今までどおり何も付けない）
-  const q = c => { const p = new URLSearchParams(); if (c !== "sdb") p.set("course", c); if (preview) p.set("preview", "1"); const t = p.toString(); return t ? "?" + t : ""; };
-  const back = location.origin + location.pathname + q(course);
+  const open = SALES_OPEN || preview;
+  const back = location.origin + location.pathname + (preview ? "?preview=1" : "");
   const yen = n => n.toLocaleString("ja-JP") + "円";
   const day = s => { const d = new Date(s); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`; };
   const esc = t => String(t || "").replace(/[<>&"]/g, "");
-  const tabs = `<nav class="plan-tabs" aria-label="講座">${Object.entries(PLAN_COURSES).map(([k, v]) =>
-    `<a href="${ROOT}my/plan/${q(k)}"${k === course ? ' aria-current="page"' : ""}>${v.short}</a>`).join("")}</nav>`;
-  const terms = `<section class="panel"><h2>お申し込みの前に（${C.name}）</h2><table class="plan-terms"><tbody>
-    <tr><th>料金</th><td>${C.buy ? `月額プラン ${yen(C.m)}／月、買い切り ${yen(C.buy)}（一回払い）（どちらも税込）` : C.y ? `月額プラン ${yen(C.m)}／月、年額プラン ${yen(C.y)}／年（どちらも税込）` : `月額プラン ${yen(C.m)}／月（税込）`}</td></tr>
-    <tr><th>お支払いの時期</th><td>${C.buy ? `月額プランは、お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに同じ日に自動で更新・お支払いとなります。買い切りは、お申し込みのときに一回だけお支払いいただきます（自動の更新はありません）` : `お申し込みのときに初回分をお支払いいただき、以後は1か月ごと${C.y ? "（年額は1年ごと）" : ""}に、同じ日に自動で更新・お支払いとなります`}</td></tr>${C.buy ? `
-    <tr><th>買い切りの期間</th><td>${C.buyNote}。期間が終わったあとも使うときは、あらためてお申し込みください（<a href="${ROOT}terms/#buyout">利用規約 第14条の8</a>）</td></tr>` : ""}
+  // 会員の範囲の量（scripts/build.py の plan_volume が assets/plan-volume.js に書く。無いページでは出さない）
+  const VOL = window.PLAN_VOLUME || {items: [], total: ""};
+  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b], i) => `<li><b>${a}</b><span>${b}</span>${VOL.items[i] ? `<span class="plan-vol">${VOL.items[i]}</span>` : ""}</li>`).join("")}</ul>${VOL.total ? `<p class="plan-vol-total">${VOL.total}</p>` : ""}`;
+  const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
+    <tr><th>料金</th><td>月額 ${yen(PLAN.m)}／月（税込）</td></tr>
+    <tr><th>使えるもの</th><td>${PLAN_INCLUDES.map(([a, b]) => `${a}（${b}）`).join("、")}。独自資格（衛星データビジネス活用検定〔仮〕）の受験料1,000円は別にかかります</td></tr>
+    <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに、同じ日に自動で更新・お支払いとなります</td></tr>
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
-    <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
-    <tr><th>使い始め</th><td>お支払いが済むと、すぐに${C.what}が使えるようになります${C.soon || ""}</td></tr>
-    <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません${C.buy ? "。買い切りは更新がないので、解約の手続きは要りません。お支払いのあとの返金はありません（二重の決済や当社の不具合のときを除く）" : ""}</td></tr>
-    <tr><th>ほかの講座</th><td>会員プランは講座ごとです。ほかの講座の会員になっていても、この講座の会員向けの内容は使えません</td></tr>
-    <tr><th>無料の範囲</th><td>${C.free}は、会員でなくても使えます</td></tr>
+    <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
+    <tr><th>使い始め</th><td>お支払いが済むと、すぐに上のすべてが使えるようになります</td></tr>
+    <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
+    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
-  const yearNote = C.y ? `月あたり約${yen(Math.round(C.y / 12))}。${C.yNote}` : "";
-  const btn = (plan, label) => open ? `<button type="button" class="btn gold" data-plan="${plan}">${label}</button>` : "";
-  const cards = `<div class="plan-cards">
-    <div class="plan-card"><h3>月額プラン</h3><p class="plan-price">${yen(C.m)}<small>／月（税込）</small></p><p>まずは1か月だけ試したい方に</p>${btn("monthly", "月額で申し込む")}</div>
-    ${C.buy ? `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>買い切り</h3><p class="plan-price">${yen(C.buy)}<small>（税込・一回払い）</small></p><p>${C.buyNote}。試験まで続けて学ぶ方に</p>${btn("buyout", "買い切りで申し込む")}</div>`
-      : C.y ? `<div class="plan-card best"><span class="plan-tag">おすすめ</span><h3>年額プラン</h3><p class="plan-price">${yen(C.y)}<small>／年（税込）</small></p><p>${yearNote}</p>${btn("yearly", "年額で申し込む")}</div>` : ""}</div>
-    ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : ""}
-    ${open ? "" : `<p class="soon-note" style="margin-top:14px">${C.ready ? "会員プランのお申し込みは、まもなく始まります。" : "この講座は準備中です。お申し込みは、講座の公開に合わせて始めます。"}それまでは${C.free}を無料でお使いください。${C.wait ? `<br><a href="${ROOT}${C.wait}">公開したら知らせてもらう</a>` : ""}</p>`}`;
+  const btn = open ? `<button type="button" class="btn gold" data-plan="monthly">月額 ${yen(PLAN.m)} で申し込む</button>` : "";
+  const cards = `<div class="plan-cards one">
+    <div class="plan-card best"><span class="plan-tag">全講座見放題</span><h3>${PLAN.name}</h3><p class="plan-price">${yen(PLAN.m)}<small>／月（税込）</small></p><p>この1つで、次のすべてが使えます。いつでも解約できます</p>${incl}${btn}</div></div>
+    ${open ? `<p class="plan-consent">お申し込みのボタンを押すと、<a href="${ROOT}terms/" target="_blank" rel="noopener">利用規約</a>と<a href="${ROOT}privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したことになります。お支払いの前に、Stripe の画面で金額と更新の条件をもう一度確かめられます。</p>` : `<p class="soon-note" style="margin-top:14px">会員プランのお申し込みは、まもなく始まります。</p>`}`;
+  const cardsNoBtn = cards.split(btn).join("");
   const say = (t, bad) => { const p = $("#pl-msg"); if (p) { p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; } };
 
   async function call(fn, body){
@@ -686,45 +748,50 @@ function pagePlan(){
     if (error) { let m = ""; try { m = (await error.context.json()).error; } catch(e) {} throw new Error(m || error.message); }
     return data;
   }
-  // この講座の契約の行。講座の列がまだ無いとき（courses.sql の実行前）は、今までの1行を検定対策講座の契約とみなす
-  async function myRow(){
+  const isLive = r => !!r && ["active", "trialing", "past_due"].includes(r.status) && !(r.plan === "buyout" && r.current_period_end && new Date(r.current_period_end) <= new Date());
+  // 会員の契約（講座のどれか。前からの講座ごとの契約も含む）。有効なものを先に
+  async function myRows(){
     const sb = await A.client();
-    let r = await sb.from("subscriptions").select("course,status,plan,current_period_end").eq("course", course).maybeSingle();
-    if (r.error) { if (course !== "sdb") return null; r = await sb.from("subscriptions").select("status,plan,current_period_end").maybeSingle(); }
-    return r.data;
+    let r = await sb.from("subscriptions").select("course,status,plan,current_period_end").in("course", Object.keys(PLAN_COURSES));
+    if (r.error) r = await sb.from("subscriptions").select("status,plan,current_period_end");
+    return (r.data || []).sort((a, b) => isLive(b) - isLive(a));
   }
 
   async function render(){
     if (!A || !A.user) {
-      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 14px">${C.what}は、会員の方が使えます。お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p>${refCode() ? `<p class="soon-note" style="margin:0 0 12px">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります。</p>` : ""}<a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/" + q(course))}">ログインする</a></section>` + cards.replace(/<button[^>]*>[^<]*<\/button>/g, "") + terms;
+      box.innerHTML = `<section class="panel"><h2>会員プラン　月額${yen(PLAN.m)}で全講座見放題</h2><p style="margin:-4px 0 14px">お申し込みには、先にログインしてください（メールアドレスだけでログインできます）。</p>${refCode() ? `<p class="soon-note" style="margin:0 0 12px">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります。</p>` : ""}<a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("my/plan/")}">ログインする</a></section>` + cardsNoBtn + terms;
       return;
     }
-    box.innerHTML = tabs + `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
-    let row = null;
-    try { row = await myRow(); } catch(e) {}
-    const live = row && ["active", "trialing", "past_due"].includes(row.status) && !(row.plan === "buyout" && row.current_period_end && new Date(row.current_period_end) <= new Date());
-    if (live && !(A.isMemberOf ? A.isMemberOf(course) : A.member)) A.refreshMember();
+    box.innerHTML = `<section class="panel"><p>契約の状態を確かめています…</p></section>`;
+    let rows = [];
+    try { rows = await myRows(); } catch(e) {}
+    const row = rows[0] || null, live = isLive(row);
+    if (live && !A.member) A.refreshMember();
     if (live) {
-      box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2><p style="margin:-4px 0 6px"><b>${row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : "月額プラン"}</b>をご利用中です。${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
-        <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${row.current_period_end ? (row.plan === "buyout" ? "使える期限：" + day(row.current_period_end) + "（自動の更新はありません。次回の検定の日程が出て、試験日の90日後のほうが遅ければ、その日まで延ばします）" : "次の更新日：" + day(row.current_period_end)) : ""}</p>
-        ${row.plan === "buyout" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
+      const kind = row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : row.plan === "org" ? "法人のライセンス" : "月額プラン";
+      const legacy = (row.course && row.course !== "sdb") || row.plan === "buyout" || row.plan === "yearly";
+      const what = (legacy && row.course && PLAN_COURSES[row.course] ? PLAN_COURSES[row.course].short + "の" : "") + kind;
+      const until = row.current_period_end ? (row.plan === "buyout" || row.plan === "org" ? "使える期限は " + day(row.current_period_end) + (row.plan === "buyout" ? "（自動の更新はありません）" : "") : "次の更新日は " + day(row.current_period_end)) : "";
+      box.innerHTML = `<section class="panel"><h2>会員プラン（全講座見放題）</h2><p style="margin:-4px 0 6px"><b>${what}</b>をご利用中です。${legacy ? "お申し込みのときの料金と期間のまま、下のすべてを使えます。" : ""}${row.status === "past_due" ? '<b style="color:var(--ng)">お支払いが確認できていません。カードの情報をご確認ください。</b>' : ""}</p>
+        <p style="font-size:13.5px;color:var(--muted);margin:0 0 14px">${until}</p>
+        ${incl}
+        ${row.plan === "buyout" || row.plan === "org" ? `<span id="pl-portal"></span>` : `<button type="button" class="btn line" id="pl-portal">契約の確認・解約</button>`}<p id="pl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p></section><div id="invite"></div>` + `<section class="panel"><h2>ご意見をお寄せください（解約を考えている方も）</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=会員プラン（${qs.get('done') === '1' ? 'お申し込みの直後' : '契約中'}）">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>` + terms;
       inviteBox($("#invite"));
       if ($("#pl-portal").tagName === "BUTTON") $("#pl-portal").onclick = async () => { $("#pl-portal").disabled = true; say("開いています…");
         try { const d = await call("stripe-portal", {back}); location.href = d.url; } catch(e) { say("開けませんでした。時間をおいて、もう一度お試しください。", true); $("#pl-portal").disabled = false; } };
       return;
     }
-    const ended = row && (row.status === "canceled" || row.plan === "buyout") ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
+    const ended = row ? '<p style="font-size:13.5px;margin:0 0 10px">以前の契約は終了しています。もう一度お申し込みいただけます。</p>' : "";
     const refNote = refCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">ご紹介のリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが<b>560円引き</b>になります（Stripe の画面に表示されます）。</p>` : "";
-    // 特典コード：本の巻末のコード（検定対策講座の月額だけ）と、紹介パートナーのコード（2026-12-14。どの講座も。初めての方は初回が割引）
+    // 特典コード：本の巻末のコードと、紹介パートナーのコード（2026-12-14。初めての方は初回が割引）
     const affNote = DB.affCode && DB.affCode() && !row ? `<p class="soon-note" style="margin:10px 0 0">紹介パートナーのリンクから来られた方は、初めてのお申し込みに限り、初回のお支払いが割引になります（Stripe の画面に表示されます）。</p>` : "";
-    const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（${course === "sdb" ? "本の巻末のコード、または" : ""}紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(course === "sdb" ? bookCode() : "")}" placeholder="${course === "sdb" ? "例：BOOK1M" : ""}" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">${course === "sdb" ? "本の特典コードを入れて月額プランを申し込むと、最初の1か月が無料になります（初めての方。買い切りには使えません）。" : ""}紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
-    box.innerHTML = tabs + `<section class="panel"><h2>会員プラン：${C.name}</h2>${ended}<p style="margin:-4px 0 4px">${C.what}が使えるようになります${C.soon || ""}。ログイン中：<b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
+    const bookBox = !row ? `<p style="margin:12px 0 0;font-size:14px"><label for="pl-code">特典コード（本の巻末のコード、または紹介パートナーのコード）</label><br><input id="pl-code" type="text" inputmode="latin" autocomplete="off" maxlength="20" value="${esc(bookCode())}" placeholder="たとえば BOOK1M" style="max-width:220px;text-transform:uppercase"> <span style="font-size:13px;color:var(--muted)">本の特典コードを入れて申し込むと、最初の1か月が無料になります（初めての方）。紹介パートナーのコードは、初めての方の初回のお支払いが割引になります</span></p>` : "";
+    box.innerHTML = `<section class="panel"><h2>会員プラン　月額${yen(PLAN.m)}で全講座見放題</h2>${ended}<p style="margin:-4px 0 4px">ログイン中は <b>${esc(A.user.email)}</b></p>${affNote || refNote}${bookBox}<p id="pl-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>` + cards + terms;
     $$("[data-plan]").forEach(b => b.onclick = async () => {
       $$("[data-plan]").forEach(x => x.disabled = true); say("Stripe のお支払いの画面を開いています…");
-      let code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
-      if (b.dataset.plan === "buyout") { if (code && code !== bookCode()) aff = code; code = ""; }   // 買い切りに本の特典は使えない。パートナーのコードは使える
-      try { const d = await call("stripe-checkout", {course, plan: b.dataset.plan, back, ref: refCode(), code, aff}); location.href = d.url; }
-      catch(e) { say(e.message === "already" ? "すでにこの講座の会員です。ページを読み直してください。" : e.message === "code" ? "特典コードが違うか、使えない申し込みです（初めての方だけ使えます）。コードを消して申し込むこともできます。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
+      const code = (($("#pl-code") || {}).value || "").trim().toUpperCase(), aff = DB.affCode ? DB.affCode() : "";
+      try { const d = await call("stripe-checkout", {course: "sdb", plan: "monthly", back, ref: refCode(), code, aff}); location.href = d.url; }
+      catch(e) { say(e.message === "already" ? "すでに会員です。ページを読み直してください。" : e.message === "code" ? "特典コードが違うか、使えない申し込みです（初めての方だけ使えます）。コードを消して申し込むこともできます。" : "開けませんでした。時間をおいて、もう一度お試しください。", true); $$("[data-plan]").forEach(x => x.disabled = false); }
     });
   }
 
@@ -810,7 +877,7 @@ function pageCareer(){
     const n = ids.filter(id => done[id]).length, pct = Math.round(n / ids.length * 100);
     const cur = st.cur !== undefined && ids[st.cur] && (n || st.cur) ? ids[st.cur] : null;
     const btn = n === ids.length ? `<a class="btn line" href="${go("s1")}">はじめから見直す</a>`
-      : cur ? `<a class="btn gold" href="${go(cur)}">続きから：ステップ${ids.indexOf(cur) + 1}</a>`
+      : cur ? `<a class="btn gold" href="${go(cur)}">続きから　ステップ${ids.indexOf(cur) + 1}</a>`
       : `<a class="btn gold" href="${go("s1")}">ステップ1から始める</a>`;
     box.innerHTML = `<p style="margin:0 0 12px;font-size:14px;color:var(--muted)">全${ids.length}ステップ　進み具合 <b>${pct}%</b>${n === ids.length ? "　すべて終えました" : ""}</p>
       <p style="margin:0 0 12px">${btn}</p>

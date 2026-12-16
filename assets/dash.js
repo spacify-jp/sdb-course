@@ -158,13 +158,13 @@
     }
   }
   function gapsHtml(){
-    const head = `<section class="panel dash-wide" id="ai-gaps"><h2>AI に聞かれた、サイトに載っていないこと</h2>`;
+    const head = `<section class="panel dash-wide" id="ai-gaps"><h2>サットAIに聞かれた、サイトに載っていないこと</h2>`;
     if (!gaps) return head + `<p class="dc-note">${esc(gapsErr)}</p></section>`;
     const open = gaps.filter(g => !g.done).length;
     const rows = gaps.map(g => `<tr${g.done ? ' style="opacity:.55"' : ""}><td>${md(g.created_at.slice(0, 10))}</td><td>${esc(g.question)}</td><td>${esc(g.missing)}</td>
       <td><label style="white-space:nowrap"><input type="checkbox" data-gap="${g.id}"${g.done ? " checked" : ""}> 対応した</label></td></tr>`).join("");
     return head + (rows ? `<div class="dash-scroll"><table class="dash-t"><thead><tr><th>日</th><th>質問</th><th>サイトに無かったこと</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="dc-note">まだありません。</p>`) +
-      `<p class="dc-note">「AI に聞く」で、答えに要ることがサイトの資料に無かった質問です（まだ対応していないもの ${num(open)}件）。新しい章・記事・よくある質問のネタにしてください。だれの質問かは記録していません。</p></section>`;
+      `<p class="dc-note">「サットAI」で、答えに要ることがサイトの資料に無かった質問です（まだ対応していないもの ${num(open)}件）。新しい章・記事・よくある質問のネタにしてください。だれの質問かは記録していません。</p></section>`;
   }
   function bindGaps(){
     box.querySelectorAll("[data-gap]").forEach(cb => cb.addEventListener("change", async () => {
@@ -248,7 +248,7 @@
         if (error) throw error;
         msg.textContent = "入れました";
         await loadChannels(); paint();
-      } catch(e) { msg.textContent = "入れられませんでした：" + String(e && e.message || e); }
+      } catch(e) { msg.textContent = "入れられませんでした　" + String(e && e.message || e); }
     });
   }
   async function loadChannels(){
@@ -273,7 +273,7 @@
       data = d; await Promise.all([loadChannels(), loadGaps()]); paint();
     } catch(e) {
       const m = String(e && e.message || e);
-      box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中：${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした：" + esc(m)}</p></section>`;
+      box.innerHTML = `<section class="panel"><p style="margin:0">${/not_staff/.test(m) ? `この画面は運営の人だけが見られます（ログイン中は ${esc(A.user.email)}）。` : /ops_dashboard|function/.test(m) ? "数を返す仕組みがまだ Supabase にありません（supabase/metrics.sql を SQL Editor で実行してください）。" : "読み込めませんでした　" + esc(m)}</p></section>`;
     }
   }
   let who;

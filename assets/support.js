@@ -53,7 +53,7 @@
     const fin = done(cur);
     const text = fin ? (cur.reply || cur.edited || cur.draft || "") : (cur.edited != null && cur.edited !== "" ? cur.edited : (cur.draft || ""));
     return `<div class="desk-head"><b>#${cur.id}</b>　${esc(KIND[cur.kind] || cur.kind)}　${esc(cur.name || "")}${cur.org ? "（" + esc(cur.org) + "）" : ""}　${esc(cur.email || "")}　受け取り ${when(cur.created_at)}　${fin ? esc(STATUS[cur.status] || "") : "期限 " + dueLabel(due(cur.created_at))}</div>
-      ${cur.reason ? `<p class="soon-note" style="margin:8px 0">確認に回した理由：${esc(cur.reason)}</p>` : ""}
+      ${cur.reason ? `<p class="soon-note" style="margin:8px 0">確認に回した理由　${esc(cur.reason)}</p>` : ""}
       <div class="adv-msg me"><div class="adv-who">お問い合わせ${cur.page ? `<span>${esc(cur.page)}</span>` : ""}</div><div class="adv-text">${fmt(cur.body)}</div></div>
       ${cur.facts ? `<div class="desk-notes"><div class="adv-who">契約の事実（表から自動で引いたもの）</div>${fmt(cur.facts)}</div>` : ""}
       ${cur.notes ? `<div class="desk-notes"><div class="adv-who">Claude のメモ（顧客には見えません。佐藤さんがする操作もここ）</div>${fmt(cur.notes)}</div>` : ""}
@@ -99,14 +99,14 @@
     if (!armed) { armed = true; b.textContent = "もう一度押すと送ります"; say(`宛先 ${cur.email} に送ります。本文と、メモにある操作（返金・解約など）を済ませたかを確かめてください。`); return; }
     b.disabled = true; clearTimeout(saveTimer); say("送っています…");
     try { await rpc("support_send", {p_id: cur.id, p_body: t.value}); await next(cur.id, `#${cur.id} を送信の予約に入れました。1時間以内にメールで届きます。`); }
-    catch(e) { b.disabled = false; armed = false; b.textContent = "顧客に送る"; say("送れませんでした：" + e.message, true); }
+    catch(e) { b.disabled = false; armed = false; b.textContent = "顧客に送る"; say("送れませんでした　" + e.message, true); }
   }
   async function close(){
     if (!cur) return;
     const b = $("#d-close");
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "もう一度押すと閉じます（送りません）"; return; }
     try { await rpc("support_close", {p_id: cur.id}); await next(cur.id, `#${cur.id} を送らずに閉じました。`); }
-    catch(e) { say("閉じられませんでした：" + e.message, true); }
+    catch(e) { say("閉じられませんでした　" + e.message, true); }
   }
   async function select(id){
     const t = $("#d-text");
@@ -119,10 +119,10 @@
     if (!A || !A.user) { box.innerHTML = `<section class="panel"><p style="margin:0 0 12px">確認の画面です。ログインしてください。</p><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent("support/desk/")}">ログインする</a></section>`; return; }
     box.innerHTML = `<section class="panel"><p>読み込んでいます…</p></section>`;
     try { await load(); }
-    catch(e) { box.innerHTML = `<section class="panel"><p style="margin:0">読み込めませんでした（${esc(e.message)}）。supabase/support.sql をまだ実行していないか、この画面を使えない人です（ログイン中：${esc(A.user.email)}）。</p></section>`; return; }
+    catch(e) { box.innerHTML = `<section class="panel"><p style="margin:0">読み込めませんでした（${esc(e.message)}）。supabase/support.sql をまだ実行していないか、この画面を使えない人です（ログイン中は ${esc(A.user.email)}）。</p></section>`; return; }
     if (!items.length) {
       let staff = false; try { staff = !!(await rpc("advisor_status")).staff; } catch(e) {}
-      if (!staff) { box.innerHTML = `<section class="panel"><p style="margin:0">この画面は、確認する人だけが使えます（ログイン中：${esc(A.user.email)}）。</p></section>`; return; }
+      if (!staff) { box.innerHTML = `<section class="panel"><p style="margin:0">この画面は、確認する人だけが使えます（ログイン中は ${esc(A.user.email)}）。</p></section>`; return; }
     }
     const want = Number(qs.get("id"));
     cur = items.find(it => it.id === want) || items.filter(it => group(it) === "ready").sort((a, b) => a.id - b.id)[0] || null;

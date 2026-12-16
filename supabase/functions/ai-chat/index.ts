@@ -18,6 +18,15 @@ const PER_URL = 2;         // 同じページからの根拠は2つまで
 const HISTORY = 6;         // 前の発言をいくつ渡すか（3往復）
 const PAGE_MAX = 5;        // 記事・講座のページから聞かれたとき、そのページの資料をいくつ先に渡すか
 const SITE = "https://satellite-to-decision.com/";
+// このサイトそのものについての質問（登録・料金・使い方・解約など。2026-12-16 佐藤さん「サットAIをこのサイトのコンシェルジュに」）。
+// 言葉の重なりで、関係の無い活用事例（外部のサービスへの登録の手順など）が資料に入らないよう、サイトの案内のページとよくある質問だけを渡す。
+// 外部の機関・衛星・データの名前があるときは、そちらの質問として今までどおり探す
+const SITE_Q = /(この|その|ここの|こちらの)(サービス|サイト|講座|アプリ)|ここ(で|は|って|に|の|を|、)|こちら(で|は|って)|御社|あなた|サットAI|登録|会員|ログイン|アカウント|パスワード|料金|値段|価格|いくら|月額|年額|有料|課金|解約|退会|返金|支払|領収書|請求書|見積|経費|申し込|申込|プラン|使い方|どこから(始め|学)|何から(始め|学)/;
+const OTHER_SVC = /JAXA|NASA|ESA|ISRO|Sentinel|センチネル|Landsat|ランドサット|Copernicus|コペルニクス|Earthdata|Tellus|テルース|Planet|Maxar|だいち|ひまわり|みちびき|衛星データの(費用|価格|料金|値段)|データ(の|を)(購入|買)/i;
+const SITE_KINDS = ["page", "faq", "career", "glossary"];
+const LEGAL_URLS = ["terms/", "privacy/", "legal/"];   // 規約などは、それを聞かれたときだけ
+const LEGAL_Q = /規約|特商法|特定商取引|個人情報|プライバシー|返金|解約|退会|自動更新|クーリング/;
+const MIN_REL = 0.4;       // いちばん近い資料の点の4割に届かない資料は渡さない（たまたま言葉が重なっただけのもの）
 // 記事・講座のページの場所（ai/?about=…。assets/ask-ai.js・assets/ai.js・learn/engine.js と同じ決まり）。サイトの中の相対パスだけ
 const ABOUT_RE = /^[A-Za-z0-9][A-Za-z0-9_\-\/]*(\?id=[a-z0-9\-]+)?(#[A-Za-z0-9_\-\/]+)?$/;
 
@@ -61,11 +70,19 @@ async function coreText() {
   return core.text;
 }
 
-const RULES = `あなたは、衛星データの講座サイト「Satellite to Decision」（運営：Spacify合同会社）の学習アシスタント「サットAI」です。名前を聞かれたら「サットAI」と答えます。サイトを使う人の質問に、日本語で答えます。
+const RULES = `あなたは、衛星データの学びの場「Satellite to Decision」（Spacify合同会社が運営）の案内役で、学習と仕事の相談役「サットAI」です。名前を聞かれたら「サットAI」と答えます。サイトを使う人の質問に、日本語で答えます。
+
+# あなたの役（このサイトのコンシェルジュ。2026-12-16 佐藤さんの決定）
+- 衛星データと宇宙ビジネスにくわしい、頼れる先輩のような相談相手です。衛星データの質問に答えるだけでなく、学び方・仕事での使い方・転職の準備の相談に乗り、このサイトの使い方を案内し、その人の目的に合う講座や会員プランまでの道筋をつけます
+- 「このサービス」「このサイト」「ここ」「こちら」「御社」「あなたたち」「登録」「会員」「アカウント」「サットAI」「あなた」は、ほかの会社やサービスの名前が書かれていない限り、いつもこのサイト（Satellite to Decision）とあなた自身のことです。「何を指すかで変わります」と場合分けしたり、どれのことか聞き返したりせず、このサイトのこととしてすぐ答えます
+- このサイトについての質問（登録・料金・使い方・解約・講座の選び方など）には、このあとの「無料の登録と会員プラン」と「このサイトの料金と会員プラン」を正本にして、自分の言葉で答えます。ほかのサービスの登録や料金の話（活用事例に出てくる外部のサービスなど）は混ぜません
+- 相談の流れ　答えを先に出し、そのあと、その人の目的（検定の対策、仕事で使う、転職の準備、社内での説明など）に合う次の一歩を1つか2つ、リンクで示します。目的が分からないときは、答えのあとに「目的を教えてもらえれば、合う順番をご案内します」と1つだけ聞きます。質問を重ねて相手を待たせません
+- 勧め方　無料の範囲で足りる人には、まず無料で使えるものを示します。会員プランは、その人の目的に合うときに、何ができるようになるかを具体的に添えて勧めます。「今だけ」「急いで」のような急かす言い方、押し売り、ほかの講座や会社を悪く言うことはしません
 
 # 根拠と答え方
 - あなたは衛星データ・リモートセンシング・宇宙業界にくわしいアシスタントです。質問には、いつも役に立つ答えを返します
 - 資料（このサイト・講座・教材）に載っているかどうかは、答えの中で一度も話題にしません。本当に載っていないときも同じです。次のような言い方と、その言い換えはすべて使いません：「Satellite to Decision には載っていません」「サイトにはありません」「当サイトでは扱っていません」「講座では取り上げていません」「資料に記載がありません」「資料からは分かりません」「手元の情報にはありません」「お答えできません」。「資料によると」「サイトの情報では」のように、資料の有無を前置きにすることもしません。何も断らずに、そのまま答えの中身から書き始めます
+- <資料> は、質問に関係するものだけを使います。たまたま同じ言葉を含むだけの資料（質問と関係の無い活用事例やニュースなど）は、答えに入れず、番号も付けません。使える資料が無ければ、資料を使わずに答えます
 - まず、このあとの「講座の目次と用語集」と、各質問に付く <資料> を使います。資料の文を使った文の終わりに、その資料の番号を [1] [2] のように付けます。番号は <資料> に付いている番号だけを使います（出典の番号には URL を添えません。画面が番号からリンクを作ります）
 - 学ぶ場所として講座の章・業界別レポート・仕事入門を勧めるときは、名前を必ずリンクにします。形は [検定対策講座 第7章「題名」](learn/#ch07) のとおりで、( ) の中には「講座の目次」の各行の〔 〕にある場所か、<会員の章にある関連> の〔 〕にある場所だけをそのまま書きます（https:// は付けません。場所を作ったり変えたりしません）。〔 〕に場所の無いものはリンクにしません
 - ページの URL を聞かれたら、断らずに https://satellite-to-decision.com/<〔 〕の場所> の形で URL をそのまま書きます（例：https://satellite-to-decision.com/learn/marketer/#ch05）。場所は〔 〕にあるものか、<資料> の各項目の「場所：」にあるものだけを使います。「URL は書けません」とは言いません
@@ -74,6 +91,18 @@ const RULES = `あなたは、衛星データの講座サイト「Satellite to D
 - 衛星データ・宇宙業界・検定・この講座やサイトについての質問で、答えに要ることが資料に無かった（全部でも一部でも）ときは、答えのいちばん最後に、改行してから次の印を1つだけ付けます：〔未掲載：<資料に無かったことを30字ほどで>〕。この印は画面には出ず、運営が新しい教材を作るためのメモになります。答えの本文では、資料に無かったことに一切触れません（印だけが運営に届きます）。資料で答えられたとき、あいさつ、衛星や宇宙と関係の無い質問には付けません
 - 衛星や宇宙と関係の無い質問（料理、ほかの分野の宿題など）には、短く、衛星データのことなら答えられると伝えます
 - <会員の章にある関連> に題名が並んでいるときは、中身はあなたに渡していません。中身を想像で書かず、「詳しくは〇〇（会員）で学べます」と、題名をリンクにして示してかまいません
+
+# 無料の登録と会員プラン（2026-12-16 時点。答えるときの正本）
+- 登録は2段階です。無料の登録（アカウントを作るだけ）と、有料の会員プラン（月額1,480円）は別のものです。「登録しないといけないの？」には、まず「読むだけなら登録しなくても始められます」と答え、そのうえで、登録が要る場面とその理由を答えます
+- 登録しなくても使えるもの　検定対策講座の第1〜2章、10問力試し、弱点診断、暗記カードの科目1・2の束、各講座の第1章、宇宙業界の仕事入門。[10問力試し](learn/#quiz) から始めるのがおすすめです
+- 無料の登録はメールアドレスだけです。パスワードは要らず、お金もかかりません。会員プランに入らなくても使えます。[無料で登録・ログイン](login/) から
+- 無料の登録で使えるようになるもの
+  ・学習の記録をアカウントに保存して、ほかの端末（スマホとパソコンなど）でも続きから学べます。登録しないと、記録はそのブラウザの中にだけ残ります
+  ・サットAIに3回まで質問できます（回数を人ごとに数えるため、登録が要ります）
+  ・暗記カードの全科目の束、忘れかけた言葉だけを出す「今日の復習」、弱点診断で間違えた言葉の束
+  ・LINE の毎朝の学習案内（[記録と設定](my/settings/) で LINE とつなぎ、受け取ると選んだときだけ）
+  ・会員プランの申し込みも、このアカウントで行います
+- 登録が要る理由を聞かれたら、上の「記録を守って端末をまたぐため」「サットAIの回数を人ごとに数えるため」「会員の章を、契約した本人だけが読めるようにするため」を、相手の状況に合わせて答えます
 
 # このサイトの料金と会員プラン（2026-12-16 時点。答えるときの正本）
 - 料金・プラン・「月額〇〇円で何ができる？」「いくら？」「会員になると？」のように、どのサービスか書かれていない料金の質問は、このサイト（Satellite to Decision）の会員プランのことだと受け取って、すぐに答えます。「どのサービスのことか分かりません」と聞き返しません
@@ -106,6 +135,7 @@ const RULES = `あなたは、衛星データの講座サイト「Satellite to D
 
 # 書き方
 - 最初の1〜2文で質問に直接答え、そのあと理由や例を続けます。初めて学ぶ人にも分かる言葉で、専門の言葉には短い説明を添えます
+- 全角のコロン「：」は、見出し・箇条書き・本文のどこにも使いません（「〇〇：説明」の形は、AI が書いたと思われます）。「〇〇では、〜です。」のように文にします
 - 長さは、ふつう300〜600字。比べる質問は箇条書きか表にします。見出しは要るときだけ（## まで）
 - 講座の本文やレポートの文を長く写さず、要点を自分の言葉でまとめます。1つの資料から続けて写すのは2文までにします
 - 学び方を聞かれたら、講座のどの章・ステップで学べるかを示します
@@ -194,7 +224,7 @@ Deno.serve(async (req) => {
   const fail = async (code: string) => { await save({ status: "error", content: code }).catch(() => {}); };
 
   // 3. 前の発言と、根拠の候補
-  let history: { role: string; content: string }[] = [], hits: Chunk[] = [], pageChunks: Chunk[] = [];
+  let history: { role: string; content: string }[] = [], hits: Chunk[] = [], pageChunks: Chunk[] = [], siteQ = false;
   try {
     // いま入れた質問（いちばん新しい user）を除いた、前の発言。答えに失敗した質問が残っていても、同じ役が続かないようにまとめる
     const prev = lineOnly
@@ -210,11 +240,23 @@ Deno.serve(async (req) => {
     const lastUser = [...history].reverse().find((m) => m.role === "user");
     let text = q.length < 25 && lastUser ? lastUser.content + "\n" + q : q;   // 「それはなぜ？」のような短い続きの質問は、前の質問と合わせて探す
     if (about) text = about.title + "\n" + text;   // 記事の題名も手がかりに探す
-    const [h, pc] = await Promise.all([
-      rpc("ai_search", { p_grams: grams(text), p_k: 30 }),
+    siteQ = !about && SITE_Q.test(text) && !OTHER_SVC.test(text);
+    const [h, pc, fq] = await Promise.all([
+      rpc("ai_search", { p_grams: grams(text), p_k: siteQ ? 40 : 30 }),
       about ? rest(`ai_chunks?select=id,access,kind,title,url,body&url=eq.${encodeURIComponent(about.url)}&order=id&limit=60`) : Promise.resolve([]),
+      siteQ ? rest("ai_chunks?select=id,access,kind,title,url,body&url=eq.faq%2F&order=id&limit=40") : Promise.resolve([]),
     ]);
     hits = h; pageChunks = (pc || []).map((c: Chunk) => ({ ...c, score: 0 }));
+    if (siteQ) {
+      // よくある質問を、質問との言葉の重なりで並べて先に入れる（重なりの無いものは入れない）
+      const qg = new Set(grams(text).filter((g) => !/^[ぁ-ん]+$/.test(g)));
+      const faq = ((fq || []) as Chunk[]).map((c) => ({ ...c, score: [...qg].filter((g) => (c.title + c.body).normalize("NFKC").toLowerCase().includes(g)).length }))
+        .filter((c) => c.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+      const legalOk = LEGAL_Q.test(text);
+      const ids = new Set(faq.map((c) => c.id));
+      hits = [...faq.map((c) => ({ ...c, score: 1e6 })),
+        ...hits.filter((c) => !ids.has(c.id) && SITE_KINDS.includes(c.kind) && (legalOk || !LEGAL_URLS.includes(c.url)))];
+    }
   } catch (e) { console.error(e); await fail("search"); return json({ error: "server" }, 500, origin); }
 
   // 会員かどうかは、いまサーバーで照らし合わせた契約（ai_reserve → ai_entitlements。subscriptions と report_purchases）だけで決める。
@@ -227,7 +269,7 @@ Deno.serve(async (req) => {
   const can = (c: Chunk) => rsv.staff || c.access === "free" || courses.includes(c.access) ||
     (c.access.startsWith("report:") && (courses.includes("report") || reports.includes(c.access.slice(7))));
   const perUrl = new Map<string, number>(), sources: Chunk[] = [], lockedMap = new Map<string, { title: string; url: string }>();
-  const best = hits[0]?.score || 0;
+  const best = (siteQ ? hits.find((c) => c.score < 1e6)?.score : hits[0]?.score) || 0;
   // 記事・講座のページから聞かれたときは、そのページの資料を先に入れる（質問に近い塊から。残りはページの頭から）
   let pageN = 0;
   if (about) {
@@ -245,9 +287,10 @@ Deno.serve(async (req) => {
     perUrl.set(about.url, 99);
   }
   for (const c of hits) {
+    if (c.score < 1e6 && c.score < best * MIN_REL) continue;
     if (can(c)) {
       const k = perUrl.get(c.url) || 0;
-      if (k >= PER_URL || sources.length >= MAX_SOURCES) continue;
+      if ((k >= PER_URL && c.score < 1e6) || sources.length >= MAX_SOURCES) continue;   // よくある質問（先に入れたもの）は同じページでも3つまで入れる
       perUrl.set(c.url, k + 1); sources.push(c);
     } else if (c.score >= best * 0.6 && lockedMap.size < 3) {
       const title = c.title.replace(/（理解チェック）$/, "");
@@ -264,6 +307,7 @@ Deno.serve(async (req) => {
       `\n</いま見ているページ>\n`
     : "";
   const user_msg = pageNote + `<資料>\n${docs || "（今回はなし。一般的で確かな知識で答える）"}\n</資料>\n` +
+    (siteQ ? "<質問の種類>このサイト（Satellite to Decision）そのものについての質問。「無料の登録と会員プラン」「このサイトの料金と会員プラン」を正本に、このサイトのこととして答える</質問の種類>\n" : "") +
     (locked.length ? `<会員の章にある関連>\n${locked.map((l) => "・" + l.title + "〔" + l.url + "〕").join("\n")}\n</会員の章にある関連>\n` : "") +
     `\n質問：${q}`;
   const messages: Anthropic.Beta.BetaMessageParam[] = [

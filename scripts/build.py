@@ -381,17 +381,19 @@ def team_band(r=""):
             f'<p><span class="tb-orgs">{orgs}</span><span class="tb-txt">{esc(t.get("text", ""))}</span>{more}</p>{regions_html(t)}{note}</div>')
 
 
-def team_section():
+def team_section(r=""):
     """「私たちについて」の運営・監修メンバー（about/#team）。data/team.json の members（{role, career, name?}。経歴は本人に確かめた事実だけ）。show が false なら出さない"""
     t = team_data()
     if not t:
         return ""
     rows = "".join(f'<li><b>{esc(m.get("name") or m.get("role", ""))}</b>{f"<i>{esc(m['role'])}</i>" if m.get("name") and m.get("role") else ""}<span>{esc(m["career"])}</span></li>'
                    for m in t.get("members", []))
-    orgs = "・".join(esc(o) for o in t["orgs"])
+    orgs = "、".join(esc(o) for o in t["orgs"])
     return f"""<section class="ab-sec" id="team"><div class="wrap narrow0"><p class="eyebrow rv">Team</p><h2 class="rv">運営・監修メンバー</h2>
 <p class="ab-sub rv">{orgs}{esc(t.get("text", ""))}。{esc(t.get("note", ""))}。</p>
 {regions_html(t, "ab-regions rv")}
+{f'<figure class="team-fig rv"><img src="{r}{t["image"]}" alt="{esc(t.get("imageAlt", ""))}" width="1600" height="900" loading="lazy"></figure>' if t.get("image") else ''}
+{f'<h3 class="team-h rv">{esc(t.get("pillarsTitle", ""))}</h3><div class="team-pillars rv">' + "".join(f'<div><b>{esc(x["h"])}</b><p>{esc(x["d"])}</p></div>' for x in t["pillars"]) + '</div>' if t.get("pillars") else ''}
 {f'<ul class="team-list rv">{rows}</ul>' if rows else ''}</div></section>
 """
 
@@ -1283,7 +1285,7 @@ def build_public(o, arts, vids):
 <section class="ab-nums"><div class="wrap">{nums_html}</div></section>
 <section class="ab-sec" id="policy"><div class="wrap"><p class="eyebrow rv">Neutrality</p><h2 class="rv">中立性の方針</h2>
 <ol class="ab-pols">{pol_html}</ol></div></section>
-{team_section()}<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
+{team_section(r)}<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
 <div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr>{f'<tr><th>事業展開</th><td>{regions_html(team_data() or {}, "co-regions")}</td></tr>' if (team_data() or {}).get("regions") else ''}<tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
 <div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
 <details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>

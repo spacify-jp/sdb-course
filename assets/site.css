@@ -1335,3 +1335,12 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .co-regions{margin:0;font-size:14px}
 .team-list i{display:block;font-style:normal;font-size:13px;color:var(--main);font-weight:700}
 .flag em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 運営・監修メンバーのシルエットと3つの柱（data/team.json の image・pillars。2026-12-16） */
+.team-fig{margin:22px 0 0;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(18,49,79,.18)}
+.team-fig img{display:block;width:100%;height:auto}
+.team-h{margin:28px 0 12px;font-size:20px;color:var(--band)}
+.team-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.team-pillars>div{padding:18px 18px 16px;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;background:#fff}
+.team-pillars b{display:block;font-size:16.5px;color:var(--band);margin-bottom:6px}
+.team-pillars p{margin:0;font-size:14.5px;line-height:1.8;color:#3c4a58}
+@media (max-width:760px){.team-pillars{grid-template-columns:1fr}}

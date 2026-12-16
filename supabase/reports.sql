@@ -39,11 +39,47 @@ grant all on public.report_purchases to service_role;
 drop policy if exists "report_purchases_self" on public.report_purchases;
 create policy "report_purchases_self" on public.report_purchases for select to authenticated using (user_id = (select auth.uid()));
 
--- 4. 読めるかどうか：月額の会員か、そのレポートを買った人
+-- 3b. その業界で働く人が、名乗って全文を受け取る（2026-12-16 佐藤さん「必要な人は鉄道業界の人がダウンロードできるようにして」）
+-- reports.free_industry に業界の名前が入っているレポートだけ。ログインした本人が、会社名と「その業界の仕事をしている」を入れて受け取る
+alter table public.reports add column if not exists free_industry text;
+update public.reports set free_industry = '鉄道' where id = 'transport';
+create table if not exists public.report_requests (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  report_id text not null references public.reports(id),
+  company text not null check (length(company) between 1 and 120),
+  dept text check (dept is null or length(dept) <= 120),
+  created_at timestamptz not null default now(),
+  primary key (user_id, report_id)
+);
+alter table public.report_requests enable row level security;
+revoke all on public.report_requests from anon, authenticated;
+grant select on public.report_requests to authenticated;
+grant all on public.report_requests to service_role;
+drop policy if exists "report_requests_self" on public.report_requests;
+create policy "report_requests_self" on public.report_requests for select to authenticated using (user_id = (select auth.uid()));
+
+create or replace function public.report_request(p_report text, p_company text, p_dept text, p_agree boolean)
+returns text language plpgsql security definer set search_path = '' as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then return 'login'; end if;
+  if not coalesce(p_agree, false) then return 'agree'; end if;
+  if coalesce(btrim(p_company), '') = '' then return 'company'; end if;
+  if not exists (select 1 from public.reports r where r.id = p_report and r.ready and r.free_industry is not null) then return 'not_free'; end if;
+  insert into public.report_requests (user_id, report_id, company, dept)
+    values (u, p_report, left(btrim(p_company), 120), nullif(left(btrim(coalesce(p_dept, '')), 120), ''))
+    on conflict (user_id, report_id) do update set company = excluded.company, dept = excluded.dept;
+  return 'ok';
+end $$;
+revoke execute on function public.report_request(text, text, text, boolean) from public, anon;
+grant execute on function public.report_request(text, text, text, boolean) to authenticated;
+
+-- 4. 読めるかどうか：月額の会員か、そのレポートを買った人か、その業界の人として受け取った人
 create or replace function public.can_read_report(p_name text)
 returns boolean language sql stable security definer set search_path = '' as $$
   select public.is_member_of('report') or exists (
-    select 1 from public.report_purchases p where p.user_id = (select auth.uid()) and 'report-' || p.report_id = p_name);
+    select 1 from public.report_purchases p where p.user_id = (select auth.uid()) and 'report-' || p.report_id = p_name) or exists (
+    select 1 from public.report_requests q where q.user_id = (select auth.uid()) and 'report-' || q.report_id = p_name);
 $$;
 revoke execute on function public.can_read_report(text) from public, anon;
 grant execute on function public.can_read_report(text) to authenticated;

@@ -18,6 +18,17 @@ def load(root):
     return j("reports.json", {"items": []}), j("waitlist.json", {"items": []})
 
 
+def free_box(r, it):
+    """その業界で働く人が、名乗って全文を受け取る入口（data/reports.json の free。2026-12-16）"""
+    from html import escape as esc
+    f = it.get("free")
+    if not f or not it.get("ready"):
+        return ""
+    return (f'<section class="panel" style="margin-top:24px;border:2px solid #e0a21b"><h3 style="margin:0 0 6px">{esc(f["who"])}へ</h3>'
+            '<p style="margin:0 0 10px">無料の登録（メールアドレスだけ）と会社名で、このレポートの全文を読み、PDFで保存できます。</p>'
+            f'<p style="margin:0"><a class="btn gold" href="{r}reports/request/?id={esc(it["id"])}">全文を無料で受け取る</a></p></section>')
+
+
 def build(b):
     reps, wl = load(b.ROOT)
     esc, rel, pub_page, pagehead = b.esc, b.rel, b.pub_page, b.pagehead
@@ -116,7 +127,7 @@ def build(b):
         path = f"reports/{it['id']}/index.html"; r = rel(path)
         body = pagehead(f"{it['title']}（無料の要約版）", it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><p style="margin:0 0 18px"><a class="btn line" href="{r}reports/read/?id={esc(it['id'])}&amp;sample=1">見出しごとに区切った、読みやすい画面で読む</a></p><article class="prose">{f.read_text(encoding="utf-8")}</article>
-<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">全文（市況の一覧、価格の目安、導入の進め方、出典の一覧）は会員プラン（月額1,480円）で読めます。社内で共有したいときは法人版をどうぞ。</p>
+{free_box(r, it)}<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">全文（市況の一覧、価格の目安、導入の進め方、出典の一覧）は会員プラン（月額1,480円）で読めます。社内で共有したいときは法人版をどうぞ。</p>
 <p class="row" style="gap:8px;flex-wrap:wrap;margin:0"><a class="btn gold" href="{r}reports/">会員プラン・法人版を見る</a><a class="btn line" href="{r}feedback/?from=report-{esc(it['id'])}">このレポートへのご意見</a></p></section></div>"""
         pub_page(path, f"{it['title']}（無料の要約版）", it.get("lead", ""), body, "reports/", page="reports", scripts=scripts)
         b.write(f"reports/{it['id']}/body.html", f.read_text(encoding="utf-8"))   # 読む画面（reports/read/?sample=1）で使う
@@ -124,7 +135,7 @@ def build(b):
     # 本文を読む（2026-12-10 から、検定対策講座と同じ学習画面の形。本文を見出し（h2）ごとのステップに分ける。assets/report-read.js）
     # 白の背景で出し、連続学習日数は出さない。?sample=1 なら、無料の要約版（reports/<id>/body.html）を同じ画面で読む
     import json as _json
-    meta = {it["id"]: {"title": it["title"], "summary": (b.ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists()} for it in reps.get("items", [])}
+    meta = {it["id"]: {"title": it["title"], "summary": (b.ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists(), "free": (it.get("free") or {}).get("who") if it.get("ready") else None} for it in reps.get("items", [])}
     b.write("reports/read/reports.js", "// 自動で作る（scripts/reports.py）\nwindow.REPORTS = " + _json.dumps(meta, ensure_ascii=False) + ";\n")
     b.learn_shell("reports/read/index.html", "レポートを読む", "report", "reports/read/reports.js",
                   tail=["assets/report-read.js"], streak=False, theme="light")
@@ -144,6 +155,25 @@ def build(b):
 <script>window.WAITLIST = {json.dumps(items, ensure_ascii=False)}; window.INDUSTRY_NAMES = {json.dumps({i["id"]: i["name"] for i in inds}, ensure_ascii=False)};</script>"""
     pub_page(path, "予約・お知らせの登録", "準備中の商品ができたときにお知らせします。", body, extra_head='<meta name="robots" content="noindex">\n', page="waitlist", scripts=("assets/store.js", "assets/reports.js"))
 
+
+    # その業界で働く人が、名乗って全文を受け取る（2026-12-16 佐藤さんの指示。supabase/reports.sql の report_request）
+    free = {it["id"]: {"title": it["title"], **it["free"]} for it in reps.get("items", []) if it.get("free") and it.get("ready")}
+    if free:
+        path = "reports/request/index.html"; r = rel(path)
+        body = pagehead("業界の方へ　レポートの全文を受け取る", "その業界で働く方は、無料の登録と会社名で、業界別レポートの全文を読み、PDFで保存できます。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px">
+<section class="panel" id="rq-box"><h3 id="rq-title" style="margin:0 0 6px">読み込んでいます…</h3><p id="rq-who" style="margin:0 0 12px;color:var(--muted)"></p>
+<div id="rq-form" hidden>
+<div class="field"><span>会社名・団体名（必須）</span><input id="rq-company" type="text" maxlength="120" autocomplete="organization" style="width:100%"></div>
+<div class="field" style="margin-top:12px"><span>部署（任意）</span><input id="rq-dept" type="text" maxlength="120" style="width:100%"></div>
+<p style="margin:12px 0 0;font-size:14px"><label><input id="rq-agree" type="checkbox"> <span id="rq-check"></span></label></p>
+<p style="margin:12px 0 0"><button class="btn gold" id="rq-send" type="button">全文を受け取る</button></p>
+</div>
+<p id="rq-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
+<p style="font-size:12px;color:var(--muted);margin:10px 0 0">会社名と部署は、この業界の方への提供かを確かめることと、レポートの改善にだけ使います。社内で広く共有するときは<a href="{r}business/#quote">法人版</a>をご利用ください（<a href="{r}privacy/">プライバシーポリシー</a>）。</p>
+</section></div>
+<script>window.REPORT_FREE = {json.dumps(free, ensure_ascii=False)};</script>"""
+        pub_page(path, "業界の方へ　レポートの全文を受け取る", "その業界で働く方は、無料の登録と会社名で、業界別レポートの全文を受け取れます。", body, "reports/", extra_head='<meta name="robots" content="noindex">\n', page="report-request", scripts=scripts)
 
     # PDF 版の販売（受け渡しは supabase/shop.sql と非公開のリポジトリの ops/shop/）
     path = "shop/pdf/index.html"; r = rel(path)

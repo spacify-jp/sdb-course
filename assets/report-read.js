@@ -76,7 +76,7 @@ getBody().then(html => {
     // 「この見出しについて AI に聞く」の行き先（learn/engine.js の askAI。索引 ai_chunks の url と同じ）
     ai: {url: sample ? `reports/${id}/` : `reports/read/?id=${id}`, kind: "レポート", title: s => `${meta.title} ${s.title}`, label: "この見出しについてサットAIに聞く"}, home: "reports/", homeLabel: "レポートの一覧",
     lead: "", subjects: [], site: {operator: "運営会社　Spacify合同会社（Satellite to Decision）"},
-    disclaimer: (sample ? "<b>無料の要約版です。</b>" : "<b>ご購入者・会員の方の、ご本人の利用に限ります。</b>社内で共有するときは法人版をご利用ください。") +
+    disclaimer: (sample ? "<b>無料の要約版です。</b>" : "<b>ご購入者・会員・業界の方として受け取った方の、ご本人の利用に限ります。</b>社内で共有するときは法人版をご利用ください。") +
       "見出しごとに区切って読めます。読んだ所は、このブラウザに記録されます。特定の事業者をすすめるものではありません。" + tools,
     chapters: [{id: "ch01", no: 1, title: meta.title, sections: steps.map(s => s.title)}],
     footer: `<nav><a href="${ROOT}reports/">業界別レポートの一覧</a><a href="${ROOT}articles/">市場を読む</a><a href="${ROOT}business/#quote">法人版のお見積り</a><a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a><a href="${ROOT}terms/#report">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav><p>運営会社　Spacify合同会社（Satellite to Decision）</p>`,
@@ -96,6 +96,6 @@ getBody().then(html => {
   const next = encodeURIComponent("reports/read/?id=" + id);
   if (e && e.login) say(`<p>レポートを読むには、<a href="${ROOT}login/?next=${next}">ログイン</a>してください。</p>`);
   else if (sample) say("<p>要約版を読み込めませんでした。時間をおいて、もう一度お試しください。</p>");
-  else say(`<p>このレポートは、会員プラン（月額1,480円・税込。全講座見放題）の方が読めます。</p><p><a class="btn warm" href="${ROOT}my/plan/">会員プランを見る</a>　<a href="${ROOT}reports/read/?id=${esc(id)}&amp;sample=1">無料の要約版を読む</a></p>`);
+  else say(`<p>このレポートは、会員プラン（月額1,480円・税込。全講座見放題）の方が読めます。</p><p><a class="btn warm" href="${ROOT}my/plan/">会員プランを見る</a>　<a href="${ROOT}reports/read/?id=${esc(id)}&amp;sample=1">無料の要約版を読む</a></p>${meta.free ? `<p>${esc(meta.free)}は、<a href="${ROOT}reports/request/?id=${esc(id)}">会社名を入れて全文を無料で受け取れます</a>。</p>` : ""}`);
 });
 })();

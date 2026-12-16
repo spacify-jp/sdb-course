@@ -34,6 +34,46 @@
 
   // レポートの本文を読む画面（reports/read/）は、2026-12-10 から assets/report-read.js（学習画面と同じ形）
 
+  // その業界で働く人が、名乗って全文を受け取る（reports/request/?id=。2026-12-16。supabase/reports.sql の report_request）
+  if (PAGE === "report-request") {
+    const F = window.REPORT_FREE || {}, id = (q.get("id") || "").toLowerCase(), it = F[id];
+    const msg = (t, bad) => { const p = $("#rq-msg"); p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; };
+    const readUrl = ROOT + "reports/read/?id=" + encodeURIComponent(id);
+    if (!it) { $("#rq-title").textContent = "受け取れるレポートが見つかりません"; $("#rq-who").innerHTML = `<a href="${ROOT}reports/">業界・市場レポートの一覧へ</a>`; return; }
+    $("#rq-title").textContent = it.title;
+    $("#rq-who").textContent = it.who + "は、無料の登録（メールアドレスだけ）と会社名で、全文を読み、PDFで保存できます。";
+    $("#rq-check").textContent = it.check;
+    const done = () => { $("#rq-form").hidden = true; $("#rq-msg").insertAdjacentHTML("beforebegin", `<p style="margin:12px 0 0"><a class="btn gold" href="${readUrl}">全文を読む</a></p><p style="font-size:13px;margin:8px 0 0">読む画面の「印刷・PDFで保存」から、PDFにできます。</p>`); };
+    const start = async () => {
+      if (!A()) { msg("読み込めませんでした。ページを読み直してください。", true); return; }
+      await A().ready;
+      if (!A().user) {
+        const next = "reports/request/?id=" + id;
+        $("#rq-msg").insertAdjacentHTML("beforebegin", `<p style="margin:4px 0 0"><a class="btn gold" href="${ROOT}login/?next=${encodeURIComponent(next)}">無料で登録・ログインする</a></p><p style="font-size:13px;margin:8px 0 0">メールアドレスに届くリンクか6桁の番号で登録できます。パスワードは要りません。</p>`);
+        return;
+      }
+      try {
+        const sb = await A().client();
+        const {data} = await sb.from("report_requests").select("report_id").eq("report_id", id).maybeSingle();
+        if (data) { msg("受け取り済みです。"); return done(); }
+      } catch(e) {}
+      $("#rq-form").hidden = false;
+      $("#rq-send").onclick = async () => {
+        const company = $("#rq-company").value.trim(), dept = $("#rq-dept").value.trim(), agree = $("#rq-agree").checked;
+        if (!company) return msg("会社名・団体名を入れてください。", true);
+        if (!agree) return msg("この業界で働いていることを確かめて、印を付けてください。", true);
+        $("#rq-send").disabled = true; msg("受け取っています…");
+        try {
+          const sb = await A().client();
+          const {data, error} = await sb.rpc("report_request", {p_report: id, p_company: company, p_dept: dept || null, p_agree: agree});
+          if (error || data !== "ok") throw new Error((error && error.message) || data);
+          msg("受け取りました。"); done();
+        } catch(e) { $("#rq-send").disabled = false; msg("受け取れませんでした。時間をおいて、もう一度お試しください。", true); }
+      };
+    };
+    start();
+  }
+
   if (PAGE === "waitlist") {
     const W = window.WAITLIST || {}, pid = (q.get("p") || "").toLowerCase();
     let it = W[pid];

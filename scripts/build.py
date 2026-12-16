@@ -359,7 +359,10 @@ def regions_html(t, cls="tb-regions"):
     fl = "".join(f'<span class="flag" title="{FLAGS[k][0]}"><svg viewBox="0 0 30 20" role="img" aria-label="{FLAGS[k][0]}の国旗">{FLAGS[k][1]}</svg><em>{FLAGS[k][0]}</em></span>'
                  for k in t["regions"] if k in FLAGS)
     hq = f'本社は{esc(t["hq"])}。' if t.get("hq") else ""
-    return f'<p class="{cls}"><span class="flags">{fl}</span><span class="rg-txt">{hq}{esc(t.get("regionText", ""))}</span></p>'
+    rc = t.get("reach") or {}
+    reach = (f'<span class="rg-reach">{esc(rc["lead"])} <b>{esc(rc["num"])}</b><small>（{esc(rc.get("asof", ""))}）</small></span>'
+             if rc.get("lead") and rc.get("num") else "")
+    return f'<p class="{cls}"><span class="flags">{fl}</span><span class="rg-txt">{hq}{esc(t.get("regionText", ""))}</span>{reach}</p>'
 
 
 def team_data():
@@ -1287,7 +1290,7 @@ def build_public(o, arts, vids):
 <section class="ab-sec" id="policy"><div class="wrap"><p class="eyebrow rv">Neutrality</p><h2 class="rv">中立性の方針</h2>
 <ol class="ab-pols">{pol_html}</ol></div></section>
 {team_section(r)}<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
-<div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody>{f'<tr><th>本社</th><td>{esc(team_data()["hq"])}</td></tr><tr><th>日本の運営会社</th><td>Spacify合同会社</td></tr>' if (team_data() or {}).get("hq") else '<tr><th>運営</th><td>Spacify合同会社</td></tr>'}<tr><th>サービス名</th><td>{SITE_NAME}</td></tr>{f'<tr><th>事業展開</th><td>{regions_html(team_data() or {}, "co-regions")}</td></tr>' if (team_data() or {}).get("regions") else ''}<tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
+<div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody>{f'<tr><th>本社</th><td>{esc(team_data()["hq"])}</td></tr><tr><th>日本の運営会社</th><td>Spacify合同会社</td></tr>' if (team_data() or {}).get("hq") else '<tr><th>運営</th><td>Spacify合同会社</td></tr>'}<tr><th>サービス名</th><td>{SITE_NAME}</td></tr>{f'<tr><th>事業展開</th><td>{regions_html({k: v for k, v in (team_data() or {}).items() if k not in ("hq", "reach")}, "co-regions")}</td></tr>' if (team_data() or {}).get("regions") else ''}{f'<tr><th>総登録者数</th><td>{esc((team_data() or {})["reach"]["lead"].replace("の総登録者数", ""))}で <b>{esc((team_data() or {})["reach"]["num"])}</b>（{esc((team_data() or {})["reach"].get("asof", ""))}）</td></tr>' if (team_data() or {}).get("reach") else ''}<tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
 <div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
 <details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>
 <h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>

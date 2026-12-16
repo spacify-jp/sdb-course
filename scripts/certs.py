@@ -6,14 +6,22 @@
 """
 import json
 
+import study_time  # 講座の学習の目安（scripts/study_time.py）
+
 
 def load(root):
     return json.loads((root / "course" / "certs.json").read_text(encoding="utf-8"))
 
 
+def status(c):
+    """講座の状態の札。会員プランの申し込みを開いていない講座（courseOpen: false）を「公開中」と書かない
+    （解析エンジニア講座は第2〜6回が準備中で申し込めないため。成長の打ち手 2026-12-14 21時）"""
+    return "公開中" if c.get("courseOpen", True) else c.get("statusLabel", "準備中")
+
+
 def menu(data):
     """「学ぶ」のドロップダウンに出す行"""
-    return [(f"courses/{c['id']}/", c["course"], "公開中") for c in data["certs"]]
+    return [(f"courses/{c['id']}/", c["course"], status(c)) for c in data["certs"]]
 
 
 def cards(data, r, esc):
@@ -21,7 +29,7 @@ def cards(data, r, esc):
     for c in data["certs"]:
         lis = "".join(f"<li>{esc(x)}</li>" for x in c["cardList"])
         name = esc(c["course"]).replace("講座", "<br>講座")
-        out.append(f"""<a class="course-card" href="{r}courses/{c['id']}/"><div class="cc-top"><span class="tag gold">公開中</span><small>{esc(c['cert'])}</small><b>{name}</b></div>
+        out.append(f"""<a class="course-card" href="{r}courses/{c['id']}/"><div class="cc-top"><span class="tag {"gold" if c.get("courseOpen", True) else "gray"}">{esc(status(c))}</span><small>{esc(c['cert'])}</small><b>{name}</b></div>
 <div class="cc-body"><p>{esc(c['card'])}</p><ul>{lis}</ul><div class="cc-foot"><span class="btn small">資格と講座の内容を見る</span></div></div></a>""")
     return "".join(out)
 
@@ -35,15 +43,16 @@ def _subnav(c, r, here):
 def _prereg(c, data, r, esc):
     """右の欄：講座の会員プランと、検定の申し込み（2026-12-08 から受付）"""
     fee = c["examFee"]   # course/certs.json（ビジネス活用は毎週・1,000円。2026-12-13）
-    price = c.get("price") or {"marketer": "月額1,980円・年額19,800円"}[c["id"]]
+    # 2026-12-15 から、講座は月額1,480円の会員プラン（全講座見放題）に含む（佐藤さんの決定）
+    price = "月額1,480円・税込。全講座見放題"
     wl = c.get("waitlist") or {}
     if c.get("courseOpen", True):
-        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）。いつでも解約できます</span></p>
-<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/?course={c['id']}">会員プランに申し込む</a></p>"""
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン（{price}）に含みます。いつでも解約できます</span></p>
+<p style="margin:0 0 12px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>"""
     else:
         # 中身ができるまでは申し込みを開かない。無料の回と、公開のお知らせ（予約。関門2の数字になる）を出す
         fl = c.get("freeLesson") or ["", ""]
-        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン {price}（税込）の予定。続きの回を準備中です</span></p>
+        course = f"""<p style="margin:0 0 6px;font-size:14px"><b>{esc(c['course'])}</b><br><span style="color:var(--muted)">会員プラン（{price}）に含みます。続きの回を準備中で、公開したら追加の料金なしで使えます</span></p>
 <p style="margin:0 0 8px"><a class="btn gold" style="width:100%" href="{r}{fl[0]}">{esc(fl[1])}</a></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}waitlist/?p={wl.get('course', '')}">続きの公開を知らせてもらう</a></p>"""
     if c.get("examOpen", True):
@@ -55,16 +64,16 @@ def _prereg(c, data, r, esc):
     return f"""<div class="panel prereg" id="prereg"><p class="eyebrow">Apply</p><h2 style="font-size:20px;margin:0 0 6px">講座と検定の申し込み</h2>
 {course}
 {exam}
-<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ：見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
+<p style="margin:0;font-size:12.5px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります。パスワードは使いません。会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。<a href="{data['line']}" target="_blank" rel="noopener">LINE でお知らせを受け取る</a></p></div>"""
 
 
 def _head(b, c, r, title, lead, here):
     crumbs = ((r, "トップ"), (f"{r}courses/", "学ぶ")) + (((f"{r}courses/{c['id']}/", c["course"]),) if here else ())
-    return b.pagehead(title, lead, crumbs, c["eyebrow"]) + f'<div class="wrap" style="padding-top:18px">{_subnav(c, r, here)}</div>'
+    return b.pagehead(title, lead, crumbs, c["eyebrow"], team=True) + f'<div class="wrap" style="padding-top:18px">{_subnav(c, r, here)}</div>'
 
 
 def _operator(c, data, esc):
-    return (f'<p class="cert-op">{esc(c["cert"])}と{esc(c["course"])}は、Satellite to Decision（運営：{esc(data["operator"])}）が作り、運営しています。'
+    return (f'<p class="cert-op">{esc(c["cert"])}と{esc(c["course"])}は、Satellite to Decision（{esc(data["operator"])}が運営）が作り、運営しています。'
             f'{esc(c["certNote"])}</p>')
 
 
@@ -93,13 +102,15 @@ def build(b):
         free = f'<a class="panel" href="{r}{fl[0]}"><b>{esc(fl[1])}</b><span>{esc(fl[2])}</span></a>' if fl else ""
         if c.get("examOpen", True):
             passed = f"""<h2 class="cert-h">合格したら</h2><p style="margin:0 0 6px">日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。バッジは LinkedIn や SNS で共有でき、合格証の番号から、だれでも<a href="{r}certificate/">本物かを確かめられます</a>。</p>
-<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（運営：Spacify合同会社）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>"""
+<p style="margin:0 0 6px">合格した方は、名刺や履歴書に<b>「{esc(c['sdTitle'])}」</b>と書けます。「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>"""
         else:
             passed = ""
         exam = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in c["exam"])
+        pace = study_time.certs_course(cid) if c.get("courseOpen", True) else None
         body = _head(b, c, r, c["cert"], esc(c["lead"]), "") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 <p class="cert-tag">{esc(c['tag'])}</p>
+{study_time.panel(pace, esc) if pace else ""}
 <h2 class="cert-h">{"合格すると" if c.get("examOpen", True) else "学ぶと"}、こんなことができます</h2><ul class="cert-list">{goals}</ul>
 <h2 class="cert-h">こんな方に</h2><ul class="cert-list">{who}</ul>
 <h2 class="cert-h">特長</h2><div class="cert-feats">{feats}</div>
@@ -197,8 +208,8 @@ RULES = [
     ("申し込みとお支払い", "学習ページにログインし、合格証に載せるお名前（日本語とローマ字）を入れて、受験料をクレジットカードでお支払いいただきます。お支払いが済むと受験番号が付き、受験票が出ます。"),
     ("試験の日程と受け方", "衛星データビジネス活用検定〔仮〕は、いつでも受けられます。お申し込みの日から14日以内なら、平日も土日も好きなときに始められ、始めてから90分で終わります。日程を決めて行う検定は、決めた日時に一斉に、オンラインで受けます。どちらも、全画面にできる端末では全画面で受けます。日程のまだ決まっていない検定は、決まりしだいメールと学習ページでお知らせします。日程が決まる前でも、お申し込みのあとの返金はできません（下の「取り消しと返金」）。"),
     ("取り消しと返金", "<b>お申し込み（お支払い）のあとの取り消し・返金はできません。</b>ご都合が合わない、受験しなかった、などの場合も同じです。ただし、二重に決済された場合と、当社の都合で試験を中止した場合は、受験料を全額返金します（ご希望の方は、返金に代えて次の回に振り替えられます）。"),
-    ("受験のとき", "申し込んだご本人が、メールでお送りする受験コード（お一人ずつ・その回だけ。いつでも受けられる検定はお支払いのあと1時間ほどで、日程を決めて行う検定は試験の2日前にお送りします）で試験会場のページに入り、ひとりで受けてください。コードをほかの人に教えることは禁止です。不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と答えた時刻を記録し、画面に受験番号を薄く表示します。前に受けた日から30日のあいだは、次の回に申し込めません。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
-    ("合否と合格証", "衛星データビジネス活用検定〔仮〕の合否は、提出のあと自動で判定し、1時間ほどでメールと学習ページでお知らせします。操作の記録（ほかのタブやアプリへの切り替えなど）が多いとき、または答えのあいだが長く空くことが何度もあったときは、その回は判定せず、無料で1回受け直していただきます。受け直しでも同じときは不合格になります。日程を決めて行う検定の結果も、学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも照会のページで本物かを確かめられます。番号だけで分かるのは、有効か・認定の名前・合格日で、お名前と得点は表示しません（会社などが履歴書のお名前を入れると、一致するかだけが分かります）。お名前つきの合格証は、ご本人が共有のリンクを渡した相手だけが見られます。"),
+    ("受験のとき", "申し込んだご本人が、メールでお送りする受験コード（お一人ずつ・その回だけ。いつでも受けられる検定はお支払いのあとすぐ学習ページの受験の一覧に出て、メールでもお送りします。日程を決めて行う検定は試験の2日前にお送りします）で試験会場のページに入り、ひとりで受けてください。コードをほかの人に教えることは禁止です。不正防止のため、試験のあいだの操作（ほかのタブやアプリへの切り替え、全画面の解除、コピー）と答えた時刻を記録し、画面に受験番号を薄く表示します。前に受けた日から30日のあいだは、次の回に申し込めません。代わりの人による受験、試験中に生成AI・チャット・外部のWebサイト・他の人の助けを使うこと、問題を書き写して外に出すことは禁止です。見つかったときは、合否を取り消すことがあります。"),
+    ("合否と合格証", "衛星データビジネス活用検定〔仮〕の合否は、提出のあと自動で判定し、1時間ほどで学習ページでお知らせします（メールでもお送りします）。操作の記録（ほかのタブやアプリへの切り替えなど）が多いとき、または答えのあいだが長く空くことが何度もあったときは、その回は判定せず、無料で1回受け直していただきます。受け直しでも同じときは不合格になります。日程を決めて行う検定の結果も、学習ページでお知らせします。合格した方には、日本語と英語の合格証（PDF に保存できます）と、デジタルバッジを発行します。合格証の番号を知っている人は、だれでも照会のページで本物かを確かめられます。番号だけで分かるのは、有効か・認定の名前・合格日で、お名前と得点は表示しません（会社などが履歴書のお名前を入れると、一致するかだけが分かります）。お名前つきの合格証は、ご本人が共有のリンクを渡した相手だけが見られます。"),
     ("運営", "試験と講座は、Spacify合同会社（Satellite to Decision）が運営します。お名前などの扱いは、プライバシーポリシーのとおりです。"),
 ]
 
@@ -223,7 +234,7 @@ def build_exam(b):
         flow = ""
         if c.get("examFlow"):
             flow = '<section class="panel"><h2>受けるまでの流れ</h2><ol style="margin:0;padding-left:1.4em">' + "".join(
-                f'<li style="margin:0 0 8px"><b>{esc(t)}</b>：{esc(d)}</li>' for t, d in c["examFlow"]) + "</ol></section>"
+                f'<li style="margin:0 0 8px"><b>{esc(t)}</b><br>{esc(d)}</li>' for t, d in c["examFlow"]) + "</ol></section>"
         body = _head(b, c, r, f"{c['cert']} 受験の申し込み", esc(c["examNote"]), "exam/") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 {flow}

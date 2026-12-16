@@ -80,7 +80,7 @@ function renderDiag(){
       <p>10問力試しの10問に、11章それぞれの用語の問題を足しました。分からない問題は「分からない」を押せば、当てずっぽうより正しく弱点が出ます。途中でやめても、そこまでの結果を出せます。</p>
       <div class="actions"><button class="btn warm big" id="dg-go">${last ? "もう一度診断する" : "診断を始める"}</button>${last ? `<button class="btn ghost" id="dg-last">前回の結果を見る</button>` : ""}</div>
     </div>
-    ${last ? `<p class="note">前回：${last.n} / ${last.total} 問正解（${esc(last.at.slice(0, 10))}）</p>` : ""}
+    ${last ? `<p class="note">前回は ${last.n} / ${last.total} 問正解（${esc(last.at.slice(0, 10))}）</p>` : ""}
     <div class="prose"><p class="dg-small">診断は、どこから学ぶかを決めるための目安です。本番の点数を予測するものではありません。結果はこのブラウザの中に保存され（ログインしている方は、ほかの端末とも同じになります）、どこにも送りません。問題は毎回、用語集から選び直します。</p></div>`;
   $("#dg-go").onclick = () => { dg = {qs: buildDiag(), at: 0, picks: {}}; diagQ(); };
   if (last) $("#dg-last").onclick = () => diagResult(last, rec.prev);
@@ -148,7 +148,7 @@ function diagResult(res, prev){
     <section class="dg-sec"><h2>科目ごと</h2><table class="qz-tbl"><thead><tr><th>科目</th><th>正解</th></tr></thead><tbody>${bySj.map(x => `<tr><td>科目${x.sj.no}　${esc(x.sj.title)}</td><td>${x.n} / ${x.t}</td></tr>`).join("")}</tbody></table></section>
     ${missWords.length ? `<section class="dg-sec"><h2>覚え直す言葉（${missWords.length}語）</h2><ul class="dg-words">${missWords.map(t => { const g = G().find(x => x.term === t) || {}; return `<li><a href="${gLink(g)}"><b>${esc(t)}</b></a><span>${esc(g.summary || "")}</span></li>`; }).join("")}</ul>
       <div class="dg-next"><b>この${missWords.length}語を、暗記カードで覚え直す</b><span>間違えた言葉だけを束にして出します。覚えた度合いに合わせて、忘れかけたころにもう一度出ます（無料の登録で使えます）。</span><a class="btn warm" href="#cards/miss">暗記カードで覚える</a></div></section>` : ""}
-    ${qWrong.length ? `<section class="dg-sec"><h2>間違えた基本問題</h2><ol class="rev">${qWrong.map(x => `<li><span class="mk ng">✕</span>${esc(x.q)}<p class="dg-small">正解：${esc(x.ans || "")}${x.pick ? `　あなたの答え：${esc(x.pick)}` : "　（分からない）"}　<a href="#${x.ch}">${chName(chOf(x.ch).no)}で学ぶ →</a></p></li>`).join("")}</ol></section>` : ""}
+    ${qWrong.length ? `<section class="dg-sec"><h2>間違えた基本問題</h2><ol class="rev">${qWrong.map(x => `<li><span class="mk ng">✕</span>${esc(x.q)}<p class="dg-small">正解　${esc(x.ans || "")}${x.pick ? `　あなたの答え　${esc(x.pick)}` : "　（分からない）"}　<a href="#${x.ch}">${chName(chOf(x.ch).no)}で学ぶ →</a></p></li>`).join("")}</ol></section>` : ""}
     <div class="actions"><button class="btn ghost" id="dg-again">もう一度診断する</button><a class="btn ghost" href="#quiz">10問力試し</a><a class="btn" href="${HOME}">マイページへ</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", D.shareLine(`サテライトデータビジネス検定の弱点診断、${res.n}/${res.total}問でした。11章のどこが弱いか無料で分かります`) + D.fbLine("弱点診断の結果"));
   $("#dg-again").onclick = () => { dg = {qs: buildDiag(), at: 0, picks: {}}; diagQ(); };
@@ -248,7 +248,7 @@ function cardShow(){
   if (!g) return cardsDone();
   const d = cdb(), c = chOf(g.ch), r = d.c[g.term];
   const front = d.dir === "d2t" ? `<p class="cd-def">${esc(mask(g))}</p><small>この説明に当てはまる言葉は？</small>` : `<p class="cd-term">${esc(g.term)}</p><small>どんな意味？</small>`;
-  const back = `<p class="cd-term">${esc(g.term)}</p><p class="cd-def">${esc(g.summary)}</p>${yomi(g).length ? `<p class="cd-yomi">読み方：${yomi(g).map(([w, r]) => `${esc(w)}＝${esc(r)}`).join("、")}</p>` : ""}<a class="cd-link" href="#${c.id}/${g.step}">${chName(c.no)}　${esc(c.title)}で学ぶ →</a>`;
+  const back = `<p class="cd-term">${esc(g.term)}</p><p class="cd-def">${esc(g.summary)}</p>${yomi(g).length ? `<p class="cd-yomi">読み方　${yomi(g).map(([w, r]) => `${esc(w)}＝${esc(r)}`).join("、")}</p>` : ""}<a class="cd-link" href="#${c.id}/${g.step}">${chName(c.no)}　${esc(c.title)}で学ぶ →</a>`;
   $("#view").innerHTML = `<div class="dg-bar" aria-hidden="true"><i style="width:${Math.round(cs.at / cs.q.length * 100)}%"></i></div>
     <div class="eyebrow">${esc(cs.deck.t)}　${cs.at + 1} / ${cs.q.length}</div>
     <button class="cd-card ${cs.flip ? "flip" : ""}" id="cd-card" aria-live="polite"><span class="cd-tag">${r ? (known(r) ? "覚えた" : "学習中") : "はじめて"}・科目${c.subject}</span>

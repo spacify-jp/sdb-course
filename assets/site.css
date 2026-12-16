@@ -577,6 +577,13 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 .plan-card .plan-price{font-size:26px;font-weight:700;color:var(--ink)}
 .plan-card .plan-price small{font-size:13px;font-weight:400;color:var(--muted)}
 .plan-card .btn{margin-top:10px;justify-content:center}
+.plan-cards.one{grid-template-columns:1fr;max-width:560px}
+.plan-incl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.plan-incl li{display:flex;flex-direction:column;padding:8px 10px 8px 30px;background:#f6f8fb;border-radius:8px;position:relative;font-size:14px}
+.plan-incl li::before{content:"✓";position:absolute;left:10px;top:8px;color:var(--gold);font-weight:700}
+.plan-incl li span{font-size:12.5px;color:var(--muted)}
+.plan-incl li .plan-vol{color:var(--navy,#12314f);font-weight:600;margin-top:2px}
+.plan-vol-total{font-size:13px;margin:8px 0 0;color:var(--navy,#12314f)}
 .plan-tag{position:absolute;top:-11px;right:14px;background:var(--gold);color:#1a2433;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
 .plan-terms{width:100%;border-collapse:collapse;font-size:13.5px}
 .plan-terms th,.plan-terms td{border-top:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top;line-height:1.7}
@@ -608,6 +615,27 @@ body.brand{background:#fff;font-size:16px;line-height:2}
   .dd-menu a>span,.dd-menu .dd-soon>span{white-space:normal}
   .dd-menu a,.dd-menu .dd-soon{padding:7px 10px !important;font-size:13px;font-weight:400}
 }
+/* ---- 上のメニューの4分野（観測・測位・通信・気象。2026-12-14）。分野の見出しは色つきの札で目立たせる */
+.f-eo{--fc:#1f5f99}.f-gnss{--fc:#1a7f52}.f-com{--fc:#6b4fbb}.f-wx{--fc:#d9640a}.f-cross,.f-pol{--fc:#12314f}
+.nav-dd .dd-tog{display:none}
+.nav-dd .dd-menu{max-width:min(700px,94vw)}
+.nav-dd .dd-menu a>span,.nav-dd .dd-menu .dd-soon>span{white-space:normal;line-height:1.5}
+.nav-dd.dd-r .dd-menu{left:auto;right:0;transform:none}
+.dd-grid{display:grid;grid-template-columns:repeat(2,minmax(290px,1fr));gap:4px 10px}
+.dd-grp{padding:4px 0 6px}
+.dd-field{display:inline-flex;align-items:center;margin:8px 10px 2px;padding:3px 12px;border-radius:99px;background:var(--fc);color:#fff;font-size:13px;font-weight:800;letter-spacing:.12em}
+.dd-menu .dd-top{border-bottom:1px solid var(--line2);border-radius:var(--r) var(--r) 0 0;margin-bottom:4px;color:var(--main) !important;justify-content:flex-start}
+@media (max-width:900px){
+  .nav-dd{display:grid;grid-template-columns:1fr auto;align-items:center}
+  .nav-dd .dd-tog{display:grid;place-items:center;width:44px;height:40px;border:1px solid var(--line);border-radius:var(--r);background:#fff;color:var(--ink);cursor:pointer}
+  .nav-dd .dd-tog .dd-caret{display:block;width:14px;height:14px}
+  .nav-dd.open .dd-tog .dd-caret{transform:rotate(180deg)}
+  .nav-dd .dd-menu,.nav-dd:hover .dd-menu,.nav-dd:focus-within .dd-menu{display:none;grid-column:1/-1}
+  .nav-dd.open .dd-menu{display:block}
+  .dd-grid{grid-template-columns:1fr;gap:0}
+  .dd-field{margin:10px 0 2px 10px;font-size:13.5px}
+  .nav-dd .dd-menu a,.nav-dd .dd-menu .dd-soon{font-size:14px}
+}
 .login-box .lg-list{margin:0 0 16px;padding-left:1.2em;font-size:13.5px;line-height:1.8;color:var(--muted)}
 .login-box .lg-agree{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:0 0 14px;cursor:pointer}
 .login-box .lg-agree input{width:18px;height:18px;margin-top:3px;flex:none}
@@ -638,7 +666,7 @@ body.brand{background:#fff;font-size:16px;line-height:2}
 /* 会員の章の印（会員には出さない） */
 .lock-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:var(--gold-ink);background:var(--gold-soft);white-space:nowrap}
 .lock-tag::before{content:"🔒";font-size:10px;margin-right:3px}
-body.is-member .lock-tag{display:none}
+body.is-member .lock-tag,body.is-member .lock-note{display:none}
 [data-acct].is-member span{color:var(--gold-ink)}
 .free-tag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;line-height:1.6;vertical-align:2px;color:#1d6b3a;background:#e3f3e8;white-space:nowrap}
 .plan-consent{margin:4px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:#fff;font-size:13.5px;line-height:1.8}
@@ -888,7 +916,7 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .b-tri-pr{font-size:16px;line-height:1.6;color:#2c3a48}
 .b-tri-ro{font-size:22px;font-weight:900;color:var(--band);line-height:1.3}
 .b-tri-ro small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:2px}
-.b-tri em{margin-top:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--blue,#1f5f99)}
+.b-tri em{margin-top:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--main)}
 .b-lead.b-lead-s{margin-top:22px;font-size:15px;line-height:1.9}
 @media (max-width:860px){
   .b-hero{padding:130px 0 90px}
@@ -1076,3 +1104,218 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
   .take-fig::after{content:"図は横に動かして見られます";display:block;font-size:12px;color:var(--muted);text-align:left}
   .exam-take{-webkit-user-select:none;user-select:none}
 }
+
+/* 会員プラン「月額1,480円で見放題」（2026-12-15。scripts/build.py の plan_banner） */
+.b-price{margin:-12px 0 8px;max-width:640px}
+.b-price-main{margin:0;font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;color:var(--band)}
+.b-price-main b{font-size:1.45em;color:var(--gold-ink);letter-spacing:.01em;margin:0 2px}
+.b-price-main em{font-style:normal;display:inline-block;background:var(--gold);color:#1a2433;padding:2px 14px;border-radius:10px;margin-left:6px;transform:rotate(-2deg)}
+.b-price-list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.b-price-list li{font-size:13.5px;font-weight:700;background:#fff;border:1.5px solid var(--gold);color:var(--band);padding:4px 12px;border-radius:99px}
+.b-price-sub{margin:10px 0 0;font-size:13px;color:#4a5866}
+.plan-banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 22px;padding:16px 20px;border:2px solid var(--gold);border-radius:var(--r2);background:var(--gold-soft);text-decoration:none;color:var(--ink)}
+.plan-banner .pb-main{font-size:20px;font-weight:900;color:var(--band)}
+.plan-banner .pb-main b{font-size:1.4em;color:var(--gold-ink)}
+.plan-banner .pb-main em{font-style:normal;margin-left:4px}
+.plan-banner ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:220px}
+.plan-banner li{font-size:12.5px;background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
+.plan-banner .pb-go{font-size:14px;font-weight:700;color:var(--main)}
+
+/* ---------- 学ぶ・業界・市場レポートのトップ（courses/・reports/。2026-12-14） ---------- */
+.lt-price{display:inline-block;margin:22px 0 0;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);font-size:clamp(17px,2vw,22px);font-weight:800;color:#fff}
+.lt-price b{font-size:1.6em;color:var(--gold);margin:0 2px}.lt-price em{font-style:normal;color:var(--gold)}
+.ab-sec h2+.lt-starts,.ab-sec h2+.lt-cards{margin-top:22px}
+.lt-starts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.lt-start,.lt-card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:20px 22px;text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
+a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(18,49,79,.1);text-decoration:none}
+.lt-start b,.lt-card b{font-size:18px;color:var(--band);line-height:1.5}
+.lt-start p,.lt-card p{margin:0;color:#3c4855;font-size:14.5px;line-height:1.75;flex:1}
+.lt-st{align-self:flex-start;font-size:12px;font-weight:800;color:var(--gold-ink);background:var(--gold-soft);padding:3px 10px;border-radius:99px}
+.lt-st.free{color:#fff;background:#1a7f52}
+.lt-card em{font-style:normal;font-weight:700;font-size:14px;color:var(--main)}
+.lt-card.soon{background:#fafbfc;border-style:dashed}
+.lt-card.soon b{color:#4a5868}.lt-card.soon .lt-st{color:var(--faint);background:var(--line2)}
+.lt-wait{font-size:14px;font-weight:700;color:var(--main)}
+.lt-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lt-cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lt-note{margin:18px 0 0;font-size:13.5px;color:var(--muted);max-width:52em}
+.ftabs .ft-list{display:none}
+.ftabs.js .ft-list{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.ft{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:8px 26px;border-radius:99px;border:2px solid var(--fc);background:#fff;color:var(--fc);font:inherit;font-size:17px;font-weight:900;letter-spacing:.14em;cursor:pointer}
+.ft[aria-selected=true]{background:var(--fc);color:#fff;box-shadow:0 6px 16px rgba(18,49,79,.18)}
+.fpanel{border-top:4px solid var(--fc);background:#fff;border-radius:0 0 var(--r2) var(--r2);padding:18px 20px 22px;margin-bottom:16px}
+.ftabs.js .fp-head{display:none}
+.fp-head{margin:0 0 6px}.fp-head .dd-field{margin:0;font-size:15px}
+.fp-lead{margin:0 0 16px;color:#3c4855;font-size:15px}
+.ai-buy{display:flex;align-items:center;gap:16px;margin:24px 0 0;padding:18px 22px;border-radius:var(--r2);background:#fff;border:2px solid var(--band);color:var(--band);text-decoration:none}
+.ai-buy:hover{background:#f2f7fc;text-decoration:none}
+.ai-buy-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--band);color:#fff}
+.ai-buy-ico .ico{width:26px;height:26px}
+.ai-buy>span:nth-child(2){flex:1}
+.ai-buy b{display:block;font-size:18px}
+.ai-buy small{display:block;font-size:13.5px;color:#3c4855;margin-top:2px}
+.ai-buy em{flex:none;font-style:normal;font-weight:800;font-size:14px;color:var(--main)}
+.lt-purpose{display:grid;gap:10px;max-width:860px}
+.lt-purpose a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:var(--r);padding:14px 18px;color:var(--ink);text-decoration:none}
+.lt-purpose a:hover{border-color:#b9cde2;border-left-color:var(--gold);box-shadow:0 6px 18px rgba(18,49,79,.08)}
+.lt-purpose b{color:var(--main);font-size:15px}
+.lt-cta{text-align:center;background:var(--band)}
+.lt-cta p{margin:14px auto 0;color:#cfe2f5;font-size:14px;max-width:40em}
+@media (max-width:860px){
+  .lt-starts,.lt-cards,.lt-cards.two{grid-template-columns:1fr}
+  .ft{padding:8px 18px;font-size:16px;letter-spacing:.08em}
+  .ai-buy{flex-wrap:wrap;gap:12px;padding:16px}
+  .ai-buy em{width:100%}
+}
+/* 市場レポートの一部公開（reports/#market） */
+.mr{background:#fff;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;max-width:900px}
+.mr-head{padding:22px 24px 6px}.mr-head h3{margin:10px 0 6px;font-size:21px;color:var(--band);line-height:1.5}.mr-head p{margin:0;color:#3c4855;font-size:14.5px}
+.mr-body{position:relative;max-height:620px;overflow:hidden;padding:0 24px}
+.mr-read{font-size:15.5px}
+.mr-lock{position:absolute;left:0;right:0;bottom:0;padding:120px 24px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 55%);text-align:center}
+.mr-lock p{margin:0;font-size:14.5px;color:#3c4855}.mr-lock b{display:block;font-size:17px;color:var(--band);margin-bottom:2px}
+.mr-lock b::before{content:"🔒 "}
+.mr-pts{margin:0 24px;padding:16px 18px;border-radius:var(--r);background:#f4f7fb}
+.mr-pts p{margin:0 0 6px;font-weight:800;color:var(--band)}.mr-pts ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
+.mr-acts{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:18px 24px 22px}
+/* 業界マップ（観測の列だけ見せる） */
+.imap{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:12px}
+.imap-col{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--fc);border-radius:var(--r);padding:14px}
+.imap-h{margin:0 0 8px}.imap-h .dd-field{margin:0}
+.imap-col ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:1.6}
+.imap-col li b{display:block;color:var(--band);font-size:12.5px}
+.imap-col li i{display:block;font-style:normal;color:#c9d3de;filter:blur(2px);user-select:none}
+.imap-col.hid ul{filter:blur(5px);user-select:none;color:#9aa8b6}
+.imap-lock{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);margin:0;padding:4px 14px;border-radius:99px;background:var(--band);color:#fff;font-size:12.5px;font-weight:800}
+.ichips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.ichip{display:inline-block;padding:4px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13.5px;color:var(--ink)}
+@media (max-width:860px){.imap{grid-template-columns:1fr 1fr}.imap-col.f-eo{grid-column:1/-1}.mr-body{max-height:520px;padding:0 16px}.mr-head{padding:18px 16px 4px}.mr-pts{margin:0 16px}.mr-acts{padding:16px}}
+/* ニュースの分野の絞り込み（news/?f=） */
+.b-newsfields{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 20px}
+.b-newsfields a{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;border:2px solid var(--fc,#c9d3de);background:#fff;color:var(--fc,#12314f);font-size:14px;font-weight:800;text-decoration:none}
+.b-newsfields a small{font-size:12px;font-weight:600;opacity:.75}
+.b-newsfields a[aria-pressed=true]{background:var(--fc,#12314f);border-color:var(--fc,#12314f);color:#fff}
+.b-newsempty{color:var(--muted);margin:18px 0}
+/* トップの「AI に聞く」の大きなボタン（2026-12-14。デザインは今のまま、ボタンだけ足す） */
+.b-ai{display:flex;align-items:center;gap:16px;max-width:640px;margin:22px 0 0;padding:16px 20px;border-radius:16px;background:#fff;border:2px solid var(--band);box-shadow:0 10px 28px rgba(18,49,79,.14);color:var(--band)!important;text-decoration:none!important}
+.b-ai:hover{background:#f2f7fc}
+.b-ai-ico{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--band);color:#fff}
+.b-ai-ico .ico{width:28px;height:28px}
+.b-ai-txt{flex:1;min-width:0}
+.b-ai-txt b{display:block;font-size:clamp(18px,2vw,22px);line-height:1.35}
+.b-ai-txt small{display:block;margin-top:3px;font-size:13px;color:#3c4855;line-height:1.6}
+.b-ai-go{flex:none;padding:10px 18px;border-radius:99px;background:var(--gold);color:#2b1d00;font-weight:800;font-size:15px}
+@media (max-width:560px){.b-ai{flex-wrap:wrap;padding:14px 16px;gap:12px}.b-ai-ico{width:44px;height:44px}.b-ai-go{width:100%;text-align:center}}
+
+/* 記事・講座から「AI に聞く」（2026-12-14。scripts/build.py の ask_ai、右下は assets/ask-ai.js） */
+.ask-ai{display:flex;align-items:center;gap:10px;margin:16px 0;padding:13px 18px;border-radius:12px;background:#12314f;color:#fff;font-weight:700;font-size:15.5px;text-decoration:none;box-shadow:0 2px 10px rgba(18,49,79,.12);transition:background .15s}
+.ask-ai:hover{background:#1f5f99;color:#fff;text-decoration:none}
+.ask-ai .ico{width:20px;height:20px;flex:none;fill:#e0a21b;stroke:none}
+.ask-ai span:first-of-type{flex:1}
+.ask-ai .go{color:#e0a21b;font-size:18px}
+.ask-ai-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:6px;padding:10px 16px 10px 13px;border-radius:999px;background:#e0a21b;color:#2b1d00;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 6px 18px rgba(18,49,79,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+.ask-ai-fab.show{opacity:1;transform:none;pointer-events:auto}
+.ask-ai-fab:hover{background:#c98f12;color:#2b1d00;text-decoration:none}
+.ask-ai-fab .ico{width:17px;height:17px;fill:#12314f;stroke:none}
+@media print{.ask-ai,.ask-ai-fab{display:none}}
+
+/* 運営・監修メンバーの帯（scripts/build.py の team_band。紺の見出しの帯の中。2026-12-16） */
+.team-band{margin:22px 0 0;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(224,162,27,.55);max-width:44em;color:#fff}
+.team-band .tb-lb{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#12314f;font-size:12px;font-weight:800;letter-spacing:.06em}
+.team-band p{margin:0;font-size:15px;line-height:1.8;color:#fff;max-width:none}
+.team-band .tb-orgs b{display:inline-block;margin:0 6px 4px 0;padding:1px 9px;border-radius:6px;background:rgba(255,255,255,.14);font-size:15px;font-weight:800;letter-spacing:.04em;color:#fff}
+.team-band .tb-txt{font-weight:700}
+.team-band a{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:700;white-space:nowrap}
+.team-band small{display:block;margin-top:4px;font-size:12px;color:rgba(255,255,255,.7)}
+.team-list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.team-list li{padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.team-list b{display:block;font-size:16px}.team-list span{font-size:14px;color:var(--muted)}
+/* トップ（白の背景）では紺の文字にする */
+.b-hero .team-band{background:#fff;border-color:var(--gold);color:#12314f;box-shadow:0 4px 18px rgba(18,49,79,.08)}
+.b-hero .team-band p{color:#12314f}
+.b-hero .team-band .tb-orgs b{background:#12314f;color:#fff}
+.b-hero .team-band a{color:#1f5f99}
+.b-hero .team-band small{color:#5b6b7b}
+/* 宇宙機関の新しい動き（2026-12-16。scripts/agencies.py）。トップの機関名の帯と agencies/ のページ */
+.ag-band{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#f3f6f9;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--band)!important;text-decoration:none!important;font-size:12px;overflow:hidden}
+.ag-band:hover{background:#eaf1f8}
+.ag-band>b{flex:none;font-size:13px;letter-spacing:.04em}
+.ag-band>em{flex:none;font-style:normal;font-size:13px;color:var(--main)}
+.ag-track{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ag-run{display:inline-flex;white-space:nowrap;animation:ag-run 60s linear infinite}
+.ag-run span{padding:0 14px;letter-spacing:.18em;color:var(--muted);font-weight:700}
+.ag-run span:nth-child(4n+1){color:#1f5f99}.ag-run span:nth-child(4n+3){color:#7a5300}
+.ag-band:hover .ag-run{animation-play-state:paused}
+@keyframes ag-run{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ag-run{animation:none}}
+@media (max-width:640px){.ag-band{gap:10px;padding:9px 14px}.ag-band>b{font-size:12px}.ag-band>em{display:none}}
+.ag-page h2{font-size:22px;color:var(--band);margin:36px 0 14px}
+.ag-take{background:var(--main-soft);border-radius:var(--r2);padding:6px 22px 18px}
+.ag-take h3{font-size:17px;margin:16px 0 4px;color:var(--band)}
+.ag-take p{margin:0;color:#2c3a48}
+.ag-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ag-tabs button{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--band);cursor:pointer}
+.ag-tabs button small{margin-left:6px;color:var(--faint)}
+.ag-tabs button.on{background:var(--band);border-color:var(--band);color:#fff}
+.ag-tabs button.on small{color:var(--band-muted)}
+.ag-item{border:1px solid var(--line);border-radius:var(--r2);padding:18px 22px;margin:0 0 16px;background:#fff}
+.ag-item h3{font-size:18px;line-height:1.5;margin:8px 0 8px;color:var(--band)}
+.ag-item>p{margin:0 0 10px}
+.ag-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted);margin:0}
+.ag-tag{font-weight:700;letter-spacing:.06em;padding:1px 8px;border-radius:4px;color:#fff;background:var(--band)}
+.ag-tag.ag-esa{background:#1f5f99}.ag-tag.ag-nasa{background:#12314f}.ag-tag.ag-jaxa{background:#b4432f}.ag-tag.ag-isro{background:#7a5300}
+.ag-field{border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.ag-use{background:var(--gold-soft);border-radius:var(--r);padding:10px 14px;margin:6px 0 10px}
+.ag-use .lb{font-size:12px;font-weight:700;color:var(--gold-ink)}
+.ag-use p{margin:2px 0 0}
+.ag-src-h{font-size:12px;color:var(--faint);margin:0}
+.ag-src{margin:2px 0 0;padding-left:1.2em;font-size:13px}
+.ag-about{margin-top:40px;font-size:15px;color:#3c4855}
+/* 講座のトップの「学習の目安」（忙しい毎日の隙間学習。scripts/study_time.py。2026-12-16） */
+.study-pace{margin:0 0 22px;border-left:5px solid #e0a21b;background:#fffaf0}
+.study-pace .sp-copy{display:inline-block;margin:0 0 8px;padding:3px 12px;border-radius:999px;background:#12314f;color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em}
+.study-pace .sp-h{margin:0 0 6px;font-size:20px;line-height:1.45;color:#12314f}
+.study-pace .sp-lead{margin:0 0 12px;font-size:14.5px}
+.study-pace .sp-rows{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.study-pace .sp-rows li{flex:1 1 200px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 14px;background:#fff;border:1px solid #f0dcae;border-radius:10px}
+.study-pace .sp-day{font-size:14px;color:#12314f}
+.study-pace .sp-day b{font-size:18px}
+.study-pace .sp-len{font-size:14px;text-align:right}
+.study-pace .sp-len b{font-size:24px;color:#1f5f99}
+.study-pace .sp-len small{display:block;font-size:12.5px;color:var(--muted)}
+.study-pace .sp-note{margin:0;font-size:12.5px;color:var(--muted)}
+.lt-card .lt-pace{display:inline-block;align-self:flex-start;margin:0 0 10px;padding:2px 10px;border-radius:6px;background:#fff4dc;color:#12314f;font-size:13px;font-weight:700}
+
+/* トップの「サットAI」の大枠（scripts/build.py の ask_ai_section。案B 会話の見本つき） */
+.b-ask{background:#eef4fa}
+.b-ask .in{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.b-ask h2{margin-bottom:18px}
+.b-ask-lead{margin:0 0 24px;color:#3c4855;font-size:17px;line-height:2}
+.b-ask-feat{list-style:none;margin:0 0 32px;padding:0}
+.b-ask-feat li{position:relative;padding:12px 0 12px 34px;color:#3c4855;line-height:1.8;border-bottom:1px solid #d6e1ec}
+.b-ask-feat li::before{content:"";position:absolute;left:4px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold)}
+.b-ask-feat b{display:block;color:var(--band);font-size:17px}
+.b-ask-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.b-ask-chat{padding:26px;border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(18,49,79,.16)}
+.b-ask-tag{margin:0 0 14px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.b-ask-q{margin:0 0 18px auto;max-width:80%;width:fit-content;padding:12px 18px;border-radius:18px 18px 4px 18px;background:var(--band);color:#fff;font-size:15px}
+.b-ask-a{padding:4px 2px;font-size:15px;line-height:1.9;color:#2c3a48}
+.b-ask-a p{margin:0 0 12px}
+.b-ask-a sup,.b-ask-src span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e8eef5;color:var(--blue);font-size:11px}
+.b-ask-a sup{margin-left:2px}
+.b-ask-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-top:12px;border-top:1px solid #e3eaf1;font-size:13px;color:var(--blue)}
+@media(max-width:860px){.b-ask .in{grid-template-columns:1fr;gap:40px}}
+/* トップの最初の画面の衛星（写実的な画像。2026-12-16） */
+.b-sats{list-style:none;margin:-14px 0 26px;padding:4px 2px 6px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.b-sats::-webkit-scrollbar{display:none}
+.b-sats li{flex:0 0 auto;width:148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
+.b-sats img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(18,49,79,.22))}
+.b-sats span{font-size:11px;font-weight:700;color:var(--band);background:#fff;border:1px solid #d6e0ea;border-radius:999px;padding:3px 8px;white-space:nowrap}
+@media (min-width:1180px){
+  .b-sats{position:absolute;top:-30px;right:-20px;width:clamp(420px,36vw,540px);aspect-ratio:5/6;margin:0;padding:0;display:block;overflow:visible;pointer-events:none}
+  .b-sats li{position:absolute;left:var(--x);top:var(--y);width:var(--w);gap:4px;animation:sat-bob 8s ease-in-out infinite;animation-delay:var(--d)}
+  .b-sats img{height:auto;filter:drop-shadow(0 18px 22px rgba(18,49,79,.25))}
+  .b-sats span{font-size:12.5px;padding:3px 12px}
+}
+@keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.b-sats li{animation:none}}

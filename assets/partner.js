@@ -42,9 +42,9 @@
       ${me.active ? "" : me.self_signup && !me.sales ? `<p class="soon-note">お申し込みを受け付けました。内容を確かめています。使えるようになったら、このページでリンクが有効になります（受け取りの口座は先に登録できます）。</p>` : `<p class="soon-note">いまは紹介を受け付けていません（止めています）。すでに付いた報酬は送られます。</p>`}
       <p style="margin:-4px 0 8px;font-size:14px">あなたの紹介のリンク</p>
       <div class="row" style="gap:8px;flex-wrap:wrap"><input id="pt-url" readonly value="${url}" style="flex:1;min-width:220px" onclick="this.select()"><button type="button" class="btn" id="pt-copy">コピー</button></div>
-      <p style="margin:10px 0 0;font-size:14px">紹介のコード：<b style="font-size:18px;letter-spacing:.05em">${esc(me.code)}</b>（申し込みの画面の「特典コード」に入れても、あなたの紹介になります。初めての方は初回が${me.discount_pct}%引き）</p>
-      <p style="margin:10px 0 0;font-size:13.5px">報酬：${intro}、そのあとは<b>${me.rate_pct}%</b>（${rest}）。お支払い額（税込・割引のあとの額）に対して計算します。</p>
-      <p class="soon-note" style="margin:12px 0 0">投稿には、紹介料を受け取っていることが分かるように「PR」「広告」などを必ず入れてください（例：投稿の最初に「#PR」）。<a href="${ROOT}partner/#rules">守っていただくこと</a></p>
+      <p style="margin:10px 0 0;font-size:14px">紹介のコード　<b style="font-size:18px;letter-spacing:.05em">${esc(me.code)}</b>（申し込みの画面の「特典コード」に入れても、あなたの紹介になります。初めての方は初回が${me.discount_pct}%引き）</p>
+      <p style="margin:10px 0 0;font-size:13.5px">報酬は、${intro}、そのあとは<b>${me.rate_pct}%</b>（${rest}）。お支払い額（税込・割引のあとの額）に対して計算します。</p>
+      <p class="soon-note" style="margin:12px 0 0">投稿には、紹介料を受け取っていることが分かるように「PR」「広告」などを必ず入れてください（たとえば投稿の最初に「#PR」）。<a href="${ROOT}partner/#rules">守っていただくこと</a></p>
     </section>
     <section class="panel"><h2>受け取りの設定</h2>${recv}<p id="pt-msg" role="status" style="font-size:13px;margin:8px 0 0"></p></section>
     <section class="panel"><h2>あなたの紹介の数</h2>
@@ -75,7 +75,7 @@
     box.innerHTML = `<section class="panel"><h2>紹介パートナーに申し込む</h2>
       <p style="margin:-4px 0 12px">申し込むと、その場であなたの紹介のリンクとコードが使えるようになります。報酬の受け取りの口座（Stripe）は、このあと続けて登録できます。<a href="${ROOT}partner/">報酬と決まり</a></p>
       <div class="field"><span>表示の名前（発信で使っている名前）</span><input id="ap-name" type="text" maxlength="60" style="width:100%"></div>
-      <div class="field" style="margin-top:12px"><span>紹介のコード（英大文字と数字、3〜20文字。リンクの最後と、特典コードの欄に入れる文字です）</span><input id="ap-code" type="text" maxlength="20" value="${esc(sug.length >= 3 ? sug : "")}" placeholder="例：SORA" style="max-width:240px;text-transform:uppercase"></div>
+      <div class="field" style="margin-top:12px"><span>紹介のコード（英大文字と数字、3〜20文字。リンクの最後と、特典コードの欄に入れる文字です）</span><input id="ap-code" type="text" maxlength="20" value="${esc(sug.length >= 3 ? sug : "")}" placeholder="たとえば SORA" style="max-width:240px;text-transform:uppercase"></div>
       <div class="field" style="margin-top:12px"><span>主に発信している場所の URL（X・YouTube・ブログ・note など）</span><input id="ap-url" type="url" maxlength="300" placeholder="https://" style="width:100%"></div>
       <label class="check" style="margin-top:12px"><input type="checkbox" id="ap-agree"> <span>紹介の投稿には「PR」「広告」などを必ず入れること、結果を約束する書き方をしないことなど、<a href="${ROOT}partner/#rules" target="_blank" rel="noopener">守っていただくこと</a>と<a href="${ROOT}terms/#partner" target="_blank" rel="noopener">利用規約 第14条の9</a>に同意します</span></label>
       <p style="margin:14px 0 0"><button class="btn gold" type="button" id="ap-go">申し込んでリンクを受け取る</button></p>

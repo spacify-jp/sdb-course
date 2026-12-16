@@ -14,6 +14,8 @@ import re
 import html
 import json
 
+import study_time  # 講座の学習の目安（scripts/study_time.py）
+
 esc = lambda s: html.escape(str(s), quote=True)
 
 TITLE = "宇宙業界の仕事入門"
@@ -194,7 +196,7 @@ def build(b):
     rows = "".join(f'<li><a href="{r}learn/career/#ch01/{sid}"><b>ステップ{i}　{esc(t)}</b><span>{esc(lead)}（約{m}分）</span></a></li>'
                    for i, (sid, t, m, lead, *_rest) in enumerate(STEPS, 1))
     body = b.pagehead(TITLE, LEAD, ((r, "トップ"), (f"{r}career/", "宇宙業界で働きたい方へ")), "Free course") + f"""
-<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<div class="narrow" style="padding-top:30px;padding-bottom:60px">{study_time.panel(study_time.career(STEPS), esc)}<div class="prose">
 <h2>この講座で、できるようになること</h2>
 <ul><li>宇宙業界の流れ（つくる・打ち上げる・受け取る・使う）の中で、働きたい場所を言える</li>
 <li>今の経験と、近い衛星データの仕事、足りない知識を分けて言える</li>

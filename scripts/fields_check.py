@@ -88,8 +88,8 @@ def check_course(d, path):
     for k in ("id", "field", "title", "card", "lead", "who", "goals", "chapters"):
         if not d.get(k):
             errs.append(f"{k} が無い")
-    if d.get("field") not in ("eo", "gnss", "com", "wx"):
-        errs.append("field は eo・gnss・com・wx のどれか")
+    if d.get("field") not in ("eo", "gnss", "com", "wx", "cross"):
+        errs.append("field は eo・gnss・com・wx・cross（分野をまたぐ。衛星開発の基礎講座など）のどれか")
     for c in d.get("chapters", []):
         if not c.get("id") or not c.get("title") or not c.get("sections"):
             errs.append(f"章 {c} に id・title・sections が無い")

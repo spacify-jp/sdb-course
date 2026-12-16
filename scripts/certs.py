@@ -69,7 +69,7 @@ def _prereg(c, data, r, esc):
 
 def _head(b, c, r, title, lead, here):
     crumbs = ((r, "トップ"), (f"{r}courses/", "学ぶ")) + (((f"{r}courses/{c['id']}/", c["course"]),) if here else ())
-    return b.pagehead(title, lead, crumbs, c["eyebrow"]) + f'<div class="wrap" style="padding-top:18px">{_subnav(c, r, here)}</div>'
+    return b.pagehead(title, lead, crumbs, c["eyebrow"], team=True) + f'<div class="wrap" style="padding-top:18px">{_subnav(c, r, here)}</div>'
 
 
 def _operator(c, data, esc):

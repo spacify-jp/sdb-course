@@ -204,7 +204,7 @@ div.ind:hover b{color:var(--main)}
     lead = (f"<b style=\"color:#f3c35a;font-size:1.12em\">市場の、現場の生声を集めました。</b>衛星データを実際に使った会社・自治体が公表した結果と、うまくいかなかったところ（活用事例 {ncases}件）、"
             "使う側の実務者への聞き取りの調査、市場の数字を、出典つきでまとめています。"
             "社内に先輩がいなくても、他社の使い方から学べます。業界を選ぶと、レポート、無料の活用事例、無料で読める範囲の順に見られます。")
-    body = css + pagehead("市場を読む", lead, ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Market") + outlook_html(r) + f"""
+    body = css + pagehead("市場を読む", lead, ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Market", team=True) + outlook_html(r) + f"""
 <section class="sec"><div class="wrap">
 <div class="row between" style="margin-bottom:14px"><h2 style="margin:0">業界から選ぶ</h2><span style="font-size:13px;color:var(--muted)">業界の分け方は、日本標準産業分類（大分類）に準じて加工しています</span></div>
 <div class="ind-grid">{"".join(cards)}</div>
@@ -291,7 +291,7 @@ div.ind:hover b{color:var(--main)}
                     '<tr><td>テキストでの保存（AI に読ませる用）</td><td>－</td><td>○</td></tr>'
                     '</tbody></table>'
                     f'<p><a href="{r}waitlist/?p=report-{esc(iid)}">要約版ができたら知らせてもらう</a></p>')
-        body = css + pagehead(i["name"], i["lead"], ((r, "トップ"), (f"{r}reports/", "業界・市場レポート"), (f"{r}articles/", "市場を読む"), ("", i["name"])), f"Industry ・ 大分類 {i['jsic']}") + f"""
+        body = css + pagehead(i["name"], i["lead"], ((r, "トップ"), (f"{r}reports/", "業界・市場レポート"), (f"{r}articles/", "市場を読む"), ("", i["name"])), f"Industry ・ 大分類 {i['jsic']}", team=True) + f"""
 <section class="sec"><div class="narrow">
 <div class="step-h"><span class="n">1</span><h2 style="margin:0">業界別レポート（有料）</h2><span class="tag {tg}">{st}</span></div>
 <div class="pkg">

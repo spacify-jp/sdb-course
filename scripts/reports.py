@@ -82,7 +82,7 @@ def build(b):
     sms = "".join(b.lt_card(r, f"reports/{it['id']}/", it["title"], "無料", "各業界の要点を8ページほどにまとめた要約版です。") for it in items if has_sm(it))
     body = b.ab_hero(r, "Reports", "衛星ビジネスの今を、<br>業界ごとに読む。",
                      "観測・測位・通信・気象。業界ごとに、衛星データの使い道と市場を、公開情報から出典つきでまとめています。特定の事業者をすすめることはしません。",
-                     f'<p class="lt-price">月額<b>{b.PLAN_PRICE:,}</b>円で<em>レポートも読み放題</em></p>') + f"""
+                     f'<p class="lt-price">月額<b>{b.PLAN_PRICE:,}</b>円で<em>レポートも読み放題</em></p>', team=True) + f"""
 <section class="ab-sec" id="market"><div class="wrap"><p class="eyebrow">Market report</p><h2>市場レポート（一部を無料で公開）</h2>
 <p class="ab-sub">最初の章と主な図までは、登録なしでこのページで読めます。続きは会員になると全文を読めます。</p>
 {feat or f'<p>最初の業界のレポートを制作中です。<a href="{r}waitlist/?p=report">できたら知らせてもらう</a></p>'}</div></section>

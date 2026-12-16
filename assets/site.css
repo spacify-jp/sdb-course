@@ -1219,6 +1219,23 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .ask-ai-fab .ico{width:17px;height:17px;fill:#12314f;stroke:none}
 @media print{.ask-ai,.ask-ai-fab{display:none}}
 
+/* 運営・監修メンバーの帯（scripts/build.py の team_band。紺の見出しの帯の中。2026-12-16） */
+.team-band{margin:22px 0 0;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(224,162,27,.55);max-width:44em;color:#fff}
+.team-band .tb-lb{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:var(--gold);color:#12314f;font-size:12px;font-weight:800;letter-spacing:.06em}
+.team-band p{margin:0;font-size:15px;line-height:1.8;color:#fff;max-width:none}
+.team-band .tb-orgs b{display:inline-block;margin:0 6px 4px 0;padding:1px 9px;border-radius:6px;background:rgba(255,255,255,.14);font-size:15px;font-weight:800;letter-spacing:.04em;color:#fff}
+.team-band .tb-txt{font-weight:700}
+.team-band a{margin-left:10px;color:var(--gold);font-size:13.5px;font-weight:700;white-space:nowrap}
+.team-band small{display:block;margin-top:4px;font-size:12px;color:rgba(255,255,255,.7)}
+.team-list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.team-list li{padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.team-list b{display:block;font-size:16px}.team-list span{font-size:14px;color:var(--muted)}
+/* トップ（白の背景）では紺の文字にする */
+.b-hero .team-band{background:#fff;border-color:var(--gold);color:#12314f;box-shadow:0 4px 18px rgba(18,49,79,.08)}
+.b-hero .team-band p{color:#12314f}
+.b-hero .team-band .tb-orgs b{background:#12314f;color:#fff}
+.b-hero .team-band a{color:#1f5f99}
+.b-hero .team-band small{color:#5b6b7b}
 /* 宇宙機関の新しい動き（2026-12-16。scripts/agencies.py）。トップの機関名の帯と agencies/ のページ */
 .ag-band{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#f3f6f9;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--band)!important;text-decoration:none!important;font-size:12px;overflow:hidden}
 .ag-band:hover{background:#eaf1f8}

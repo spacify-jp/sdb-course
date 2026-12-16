@@ -30,7 +30,9 @@ def classify(arts, inds):
 
 def build(b, arts, acard):
     esc, rel, pub_page, pagehead, ico = b.esc, b.rel, b.pub_page, b.pagehead, b.ico
-    inds = _j(b.ROOT, "industries.json", {"items": []})["items"]
+    indj = _j(b.ROOT, "industries.json", {"items": []})
+    inds = indj["items"]
+    guides_all = indj.get("guides_all", [])
     mmap = _j(b.ROOT, "market-map.json", {"groups": []})["groups"]
     reps = {it["id"]: it for it in _j(b.ROOT, "reports.json", {"items": []}).get("items", [])}
     by = classify(arts, inds)
@@ -187,6 +189,20 @@ div.ind:hover b{color:var(--main)}
 </div></section>"""
     pub_page(path, "市場を読む", "衛星データが、どの業界の、どの判断に使われているか。業界別レポート、活用事例、ニュースの解説。", body, "articles/")
 
+    # 国や公的機関の無料の手引き（2026-12-16 成長の打ち手）。社内に聞ける人がいない担当者が、
+    # 国の手引きを見つけられず、見つけても講座とつながらなかった。事実は data/industries.json の guides に、開いて確かめたものだけ
+    def guides_html(gs):
+        if not gs:
+            return ""
+        lis = "".join(
+            f'<li style="margin-bottom:12px"><a href="{esc(g["url"])}" target="_blank" rel="noopener">{esc(g["t"])}</a>'
+            f'<br><span style="font-size:13px;color:var(--muted)">{esc(g["by"])}、{esc(g["date"])}。PDF、無料</span>'
+            f'<br><span style="font-size:14px">{esc(g["note"])}</span></li>' for g in gs)
+        return ('<div class="step-h" style="margin-top:30px"><span class="n">4</span><h2 style="margin:0">国や公的機関の無料の手引き</h2></div>'
+                '<p style="font-size:14px">職場に聞ける人がいないときに、この業界の担当者が手元に置ける、国や公的機関の無料の資料です。'
+                '出どころは発行元のページで、当サイトが作ったものではありません。最新の版は発行元で確かめてください。</p>'
+                f'<ul style="padding-left:20px">{lis}</ul>')
+
     # 業界のページ
     for i in inds:
         iid = i["id"]
@@ -250,6 +266,7 @@ div.ind:hover b{color:var(--main)}
 <section class="sec"><div class="narrow">
 <div class="step-h"><span class="n">3</span><h2 style="margin:0">レポートのうち、無料で読める範囲</h2></div>
 <div class="prose">{free}</div>
+{guides_html(i.get("guides", []) + guides_all)}
 <p style="font-size:13px;color:var(--muted);margin-top:18px">業界の分け方は、日本標準産業分類（大分類 {esc(i["jsic"])}）に準じて加工しています。特定の事業者をすすめるものではありません（<a href="{r}about/#policy">中立性の方針</a>）。</p>
 </div></section>"""
         pub_page(path, f"{i['name']}｜市場を読む", i["lead"], body, "articles/")

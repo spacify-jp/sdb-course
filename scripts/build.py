@@ -1989,12 +1989,12 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
 # NASA の公開の3Dモデル（Landsat 8、GOES-R、TDRS、SMAP。NASA の著作物でパブリックドメイン）を、背景を透明にして描き出したもの。
 # 測位衛星は NASA に公開モデルが無いので、当社が3Dで作った一般的な形（特定の衛星の再現ではない）。
 # PC は見出しの右側に散らして置き、せまい画面とスマホは見出しの下に横1列（横に送れる）で出す。
-SAT_ITEMS = [  # (ファイル, 札, PC の位置 left%, top%, 幅%)。PC は左右に互い違いに並べ、重ならないようにする
+SAT_ITEMS = [  # (ファイル, 札, PC の位置 left%, top%, 幅%)。並びはスマホの横1列の順（地球観測をいちばん左。2026-12-16 佐藤さん）。PC は左右に互い違いに置き、重ならないようにする
+    ("landsat", "地球観測衛星（光学）", 0, 22, 46),
+    ("smap", "地球観測衛星（SAR）", 62, 72, 22),
     ("tdrs", "通信衛星", 52, 0, 40),
-    ("gps", "測位衛星", 0, 26, 46),
+    ("gps", "測位衛星", 4, 60, 44),
     ("goes", "気象衛星", 58, 38, 34),
-    ("landsat", "地球観測衛星（光学）", 4, 54, 44),
-    ("smap", "地球観測衛星（レーダー）", 62, 72, 22),
 ]
 SATS = ('<ul class="b-sats" aria-label="衛星の種類">' + "".join(
     f'<li style="--x:{x}%;--y:{y}%;--w:{w}%;--d:{i * .9:.1f}s"><img src="assets/sats/{f}.webp" alt="" loading="eager" decoding="async"><span>{lb}</span></li>'

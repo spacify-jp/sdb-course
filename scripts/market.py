@@ -260,6 +260,9 @@ div.ind:hover b{color:var(--main)}
                     f'<a class="btn line" href="{r}business/#quote">法人プランの見積もりを依頼する</a>'
                     f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（会員の方）</a>'
                     '<p class="note">料金は税込です。会員プランは公開中のレポートをすべて読めて、全講座・PDF版・サットAIも使えます。いつでも解約できます。法人プランは社内で共有できる版で、お見積もりです。</p>')
+            if rp.get("free"):   # その業界で働く人は、名乗って全文を受け取れる（2026-12-16。scripts/reports.py の reports/request/）
+                acts = (f'<a class="btn gold" href="{r}reports/request/?id={esc(iid)}">{esc(rp["free"]["who"])}は、全文を無料で受け取れます</a>'
+                        + acts.replace('class="btn gold"', 'class="btn line"', 1))
         else:
             acts = (f'<a class="btn gold" href="{r}waitlist/?p=report-{esc(iid)}">できたら知らせてもらう（予約）</a>'
                     f'<a class="btn line" href="{r}reports/">料金を見る</a>')

@@ -1,0 +1,76 @@
+/* 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、assets/usetime.js） */
+.ut-flag{background:#fff3d6;border-bottom:1px solid #f0d58a;color:#6b4d00;font-size:13.5px;text-align:center;padding:8px 12px}
+.ut-flag b{color:#12314f}
+.ut-sec{padding-top:8px}
+.ut-tabs{position:sticky;top:0;z-index:5;background:var(--bg,#fff);padding:10px 0 0;margin-bottom:6px}
+.ut-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+.ut-row::-webkit-scrollbar{display:none}
+.ut-m{flex:0 0 auto;font:inherit;font-size:15px;padding:8px 14px;border-radius:var(--r);background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer;white-space:nowrap}
+.ut-m[aria-selected=true]{background:var(--band);border-color:var(--band);color:#fff;font-weight:700}
+.ut-m.yr{font-weight:700}
+.ut-m i{font-style:normal;font-size:10.5px;background:var(--gold);color:#12314f;border-radius:999px;padding:1px 6px;margin-left:4px;font-weight:700}
+.ut-inds{border-bottom:1px solid var(--line);padding-bottom:0;gap:0}
+.ut-i{flex:0 0 auto;font:inherit;font-size:14.5px;padding:7px 4px 9px;margin-right:14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ut-i[aria-selected=true]{border-color:var(--gold);color:#12314f;font-weight:800}
+.ut-i small{font-size:11px;margin-left:3px;color:var(--faint)}
+.ut-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.ut-head h2{font-size:19px;margin:0;color:#12314f}
+.ut-head .n{font-size:12.5px;color:var(--muted)}
+.ut-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px}
+.ut-seg button{font:inherit;font-size:14px;border:0;background:none;padding:5px 14px;border-radius:999px;color:var(--muted);cursor:pointer}
+.ut-seg button[aria-pressed=true]{background:var(--band);color:#fff;font-weight:700}
+.ut-fl{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.ut-fl b{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--fc)}
+.ut-fl b:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--fc)}
+/* カード */
+.ut-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ut-c{display:block;background:#fff;border:1px solid var(--line);border-left:6px solid var(--fc);border-radius:var(--r2);padding:12px 14px;color:var(--ink);text-decoration:none}
+a.ut-c:hover{box-shadow:0 6px 20px rgba(18,49,79,.08)}
+.ut-k{font-size:12px;font-weight:700;color:var(--fc)}
+.ut-k span{color:var(--muted);font-weight:500;margin-left:8px}
+.ut-t{display:block;font-size:17px;line-height:1.45;margin:2px 0 6px}
+.ut-w{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.ut-w>b{font-size:20px;color:var(--fc)}
+.ut-st{font-size:13px;font-weight:700;border-radius:5px;padding:2px 9px}
+.ut-st.m{background:var(--fc);color:#fff}
+.ut-st.p{background:color-mix(in srgb,var(--fc) 18%,#fff);color:var(--fc)}
+.ut-st.e,.ut-ev{border:1.5px dashed var(--fc);color:var(--fc)}
+.ut-ev{font-size:15px;font-weight:700;border-radius:6px;padding:1px 8px}
+.ut-pre{font-size:13.5px;color:var(--muted)}
+.ut-strip{display:grid;grid-template-columns:repeat(12,1fr);gap:2px}
+.ut-strip i{font-style:normal;font-size:11px;line-height:22px;text-align:center;border-radius:3px;background:#f3f5f8;color:#9aa6b2}
+.ut-strip i.m{background:var(--fc);color:#fff;font-weight:700}
+.ut-strip i.p{background:color-mix(in srgb,var(--fc) 22%,#fff);color:var(--fc)}
+.ut-strip i.e{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--fc) 35%,#fff) 0 3px,#fff 3px 6px);color:var(--fc);font-weight:700;outline:1.5px solid var(--fc);outline-offset:-1.5px}
+.ut-strip i.sel{box-shadow:0 0 0 2px var(--gold)}
+.ut-d{display:grid;grid-template-columns:4.8em 1fr;gap:3px 8px;font-size:13.5px;margin:10px 0 0}
+.ut-d dt{color:var(--muted);font-size:12.5px}
+.ut-d dd{margin:0}
+.ut-d dd.ng{color:var(--ng)}
+.ut-go{display:block;margin-top:8px;font-size:13px;color:var(--main)}
+.ut-grp{font-size:16px;color:#12314f;margin:18px 0 8px;padding-bottom:6px;border-bottom:2px solid #12314f}
+.ut-empty{background:#fff;border:1px dashed var(--line);border-radius:var(--r2);padding:18px;color:var(--muted);font-size:14px;text-align:center}
+/* 年の表（PC） */
+.ut-tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--r2);overflow-x:auto;margin-bottom:6px}
+.ut-tbl{border-collapse:collapse;width:100%;min-width:900px;font-size:13.5px}
+.ut-tbl thead th{background:var(--band);color:#fff;font-weight:600;padding:8px 0}
+.ut-tbl thead th.now{background:var(--gold);color:#12314f}
+.ut-tbl td,.ut-tbl th{border-bottom:1px solid var(--line2)}
+.ut-tbl td{width:46px;height:34px;padding:3px 1px}
+.ut-tbl td span{display:block;height:100%;border-radius:3px}
+.ut-tbl td.m span{background:var(--fc)}
+.ut-tbl td.p span{background:color-mix(in srgb,var(--fc) 28%,#fff)}
+.ut-tbl td.e span{background:repeating-linear-gradient(135deg,var(--fc) 0 5px,#fff 5px 8px);outline:2px solid var(--fc);outline-offset:-2px}
+.ut-tbl td.now{background:#fff6dd}
+.ut-tbl th.g{text-align:left;padding:0 12px;width:150px;background:#eef3f8;color:#12314f;white-space:nowrap}
+.ut-tbl th.u{text-align:left;padding:0 12px;font-weight:500;white-space:nowrap}
+.ut-tbl th.u:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--fc);margin-right:7px}
+.ut-tbl th.u small{font-size:11.5px;color:var(--muted);background:#eef1f5;border-radius:4px;padding:0 6px;margin-left:8px}
+.ut-tbl tr.first td,.ut-tbl tr.first th{border-top:2px solid var(--line)}
+.ut-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.ut-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px;background:#5a6672}
+.ut-legend i.p{opacity:.3}
+.ut-legend i.e{background:repeating-linear-gradient(135deg,#5a6672 0 3px,#fff 3px 5px);border:1px solid #5a6672}
+.ut-more{margin-top:24px;font-size:14px;color:var(--muted)}
+.ut-pc{display:block}
+@media(max-width:860px){.ut-cards{grid-template-columns:1fr}.ut-pc{display:none}}

@@ -596,7 +596,7 @@ function pageSettings(){
       : `<section class="panel" id="account"><h2>ログイン</h2><p style="font-size:13.5px;margin:-4px 0 12px">ログインすると、スマホとパソコンなど、ほかの端末でも続きから学べます。パスワードは使わず、メールアドレスだけでログインできます。</p><a class="btn gold" href="${ROOT}login/?next=my/settings/">ログインする</a></section>`;
     const mailBox = u ? `<section class="panel" id="mail"><h2>ご案内のメール</h2><p style="font-size:13.5px;margin:-4px 0 12px">最初の1週間の進め方や、始めて数日たったころの「5分だけ、続きから」、講座の続きや料金のご案内（友だちの紹介など）を、ときどき（多くて月2通）メールでお送りします。いつでも止められます。ログインのメールや、お支払いの知らせは、ここの選択にかかわらず届きます。</p>
         <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="g-mail" ${render.mail ? "checked" : ""} ${render.mail == null ? "disabled" : ""}>ご案内のメールを受け取る</label><p id="g-mmsg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>` : "";
-    $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
+    $("#g-body").innerHTML = acct + (u ? '<div id="invite"></div>' : "") + mailBox + lineBox(u) + `<section class="panel"><h2>今日の目標</h2><p style="font-size:13.5px;color:var(--muted);margin:-4px 0 12px">1日に終えるステップの数の目標です。マイページの7日間のグラフと、学習画面の上の帯で使います。</p>
       <div class="seg" role="group">${[1, 3, 5].map(n => `<button type="button" data-goal="${n}" aria-pressed="${v.goal === n}">${n}ステップ</button>`).join("")}</div></section>
 <section class="panel"><h2>ご意見をお寄せください</h2><p style="font-size:13.5px;margin:-4px 0 12px">講座への感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、教材と画面の見直しに使います。</p><a class="btn line" href="${ROOT}feedback/?from=記録と設定">ご意見を送る</a>　<a class="btn line" href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE で送る</a></section>
       <section class="panel"><h2>学習の記録</h2><p style="font-size:13.5px;margin:-4px 0 12px">${u ? "記録は、このブラウザの中と、ログインの保存先に" : "記録は、このブラウザの中にだけ"}保存されています（${keys.length}項目・約${Math.max(1, Math.round(size / 1024))}KB）。${u ? "" : "運営者には送られません。"}</p>
@@ -617,6 +617,7 @@ function pageSettings(){
     if (u && render.mail === undefined) { render.mail = null;
       A.client().then(sb => sb.from("profiles").select("marketing_ok").eq("id", u.id).maybeSingle()).then(({data}) => { render.mail = !!(data && data.marketing_ok); render();
         if (location.hash === "#mail" && $("#mail")) { $("#mail").scrollIntoView({block: "center"}); $("#mail").style.outline = "2px solid var(--gold, #e0a21b)"; } }).catch(() => {}); }
+    if (u) lineWire(render);
     if ($("#g-out")) $("#g-out").onclick = async () => { $("#g-out").disabled = true; await A.signOut(); render(); toast("ログアウトしました"); };
     $$("[data-goal]").forEach(b => b.onclick = () => { const f = focus(); f.goal = +b.dataset.goal; DB.set("sdb-focus-v1", f); render(); toast("目標を変えました"); });
     $("#g-exp").onclick = () => { const blob = new Blob([JSON.stringify(DB.exportAll(), null, 1)], {type:"application/json"}); const a = document.createElement("a");
@@ -629,6 +630,39 @@ function pageSettings(){
   if (location.hash === "#account") setTimeout(() => { const a = $("#account"); if (a) a.scrollIntoView(); }, 0);
 }
 
+
+// ---- LINE の毎朝の学習案内（2026-12-16。supabase/line.sql、送るのは非公開のリポジトリの ops/line/daily.py）
+// 受け取るかどうかを本人がボタンで選ぶ。初めは受け取らない。つなぐには、6桁のコードを公式アカウントに送る（送る文が入った状態で LINE が開く）
+const LINE_ID = "@690hrwei";
+function lineBox(u){
+  const head = `<section class="panel" id="line"><h2>LINE で毎朝の学習案内</h2><p style="font-size:13.5px;margin:-4px 0 12px">次に学ぶステップと、そのステップに音声解説や動画があればその案内を、毎朝7時半ごろに LINE で1通お届けします。続きのステップは、学習の記録から選びます。いつでも止められます。</p>`;
+  if (!u) return head + `<p style="font-size:13.5px;margin:0">ログインすると使えます。</p></section>`;
+  const v = lineBox.v;
+  if (v === undefined || v === null) return head + `<p style="font-size:13px;color:var(--muted);margin:0">読み込んでいます…</p></section>`;
+  if (v === false) return head + `<p style="font-size:13px;margin:0">いまは読み込めませんでした。時間をおいて開き直してください。</p></section>`;
+  if (v.linked) return head + `<div class="seg" role="group" aria-label="毎朝の学習案内"><button type="button" data-line="on" aria-pressed="${v.daily_on}">受け取る</button><button type="button" data-line="off" aria-pressed="${!v.daily_on}">受け取らない</button></div>
+      <p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status">${v.daily_on ? "いまは受け取る設定です。" : "いまは受け取らない設定です。"}LINE の中でも、「停止」「再開」と送るか、学習案内の下のボタンで切り替えられます。</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">火曜と金曜の記事の配信は、ここの設定にかかわらず届きます。<button type="button" id="ln-unlink" style="background:none;border:0;padding:0;color:var(--blue,#1f5f99);text-decoration:underline;cursor:pointer;font-size:inherit">LINE とのつながりを外す</button></p></section>`;
+  const code = lineBox.code;
+  if (!code) return head + `<p style="font-size:13px;margin:0 0 10px">はじめに、LINE の公式アカウントとこの学習ページをつなぎます。</p><button type="button" class="btn gold" id="ln-link">LINE とつなぐ</button><p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>`;
+  const msg = "連携コード " + code;
+  return head + `<ol style="font-size:13.5px;margin:0 0 10px;padding-left:1.4em;line-height:1.9"><li>まだなら、公式アカウントを友だちに追加します。<a href="https://line.me/R/ti/p/${LINE_ID}" target="_blank" rel="noopener">友だちに追加する</a></li>
+      <li>下のボタンで LINE を開き、入っている文をそのまま送ります。コードは <b style="font-size:16px;letter-spacing:.1em">${code}</b>（30分有効）</li>
+      <li>LINE に「つながりました」と届いたら完了です。このページの「確かめる」で表示が変わります。</li></ol>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn gold" href="https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(msg)}" target="_blank" rel="noopener">LINE を開いてコードを送る</a><button type="button" class="btn line" id="ln-check">確かめる</button></div>
+      <p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>`;
+}
+function lineWire(render){
+  const A = window.S2D.auth; if (!A || !A.client) return;
+  const fail = () => { const m = $("#ln-msg"); if (m) m.textContent = "変えられませんでした。時間をおいてもう一度お試しください。"; };
+  const call = (fn, args) => A.client().then(sb => sb.rpc(fn, args || {})).then(({data, error}) => { if (error) throw error; return data; });
+  const load = () => call("line_me").then(v => { lineBox.v = v || {linked: false, daily_on: false}; if (lineBox.v.linked) lineBox.code = null; render(); }, () => { lineBox.v = false; render(); });
+  if (lineBox.v === undefined) { lineBox.v = null; load().then(() => { const el = $("#line"); if (location.hash === "#line" && el) { el.scrollIntoView({block: "center"}); el.style.outline = "2px solid var(--gold, #e0a21b)"; } }); return; }
+  $$("[data-line]").forEach(b => b.onclick = () => { b.disabled = true; call("line_daily_set", {p_on: b.dataset.line === "on"}).then(v => { lineBox.v = v; render(); toast(v.daily_on ? "毎朝の学習案内を受け取る設定にしました" : "毎朝の学習案内を止めました"); }).catch(() => { b.disabled = false; fail(); }); });
+  if ($("#ln-link")) $("#ln-link").onclick = e => { e.target.disabled = true; call("line_link_code").then(c => { lineBox.code = c; render(); }).catch(() => { e.target.disabled = false; fail(); }); };
+  if ($("#ln-check")) $("#ln-check").onclick = () => load().then(() => { if (!(lineBox.v && lineBox.v.linked) && $("#ln-msg")) $("#ln-msg").textContent = "まだつながっていません。LINE でコードを送ってから、もう一度押してください。"; });
+  if ($("#ln-unlink")) $("#ln-unlink").onclick = () => call("line_unlink").then(v => { lineBox.v = v; render(); toast("LINE とのつながりを外しました"); }).catch(fail);
+}
 
 // ---- 友だちの紹介
 // 紹介のリンクで来た人の番号（60日まで）
@@ -674,7 +708,7 @@ const PLAN_INCLUDES = [
   ["観測・測位・通信・気象の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用の第2章から"],
   ["業界別 衛星データ利活用レポート", "公開中のすべての業界の本文"],
   ["PDF版「衛星データビジネスの基礎」", "お名前の透かし入りの PDF を受け取れます"],
-  ["AI に聞く", "会員の章とレポートも根拠にして、1日60回まで"]
+  ["サットAI", "会員の章とレポートも根拠にして、1日60回まで"]
 ];
 // 前からの講座ごとの契約の名前（ご利用中の表示だけに使う）
 const PLAN_COURSES = {

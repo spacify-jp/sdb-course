@@ -120,7 +120,7 @@ function renderLocked(meta, mock){
     : `<p>この章で学ぶこと</p><ol class="lock-list">${(meta.sections || []).map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
   $("#view").innerHTML = `<div class="eyebrow">${mock ? "MOCK EXAM" : "CHAPTER " + meta.no}</div><h1>${esc(mock ? "模擬試験" : meta.title)}</h1>
     <div class="lock-box"><p class="lock-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>${mock ? "模擬試験" : "この章"}は、会員プランで${mock ? "受けられ" : "読め"}ます</p>
-      <p>${COURSE.lockText || "第3〜11章と模擬試験は、会員プラン（月額1,480円・税込。全講座・業界別レポート・PDF版・AI に聞くも見放題）の方が使えます。第1〜2章と10問力試しは、無料で使えます。"}</p>
+      <p>${COURSE.lockText || "第3〜11章と模擬試験は、会員プラン（月額1,480円・税込。全講座・業界別レポート・PDF版・サットAIも見放題）の方が使えます。第1〜2章と10問力試しは、無料で使えます。"}</p>
       ${inUser ? "" : `<p class="lock-note">すでに会員の方は、ログインすると続きから読めます。</p>`}
       <div class="actions">${inUser ? "" : `<a class="btn warm" href="${ROOT}login/?next=${back}">ログインする</a>`}<a class="btn ${inUser ? "warm" : "ghost"}" href="${ROOT}my/plan/">会員プランを見る</a></div></div>
     <div class="prose">${list}</div>
@@ -628,7 +628,7 @@ function askAI(s){
   if (!ASK_OK.test(url)) return "";
   const title = A.title ? A.title(s) : COURSE.single ? s.title : `${chName(ch.no)} ${s.title}`;
   const p = new URLSearchParams({about: url, t: title.slice(0, 120), k: A.kind || "講座"});
-  return `<a class="ask-ai" href="${ROOT}ai/?${esc(p.toString())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>${esc(A.label || "このステップについてAIに聞く")}</span><span class="go" aria-hidden="true">→</span></a>`;
+  return `<a class="ask-ai" href="${ROOT}ai/?${esc(p.toString())}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>${esc(A.label || "このステップについてサットAIに聞く")}</span><span class="go" aria-hidden="true">→</span></a>`;
 }
 
 function render(){

@@ -100,7 +100,7 @@ def build(b):
 <section class="ab-sec" id="plans"><div class="wrap narrow0"><h2 style="font-size:22px">料金と、法人の方へ</h2>
 <div class="prose"><table><thead><tr><th>版</th><th>料金（税込）</th><th>中身</th></tr></thead><tbody>
 <tr><td>無料の要約版</td><td>無料</td><td>各業界の要点（8ページほど）</td></tr>
-<tr><td>個人で読む</td><td><a href="{r}my/plan/">会員プラン</a>（月額1,480円）に含む</td><td>公開中のレポートをすべて読めます。全講座・PDF版・AI に聞くも見放題で、いつでも解約できます</td></tr>
+<tr><td>個人で読む</td><td><a href="{r}my/plan/">会員プラン</a>（月額1,480円）に含む</td><td>公開中のレポートをすべて読めます。全講座・PDF版・サットAIも見放題で、いつでも解約できます</td></tr>
 <tr><td>法人版（社内公開可）</td><td>お見積もり</td><td>社内で共有してよい版です。<a href="{r}business/#quote">お見積もりの依頼</a>から</td></tr>
 </tbody></table>
 <p style="font-size:13px;color:var(--muted)">会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。法人版は請求書払いもできます。前に個人版（月額・1業界の買い切り）を申し込んだ方は、今までどおり読めます。</p>

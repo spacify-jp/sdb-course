@@ -344,6 +344,29 @@ def pub_foot(r):
 </div></footer>"""
 
 
+FLAGS = {  # 事業展開の国の旗（data/team.json の regions。外から読み込まず、SVG を直に書く。2026-12-16）
+    "de": ("ドイツ", '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>'),
+    "ca": ("カナダ", '<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><polygon points="15.0,3.5 15.9,5.5 17.1,4.8 16.8,7.7 18.6,6.1 18.9,7.1 20.7,6.8 20.1,8.7 21.0,9.3 18.6,11.6 19.2,12.9 15.6,12.3 15.3,15.5 14.7,15.5 14.4,12.3 10.8,12.9 11.4,11.6 9.0,9.3 9.9,8.7 9.3,6.8 11.1,7.1 11.4,6.1 13.2,7.7 12.9,4.8 14.1,5.5" fill="#d52b1e"/>'),
+    "jp": ("日本", '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>'),
+    "tw": ("台湾", '<rect width="30" height="20" fill="#fe0000"/><rect width="15" height="10" fill="#000095"/><polygon points="7.50,1.40 8.07,2.87 9.30,1.88 9.06,3.44 10.62,3.20 9.63,4.43 11.10,5.00 9.63,5.57 10.62,6.80 9.06,6.56 9.30,8.12 8.07,7.13 7.50,8.60 6.93,7.13 5.70,8.12 5.94,6.56 4.38,6.80 5.37,5.57 3.90,5.00 5.37,4.43 4.38,3.20 5.94,3.44 5.70,1.88 6.93,2.87" fill="#fff"/><circle cx="7.5" cy="5" r="2" fill="#000095"/><circle cx="7.5" cy="5" r="1.7" fill="#fff"/>'),
+}
+
+
+def regions_html(t, cls="tb-regions"):
+    """国旗を並べて「ドイツ、カナダ、日本、台湾にて事業展開中」（data/team.json の regions・regionText）"""
+    if not t.get("regions"):
+        return ""
+    fl = "".join(f'<span class="flag" title="{FLAGS[k][0]}"><svg viewBox="0 0 30 20" role="img" aria-label="{FLAGS[k][0]}の国旗">{FLAGS[k][1]}</svg><em>{FLAGS[k][0]}</em></span>'
+                 for k in t["regions"] if k in FLAGS)
+    return f'<p class="{cls}"><span class="flags">{fl}</span><span class="rg-txt">{esc(t.get("regionText", ""))}</span></p>'
+
+
+def team_data():
+    p = ROOT / "data" / "team.json"
+    t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    return t if (t.get("show") or os.environ.get("TEAM_PREVIEW")) and t.get("orgs") else None
+
+
 def team_band(r=""):
     """運営・監修メンバーの帯（data/team.json）。紺の見出しの帯の中に置く。show が false なら何も出さない。
     トップ・学ぶ・各講座・業界・市場レポート・市場を読むに出す（2026-12-16 佐藤さんの依頼。機関の名前は在籍の確認がとれたものだけ）"""
@@ -355,19 +378,20 @@ def team_band(r=""):
     note = f'<small>{esc(t["note"])}</small>' if t.get("note") else ""
     more = f'<a href="{r}{t["link"]}">運営について →</a>' if t.get("link") else ""
     return (f'<div class="team-band"><span class="tb-lb">{esc(t.get("label", "運営・監修"))}</span>'
-            f'<p><span class="tb-orgs">{orgs}</span><span class="tb-txt">{esc(t.get("text", ""))}</span>{more}</p>{note}</div>')
+            f'<p><span class="tb-orgs">{orgs}</span><span class="tb-txt">{esc(t.get("text", ""))}</span>{more}</p>{regions_html(t)}{note}</div>')
 
 
 def team_section():
-    """「私たちについて」の運営・監修メンバー（about/#team）。data/team.json の members（{name, career}）。show が false なら出さない"""
-    p = ROOT / "data" / "team.json"
-    t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-    if not (t.get("show") or os.environ.get("TEAM_PREVIEW")) or not t.get("orgs"):
+    """「私たちについて」の運営・監修メンバー（about/#team）。data/team.json の members（{role, career, name?}。経歴は本人に確かめた事実だけ）。show が false なら出さない"""
+    t = team_data()
+    if not t:
         return ""
-    rows = "".join(f'<li><b>{esc(m["name"])}</b><span>{esc(m["career"])}</span></li>' for m in t.get("members", []))
+    rows = "".join(f'<li><b>{esc(m.get("name") or m.get("role", ""))}</b>{f"<i>{esc(m['role'])}</i>" if m.get("name") and m.get("role") else ""}<span>{esc(m["career"])}</span></li>'
+                   for m in t.get("members", []))
     orgs = "・".join(esc(o) for o in t["orgs"])
     return f"""<section class="ab-sec" id="team"><div class="wrap narrow0"><p class="eyebrow rv">Team</p><h2 class="rv">運営・監修メンバー</h2>
 <p class="ab-sub rv">{orgs}{esc(t.get("text", ""))}。{esc(t.get("note", ""))}。</p>
+{regions_html(t, "ab-regions rv")}
 {f'<ul class="team-list rv">{rows}</ul>' if rows else ''}</div></section>
 """
 
@@ -1260,7 +1284,7 @@ def build_public(o, arts, vids):
 <section class="ab-sec" id="policy"><div class="wrap"><p class="eyebrow rv">Neutrality</p><h2 class="rv">中立性の方針</h2>
 <ol class="ab-pols">{pol_html}</ol></div></section>
 {team_section()}<section class="ab-sec alt" id="company"><div class="wrap narrow0"><p class="eyebrow rv">Company</p><h2 class="rv">会社概要</h2>
-<div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr><tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
+<div class="ab-co rv"><div class="ab-co-logo">{LOGO}</div><table><tbody><tr><th>運営</th><td>Spacify合同会社</td></tr><tr><th>サービス名</th><td>{SITE_NAME}</td></tr>{f'<tr><th>事業展開</th><td>{regions_html(team_data() or {}, "co-regions")}</td></tr>' if (team_data() or {}).get("regions") else ''}<tr><th>お問い合わせ</th><td><a href="{r}contact/">お問い合わせフォーム</a></td></tr></tbody></table></div></div></section>
 <div class="narrow" style="padding-top:40px;padding-bottom:60px"><div class="prose">
 <details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>
 <h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
@@ -2165,7 +2189,7 @@ def build_brand(notices):
   <ul>{news_items(notices, 4).replace('{r}', r)}</ul>
 </div></section>
 <section class="b-sec" style="padding-top:0"><div class="in"><div class="b-company">
-  <div><p class="b-eyebrow">COMPANY</p><p>{SITE_NAME} は、Spacify合同会社が運営しています。</p></div>
+  <div><p class="b-eyebrow">COMPANY</p><p>{SITE_NAME} は、Spacify合同会社が運営しています。</p>{regions_html(team_data() or {}, "b-regions")}</div>
   <nav aria-label="運営について"><a href="about/#company">会社概要 →</a><a href="about/#policy">中立性の方針 →</a><a href="contact/">お問い合わせ →</a></nav>
 </div></div></section>
 </main>

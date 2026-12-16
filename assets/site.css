@@ -1319,3 +1319,19 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 }
 @keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){.b-sats li{animation:none}}
+
+/* 事業展開の国旗（scripts/build.py の regions_html・FLAGS。2026-12-16） */
+.tb-regions,.ab-regions,.b-regions,.co-regions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0 0}
+.flags{display:inline-flex;flex-wrap:wrap;gap:6px 10px}
+.flag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
+.flag svg{width:30px;height:20px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}
+.flag em{font-style:normal}
+.rg-txt{font-weight:800}
+.team-band .tb-regions{margin-top:10px;font-size:14px}
+.team-band .tb-regions .flag em{color:inherit}
+.ab-regions{margin-top:14px;font-size:16px;color:var(--band)}
+.ab-regions .flag svg{width:36px;height:24px}
+.b-regions{margin-top:14px;font-size:15px;color:var(--band)}
+.co-regions{margin:0;font-size:14px}
+.team-list i{display:block;font-style:normal;font-size:13px;color:var(--main);font-weight:700}
+.flag em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

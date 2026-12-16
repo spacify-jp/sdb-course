@@ -57,7 +57,7 @@ def course_obj(c):
         "lead": c["lead"],
         "disclaimer": f"<b>{title}</b>　第1章は無料。第2章からは会員プラン（{PRICE}）で読めます。運営会社はSpacify合同会社です",
         "pace": {"sec": 72, "text": "章末テストは、1問70秒ほどを目安に解いてください。"},
-        "lockText": f"第2章から先は、会員プラン（{PRICE}。検定対策講座・独自資格の講座・業界別レポート・AI に聞くも使えます）の方が読めます。第1章は、ログインしなくても無料で読めます。",
+        "lockText": f"第2章から先は、会員プラン（{PRICE}。検定対策講座・独自資格の講座・業界別レポート・サットAIも使えます）の方が読めます。第1章は、ログインしなくても無料で読めます。",
         "freeLink": [f"learn/{cid}/#ch01", "無料の第1章を読む"],
         # 講座のホームは学習画面の中（learn/<id>/。続きから・章ごとの進み具合）。紹介のページ courses/<id>/ はフッターから
         "home": f"learn/{cid}/",
@@ -120,7 +120,7 @@ def build(b):
 <p id="fc-resume" hidden style="margin:0 0 10px"><a class="btn line" style="width:100%" href="{r}learn/{cid}/">続きから学ぶ（進み具合を見る）</a></p>
 <p style="margin:0 0 6px;font-size:14px"><span style="color:var(--muted)">第2章からは会員プラン（{PRICE}）で読めます。いつでも解約できます</span></p>
 <p style="margin:0 0 12px"><a class="btn line" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
-<p style="margin:0;font-size:13px;color:var(--muted)">分からないところは、<a href="{r}ai/">AI に聞く</a>で、講座の中身をもとに出典つきで答えます。</p></div>"""
+<p style="margin:0;font-size:13px;color:var(--muted)">分からないところは、<a href="{r}ai/">サットAIに聞く</a>で、講座の中身をもとに出典つきで答えます。</p></div>"""
         crumbs = ((r, "トップ"), (f"{r}courses/", "学ぶ"))
         body = b.pagehead(title, esc(c["lead"]), crumbs, f"{fname}の講座" if fname else "Course") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>

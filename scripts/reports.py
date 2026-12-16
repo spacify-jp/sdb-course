@@ -141,7 +141,7 @@ def build(b):
 <p id="wl-msg" role="status" style="font-size:13px;margin:10px 0 0"></p>
 <p id="wl-fine" style="font-size:12px;color:var(--muted);margin:10px 0 0">登録したメールアドレスには、この商品ができたときのお知らせを1回だけ送ります。ほかの用途には使いません（<a href="{r}privacy/">プライバシーポリシー</a>）。</p>
 </section></div>
-<script>window.WAITLIST = {json.dumps(items, ensure_ascii=False)};</script>"""
+<script>window.WAITLIST = {json.dumps(items, ensure_ascii=False)}; window.INDUSTRY_NAMES = {json.dumps({i["id"]: i["name"] for i in inds}, ensure_ascii=False)};</script>"""
     pub_page(path, "予約・お知らせの登録", "準備中の商品ができたときにお知らせします。", body, extra_head='<meta name="robots" content="noindex">\n', page="waitlist", scripts=("assets/store.js", "assets/reports.js"))
 
 

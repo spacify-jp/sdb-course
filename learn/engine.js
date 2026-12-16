@@ -75,6 +75,7 @@ function loadChapter(id){
 // ---- ルーティング ----
 function route(){
   clearInterval(timer);
+  if (mx && document.getElementById("mx-time")) { mockSave(); mx = null; }   // 解きかけの模擬試験を離れるときは、続きを残す
   closeNav(); $("#tocbtn").hidden = true;
   const hm = location.hash.match(/^#(ch\d+)(?:\/([\w-]+))?$/) || [];
   const id = hm[1], want = hm[2];
@@ -297,7 +298,29 @@ function quizResult(){
 
 // ---- 模擬試験（#exam で回の一覧、#exam/1 で第1回） ----
 const MOCK_KEY = "sdb-mock-v1";
+// 解きかけの模擬試験（2026-12-16）。ページを離れても、答えと残り時間を残して続きから解ける（1日15分のすき間で進める人のため）。
+// 時間はページを開いているあいだだけ進み、離れているあいだは止まる
+const MOCK_RUN_KEY = "sdb-mock-run-v1";
 let mx = null;
+function mockSave(){
+  if (!mx) return;
+  const runs = load(MOCK_RUN_KEY, {});
+  runs["mock" + mx.n] = {at:mx.at, picks:mx.picks, flag:mx.flag, left:mockLeft(), saved:new Date().toISOString()};
+  store(MOCK_RUN_KEY, runs);
+}
+function mockRun(n){ return load(MOCK_RUN_KEY, {})["mock" + n] || null; }
+function mockDrop(n){ const runs = load(MOCK_RUN_KEY, {}); delete runs["mock" + n]; store(MOCK_RUN_KEY, runs); }
+function mockStart(m, n, run){
+  mx = {m, n, at:run ? run.at : 0, picks:run ? run.picks : {}, flag:run ? run.flag || {} : {}, left:run ? run.left : m.minutes * 60, t0:Date.now(), sure:false};
+  clearInterval(timer); timer = setInterval(mockTick, 1000); mockSave(); mockQ();
+}
+// 別のアプリに切り替えたり画面を閉じたりしたら、その時点で残し、時間を止める。戻ったら、そこから進める
+document.addEventListener("visibilitychange", () => {
+  if (!mx || !document.getElementById("mx-time")) return;
+  if (document.hidden) { mx.left = mockLeft(); mx.t0 = Date.now(); mx.paused = true; mockSave(); }
+  else if (mx.paused) { mx.paused = false; mx.t0 = Date.now(); }
+});
+window.addEventListener("pagehide", () => { if (mx && document.getElementById("mx-time")) mockSave(); });
 function examMeta(){ return COURSE.chapters.find(c => c.kind === "exam") || {}; }
 function loadMock(n){
   const id = "mock" + n, f = (examMeta().mocks || [])[n - 1];
@@ -319,27 +342,32 @@ function renderMock(n){
     const rec = load(MOCK_KEY, {});
     $("#view").innerHTML = `<div class="eyebrow">MOCK EXAM</div><h1>${esc(em.title)}</h1>
       <div class="prose"><p class="lead">本番と同じ4択で、6科目から50問を60分で解きます。終わると、科目ごとの正答率と、見直すとよい章が出ます。</p>
+      <p>途中でやめても、答えと残り時間が残り、次に開くと続きから解けます（ページを離れているあいだは時間が止まります）。本番の練習には、60分を通して解くのがおすすめです。</p>
       <p>1回目で弱いところを見つけて章を復習し、2回目で仕上がりを確かめる使い方を想定しています。結果はこのブラウザの中に保存されます（問題の改善のため、選んだ選択肢だけを名前なしで集計に使います）。</p></div>
-      <ol class="rev">${list.map((f, i) => { const r = rec["mock" + (i + 1)]; return `<li><b>第${i + 1}回</b>　${r ? `前回 ${r.n} / ${r.total} 問（${esc(r.at.slice(0, 10))}）` : "未受験"}
-        <div class="actions"><a class="btn ${r ? "ghost" : "warm"}" href="#exam/${i + 1}">${r ? "もう一度解く" : "始める"}</a></div></li>`; }).join("")}</ol>
+      <ol class="rev">${list.map((f, i) => { const r = rec["mock" + (i + 1)], run0 = mockRun(i + 1), run = run0 && run0.left > 0 ? run0 : null; return `<li><b>第${i + 1}回</b>　${run ? `解きかけ（答えた問題 ${Object.keys(run.picks || {}).length}問・残り ${Math.ceil(run.left / 60)}分）` : r ? `前回 ${r.n} / ${r.total} 問（${esc(r.at.slice(0, 10))}）` : "未受験"}
+        <div class="actions"><a class="btn ${r && !run ? "ghost" : "warm"}" href="#exam/${i + 1}">${run ? "続きから解く" : r ? "もう一度解く" : "始める"}</a></div></li>`; }).join("")}</ol>
       <div class="actions"><a class="btn ghost" href="${HOME}">${tr("← 講座トップへ")}</a></div>`;
     window.scrollTo(0, 0); return;
   }
   loadMock(n).then(m => {
     document.title = `${m.title}${SEP}${FULL_TITLE()}`; mockFrame(m.title);
+    const run = mockRun(n), ok = run && run.left > 0 && run.picks;
     $("#view").innerHTML = `<div class="eyebrow">MOCK EXAM ${n}</div><h1>${esc(m.title)}</h1>
       <div class="prose"><p class="lead">${m.questions.length}問・${m.minutes}分。時間になると自動で採点します。</p>
-      <p>問題は前後に行き来でき、迷った問題には印をつけておけます。途中でページを離れると、最初からになります。</p></div>
-      <div class="actions"><button class="btn warm" id="mx-go">始める（${m.minutes}分）</button><a class="btn ghost" href="#exam">← 模擬試験の一覧へ</a></div>`;
-    $("#mx-go").onclick = () => { mx = {m, n, at:0, picks:{}, flag:{}, end:Date.now() + m.minutes * 60000, sure:false}; clearInterval(timer); timer = setInterval(mockTick, 1000); mockQ(); };
+      <p>問題は前後に行き来でき、迷った問題には印をつけておけます。途中でページを離れても、答えと残り時間が残り、次に開くと続きから解けます。ページを離れているあいだは、時間が止まります。</p>
+      ${ok ? `<p><b>解きかけの回があります。</b>答えた問題 ${Object.keys(run.picks).length} / ${m.questions.length}問、残り ${Math.floor(run.left / 60)}分${String(run.left % 60).padStart(2, "0")}秒。</p>` : ""}</div>
+      <div class="actions">${ok ? `<button class="btn warm" id="mx-cont">続きから解く</button><button class="btn ghost" id="mx-go">最初から解き直す</button>` : `<button class="btn warm" id="mx-go">始める（${m.minutes}分）</button>`}<a class="btn ghost" href="#exam">← 模擬試験の一覧へ</a></div>`;
+    $("#mx-go").onclick = () => { mockDrop(n); mockStart(m, n, null); };
+    if ($("#mx-cont")) $("#mx-cont").onclick = () => mockStart(m, n, run);
     window.scrollTo(0, 0);
   }).catch(e => { if (e && e.locked) renderLocked(examMeta(), true); else location.hash = "#exam"; });
 }
-function mockLeft(){ return Math.max(0, Math.round((mx.end - Date.now()) / 1000)); }
+function mockLeft(){ return mx.paused ? mx.left : Math.max(0, mx.left - Math.floor((Date.now() - mx.t0) / 1000)); }
 function mockTick(){
   const t = mockLeft(), el = document.getElementById("mx-time");
   if (el) el.textContent = `残り ${Math.floor(t / 60)}分${String(t % 60).padStart(2, "0")}秒`;
   if (!t) mockGrade();
+  else if (t % 15 === 0) mockSave();   // 電池切れなどで閉じても、15秒前までの残り時間が残る
 }
 function mockQ(){
   const Q = mx.m.questions, q = Q[mx.at], sj = COURSE.subjects.find(s => s.no === q.subject) || {};
@@ -354,11 +382,11 @@ function mockQ(){
     <p class="note">答えた問題 ${answered} / ${Q.length}</p>
     <div class="actions"><button class="btn warm" id="mx-end">${mx.sure ? `本当に採点する（未回答 ${Q.length - answered} 問）` : "採点する"}</button></div>`;
   mockTick();
-  document.querySelectorAll("#view .ch").forEach(b => b.onclick = () => { mx.picks[mx.at] = +b.dataset.k; mx.sure = false; mockQ(); });
+  document.querySelectorAll("#view .ch").forEach(b => b.onclick = () => { mx.picks[mx.at] = +b.dataset.k; mx.sure = false; mockSave(); mockQ(); });
   document.querySelectorAll(".mx-grid button").forEach(b => b.onclick = () => { mx.at = +b.dataset.i; mx.sure = false; mockQ(); window.scrollTo(0, 0); });
   $("#mx-prev").onclick = () => { mx.at--; mx.sure = false; mockQ(); window.scrollTo(0, 0); };
   $("#mx-next").onclick = () => { mx.at = (mx.at + 1) % Q.length; mx.sure = false; mockQ(); window.scrollTo(0, 0); };
-  $("#mx-flag").onclick = () => { mx.flag[mx.at] = !mx.flag[mx.at]; mockQ(); };
+  $("#mx-flag").onclick = () => { mx.flag[mx.at] = !mx.flag[mx.at]; mockSave(); mockQ(); };
   $("#mx-end").onclick = () => { if (mx.sure) mockGrade(); else { mx.sure = true; mockQ(); } };
 }
 function mockGrade(){
@@ -370,6 +398,7 @@ function mockGrade(){
   const byCh = {}; rows.forEach(r => { const b = byCh[r.q.ch] = byCh[r.q.ch] || {n:0, t:0}; b.t++; if (r.ok) b.n++; });
   const weak = Object.entries(byCh).map(([id, b]) => ({c:COURSE.chapters.find(x => x.id === id), rate:b.n / b.t, ...b})).filter(x => x.c && x.rate < 0.7).sort((a, b) => a.rate - b.rate);
   const rec = load(MOCK_KEY, {}), prev = rec["mock" + mx.n]; rec["mock" + mx.n] = {n, total:Q.length, at:new Date().toISOString(), sec:used}; store(MOCK_KEY, rec);
+  mockDrop(mx.n);
   logAnswers("mock", "mock" + mx.n, Q, i => mx.picks[i], !!prev);
   if (F()) setTimeout(() => { if (prev && n > prev.n) F().milestone(`<b>自己ベスト更新</b>　${prev.n} → ${n}問`); else if (n / Q.length >= 0.7) F().milestone(`<b>正答率70%を超えました</b>`); else F().toast("おつかれさまでした。見直す章から進めましょう", ""); }, 300);
   document.title = `${mx.m.title} 結果${SEP}${FULL_TITLE()}`;

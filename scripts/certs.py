@@ -6,6 +6,8 @@
 """
 import json
 
+import study_time  # 講座の学習の目安（scripts/study_time.py）
+
 
 def load(root):
     return json.loads((root / "course" / "certs.json").read_text(encoding="utf-8"))
@@ -104,9 +106,11 @@ def build(b):
         else:
             passed = ""
         exam = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in c["exam"])
+        pace = study_time.certs_course(cid) if c.get("courseOpen", True) else None
         body = _head(b, c, r, c["cert"], esc(c["lead"]), "") + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 <p class="cert-tag">{esc(c['tag'])}</p>
+{study_time.panel(pace, esc) if pace else ""}
 <h2 class="cert-h">{"合格すると" if c.get("examOpen", True) else "学ぶと"}、こんなことができます</h2><ul class="cert-list">{goals}</ul>
 <h2 class="cert-h">こんな方に</h2><ul class="cert-list">{who}</ul>
 <h2 class="cert-h">特長</h2><div class="cert-feats">{feats}</div>

@@ -14,6 +14,8 @@
 """
 import json
 
+import study_time  # 講座の学習の目安（scripts/study_time.py）
+
 ORDER = ["eo-basic", "gnss-basic", "gnss-biz", "satcom-basic", "satcom-biz", "wx-basic", "wx-data"]
 PRICE = "月額1,480円・税込。全講座見放題"
 
@@ -123,6 +125,7 @@ def build(b):
         body = b.pagehead(title, esc(c["lead"]), crumbs, f"{fname}の講座" if fname else "Course", team=True) + f"""
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div class="m-cols wide-side"><div>
 <p class="cert-tag"><span class="dd-field f-{c['field']}">{esc(fname)}</span>　{esc(c['card'])}</p>
+{study_time.panel(study_time.field_course(c), esc)}
 <h2 class="cert-h">こんな方に</h2><ul class="cert-list">{who}</ul>
 <h2 class="cert-h">学ぶと、できること</h2><ul class="cert-list">{goals}</ul>
 <h2 class="cert-h">講座の中身（全{len(c['chapters'])}章）</h2>

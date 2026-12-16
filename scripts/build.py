@@ -30,6 +30,7 @@ import market  # 「市場を読む」のトップと業界のページ（script
 import reports  # 業界別レポートと予約・待機リストのページ（scripts/reports.py）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
+import study_time  # 講座の学習の目安（1日○分で○日。scripts/study_time.py）
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "_site"
@@ -1120,11 +1121,13 @@ def build_public(o, arts, vids):
 <ol style="margin:10px 0 4px;font-size:14px">{''.join(f'<li>{esc(x)}</li>' for x in c['sections'])}</ol>
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
+    pace = study_time.sdb(o)
     body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ対策講座です。第1〜2章は無料、第3章からは会員プランです。",
                     ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course", team=True) + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
 <div>
+{study_time.panel(pace, esc)}
 {quiz_cta(r)}
 {audio_badge(o, r, extra="sp-only")}
 <p class="sp-cta"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">無料の第1章から</a></p>
@@ -1143,7 +1146,7 @@ def build_public(o, arts, vids):
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>読む目安</dt><dd>約{n['hours']}時間</dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>学習の目安</dt><dd>{study_time.short(pace)}<br><span style="font-size:12.5px;color:var(--muted)">本文は約{n['hours']}時間。章末テストと模擬試験を含めて{study_time.hours(pace['total'])}</span></dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
 <p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
@@ -1404,10 +1407,23 @@ def plan_cta(r, label):
             f'<p>{items}が、月額{PLAN_PRICE:,}円（税込）ですべて使えます。いつでも解約できます。</p></div></section>')
 
 
-def lt_card(r, u, t, st, desc="", wait=""):
+def course_paces(o):
+    """講座の紹介ページの場所 → 学習の目安（scripts/study_time.py）"""
+    out = {"courses/sdb/": study_time.sdb(o), "career/intro/": study_time.career(career_intro.STEPS)}
+    for k in _CERTS:
+        v = study_time.certs_course(k)
+        if v:
+            out[f"courses/{k}/"] = v
+    for k, c in _FIELD_COURSES.items():
+        out[f"courses/{k}/"] = study_time.field_course(c)
+    return out
+
+
+def lt_card(r, u, t, st, desc="", wait="", pace=None):
     if u:
+        pc = f'<span class="lt-pace">{esc(study_time.short(pace))}</span>' if pace else ""
         return (f'<a class="lt-card" href="{r}{u}"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>'
-                f'{f"<p>{esc(desc)}</p>" if desc else ""}<em>くわしく見る →</em></a>')
+                f'{f"<p>{esc(desc)}</p>" if desc else ""}{pc}<em>くわしく見る →</em></a>')
     w = f'<a class="lt-wait" href="{r}waitlist/?p={wait}">できたら知らせてもらう →</a>' if wait else ""
     return f'<div class="lt-card soon"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>{f"<p>{esc(desc)}</p>" if desc else ""}{w}</div>'
 
@@ -1416,13 +1432,14 @@ def learn_top(o):
     """学ぶのトップ（courses/）。上は「私たちについて」と同じ帯。一言と見放題 → はじめての方へ → 4分野のタブ → AI に聞く → 分野をまたぐ講座 → 目的から選ぶ → 見放題のボタン"""
     path = "courses/index.html"; r = rel(path)
     desc = {f"courses/{k}/": c["card"] for k, c in _CERTS.items()} | COURSE_DESC
+    paces = course_paces(o)
     groups = dict(LEARN_MENU)
     panels = []
     for k, _ in FIELDS:
-        cards = "".join(lt_card(r, u, t, st, desc.get(u, ""), "" if u else FIELD_WAIT[k]) for u, t, st in groups[k])
+        cards = "".join(lt_card(r, u, t, st, desc.get(u, ""), "" if u else FIELD_WAIT[k], paces.get(u)) for u, t, st in groups[k])
         panels.append((k, f'<p class="fp-lead">{FIELD_LEAD[k]}</p><div class="lt-cards">{cards}</div>'))
     tabs, js = field_tabs(panels, "分野")
-    cross = "".join(lt_card(r, u, t, st, desc.get(u, "")) for u, t, st in groups["cross"])
+    cross = "".join(lt_card(r, u, t, st, desc.get(u, ""), pace=paces.get(u)) for u, t, st in groups["cross"])
     purposes = [("courses/sdb/", "サテライトデータビジネス検定に合格したい", "検定対策講座"),
                 ("courses/marketer/", "仕事で衛星データを使いたい・買いたい", "衛星データビジネス活用講座"),
                 ("courses/analysis/", "自分でコードを書いて解析したい", "衛星データ解析エンジニア講座"),
@@ -1436,6 +1453,7 @@ def learn_top(o):
                    "観測・測位・通信・気象。衛星の4つの分野の講座を、ここから選べます。",
                    f'<p class="lt-price">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></p>', team=True) + f"""
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Start here</p><h2>はじめての方は、ここから</h2>
+<p class="ab-sub"><b>{study_time.COPY}</b>に。どの講座も、1つ5〜10分ほどの短い単位で進みます。講座ごとに、1日15分なら何日で一通り終わるかを書いています。</p>
 <div class="lt-starts">{shtml}</div></div></section>
 <section class="ab-sec alt" id="fields"><div class="wrap"><p class="eyebrow">4 fields</p><h2>4つの分野から選ぶ</h2>
 <p class="ab-sub">分野を押すと、その分野の講座に切り替わります。どの講座も第1章は無料で、ログインしなくても読めます。</p>
@@ -1998,80 +2016,21 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
          '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
 
 
-# トップの最初の画面の右側に置く、衛星のイラスト（PC だけ。2026-12-16 佐藤さんの依頼「右側に衛星っぽい何かを、測位衛星、地球観測衛星とかの多種類を」）
-def _sat_panel(x, y, w, h):
-    """太陽電池パネル（青に、セルの線）"""
-    n = max(2, round(w / 14))
-    cells = "".join(f'<path d="M{x + w * i / n:.1f} {y}v{h}"/>' for i in range(1, n))
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="#1f5f99" stroke="#12314f" stroke-width="1.4"/>'
-            f'<g stroke="#8fbbe3" stroke-width=".8" opacity=".8">{cells}<path d="M{x} {y + h / 2}h{w}"/></g>')
-
-
-def _sat_body(w, h):
-    """本体（金の断熱材と、紺の上面）"""
-    return (f'<rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="3" fill="#e0a21b" stroke="#12314f" stroke-width="1.4"/>'
-            f'<rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h * .28:.1f}" rx="3" fill="#12314f"/>'
-            f'<path d="M{-w / 2 + 5} {h * .05:.1f}h{w - 10}M{-w / 2 + 5} {h * .25:.1f}h{w - 10}" stroke="#b47d0c" stroke-width=".9" opacity=".7"/>')
-
-
-def _sat_label(text, y):
-    w = len(text) * 13.6 + 26
-    return (f'<g class="sat-lb" transform="translate(0 {y})"><rect x="{-w / 2:.1f}" y="-13" width="{w:.1f}" height="26" rx="13" fill="#fff" stroke="#d6e0ea"/>'
-            f'<text y="4.6" text-anchor="middle">{text}</text></g>')
-
-
-def _sat(x, y, art, label, ly, delay):
-    return (f'<g transform="translate({x} {y})"><g class="sat-bob" style="animation-delay:{delay}s">{art}</g>{_sat_label(label, ly)}</g>')
-
-
-_SAT_COM = (  # 通信衛星（静止軌道。大きなアンテナの皿が2つ、長い翼）
-    '<path d="M-24 0h-14M24 0h14" stroke="#12314f" stroke-width="2"/>'
-    + _sat_panel(-120, -12, 82, 24) + _sat_panel(38, -12, 82, 24) + _sat_body(48, 50)
-    + '<g stroke="#12314f" stroke-width="1.4"><path d="M-18 16 L-30 34" /><path d="M18 16 L30 34"/>'
-    '<ellipse cx="-34" cy="38" rx="20" ry="8" transform="rotate(-24 -34 38)" fill="#fff"/>'
-    '<ellipse cx="34" cy="38" rx="20" ry="8" transform="rotate(24 34 38)" fill="#fff"/></g>'
-    '<path d="M0 -25v-12" stroke="#12314f" stroke-width="1.6"/><circle cx="0" cy="-39" r="3" fill="#e0a21b" stroke="#12314f" stroke-width="1.2"/>')
-
-_SAT_GNSS = (  # 測位衛星（地球の側にアンテナの並び。電波の輪）
-    '<path d="M-18 0h-10M18 0h10" stroke="#12314f" stroke-width="2"/>'
-    + _sat_panel(-88, -10, 60, 20) + _sat_panel(28, -10, 60, 20) + _sat_body(36, 40)
-    + '<rect x="-16" y="20" width="32" height="9" rx="2" fill="#12314f"/>'
-    '<g fill="#e0a21b">' + "".join(f'<circle cx="{-11 + 5.5 * i}" cy="24.5" r="1.8"/>' for i in range(5)) + '</g>'
-    '<g fill="none" stroke="#e0a21b" stroke-width="2" stroke-linecap="round">'
-    '<path d="M-14 40 Q0 50 14 40" opacity=".9"/><path d="M-24 48 Q0 64 24 48" opacity=".6"/><path d="M-34 56 Q0 78 34 56" opacity=".32"/></g>')
-
-_SAT_WX = (  # 気象衛星（片側だけの翼、地球を見る丸い窓、上に小さな皿）
-    '<path d="M19 0h12" stroke="#12314f" stroke-width="2"/>' + _sat_panel(31, -11, 78, 22) + _sat_body(38, 46)
-    + '<circle cx="0" cy="6" r="10" fill="#12314f"/><circle cx="0" cy="6" r="5.5" fill="#59a5e0"/><circle cx="-2" cy="4" r="1.8" fill="#fff" opacity=".8"/>'
-    '<path d="M-8 -23 L-14 -34" stroke="#12314f" stroke-width="1.4"/>'
-    '<ellipse cx="-16" cy="-37" rx="10" ry="4" transform="rotate(-30 -16 -37)" fill="#fff" stroke="#12314f" stroke-width="1.4"/>'
-    '<path d="M-40 10 q-8 -10 0 -20M-48 14 q-12 -14 0 -28" fill="none" stroke="#59a5e0" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')
-
-_SAT_OPT = (  # 地球観測衛星（光学。望遠鏡を下に向け、撮る範囲の光）
-    '<path d="M-14 32 L-46 96 H46 L14 32Z" fill="#59a5e0" opacity=".12"/>'
-    '<path d="M-15 -4h-12" stroke="#12314f" stroke-width="2"/>' + _sat_panel(-91, -14, 64, 20) + _sat_body(30, 42)
-    + '<rect x="-10" y="20" width="20" height="13" fill="#12314f"/><ellipse cx="0" cy="33" rx="10" ry="3.5" fill="#59a5e0" stroke="#12314f" stroke-width="1.2"/>')
-
-_SAT_SAR = (  # 地球観測衛星（レーダー。長い平らなアンテナと、斜めに出す電波）
-    '<g fill="none" stroke="#1f5f99" stroke-width="1.6" stroke-linecap="round" opacity=".55">'
-    '<path d="M-40 26 q-10 14 -26 18"/><path d="M-30 34 q-12 18 -34 24"/><path d="M-20 42 q-14 22 -42 30"/></g>'
-    + _sat_panel(-14, -60, 28, 40) + '<path d="M0 -20v6" stroke="#12314f" stroke-width="2"/>'
-    + _sat_body(28, 26)
-    + '<rect x="-66" y="14" width="132" height="12" rx="1.5" fill="#12314f"/>'
-    '<g stroke="#4f86bd" stroke-width=".9">' + "".join(f'<path d="M{-66 + 11 * i} 14v12"/>' for i in range(1, 12)) + '</g>')
-
-SATS = ('<svg class="b-sats" viewBox="0 0 500 640" aria-hidden="true" focusable="false">'
-        '<g fill="none" stroke="#12314f" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="2 7">'
-        '<ellipse cx="260" cy="330" rx="250" ry="120" transform="rotate(-28 260 330)"/>'
-        '<ellipse cx="250" cy="300" rx="230" ry="280" transform="rotate(12 250 300)"/></g>'
-        '<g fill="#e0a21b"><circle cx="70" cy="60" r="3"/><circle cx="470" cy="210" r="2.5"/><circle cx="40" cy="560" r="2.5"/><circle cx="460" cy="620" r="2"/></g>'
-        '<g fill="#59a5e0" opacity=".6"><circle cx="210" cy="20" r="2"/><circle cx="490" cy="420" r="2"/><circle cx="20" cy="330" r="2"/></g>'
-        + _sat(320, 92, _SAT_COM, "通信衛星", 80, 0)
-        + _sat(128, 238, _SAT_GNSS, "測位衛星", 100, 1.2)
-        + _sat(372, 300, _SAT_WX, "気象衛星", 64, 2.1)
-        + _sat(150, 452, _SAT_OPT, "地球観測衛星（光学）", 114, .6)
-        + _sat(370, 520, _SAT_SAR, "地球観測衛星（レーダー）", 96, 1.7)
-        + '</svg>')
+# トップの最初の画面の衛星（2026-12-16 佐藤さんの依頼「右側に衛星っぽい何かを、測位衛星、地球観測衛星とかの多種類を」
+# → 平面の絵は「酷すぎる。写実的なやつがいい」「スマホ版とPC版の両方」）。画像は assets/sats/*.webp。
+# NASA の公開の3Dモデル（Landsat 8、GOES-R、TDRS、SMAP。NASA の著作物でパブリックドメイン）を、背景を透明にして描き出したもの。
+# 測位衛星は NASA に公開モデルが無いので、当社が3Dで作った一般的な形（特定の衛星の再現ではない）。
+# PC は見出しの右側に散らして置き、せまい画面とスマホは見出しの下に横1列（横に送れる）で出す。
+SAT_ITEMS = [  # (ファイル, 札, PC の位置 left%, top%, 幅%)。PC は左右に互い違いに並べ、重ならないようにする
+    ("tdrs", "通信衛星", 52, 0, 40),
+    ("gps", "測位衛星", 0, 26, 46),
+    ("goes", "気象衛星", 58, 38, 34),
+    ("landsat", "地球観測衛星（光学）", 4, 54, 44),
+    ("smap", "地球観測衛星（レーダー）", 62, 72, 22),
+]
+SATS = ('<ul class="b-sats" aria-label="衛星の種類">' + "".join(
+    f'<li style="--x:{x}%;--y:{y}%;--w:{w}%;--d:{i * .9:.1f}s"><img src="assets/sats/{f}.webp" alt="" loading="eager" decoding="async"><span>{lb}</span></li>'
+    for i, (f, lb, x, y, w) in enumerate(SAT_ITEMS)) + '</ul>')
 
 
 # お知らせの分類（news/ のタブ）。data/notices.json の cat、記事は kind（news・cases）から決める
@@ -2176,9 +2135,10 @@ def build_brand(notices):
   <nav class="b-nav" aria-label="サイトの案内">{nav}</nav>
 </div></header>
 <main>
-<section class="b-hero">{EARTH}<div class="in">{SATS}
+<section class="b-hero">{EARTH}<div class="in">
   <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座</p>
   <h1>衛星を軸に。</h1>
+  {SATS}
   {plan_banner(r, hero=True)}
   <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>{team_band(r)}
   <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>

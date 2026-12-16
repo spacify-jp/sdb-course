@@ -1,6 +1,7 @@
 -- 業界別 衛星データ利活用レポート（個人版）の販売と閲覧（2026-12-08）。Supabase の SQL Editor で実行する。何度実行してもよい
 -- courses.sql と advisor.sql のあとに実行する。
--- 個人版：月額2,400円（講座キー report。出ているレポートを全部読める）か、1業界ずつ買い切り40,000円（report_purchases）
+-- 個人版：月額2,400円（講座キー report。出ているレポートを全部読める）と1業界ずつの買い切り（report_purchases）は、2026-12-15 に新しい受付を終了。
+-- いまは会員プラン（月額1,480円）に含む。前に買った人・契約中の人は今までどおり読める。price の列は前の買い切りの記録のために残す（新しい販売には使わない）
 -- 法人版（社内公開可）は見積り（quotes）。レポートの本文は course_files に course='report'、name='report-<レポートの id>' で入れる
 
 -- 1. 契約の表に report を足す
@@ -13,7 +14,7 @@ create table if not exists public.reports (
   title text not null,
   industry text not null,
   price integer not null default 40000 check (price > 0),
-  ready boolean not null default false,          -- true で買い切りの申し込みを受け付ける
+  ready boolean not null default false,          -- true で公開中（本文を読める）。買い切りの申し込みは 2026-12-15 に終了
   published_at date
 );
 alter table public.reports enable row level security;

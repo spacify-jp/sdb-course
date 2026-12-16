@@ -30,3 +30,15 @@ for(let k=0;k<40&&ed.querySelectorAll('img').length<=n0;k++)await wait(500);awai
 window.__mk=()=>{const ed=document.querySelector('.ProseMirror');const p=[...ed.querySelectorAll('p')].find(e=>/〔IMG:/.test(e.textContent));if(!p)return 'none';window.__cur=p.textContent.trim().slice(5,-1);ed.focus();const s=getSelection();s.removeAllRanges();const r=document.createRange();r.selectNodeContents(p);s.addRange(r);return 'sel'};
 window.__selAll=()=>{const ed=document.querySelector('.ProseMirror');ed.focus();const s=getSelection();s.removeAllRanges();const r=document.createRange();r.setStart(ed.firstChild,0);r.setEnd(ed.lastChild,ed.lastChild.childNodes.length);s.addRange(r);return 1};
 window.__stat=()=>{const ed=document.querySelector('.ProseMirror');return [...ed.querySelectorAll('p')].filter(e=>/〔IMG:/.test(e.textContent)).length+' left, '+ed.querySelectorAll('img').length+' imgs, empty P '+[...ed.querySelectorAll('p')].filter(e=>!e.textContent.trim()&&!e.querySelector('img')).length};
+window.__bs=()=>{const ed=document.querySelector('.ProseMirror');ed.dispatchEvent(new KeyboardEvent('keydown',{key:'Backspace',code:'Backspace',keyCode:8,which:8,bubbles:true,cancelable:true}))};
+window.__imgs=async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));const ed=document.querySelector('.ProseMirror');const log=[];
+for(let i=0;i<30;i++){if(__mk()==='none')break;await wait(150);
+ const p=[...ed.querySelectorAll('p')].find(e=>/〔IMG:/.test(e.textContent));const prev=p.previousElementSibling;
+ __bs();await wait(150);if(prev&&prev.tagName!=='FIGURE'){__bs();await wait(150);}
+ log.push(await __img());}
+return log};
+window.__all=async(RAW,{clear=false}={})=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+for(let k=0;k<30&&!document.querySelector('.ProseMirror');k++)await wait(500);await wait(800);
+if(clear){__selAll();await wait(200);__bs();await wait(400);}
+const r1=await __run(RAW);const log=await __imgs();const st=__stat();const h=await __head();const sv=await __save();
+return JSON.stringify({r1,log:log.join(','),st,h,sv,url:location.href,title:document.querySelector('textarea').value.slice(0,30)})};

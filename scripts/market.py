@@ -259,7 +259,7 @@ div.ind:hover b{color:var(--main)}
             acts = (f'<a class="btn gold" href="{r}my/plan/">会員プランで読む（月額1,480円・全講座見放題）</a>'
                     f'<a class="btn line" href="{r}business/#quote">法人プランの見積もりを依頼する</a>'
                     f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（会員の方）</a>'
-                    '<p class="note">料金は税込です。会員プランは公開中のレポートをすべて読めて、全講座・PDF版・AI に聞くも使えます。いつでも解約できます。法人プランは社内で共有できる版で、お見積もりです。</p>')
+                    '<p class="note">料金は税込です。会員プランは公開中のレポートをすべて読めて、全講座・PDF版・サットAIも使えます。いつでも解約できます。法人プランは社内で共有できる版で、お見積もりです。</p>')
         else:
             acts = (f'<a class="btn gold" href="{r}waitlist/?p=report-{esc(iid)}">できたら知らせてもらう（予約）</a>'
                     f'<a class="btn line" href="{r}reports/">料金を見る</a>')

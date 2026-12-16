@@ -174,6 +174,7 @@
   // ---- 画面の表示：[data-acct] のリンクと、サイドの注記
   function paint(){
     document.body.classList.toggle("is-member", !!auth.member);
+    document.body.classList.toggle("is-user", !!user);
     document.querySelectorAll("[data-acct]").forEach(a => {
       const t = a.querySelector("span") || a;
       if (user) { t.textContent = auth.member ? "会員" : "ログイン中"; a.href = ROOT + (auth.member ? "my/plan/" : "my/settings/#account"); a.title = user.email || ""; a.classList.toggle("is-member", auth.member); }

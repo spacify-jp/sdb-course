@@ -1218,3 +1218,36 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .ask-ai-fab:hover{background:#c98f12;color:#2b1d00;text-decoration:none}
 .ask-ai-fab .ico{width:17px;height:17px;fill:#12314f;stroke:none}
 @media print{.ask-ai,.ask-ai-fab{display:none}}
+/* トップの「サットAI」の大枠（scripts/build.py の ask_ai_section。案B 会話の見本つき） */
+.b-ask{background:#eef4fa}
+.b-ask .in{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.b-ask h2{margin-bottom:18px}
+.b-ask-lead{margin:0 0 24px;color:#3c4855;font-size:17px;line-height:2}
+.b-ask-feat{list-style:none;margin:0 0 32px;padding:0}
+.b-ask-feat li{position:relative;padding:12px 0 12px 34px;color:#3c4855;line-height:1.8;border-bottom:1px solid #d6e1ec}
+.b-ask-feat li::before{content:"";position:absolute;left:4px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold)}
+.b-ask-feat b{display:block;color:var(--band);font-size:17px}
+.b-ask-note{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.b-ask-chat{padding:26px;border-radius:24px;background:#fff;box-shadow:0 18px 44px rgba(18,49,79,.16)}
+.b-ask-tag{margin:0 0 14px;font-size:12px;letter-spacing:.08em;color:var(--muted)}
+.b-ask-q{margin:0 0 18px auto;max-width:80%;width:fit-content;padding:12px 18px;border-radius:18px 18px 4px 18px;background:var(--band);color:#fff;font-size:15px}
+.b-ask-a{padding:4px 2px;font-size:15px;line-height:1.9;color:#2c3a48}
+.b-ask-a p{margin:0 0 12px}
+.b-ask-a sup,.b-ask-src span{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#e8eef5;color:var(--blue);font-size:11px}
+.b-ask-a sup{margin-left:2px}
+.b-ask-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-top:12px;border-top:1px solid #e3eaf1;font-size:13px;color:var(--blue)}
+@media(max-width:860px){.b-ask .in{grid-template-columns:1fr;gap:40px}}
+/* トップの最初の画面の衛星（写実的な画像。2026-12-16） */
+.b-sats{list-style:none;margin:-14px 0 26px;padding:4px 2px 6px;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.b-sats::-webkit-scrollbar{display:none}
+.b-sats li{flex:0 0 auto;width:132px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:6px}
+.b-sats img{width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(18,49,79,.22))}
+.b-sats span{font-size:11.5px;font-weight:700;color:var(--band);background:#fff;border:1px solid #d6e0ea;border-radius:999px;padding:3px 10px;white-space:nowrap}
+@media (min-width:1180px){
+  .b-sats{position:absolute;top:-30px;right:-20px;width:clamp(420px,36vw,540px);aspect-ratio:5/6;margin:0;padding:0;display:block;overflow:visible;pointer-events:none}
+  .b-sats li{position:absolute;left:var(--x);top:var(--y);width:var(--w);gap:4px;animation:sat-bob 8s ease-in-out infinite;animation-delay:var(--d)}
+  .b-sats img{height:auto;filter:drop-shadow(0 18px 22px rgba(18,49,79,.25))}
+  .b-sats span{font-size:12.5px;padding:3px 12px}
+}
+@keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.b-sats li{animation:none}}

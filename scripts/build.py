@@ -1961,6 +1961,82 @@ EARTH = ('<svg class="earth" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMa
          '<circle cx="1352" cy="612" r="6" fill="#e0a21b"/></svg>')
 
 
+# トップの最初の画面の右側に置く、衛星のイラスト（PC だけ。2026-12-16 佐藤さんの依頼「右側に衛星っぽい何かを、測位衛星、地球観測衛星とかの多種類を」）
+def _sat_panel(x, y, w, h):
+    """太陽電池パネル（青に、セルの線）"""
+    n = max(2, round(w / 14))
+    cells = "".join(f'<path d="M{x + w * i / n:.1f} {y}v{h}"/>' for i in range(1, n))
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="#1f5f99" stroke="#12314f" stroke-width="1.4"/>'
+            f'<g stroke="#8fbbe3" stroke-width=".8" opacity=".8">{cells}<path d="M{x} {y + h / 2}h{w}"/></g>')
+
+
+def _sat_body(w, h):
+    """本体（金の断熱材と、紺の上面）"""
+    return (f'<rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h}" rx="3" fill="#e0a21b" stroke="#12314f" stroke-width="1.4"/>'
+            f'<rect x="{-w / 2}" y="{-h / 2}" width="{w}" height="{h * .28:.1f}" rx="3" fill="#12314f"/>'
+            f'<path d="M{-w / 2 + 5} {h * .05:.1f}h{w - 10}M{-w / 2 + 5} {h * .25:.1f}h{w - 10}" stroke="#b47d0c" stroke-width=".9" opacity=".7"/>')
+
+
+def _sat_label(text, y):
+    w = len(text) * 13.6 + 26
+    return (f'<g class="sat-lb" transform="translate(0 {y})"><rect x="{-w / 2:.1f}" y="-13" width="{w:.1f}" height="26" rx="13" fill="#fff" stroke="#d6e0ea"/>'
+            f'<text y="4.6" text-anchor="middle">{text}</text></g>')
+
+
+def _sat(x, y, art, label, ly, delay):
+    return (f'<g transform="translate({x} {y})"><g class="sat-bob" style="animation-delay:{delay}s">{art}</g>{_sat_label(label, ly)}</g>')
+
+
+_SAT_COM = (  # 通信衛星（静止軌道。大きなアンテナの皿が2つ、長い翼）
+    '<path d="M-24 0h-14M24 0h14" stroke="#12314f" stroke-width="2"/>'
+    + _sat_panel(-120, -12, 82, 24) + _sat_panel(38, -12, 82, 24) + _sat_body(48, 50)
+    + '<g stroke="#12314f" stroke-width="1.4"><path d="M-18 16 L-30 34" /><path d="M18 16 L30 34"/>'
+    '<ellipse cx="-34" cy="38" rx="20" ry="8" transform="rotate(-24 -34 38)" fill="#fff"/>'
+    '<ellipse cx="34" cy="38" rx="20" ry="8" transform="rotate(24 34 38)" fill="#fff"/></g>'
+    '<path d="M0 -25v-12" stroke="#12314f" stroke-width="1.6"/><circle cx="0" cy="-39" r="3" fill="#e0a21b" stroke="#12314f" stroke-width="1.2"/>')
+
+_SAT_GNSS = (  # 測位衛星（地球の側にアンテナの並び。電波の輪）
+    '<path d="M-18 0h-10M18 0h10" stroke="#12314f" stroke-width="2"/>'
+    + _sat_panel(-88, -10, 60, 20) + _sat_panel(28, -10, 60, 20) + _sat_body(36, 40)
+    + '<rect x="-16" y="20" width="32" height="9" rx="2" fill="#12314f"/>'
+    '<g fill="#e0a21b">' + "".join(f'<circle cx="{-11 + 5.5 * i}" cy="24.5" r="1.8"/>' for i in range(5)) + '</g>'
+    '<g fill="none" stroke="#e0a21b" stroke-width="2" stroke-linecap="round">'
+    '<path d="M-14 40 Q0 50 14 40" opacity=".9"/><path d="M-24 48 Q0 64 24 48" opacity=".6"/><path d="M-34 56 Q0 78 34 56" opacity=".32"/></g>')
+
+_SAT_WX = (  # 気象衛星（片側だけの翼、地球を見る丸い窓、上に小さな皿）
+    '<path d="M19 0h12" stroke="#12314f" stroke-width="2"/>' + _sat_panel(31, -11, 78, 22) + _sat_body(38, 46)
+    + '<circle cx="0" cy="6" r="10" fill="#12314f"/><circle cx="0" cy="6" r="5.5" fill="#59a5e0"/><circle cx="-2" cy="4" r="1.8" fill="#fff" opacity=".8"/>'
+    '<path d="M-8 -23 L-14 -34" stroke="#12314f" stroke-width="1.4"/>'
+    '<ellipse cx="-16" cy="-37" rx="10" ry="4" transform="rotate(-30 -16 -37)" fill="#fff" stroke="#12314f" stroke-width="1.4"/>'
+    '<path d="M-40 10 q-8 -10 0 -20M-48 14 q-12 -14 0 -28" fill="none" stroke="#59a5e0" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>')
+
+_SAT_OPT = (  # 地球観測衛星（光学。望遠鏡を下に向け、撮る範囲の光）
+    '<path d="M-14 32 L-46 96 H46 L14 32Z" fill="#59a5e0" opacity=".12"/>'
+    '<path d="M-15 -4h-12" stroke="#12314f" stroke-width="2"/>' + _sat_panel(-91, -14, 64, 20) + _sat_body(30, 42)
+    + '<rect x="-10" y="20" width="20" height="13" fill="#12314f"/><ellipse cx="0" cy="33" rx="10" ry="3.5" fill="#59a5e0" stroke="#12314f" stroke-width="1.2"/>')
+
+_SAT_SAR = (  # 地球観測衛星（レーダー。長い平らなアンテナと、斜めに出す電波）
+    '<g fill="none" stroke="#1f5f99" stroke-width="1.6" stroke-linecap="round" opacity=".55">'
+    '<path d="M-40 26 q-10 14 -26 18"/><path d="M-30 34 q-12 18 -34 24"/><path d="M-20 42 q-14 22 -42 30"/></g>'
+    + _sat_panel(-14, -60, 28, 40) + '<path d="M0 -20v6" stroke="#12314f" stroke-width="2"/>'
+    + _sat_body(28, 26)
+    + '<rect x="-66" y="14" width="132" height="12" rx="1.5" fill="#12314f"/>'
+    '<g stroke="#4f86bd" stroke-width=".9">' + "".join(f'<path d="M{-66 + 11 * i} 14v12"/>' for i in range(1, 12)) + '</g>')
+
+SATS = ('<svg class="b-sats" viewBox="0 0 500 640" aria-hidden="true" focusable="false">'
+        '<g fill="none" stroke="#12314f" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="2 7">'
+        '<ellipse cx="260" cy="330" rx="250" ry="120" transform="rotate(-28 260 330)"/>'
+        '<ellipse cx="250" cy="300" rx="230" ry="280" transform="rotate(12 250 300)"/></g>'
+        '<g fill="#e0a21b"><circle cx="70" cy="60" r="3"/><circle cx="470" cy="210" r="2.5"/><circle cx="40" cy="560" r="2.5"/><circle cx="460" cy="620" r="2"/></g>'
+        '<g fill="#59a5e0" opacity=".6"><circle cx="210" cy="20" r="2"/><circle cx="490" cy="420" r="2"/><circle cx="20" cy="330" r="2"/></g>'
+        + _sat(320, 92, _SAT_COM, "通信衛星", 80, 0)
+        + _sat(128, 238, _SAT_GNSS, "測位衛星", 100, 1.2)
+        + _sat(372, 300, _SAT_WX, "気象衛星", 64, 2.1)
+        + _sat(150, 452, _SAT_OPT, "地球観測衛星（光学）", 114, .6)
+        + _sat(370, 520, _SAT_SAR, "地球観測衛星（レーダー）", 96, 1.7)
+        + '</svg>')
+
+
 # お知らせの分類（news/ のタブ）。data/notices.json の cat、記事は kind（news・cases）から決める
 NEWS_CATS = [("site", "講座・サイトの更新"), ("cases", "活用事例"), ("news", "業界ニュース")]
 NEWS_CAT_NAME = dict(NEWS_CATS)
@@ -2063,7 +2139,7 @@ def build_brand(notices):
   <nav class="b-nav" aria-label="サイトの案内">{nav}</nav>
 </div></header>
 <main>
-<section class="b-hero">{EARTH}<div class="in">
+<section class="b-hero">{EARTH}<div class="in">{SATS}
   <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座</p>
   <h1>衛星を軸に。</h1>
   {plan_banner(r, hero=True)}

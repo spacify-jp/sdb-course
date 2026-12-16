@@ -1237,3 +1237,12 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .b-ask-a sup{margin-left:2px}
 .b-ask-src{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-top:12px;border-top:1px solid #e3eaf1;font-size:13px;color:var(--blue)}
 @media(max-width:860px){.b-ask .in{grid-template-columns:1fr;gap:40px}}
+/* トップの最初の画面の右側の衛星（PC だけ。2026-12-16） */
+.b-sats{display:none}
+@media (min-width:1180px){
+  .b-sats{display:block;position:absolute;top:-40px;right:-10px;width:clamp(400px,34vw,500px);height:auto;pointer-events:none}
+  .b-sats text{font-size:13.5px;font-weight:700;fill:#12314f;letter-spacing:.02em}
+  .sat-bob{animation:sat-bob 7s ease-in-out infinite}
+}
+@keyframes sat-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.sat-bob{animation:none}}

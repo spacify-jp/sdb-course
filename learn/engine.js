@@ -273,6 +273,10 @@ function quizResult(){
   const freeBox = SDBJA && firstWeak && firstWeak.paid && freeChs.length ? `<div class="qz-free"><b>${chName(firstWeak.no)}は会員の章です</b>
       <span>会員でなくても、無料の${freeChs.map(c => chName(c.no)).join("と")}、用語集（${(window.GLOSSARY || []).length}語）、弱点診断（詳細版）は、登録なしで使えます。${paidRange}と模擬試験は、会員プラン（月額1,480円・税込）で使えます。</span>
       <span class="actions"><a class="btn warm" href="#${freeChs[0].id}">無料の${chName(freeChs[0].no)}を読む</a><a class="btn ghost" href="#glossary">用語集で言葉を確かめる</a><a class="btn ghost" href="${ROOT}my/plan/?from=quiz-result">会員プランを見る</a></span></div>` : "";
+  // 無料の登録で増えること（ログインしている人には出さない。app.css の .is-user .qz-join）。10問力試し → 無料の登録 → 会員の2段目の入口（成長の打ち手 2026-12-16）
+  const joinBox = SDBJA ? `<div class="qz-join"><b>無料の登録で、できること</b>
+      <span>メールアドレスだけで登録できます（パスワードは使いません。お金はかかりません）。登録すると、この結果と学習の記録を、ほかの端末でも続けられます。暗記カードは、登録なしで使える科目1・2の束に加えて、科目3〜6の束と、忘れかけた言葉だけを出す「今日の復習」も使えます。AI に聞くで、3回まで質問できます。</span>
+      <a class="btn ghost" href="${ROOT}login/?from=quiz-result">無料で登録する</a></div>` : "";
   $("#view").innerHTML = `<div class="eyebrow">RESULT</div><h1>${tr("{n} / {t} 問 正解", {n, t: Q.length})}</h1>
     ${redoBtn("qz-again2", tr("答えを消して、解き直す"))}
     <div class="prose">${rec}${freeBox}${free ? `<p>無料で全文を読める<a href="#${free.id}">${chName(free.no)}「${esc(free.title)}」</a>で、講座の進め方を試せます。</p>` : ""}</div>
@@ -283,6 +287,7 @@ function quizResult(){
       ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">${tr("{ch}で学ぶ →", {ch: chName(c.no)})}</a>${paidMark(c)}` : tr("{ch}「{t}」で扱います（準備中）", {ch: chName(c.no), t: esc(c.title || "")})}</p></details></li>`; }).join("")}</ol>
     ${!INTL && CID === "sdb" && window.SDB_ROUTES ? `<div class="dg-next"><b>章ごとの弱点まで知りたいときは</b><span>弱点診断（詳細版）は、11章それぞれから出題して、弱い章と、次に読む章・ステップを順番に出します（約30問・10分・無料）。</span><a class="btn warm" href="#diag">弱点診断（詳細版）へ</a></div>` : ""}
+    ${joinBox}
     <div class="actions"><button class="btn ghost" id="qz-again">${tr("もう一度解く")}</button><a class="btn" href="${HOME}">${tr("講座トップへ")}</a></div>`;
   $("#view").insertAdjacentHTML("beforeend", (INTL ? "" : shareLine(`サテライトデータビジネス検定の10問力試し、${n}/${Q.length}問正解でした。無料で試せます`)) + fbLine("10問力試しの結果"));
   $("#qz-again").onclick = $("#qz-again2").onclick = () => { qz = {at:0, picks:{}}; quizQ(); window.scrollTo(0, 0); };

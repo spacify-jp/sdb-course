@@ -1153,7 +1153,7 @@ def build_public(o, arts, vids):
 <p style="margin:6px 0 0"><a href="{r}learn/#{c['id']}">この章を開く →</a></p></details>""")
     mocks = [m for c in o["chapters"] for m in c.get("mocks", [])]
     pace = study_time.sdb(o)
-    body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章と模擬試験2回で学ぶ対策講座です。第1〜2章は無料、第3章からは会員プランです。",
+    body = pagehead(COURSE_NAME, "検定のシラバスの6科目を、11章の練習問題と予想問題（模擬試験2回）で学ぶ対策講座です。第1〜2章は無料、第3章からは会員プランです。",
                     ((r, "トップ"), (f"{r}courses/", "学ぶ")), "Course", team=True) + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px">
 <div class="m-cols wide-side">
@@ -1163,7 +1163,7 @@ def build_public(o, arts, vids):
 {audio_badge(o, r, extra="sp-only")}
 <p class="sp-cta"><a class="btn gold" href="{r}my/plan/">会員プランに申し込む</a><a class="btn line" href="{r}learn/#ch01">無料の第1章から</a></p>
 <h2 style="font-size:20px;margin:26px 0 4px">学び方</h2>
-<ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>本番と同じ4択で10問。7割を目安に</span></li><li><b>模擬試験</b><span>50問・60分を2回。弱い章に戻ります</span></li></ol>
+<ol class="steps-h" style="margin-top:16px"><li><b>10問力試し</b><span>6科目から10問。どの章から始めるとよいかが分かります</span></li><li><b>章を読む</b><span>1ステップ約5分。本文のあとに理解チェック</span></li><li><b>章末テスト</b><span>章ごとの練習問題（4択で10問）。7割を目安に</span></li><li><b>模擬試験</b><span>本番の形式に合わせた予想問題。50問・60分を2回。弱い章に戻ります</span></li></ol>
 <h2 style="font-size:20px;margin:34px 0 4px">場面ごとの学ぶ順番</h2><p style="margin:0 0 14px;color:var(--muted);font-size:14px">章はシラバスの順ですが、どこから読んでもかまいません。</p>
 {scene_routes(r)}
 <h2 style="font-size:20px;margin:34px 0 0">章の一覧</h2>
@@ -1177,14 +1177,14 @@ def build_public(o, arts, vids):
 <p style="margin:26px 0 0;font-size:12.5px;color:var(--muted)">最新の試験日程・出題範囲は<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 </div>
 <div><div class="panel" style="position:sticky;top:84px"><h2 style="font-size:16px">この講座の中身</h2>
-<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（すべてオリジナル）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">理解チェック {n['checks']}・章末テスト {n['tests']}・模擬試験 {n['mocks']}<br>シラバスにそって、この講座のために作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>学習の目安</dt><dd>{study_time.short(pace)}<br><span style="font-size:12.5px;color:var(--muted)">本文は約{n['hours']}時間。章末テストと模擬試験を含めて{study_time.hours(pace['total'])}</span></dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
+<dl class="kv"><dt>章</dt><dd>{n['chapters']}章（{n['steps']}ステップ）</dd><dt>問題</dt><dd>{n['questions']}問（予想問題・練習問題）</dd><dt></dt><dd style="font-size:12.5px;color:var(--muted)">練習問題は理解チェック {n['checks']}・章末テスト {n['tests']}、予想問題は模擬試験 {n['mocks']}<br>検定の過去問は公表されていないため、シラバスにそってこの講座が作った4択です（<a href="{r}exam/#kakomon">過去問について</a>）</dd><dt>学習の目安</dt><dd>{study_time.short(pace)}<br><span style="font-size:12.5px;color:var(--muted)">本文は約{n['hours']}時間。章末テストと模擬試験を含めて{study_time.hours(pace['total'])}</span></dd><dt>用語集</dt><dd>{n['glossary']}語</dd><dt>料金</dt><dd>第1〜2章・10問力試しは無料<br><span style="font-size:12.5px;color:var(--muted)">第3〜11章・模擬試験は会員プラン（月額1,480円・税込。全講座見放題）<br>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）</span></dd></dl>
 <p style="margin:16px 0 6px"><a class="btn gold" style="width:100%" href="{r}my/plan/">会員プランに申し込む</a></p>
 <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">申し込みには、メールアドレスだけのログインが要ります（パスワードは使いません）。いつでも解約できます</p>
 <p style="margin:0 0 8px"><a class="btn line" style="width:100%" href="{r}learn/#ch01">無料の第1章から始める</a></p>
 <p style="margin:0"><a class="btn line" style="width:100%" href="{r}learn/#quiz">まず10問力試し</a></p>
 <div class="side-badge">{audio_badge(o, r, small=True)}</div></div></div>
 </div></div>"""
-    pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の対策講座（勉強法・対策）。社内に先輩がいなくても、ひとりでも、シラバスの6科目を11章・500問・模擬試験2回で。場面ごとの学ぶ順番つき。第1〜2章は無料。", body, "courses/")
+    pub_page(path, COURSE_NAME, "サテライトデータビジネス検定の対策講座（勉強法・対策）。社内に先輩がいなくても、ひとりでも、シラバスの6科目を11章・500問の予想問題と練習問題・模擬試験2回で。場面ごとの学ぶ順番つき。第1〜2章は無料。", body, "courses/")
 
     # 試験情報
     path = "exam/index.html"; r = rel(path)
@@ -1204,9 +1204,9 @@ def build_public(o, arts, vids):
 <p>検定のシラバス（2026年1月20日版）は、6つの科目に分かれています。この講座は科目の順に11章で学びます。</p>
 <div class="scroll-x"><table><thead><tr><th>科目</th><th>名前</th><th>この講座での目標</th><th>章</th></tr></thead><tbody>{subj_rows}</tbody></table></div>
 <h2>この講座での準備の仕方</h2>
-<ul><li>章末テストと模擬試験は、4択で作っています。模擬試験は1回50問・60分（1問あたり約72秒）です。</li>
+<ul><li>理解チェックと章末テストは章ごとの練習問題、模擬試験は本番の形式に合わせた予想問題で、どれも4択です。模擬試験は1回50問・60分（1問あたり約72秒）です。</li>
 <li>合格ラインは公開されていないため、この講座では<b>章ごとに正答率7割</b>を目安にしています。</li>
-<li>問題はすべてこの講座のために作ったもので、検定の過去問や本試験の問題は使っていません。</li></ul>
+<li>検定の過去問は公表されていないため、問題はすべてこの講座がシラバスにそって作った予想問題と練習問題です（下の「過去問について」）。</li></ul>
 <h2 id="study">勉強法　何から、どの順に</h2>
 <ol><li><b><a href="{r}learn/#quiz">まず10問力試し</a>（約5分・無料）。</b>6科目から10問を解くと、どの章から始めるとよいかが分かります。</li>
 <li><b>第1章から順に読む。</b>1ステップは読む目安5分前後で、全{n['chapters']}章・約{n['hours']}時間です。読んだあとの理解チェックで、言葉を覚えたかをすぐ確かめます。通勤や昼休みの1〜2ステップずつでも進められます。</li>
@@ -1223,7 +1223,11 @@ def build_public(o, arts, vids):
 <li><b>事例は2つ並べて比べる。</b>事例を1つずつ覚えるより、2つを比べて共通の原理を言葉にしたほうが、別の場面に使えるようになるという実験があります（Gentner ほか 2003）。第7章の活用事例は、分野の違う2つを並べて「どちらも衛星の何を使っているか」を考えます。</li>
 <li><b>できないことも一緒に覚える。</b>光学の衛星は雲の下を写せない、撮りたい日に撮れるとは限らない、など。できることだけを覚えると、場面に合うデータを選ぶ問題で迷います。</li></ol>
 <h2 id="kakomon">過去問について</h2>
-<p>この講座の理解チェック・章末テスト・模擬試験（合わせて{n['questions']}問）は、検定のシラバスにそってこの講座が作ったオリジナルの4択です。検定の過去問や本試験の問題ではありません。公式の問題や参考図書は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
+<p><b>サテライトデータビジネス検定の過去問は、当講座が2026年12月16日に調べた範囲では公表されていませんでした。</b>過去問を解いて慣れる、という準備はいまのところできません。</p>
+<p>そこでこの講座では、検定のシラバスにそって作った<b>予想問題と練習問題</b>（合わせて{n['questions']}問の4択）で準備します。</p>
+<ul><li><b>練習問題</b>は、各ステップの理解チェックと章末テストです。読んだことを覚えたかを、章ごとにすぐ確かめます。</li>
+<li><b>予想問題</b>は、模擬試験2回です。第1回（50問程度・60分の多肢選択式）に合わせて1回50問・60分にし、6科目から出題を予想して作りました。</li></ul>
+<p>どれも過去問や本試験の問題を写したものではなく、本番に同じ問題が出ることを約束するものでもありません。過去問や例題が公表されたら、このページでお知らせします。公式の問題や参考図書は、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</p>
 <h2 id="resume">合格したら、名刺や履歴書にどう書く？</h2>
 <p>第1回の発表では、合格した人には、サテライトデータビジネス委員会が認定する合格証とオープンバッジ（Web で示せるバッジ）が出るとされています（<a href="https://ascii.jp/elem/000/004/376/4376356/" target="_blank" rel="noopener">ASCII 2026年2月25日の記事</a>）。名前の書き方やバッジの使い方の決まりは、<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>と合格証の表記に合わせてください。</p>
 <ul><li><b>履歴書の資格欄</b>は、ほかの検定と同じく、合格した年月と検定の名前を略さずに書くのが基本です。たとえば「20XX年X月　サテライトデータビジネス検定 合格」（年月は、合格証に書かれた日付を使います）。</li>
@@ -1235,7 +1239,7 @@ def build_public(o, arts, vids):
 <h2>公式の情報</h2>
 <ul><li><a href="{OFFICIAL}" target="_blank" rel="noopener">サテライトデータビジネス検定 公式サイト</a></li></ul>
 </div><p class="plan-cta-btns" style="margin-top:28px"><a class="btn gold" href="{r}my/plan/">会員登録する</a><a class="btn line" href="{r}learn/#quiz">まず10問力試し（無料）</a></p></div>"""
-    pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報。次の試験はいつか（第1回の実施と、次回の日程の確かめ方）、難易度・合格率は公表されているか、シラバスの6科目と章の対応、何から勉強するか、勉強時間の目安、過去問について、合格したら履歴書にどう書くか。", body, "exam/")
+    pub_page(path, "サテライトデータビジネス検定の勉強法と試験情報", "サテライトデータビジネス検定の勉強法と試験情報。次の試験はいつか（第1回の実施と、次回の日程の確かめ方）、難易度・合格率は公表されているか、シラバスの6科目と章の対応、何から勉強するか、勉強時間の目安、過去問は公表されているか（予想問題と練習問題での準備）、合格したら履歴書にどう書くか。", body, "exam/")
 
     career_page(o, n)
     glossary_page(o, n)
@@ -1295,7 +1299,7 @@ def build_public(o, arts, vids):
 <details class="ab-more" id="course"><summary>この講座の情報と利用について</summary>
 <h3>合格を保証しません</h3><p>この講座で学んでも、検定に合格することは保証しません。合否は、受験される方ご自身の学習と試験の結果によります。</p>
 <h3>情報の時点</h3><p>章立てと内容は、検定のシラバス（2026年1月20日版）にもとづき、作成した時点の情報で書いています。試験日程・申込方法・出題範囲・試験形式は変わることがあります。<b>最新の情報は、必ず<a href="{OFFICIAL}" target="_blank" rel="noopener">検定の公式サイト</a>でご確認ください。</b>衛星の数、市場規模、法令などの数値や制度は、各章の出典に書いた時点のものです。</p>
-<h3>問題について</h3><p>理解チェック・章末テスト・模擬試験の問題は、すべてこの講座のために作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
+<h3>問題について</h3><p>検定の過去問は公表されていないため、理解チェック・章末テストの練習問題と、模擬試験の予想問題は、すべてこの講座が検定のシラバスにそって作ったものです。検定の過去問や本試験の問題は使っていません。問題に出てくる場面・会社・地名は架空のものです。</p>
 <h3>特集記事と動画</h3><p>特集記事（ニュース・活用事例・市場レポート）と動画は、{SITE_NAME} が公表された資料をもとに書いています。特定の事業者やサービスを勧めるものではありません。</p>
 <h3>内容の誤りを見つけたら</h3><p>正確さには注意していますが、誤りが含まれる可能性があります。誤りに気づいた方は、章とステップ、または記事の題名を添えて<a href="{r}contact/">お問い合わせ</a>からお知らせください。確認のうえ修正します。</p>
 <h3>この講座の利用について</h3><p>本文・図・問題の著作権は {SITE_NAME}（Spacify合同会社）に帰属します。個人の学習のために使っていただけます。無断での転載・再配布はご遠慮ください。この講座の情報をもとに行った判断や行動の結果について、当方は責任を負いかねます。</p>
@@ -1396,7 +1400,7 @@ def course_cards(r):
 <h3 class="cc-group">検定対策</h3><p class="cc-group-sub">サテライトデータビジネス検定の受験に向けた講座です。</p>
 <div class="courses">
 <a class="course-card" href="{r}courses/sdb/"><div class="cc-top"><span class="tag gold">公開中</span><small>検定対策</small><b>サテライトデータビジネス検定<br>対策講座</b></div>
-<div class="cc-body"><p>シラバスの6科目を11章で。章末テストと模擬試験2回つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li>{f'<li class="cc-audio">音声版解説あり（{"・".join(f"第{n}章" for n in audio_chapters())}）。移動中も耳で</li>' if audio_chapters() else ""}</ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
+<div class="cc-body"><p>シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。</p><ul><li>全11章・模擬試験2回</li><li>問題復習・学習レポート</li><li>第1〜2章は無料</li>{f'<li class="cc-audio">音声版解説あり（{"・".join(f"第{n}章" for n in audio_chapters())}）。移動中も耳で</li>' if audio_chapters() else ""}</ul><div class="cc-foot"><span class="btn small">講座の内容を見る</span></div></div></a>
 </div>
 <h3 class="cc-group" id="certs">独自資格（SD認定）</h3><p class="cc-group-sub">Satellite to Decision（Spacify合同会社が運営）が作る資格と、その講座です。合格者は、名刺や履歴書に「SD認定」と書けます（サテライトデータビジネス検定とは別のものです）。講座は会員プランで公開中、検定は受験の申し込みを受け付けています（試験の形式と日程は予定）。</p>
 <div class="courses">{certs.cards(certs.load(ROOT), r, esc)}</div>"""
@@ -1410,7 +1414,7 @@ FIELD_LEAD = {"eo": "地球を撮る衛星の画像とデータ。光学とSAR�
               "wx": "ひまわりなどの気象衛星と、気象データ。エネルギー・小売・農業の判断に使われます。"}
 # 準備中の講座・レポートの予約（data/waitlist.json に同じ id がある）
 FIELD_WAIT = {"eo": "course-eo-basic", "gnss": "course-gnss", "com": "course-satcom", "wx": "course-weather"}
-COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章末テストと模擬試験2回つき。第1〜2章は無料。",
+COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。第1〜2章は無料。",
                "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"} | {f"courses/{k}/": c["card"] for k, c in _FIELD_COURSES.items()}
 
 

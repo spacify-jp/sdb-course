@@ -136,21 +136,45 @@ async function pageText(url: string): Promise<string> {
   } catch { return ""; }
 }
 
+// ---- LINE から（2026-12-16。supabase/ai_line.sql）
+// line-webhook が、LINE で送られた質問をここに渡す。本文に LINE_CHANNEL_SECRET の HMAC（x-s2d-line）を付けて、なりすましを防ぐ。
+// 答えは流さず、まとめて JSON で返す（LINE は1通で返すため）
+const LINE_RULES = `# LINE で答えるとき
+- いまの質問は LINE の公式アカウントから届いています。答えは LINE のトーク画面にそのまま出ます
+- 200〜400字に収めます。見出し（#）・表・太字（**）は使いません。並べるときは「・」で始めて改行します
+- 出典の番号 [1] は今までどおり付けてかまいません（答えの下に、番号ごとのページの URL を添えて送ります）
+- 講座の章などを勧めるときのリンクは、今までどおり [名前](learn/#ch07) の形で書きます（LINE では名前のあとに URL を出します）`;
+async function lineRelayOk(sig: string, raw: string) {
+  const secret = Deno.env.get("LINE_CHANNEL_SECRET");
+  if (!secret || !sig) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("ai-chat:" + raw)));
+  const b64 = btoa(String.fromCharCode(...mac));
+  return sig.length === b64.length && [...sig].reduce((a, c, i) => a | (c.charCodeAt(0) ^ b64.charCodeAt(i)), 0) === 0;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin") || "";
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "method" }, 405, origin);
 
-  // 1. ログインしている人を確かめる
-  const u = await fetch(SB + "/auth/v1/user", { headers: { Authorization: req.headers.get("Authorization") || "", apikey: ANON } });
-  if (!u.ok) return json({ error: "login" }, 401, origin);
-  const user = await u.json();
-  const body = await req.json().catch(() => ({}));
+  // 1. ログインしている人を確かめる（LINE からのときは、LINE の userId で数える）
+  const raw = await req.text();
+  let body: any = {};
+  try { body = JSON.parse(raw) || {}; } catch { body = {}; }
+  const lineUser = typeof body.line_user === "string" && /^U[0-9a-f]{32}$/.test(body.line_user) && await lineRelayOk(req.headers.get("x-s2d-line") || "", raw)
+    ? body.line_user as string : "";
+  let user: any = null;
+  if (!lineUser) {
+    const u = await fetch(SB + "/auth/v1/user", { headers: { Authorization: req.headers.get("Authorization") || "", apikey: ANON } });
+    if (!u.ok) return json({ error: "login" }, 401, origin);
+    user = await u.json();
+  }
   const q = typeof body.q === "string" ? body.q.trim() : "";
-  const threadIn = typeof body.thread_id === "string" && /^[0-9a-f-]{36}$/.test(body.thread_id) ? body.thread_id : null;
+  const threadIn = !lineUser && typeof body.thread_id === "string" && /^[0-9a-f-]{36}$/.test(body.thread_id) ? body.thread_id : null;
   if (q.length < 2 || q.length > 2000) return json({ error: "length" }, 400, origin);
   // 記事・講座のページから聞かれたとき（札が付いているあいだだけ送られる）
-  const ab = body.about && typeof body.about === "object" ? body.about : null;
+  const ab = !lineUser && body.about && typeof body.about === "object" ? body.about : null;
   const about = ab && typeof ab.url === "string" && ab.url.length <= 200 && ABOUT_RE.test(ab.url)
     ? { url: ab.url, title: String(ab.title || "").replace(/[<>\n\r]/g, " ").slice(0, 120) || "このページ", kind: String(ab.kind || "記事").replace(/[<>\n\r]/g, "").slice(0, 12) }
     : null;
@@ -158,19 +182,25 @@ Deno.serve(async (req) => {
 
   // 2. 回数を確かめて受け付ける（会員でなければ3回まで。質問と、答えの枠が入る）
   let rsv: any;
-  try { rsv = await rpc("ai_reserve", { p_user: user.id, p_thread: threadIn, p_q: q }); }
+  try { rsv = lineUser ? await rpc("ai_reserve_line", { p_line: lineUser, p_q: q }) : await rpc("ai_reserve", { p_user: user.id, p_thread: threadIn, p_q: q }); }
   catch (e) { console.error(e); return json({ error: "server" }, 500, origin); }
-  if (rsv.error) return json(rsv, rsv.error === "quota" || rsv.error === "daily" ? 402 : 429, origin);
-  const msgId = rsv.msg_id as number, threadId = rsv.thread_id as string;
-  const fail = async (code: string) => {
-    await rest("ai_messages?id=eq." + msgId, { method: "PATCH", body: JSON.stringify({ status: "error", content: code }) }).catch(() => {});
-  };
+  if (rsv.error) return json(rsv, lineUser ? 200 : rsv.error === "quota" || rsv.error === "daily" ? 402 : 429, origin);
+  // LINE でつないでいない人は ai_line_usage の行、それ以外はサイトと同じ ai_messages の行に答えを入れる
+  const lineOnly = !!lineUser && !rsv.linked;
+  const msgId = (lineOnly ? rsv.usage_id : rsv.msg_id) as number, threadId = (rsv.thread_id || "") as string;
+  const save = (row: Record<string, unknown>) => lineOnly
+    ? rest("ai_line_usage?id=eq." + msgId, { method: "PATCH", body: JSON.stringify({ status: row.status, answer: row.content, tokens_in: row.tokens_in ?? null, tokens_out: row.tokens_out ?? null }) })
+    : rest("ai_messages?id=eq." + msgId, { method: "PATCH", body: JSON.stringify(row) });
+  const fail = async (code: string) => { await save({ status: "error", content: code }).catch(() => {}); };
 
   // 3. 前の発言と、根拠の候補
   let history: { role: string; content: string }[] = [], hits: Chunk[] = [], pageChunks: Chunk[] = [];
   try {
     // いま入れた質問（いちばん新しい user）を除いた、前の発言。答えに失敗した質問が残っていても、同じ役が続かないようにまとめる
-    const prev = threadIn ? await rest(`ai_messages?select=role,content&thread_id=eq.${threadId}&status=eq.ok&id=lt.${msgId}&order=id.desc&limit=${HISTORY + 1}`) : [];
+    const prev = lineOnly
+      ? [{ role: "user", content: "" }, ...((await rest(`ai_line_usage?select=question,answer&line_user_id=eq.${lineUser}&status=eq.ok&id=lt.${msgId}&order=id.desc&limit=${HISTORY / 2}`)) as any[])
+          .flatMap((r) => [{ role: "assistant", content: r.answer }, { role: "user", content: r.question }])]
+      : (threadIn || lineUser) ? await rest(`ai_messages?select=role,content&thread_id=eq.${threadId}&status=eq.ok&id=lt.${msgId}&order=id.desc&limit=${HISTORY + 1}`) : [];
     for (const m of (prev as any[]).slice(1).reverse()) {
       const last = history[history.length - 1];
       if (last && last.role === m.role) last.content += "\n\n" + m.content; else history.push({ role: m.role, content: m.content });
@@ -243,7 +273,31 @@ Deno.serve(async (req) => {
   const system: Anthropic.Beta.BetaTextBlockParam[] = [
     { type: "text", text: RULES },
     { type: "text", text: "# 講座の目次と用語集\n" + (await coreText().catch(() => "")), cache_control: { type: "ephemeral" } },
+    ...(lineUser ? [{ type: "text" as const, text: LINE_RULES }] : []),
   ];
+
+  // LINE からのときは、流さずにまとめて答える
+  if (lineUser) {
+    try {
+      const client = new Anthropic();
+      const msg: any = await client.beta.messages.create({
+        model: rsv.model || "claude-sonnet-5-5", max_tokens: 3000, thinking: { type: "adaptive" }, output_config: { effort: "low" },
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default", system, messages,
+      } as any);
+      if (msg.stop_reason === "refusal") throw Object.assign(new Error("refusal"), { code: "refusal" });
+      let text = (msg.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
+      const gap = text.match(/〔未掲載[：:]\s*([^〕]*)〕?/);
+      if (text.includes(GAP_MARK)) text = text.slice(0, text.indexOf(GAP_MARK)).trimEnd();
+      if (gap) await rest("ai_gaps", { method: "POST", body: JSON.stringify({ question: q, missing: (gap[1] || "").trim().slice(0, 200) || "（まとめなし）" }) }).catch(() => {});
+      const used = msg.usage || {};
+      await save({ status: "ok", content: text, sources: src, locked,
+        tokens_in: (used.input_tokens || 0) + (used.cache_read_input_tokens || 0) + (used.cache_creation_input_tokens || 0), tokens_out: used.output_tokens || 0 });
+      return json({ text, sources: src, locked, member: rsv.member, linked: !lineOnly, free_left: rsv.free_left }, 200, origin);
+    } catch (e: any) {
+      console.error(e); await fail(e?.code || "api");
+      return json({ error: e?.code === "refusal" ? "refusal" : "api" }, 200, origin);
+    }
+  }
 
   // 4. 答えを流す
   const enc = new TextEncoder();
@@ -292,11 +346,11 @@ Deno.serve(async (req) => {
             .catch((e) => console.error("ai_gaps", e));
         }
         const used = msg.usage;
-        await rest("ai_messages?id=eq." + msgId, { method: "PATCH", body: JSON.stringify({
+        await save({
           status: "ok", content: text, sources: src, locked,
           tokens_in: (used.input_tokens || 0) + (used.cache_read_input_tokens || 0) + (used.cache_creation_input_tokens || 0),
           tokens_out: used.output_tokens || 0,
-        }) });
+        });
         send("done", { free_left: rsv.free_left, cut: msg.stop_reason === "max_tokens" });
       } catch (e: any) {
         console.error(e);

@@ -149,7 +149,7 @@
   }
   function addBot(){
     const d = document.createElement("div"); d.className = "ai-msg bot";
-    d.innerHTML = `<div class="ai-av" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div><div class="ai-body"><div class="ai-text"><span class="ai-dots"><i></i><i></i><i></i></span></div><div class="ai-extra"></div></div>`;
+    d.innerHTML = `<div class="ai-av" aria-hidden="true"><img src="${ROOT}assets/brand/satai.svg" alt="" width="30" height="30"></div><div class="ai-body"><div class="ai-text"><span class="ai-dots"><i></i><i></i><i></i></span></div><div class="ai-extra"></div></div>`;
     log.appendChild(d); scrollDown(true);
     return d;
   }

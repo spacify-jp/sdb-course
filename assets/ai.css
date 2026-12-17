@@ -46,7 +46,7 @@ body.ai-app { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; backgr
 .ai-bubble { max-width: 82%; background: #eef3f9; border-radius: 20px; padding: 10px 16px; line-height: 1.75; white-space: normal; word-break: break-word; }
 .ai-msg.bot { display: flex; gap: 12px; }
 .ai-av { flex: none; width: 30px; height: 30px; margin-top: 2px; }
-.ai-av svg { width: 30px; height: 30px; stroke: none; }
+.ai-av svg, .ai-av img { width: 30px; height: 30px; stroke: none; display: block; }
 .ai-body { flex: 1; min-width: 0; }
 .ai-text { line-height: 1.9; word-break: break-word; }
 .ai-text p { margin: 0 0 .9em; }

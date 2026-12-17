@@ -75,3 +75,5 @@
 .rf-top p{margin:0;font-size:14.5px}
 .rf-top b{color:var(--band)}
 .prose ol.rf-flow{padding-left:0;margin-left:0}.prose .rf-flow li{margin:0}.prose .rf-flow li::marker{content:none}
+/* iPhone の Safari は、16px より小さい入力欄を押すと画面を拡大し、右がはみ出したままになる。入力欄は16pxにする */
+.rf-form input[type=text],.rf-form input[type=email],.rf-form input[type=tel],.rf-form input[type=date],.rf-form input[type=month],.rf-form select,.rf-form textarea,.rf-note,.rf-aoi-text input{font-size:16px}

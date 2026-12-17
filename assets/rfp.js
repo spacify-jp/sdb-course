@@ -339,7 +339,7 @@
     g.pts.forEach(function(c){ feats.push({type: "Feature", properties: {}, geometry: {type: "Point", coordinates: c}}); });
     var email = get("email").v, page = (document.referrer || location.href).slice(0, 300);
     var row = {company: get("company").v, dept: get("dept").v || null, contact_name: get("person").v, contact_email: email, tel: get("tel").v || null,
-      industry: get("industry").v || null, disclose: get("disclose").v || "hide", data: data, aoi: feats.length ? {type: "FeatureCollection", features: feats} : null, page: page};
+      industry: null, disclose: get("disclose").v || "hide", data: data, aoi: feats.length ? {type: "FeatureCollection", features: feats} : null, page: page};
     var body = "【衛星データの要件の相談（RFI・RFP）】\n" + lines.join("\n");
     if (body.length > 3990) body = body.slice(0, 3960) + "\n（長いため途中まで。全文は rfp_requests）";
     var ticket = {email: email, name: get("person").v, org: (get("company").v + " " + (get("dept").v || "")).trim().slice(0, 150), kind: "business", body: body, page: ("business/rfp/ " + page).slice(0, 300)};

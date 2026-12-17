@@ -1402,3 +1402,11 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .prose .point{border:2px solid var(--gold,#e0a21b);border-radius:10px;background:#fffaf0;padding:14px 18px;margin:18px 0 24px}
 .prose .point .lb{display:block;font-weight:700;color:#9a6a00;margin-bottom:6px}
 .prose .point p:last-child{margin-bottom:0}
+/* 世界の宇宙産業レポートの国・地域の比較表（reports/world/。2026-12-17 成長の打ち手）。スマホで横に動かしても、何の課題の行かが分かるように */
+.prose table.matrix{border-collapse:separate;border-spacing:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.prose table.matrix th,.prose table.matrix td{text-align:center;padding:6px 8px;min-width:3.4em;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prose table.matrix tr>:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:8.5em;max-width:10em;white-space:normal;box-shadow:2px 0 0 var(--line)}
+.prose table.matrix thead tr>:first-child{background:var(--soft)}
+.prose table.matrix tbody tr>:nth-child(10){background:#fdf5e1}
+.prose table.matrix thead tr>:nth-child(10){background:#f6e2b0}
+.prose .matrix-hint{font-size:13px;color:var(--muted);margin:0 0 4px}

@@ -33,6 +33,8 @@ def free_box(r, it):
 WORLD_TITLE = "世界の宇宙産業の構造的課題　国・地域別レポート（2026年12月）"
 WORLD_PATH = "reports/world/"
 WORLD_PDF = "assets/dl/world-space-industry-2026-12.pdf"
+# 国・地域の比較表（15列）はスマホで横に動かして読むので、左の「課題」の列を止め、日本の列に色を付ける（2026-12-17 成長の打ち手）
+MATRIX_HINT = '<p class="matrix-hint">表は横に動かせます。左の「課題」の列は止まったままで、日本の列には色を付けています。</p>'
 WORLD_SRC = lambda b: b.ROOT / "data" / "reports" / "world-space-industry.html"
 
 
@@ -44,15 +46,20 @@ def build_world(b, scripts):
     esc, rel = b.esc, b.rel
     path = WORLD_PATH + "index.html"; r = rel(path)
     has_pdf = (b.ROOT / WORLD_PDF).exists()
+    # サットAIに聞く（ほかの記事・レポートと同じ。2026-12-17 成長の打ち手）
+    ai_top = b.ask_ai(r, WORLD_PATH, WORLD_TITLE, "レポート")
+    ai_end = b.ask_ai(r, WORLD_PATH, WORLD_TITLE, "レポート", fab=True)
     dl = (f'<a class="btn gold" href="{r}{WORLD_PDF}" download>PDFをダウンロード（無料・登録なし）</a>' if has_pdf else "")
     body = b.pagehead(WORLD_TITLE, "市場は広がっているのに、価値と能力は少数に集まっている。米国・中国・欧州・日本など14の国と地域の課題を、比較表と出典つきで整理しました。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">
 <p class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 22px">{dl}<a class="btn line" href="#s6">参考資料へ</a></p>
+{ai_top}
 <p style="font-size:13px;color:var(--muted);margin:0 0 18px">Satellite to Decision 編集部　2026年12月時点。だれでも読めて、PDFは社内での共有や印刷にもお使いいただけます。</p>
-<article class="prose">{f.read_text(encoding="utf-8").replace("<h2>6. 参考資料</h2>", '<h2 id="s6">6. 参考資料</h2>')}</article>
-<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">業界ごとに、衛星データの使い道と市場を読むなら、業界別レポートと講座へ。</p>
-<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{dl}<a class="btn line" href="{r}reports/">業界・市場レポートを見る</a><a class="btn line" href="{r}feedback/?from=report-world">このレポートへのご意見</a></p></section></div>"""
-    b.pub_page(path, WORLD_TITLE, "世界の宇宙産業の構造的課題を、米国・中国・欧州・日本・インド・韓国・中東など14の国と地域ごとに整理。打上げの集中、官需と防衛への依存、資金のかたより、デブリとルールづくり。比較表と出典つき、PDFは無料でダウンロードできます。", body, "reports/", page="reports", scripts=scripts)
+<article class="prose">{f.read_text(encoding="utf-8").replace("<h2>6. 参考資料</h2>", '<h2 id="s6">6. 参考資料</h2>').replace('<table class="matrix">', MATRIX_HINT + '<table class="matrix">')}</article>
+{ai_end}
+<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">打上げのしくみと選び方、日本の決まりは宇宙輸送の講座（第1章は無料）で、業界ごとの衛星データの使い道と市場は業界別レポートで読めます。</p>
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{dl}<a class="btn line" href="{r}courses/space-transport/">宇宙輸送の技術とビジネス講座</a><a class="btn line" href="{r}reports/">業界・市場レポートを見る</a><a class="btn line" href="{r}feedback/?from=report-world">このレポートへのご意見</a></p></section></div>"""
+    b.pub_page(path, WORLD_TITLE, "世界の宇宙産業の構造的課題を、米国・中国・欧州・日本・インド・韓国・中東など14の国と地域ごとに整理。打上げの集中、官需と防衛への依存、資金のかたより、デブリとルールづくり。比較表と出典つき、PDFは無料でダウンロードできます。", body, "reports/", page="reports", scripts=scripts + ("assets/ask-ai.js",))
 
 
 def build(b):

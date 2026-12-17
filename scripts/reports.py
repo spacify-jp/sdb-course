@@ -1,6 +1,7 @@
 """業界別 衛星データ利活用レポートと、予約・待機リストのページ（build.py から呼ぶ）。
 
 - reports/            レポートの一覧（個人は会員プラン 月額1,480円に含む〔2026-12-15〕。法人版は見積り）
+- reports/world/      世界の宇宙産業レポート（2026-12-17。だれでも読めて PDF をダウンロードできる。本文は data/reports/world-space-industry.html、PDF は scripts/world_report_pdf.mjs で assets/dl/ に作る）
 - reports/<id>/       無料の要約版（data/reports/<id>-summary.html があるときだけ）
 - reports/read/?id=   本文を読む（会員か、前にそのレポートを買った人。本文は Supabase の course_files にだけある）
 - shop/pdf/           検定対策講座の本の PDF 版（会員プランに含む〔2026-12-15〕。会員がこのページで受け取り、透かし入りの PDF をメールとこのページで受け取る）
@@ -27,6 +28,31 @@ def free_box(r, it):
     return (f'<section class="panel" style="margin-top:24px;border:2px solid #e0a21b"><h3 style="margin:0 0 6px">{esc(f["who"])}へ</h3>'
             '<p style="margin:0 0 10px">無料の登録（メールアドレスだけ）と会社名で、このレポートの全文を読み、PDFで保存できます。</p>'
             f'<p style="margin:0"><a class="btn gold" href="{r}reports/request/?id={esc(it["id"])}">全文を無料で受け取る</a></p></section>')
+
+
+WORLD_TITLE = "世界の宇宙産業の構造的課題　国・地域別レポート（2026年12月）"
+WORLD_PATH = "reports/world/"
+WORLD_PDF = "assets/dl/world-space-industry-2026-12.pdf"
+WORLD_SRC = lambda b: b.ROOT / "data" / "reports" / "world-space-industry.html"
+
+
+def build_world(b, scripts):
+    """世界の宇宙産業レポート（2026-12-17 佐藤さんの依頼「レポート化して」「ダウンロード可能にして。誰でも」）。登録なしで読めて、PDF も落とせる"""
+    f = WORLD_SRC(b)
+    if not f.exists():
+        return
+    esc, rel = b.esc, b.rel
+    path = WORLD_PATH + "index.html"; r = rel(path)
+    has_pdf = (b.ROOT / WORLD_PDF).exists()
+    dl = (f'<a class="btn gold" href="{r}{WORLD_PDF}" download>PDFをダウンロード（無料・登録なし）</a>' if has_pdf else "")
+    body = b.pagehead(WORLD_TITLE, "市場は広がっているのに、価値と能力は少数に集まっている。米国・中国・欧州・日本など14の国と地域の課題を、比較表と出典つきで整理しました。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px">
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 22px">{dl}<a class="btn line" href="#s6">参考資料へ</a></p>
+<p style="font-size:13px;color:var(--muted);margin:0 0 18px">Satellite to Decision 編集部　2026年12月時点。だれでも読めて、PDFは社内での共有や印刷にもお使いいただけます。</p>
+<article class="prose">{f.read_text(encoding="utf-8").replace("<h2>6. 参考資料</h2>", '<h2 id="s6">6. 参考資料</h2>')}</article>
+<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">業界ごとに、衛星データの使い道と市場を読むなら、業界別レポートと講座へ。</p>
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{dl}<a class="btn line" href="{r}reports/">業界・市場レポートを見る</a><a class="btn line" href="{r}feedback/?from=report-world">このレポートへのご意見</a></p></section></div>"""
+    b.pub_page(path, WORLD_TITLE, "世界の宇宙産業の構造的課題を、米国・中国・欧州・日本・インド・韓国・中東など14の国と地域ごとに整理。打上げの集中、官需と防衛への依存、資金のかたより、デブリとルールづくり。比較表と出典つき、PDFは無料でダウンロードできます。", body, "reports/", page="reports", scripts=scripts)
 
 
 def build(b):
@@ -90,7 +116,8 @@ def build(b):
                           f'<p class="ichips">{chips}</p><a class="lt-wait" href="{r}waitlist/?p={wid[k]}">できたら知らせてもらう →</a></div>'))
     tabs, tjs = b.field_tabs(panels, "分野")
 
-    sms = "".join(b.lt_card(r, f"reports/{it['id']}/", it["title"], "無料", "各業界の要点を8ページほどにまとめた要約版です。") for it in items if has_sm(it))
+    sms = (b.lt_card(r, WORLD_PATH, WORLD_TITLE, "無料・PDFあり", "14の国と地域の課題を、比較表と出典つきで。登録なしで読めて、PDFをダウンロードできます。") if WORLD_SRC(b).exists() else "") + \
+        "".join(b.lt_card(r, f"reports/{it['id']}/", it["title"], "無料", "各業界の要点を8ページほどにまとめた要約版です。") for it in items if has_sm(it))
     body = b.ab_hero(r, "Reports", "衛星ビジネスの今を、<br>業界ごとに読む。",
                      "観測・測位・通信・気象。業界ごとに、衛星データの使い道と市場を、公開情報から出典つきでまとめています。特定の事業者をすすめることはしません。",
                      f'<p class="lt-price">月額<b>{b.PLAN_PRICE:,}</b>円で<em>レポートも読み放題</em></p>', team=True) + f"""
@@ -105,7 +132,7 @@ def build(b):
 <p class="ab-sub">分野を押すと切り替わります。レポートのない業界も、無料の活用事例を読めます。</p>
 {tabs}
 {b.ai_buy(r, "講座とレポートの中身")}</div></section>
-<section class="ab-sec alt" id="summary"><div class="wrap"><p class="eyebrow">Free</p><h2>無料の要約版</h2>
+<section class="ab-sec alt" id="summary"><div class="wrap"><p class="eyebrow">Free</p><h2>無料で読めるレポート</h2>
 <div class="lt-cards">{sms}</div></div></section>
 {b.plan_cta(r, f"月額{b.PLAN_PRICE:,}円で全レポートを読み放題にする")}
 <section class="ab-sec" id="plans"><div class="wrap narrow0"><h2 style="font-size:22px">料金と、法人の方へ</h2>
@@ -118,6 +145,8 @@ def build(b):
 <p id="rp-msg" role="status" style="font-size:13px"></p></div></div></section>
 {tjs}"""
     pub_page(path, "業界・市場レポート　衛星データの業界別レポートと業界マップ", "観測・測位・通信・気象の4分野で、業界ごとに衛星データの使い道と市場を出典つきでまとめたレポート。市場レポートの一部と業界マップは無料。会員プラン（月額1,480円）で全文、法人版はお見積もり。", body, "reports/", page="reports", scripts=scripts)
+
+    build_world(b, scripts)
 
     # 無料の要約版
     for it in reps.get("items", []):

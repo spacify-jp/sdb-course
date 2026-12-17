@@ -269,7 +269,7 @@ def _report_menu():
     eo = [(f"reports/{it['id']}/", re.sub(r"^.*（(.+)）$", r"\1", it["industry"]) + "の業界別レポート", "公開中")
           for it in reps if it.get("ready") and (ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists()]
     eo.append(("articles/", "業界から活用事例を探す", "無料"))
-    cross = [("reports/#market", "市場レポート（一部公開）", "無料"), ("reports/#map", "業界マップ（一部）", "無料")]
+    cross = [("reports/world/", "世界の宇宙産業の構造的課題（国・地域別）", "無料・PDF"), ("reports/#market", "市場レポート（一部公開）", "無料"), ("reports/#map", "業界マップ（一部）", "無料")]
     if usetime.ready(ROOT):   # 使いどきカレンダーは、実証の中身が入って見本でなくなってからメニューに載せる
         cross.insert(0, ("articles/calendar/", "衛星データの使いどきカレンダー", "無料"))
     return ([("eo", eo)] + [(k, [("", REPORT_FIELD_INDUSTRIES[k], "準備中")]) for k in ("gnss", "com", "wx")]

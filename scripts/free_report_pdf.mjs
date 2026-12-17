@@ -1,6 +1,8 @@
-// 世界の宇宙産業レポートの PDF を作る（2026-12-17 佐藤さんの依頼「ダウンロード可能にして。誰でも」）。
-// 使い方：node scripts/world_report_pdf.mjs
-//   data/reports/world-space-industry.html から assets/dl/world-space-industry-2026-12.pdf を作る。本文を直したら作り直してコミットする。
+// 配れる無料レポートの PDF を作る（2026-12-17。data/free-reports.json の1本ずつ）。
+// 使い方：
+//   node scripts/free_report_pdf.mjs <id>                 公開用。free-reports.json の pdf の場所（assets/dl/…）に書く。本文を直したら作り直してコミットする
+//   node scripts/free_report_pdf.mjs <id> --out <file>    確認用の下見（draft でもよい）。佐藤さんの確認には /mnt/project-files/free-reports/ に書いて渡す
+// 本文は data/reports/free/<id>.html。class="matrix" の表（横に長い比較表）は小さな字にする。
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -8,10 +10,18 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const SRC = path.join(ROOT, "data", "reports", "world-space-industry.html");
-const OUT = path.join(ROOT, "assets", "dl", "world-space-industry-2026-12.pdf");
 const SITE = "https://satellite-to-decision.com/";
-const TITLE = "世界の宇宙産業の構造的課題　国・地域別レポート";
+const args = process.argv.slice(2);
+const id = args[0];
+const oi = args.indexOf("--out");
+const list = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "free-reports.json"), "utf8")).items;
+const it = list.find((x) => x.id === id);
+if (!it) { console.error("data/free-reports.json に id がありません:", id); process.exit(1); }
+if (oi < 0 && !it.pdf) { console.error("free-reports.json に pdf の場所がありません（下見なら --out を付ける）"); process.exit(1); }
+const SRC = path.join(ROOT, "data", "reports", "free", `${id}.html`);
+const OUT = oi >= 0 ? path.resolve(args[oi + 1]) : path.join(ROOT, it.pdf);
+const TITLE = it.title.replace(/（\d{4}年\d{1,2}月）$/, "");
+const WHEN = it.date ? `${it.date.slice(0, 4)}年${Number(it.date.slice(5, 7))}月時点` : "";
 
 const CSS = `
 @page { size: A4; margin: 16mm 14mm 16mm; }
@@ -37,14 +47,13 @@ table.mx { font-size: 7.6pt; } table.mx td, table.mx th { padding: 2px 3px; text
 `;
 
 let body = fs.readFileSync(SRC, "utf8");
-// 比較表（2つ目の表）だけ小さな字にする
-let n = 0;
-body = body.replace(/<table>/g, (m) => (++n === 2 ? '<table class="mx">' : m));
+// 横に長い比較表だけ小さな字にする
+body = body.replace(/<table class="matrix">/g, '<table class="mx">');
 
 const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${TITLE}</title><style>${CSS}</style></head><body>
-<div class="cover"><div class="brand">Satellite to Decision</div><h1>${TITLE}</h1><p>2026年12月時点　Satellite to Decision 編集部</p></div>
+<div class="cover"><div class="brand">Satellite to Decision</div><h1>${TITLE}</h1><p>${WHEN}　Satellite to Decision 編集部</p></div>
 ${body}
-<div class="foot">Satellite to Decision（${SITE}）。Web版は ${SITE}reports/world/ 。社内での共有や印刷にもお使いください。</div></body></html>`;
+<div class="foot">Satellite to Decision（${SITE}）。Web版は ${SITE}${it.path} 。社内での共有や印刷にもお使いください。</div></body></html>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -55,4 +64,4 @@ await page.pdf({ path: OUT, format: "A4", printBackground: true, displayHeaderFo
   footerTemplate: '<div style="width:100%;font-size:7.5pt;color:#7a8696;text-align:center"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
   margin: { top: "16mm", bottom: "16mm", left: "14mm", right: "14mm" } });
 await browser.close();
-console.log("wrote", path.relative(ROOT, OUT));
+console.log("wrote", OUT);

@@ -449,6 +449,30 @@ COURSE_TABS = [("my/", "講座トップ"), ("my/flow/", "学習フロー"), ("my
 # 学習ページの上の帯：講座のタブ（講座ごとに進み具合を分けて持つ。検定対策講座以外は scripts/certs.py）
 # 宇宙業界の仕事入門（無料。scripts/career_intro.py）も、同じ学習画面の講座の1つとして並べる
 LEARN_COURSES = [("sdb", "my/", "検定対策講座"), ("career", "my/career/", "仕事入門（無料）"), ("marketer", "my/marketer/", "ビジネス活用講座"), ("analysis", "my/analysis/", "解析エンジニア講座")]
+# 上の帯の右端「すべての講座」：学ぶのメニュー（LEARN_MENU）の講座を分野の札ごとに並べ、学習のホームへつなぐ
+# 紹介ページ（courses/<id>/）を学習のホームに読み替える。分野の講座は learn/<id>/（learnHome）
+LEARN_HOME = {"courses/sdb/": ("sdb", "my/"), "courses/marketer/": ("marketer", "my/marketer/"),
+              "courses/analysis/": ("analysis", "my/analysis/"), "career/intro/": ("career", "my/career/")}
+
+
+def course_switch(r, course):
+    tabs = "".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if c == course else ""}>{t}</a>' for c, u, t in LEARN_COURSES)
+    grps, n = [], 0
+    for k, rows in LEARN_MENU:
+        items = ""
+        for u, t, st in rows:
+            if not u:
+                continue
+            c, home = LEARN_HOME.get(u, (u.split("/")[1], "learn/" + u.split("/")[1] + "/"))
+            n += 1
+            tag = "学習中" if c == course else ("無料" if st == "無料" else "")
+            items += f'<a href="{r}{home}"{" aria-current=\"page\"" if c == course else ""}><span>{esc(t)}</span>{f"<small>{tag}</small>" if tag else ""}</a>'
+        if items:
+            grps.append(f'<div class="dd-grp"><p class="dd-field f-{k}">{FIELD_NAME[k]}</p>{items}</div>')
+    return (f'<div class="m-band"><div class="in cs-wrap"><nav class="course-switch" aria-label="講座の切り替え">{tabs}</nav>'
+            f'<details class="cs-all"><summary>{ico("list")}<span class="cs-l">すべての講座</span><span class="cs-s">全講座</span><b>{n}</b>{CARET}</summary>'
+            f'<div class="cs-pop" role="navigation" aria-label="すべての講座"><p class="cs-head">学ぶ講座を選ぶ<small>会員プランで全講座見放題</small></p>'
+            f'<div class="cs-grid">{"".join(grps)}</div><a class="cs-more" href="{r}courses/">講座の紹介と選び方を見る</a></div></details></div></div>')
 
 
 def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"):
@@ -477,7 +501,7 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
       <p class="m-menu-head">言語 / Language</p>{intl.lang_items(r, "ja")}
     </nav></details>
 </div></header>
-<div class="m-band"><nav class="in course-switch" aria-label="講座の切り替え">{"".join(f'<a href="{r}{u}"{" aria-current=\"page\"" if c == course else ""}>{t}</a>' for c, u, t in LEARN_COURSES)}</nav></div>
+{course_switch(r, course)}
 <div class="m-scrim" onclick="document.body.classList.remove('side-open')"></div>
 <div class="m-body">
   <aside class="m-side" aria-label="学習のメニュー"><nav>{side}</nav>
@@ -487,7 +511,8 @@ def member_page(path, page_id, title, body, tabs=False, scripts=(), course="sdb"
   </div>
 </div>
 <footer class="m-foot"><a href="{r}about/">このサイトについて</a><a href="{r}terms/">利用規約</a><a href="{r}privacy/">プライバシーポリシー</a><a href="{r}legal/">特定商取引法に基づく表示</a><a href="{r}contact/">お問い合わせ</a><a href="{r}feedback/">ご意見を送る</a><span>{SITE_NAME}　運営会社　Spacify合同会社</span></footer>
-<script>document.addEventListener("click", e => document.querySelectorAll("details.m-menu[open]").forEach(d => {{ if (!d.contains(e.target)) d.open = false; }}));</script>
+<script>document.addEventListener("click", e => document.querySelectorAll("details.m-menu[open],details.cs-all[open]").forEach(d => {{ if (!d.contains(e.target)) d.open = false; }}));
+(() => {{ const n = document.querySelector(".course-switch"), a = n && n.querySelector("[aria-current]"); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }})();</script>
 {js}</body></html>
 """)
 

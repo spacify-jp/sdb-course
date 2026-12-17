@@ -710,7 +710,39 @@ body.is-member .lock-tag,body.is-member .lock-note{display:none}
 .sample-score:empty{display:none}
 
 /* 学習ページの講座のタブ（上の紺の帯）と、会員プランの講座のタブ */
-.m-band .in.course-switch{padding-top:0;padding-bottom:0;gap:2px;overflow-x:auto}
+.m-band{position:relative;z-index:30}
+.m-band .in.cs-wrap span{color:inherit;font-size:inherit;font-weight:inherit}
+.m-band .in.cs-wrap{padding-top:0;padding-bottom:0;gap:6px;align-items:stretch}
+.course-switch{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.course-switch::-webkit-scrollbar{display:none}
+.cs-all{flex:0 0 auto;display:flex;align-items:center}
+.cs-all>summary{list-style:none;display:flex;align-items:center;gap:6px;margin:5px 0;padding:5px 12px;border-radius:99px;border:1px solid rgba(224,162,27,.7);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.cs-all>summary::-webkit-details-marker{display:none}
+.cs-all>summary .cs-s{display:none}
+.cs-all>summary .ico{width:16px;height:16px}
+.cs-all>summary b{background:var(--gold);color:#12314f;border-radius:99px;padding:0 7px;font-size:11.5px;line-height:18px}
+.cs-all>summary .dd-caret{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .15s}
+.cs-all[open]>summary{background:rgba(255,255,255,.12)}
+.cs-all[open]>summary .dd-caret{transform:rotate(180deg)}
+.cs-pop{position:absolute;top:100%;right:max(12px,calc((100% - 1220px)/2 + 12px));width:min(760px,calc(100vw - 24px));max-height:min(70vh,640px);overflow:auto;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgba(13,38,64,.28);padding:14px 14px 12px}
+.cs-head{margin:0 4px 6px;font-size:15px;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.cs-head small{font-size:12px;font-weight:700;color:#9a6a00;background:#fdf3dc;padding:2px 8px;border-radius:99px}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.cs-grid .dd-grp{break-inside:avoid}
+.cs-pop .dd-grp a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r);font-size:14px;font-weight:700;color:var(--ink);text-decoration:none;line-height:1.5;border-left:3px solid transparent}
+.cs-pop .dd-grp a:hover{background:var(--line2)}
+.cs-pop .dd-grp a[aria-current]{border-left-color:var(--fc,#12314f);background:#f3f7fb}
+.cs-pop .dd-grp a small{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--line2);padding:2px 8px;border-radius:99px}
+.cs-pop .dd-grp a[aria-current] small{background:var(--gold);color:#12314f}
+.cs-more{display:block;margin:8px 4px 0;padding-top:10px;border-top:1px solid var(--line2);font-size:13.5px;font-weight:700;color:#1f5f99}
+@media (max-width:640px){
+  .m-band .in.cs-wrap{padding-left:8px;padding-right:8px}
+  .cs-all>summary .cs-l{display:none}
+  .cs-all>summary .cs-s{display:inline}
+  .cs-all>summary{padding:5px 10px}
+  .cs-pop{right:8px;left:8px;width:auto;max-height:72vh}
+  .cs-grid{grid-template-columns:1fr}
+}
 .course-switch a{color:var(--band-muted);text-decoration:none;font-size:13px;font-weight:400;padding:8px 14px 6px;border-bottom:3px solid transparent;white-space:nowrap;flex:0 0 auto}
 .course-switch a:hover{color:#fff}
 .course-switch a[aria-current]{color:#fff;font-weight:700;border-bottom-color:var(--gold)}

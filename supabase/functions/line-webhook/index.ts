@@ -168,6 +168,8 @@ export function lineText(d: { text: string; sources?: { n: number; title: string
   return t;
 }
 const PLAN_URL = SITE + "my/plan/?from=line-ai";
+// 2026-12-18：サットAIの答えは、送り主をサットAIと S2D の印にする（非公開のリポジトリの ops/persona/README.md）
+const SATAI = { name: "サットAI", iconUrl: SITE.replace(/\/?$/, "/") + "assets/brand/satai-icon.png" };
 export function aiError(d: any, q: string): string {
   if (d.error === "quota") return d.linked === false || d.linked === undefined
     ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。\n${PLAN_URL}`
@@ -205,7 +207,7 @@ async function askAI(token: string, line: string, text: string) {
       ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員の方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
       : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ ${PLAN_URL} ）`;
   }
-  const messages = [{ type: "text", text: out.slice(0, 4900) }];
+  const messages = [{ type: "text", text: out.slice(0, 4900), sender: SATAI }];
   // 答えに時間がかかって返信の期限が切れたときだけ、プッシュで送る
   const r = await lineApi("message/reply", { replyToken: token, messages });
   if (!r.ok) {

@@ -10,9 +10,9 @@
 create table if not exists public.rfp_requests (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  company text not null check (char_length(company) between 1 and 200),
+  company text check (char_length(company) between 1 and 200),
   dept text check (char_length(dept) <= 200),
-  contact_name text not null check (char_length(contact_name) between 1 and 100),
+  contact_name text check (char_length(contact_name) between 1 and 100),
   contact_email text not null check (contact_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and char_length(contact_email) <= 200),
   tel text check (char_length(tel) <= 40),
   industry text check (char_length(industry) <= 100),
@@ -30,3 +30,10 @@ grant all on public.rfp_requests to service_role;
 drop policy if exists "要件の相談を送る" on public.rfp_requests;
 create policy "要件の相談を送る" on public.rfp_requests for insert to anon, authenticated with check (status = 'new');
 create index if not exists rfp_requests_status_idx on public.rfp_requests (status);
+-- 2026-12-17 佐藤さんの決定：会社名・担当者のお名前は任意にした（メールアドレスと社名の開示の扱いだけ必須）
+alter table public.rfp_requests alter column company drop not null;
+alter table public.rfp_requests alter column contact_name drop not null;
+alter table public.rfp_requests drop constraint if exists rfp_requests_company_check;
+alter table public.rfp_requests add constraint rfp_requests_company_check check (company is null or char_length(company) between 1 and 200);
+alter table public.rfp_requests drop constraint if exists rfp_requests_contact_name_check;
+alter table public.rfp_requests add constraint rfp_requests_contact_name_check check (contact_name is null or char_length(contact_name) between 1 and 100);

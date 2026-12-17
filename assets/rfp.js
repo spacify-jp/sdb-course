@@ -338,11 +338,14 @@
     g.lines.forEach(function(c){ feats.push({type: "Feature", properties: {}, geometry: {type: "LineString", coordinates: c}}); });
     g.pts.forEach(function(c){ feats.push({type: "Feature", properties: {}, geometry: {type: "Point", coordinates: c}}); });
     var email = get("email").v, page = (document.referrer || location.href).slice(0, 300);
-    var row = {company: get("company").v, dept: get("dept").v || null, contact_name: get("person").v, contact_email: email, tel: get("tel").v || null,
+    var u = (window.S2D && S2D.auth && S2D.auth.user) || null;
+    data.want = {label: "ご希望", text: text(form.querySelector('.rf-f[data-id="want"]')), value: get("want")};
+    data.member = {label: "会員の確認", text: u ? "ログイン中の会員" : "", value: {v: u ? u.id : ""}};
+    var row = {company: get("company").v || null, dept: get("dept").v || null, contact_name: get("person").v || null, contact_email: email, tel: get("tel").v || null,
       industry: null, disclose: get("disclose").v || "hide", data: data, aoi: feats.length ? {type: "FeatureCollection", features: feats} : null, page: page};
     var body = "【衛星データの要件の相談（RFI・RFP）】\n" + lines.join("\n");
     if (body.length > 3990) body = body.slice(0, 3960) + "\n（長いため途中まで。全文は rfp_requests）";
-    var ticket = {email: email, name: get("person").v, org: (get("company").v + " " + (get("dept").v || "")).trim().slice(0, 150), kind: "business", body: body, page: ("business/rfp/ " + page).slice(0, 300)};
+    var ticket = {email: email, name: get("person").v || null, org: ((get("company").v || "") + " " + (get("dept").v || "")).trim().slice(0, 150) || null, kind: "business", body: body, page: ("business/rfp/ " + page).slice(0, 300)};
     var post = function(table, obj){ return fetch(SB + "/rest/v1/" + table, {method: "POST", headers: {apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}, body: JSON.stringify(obj)}); };
     var rfpOk = false;
     post("rfp_requests", row).then(function(res){ rfpOk = res.ok; }).catch(function(){})
@@ -353,4 +356,21 @@
   });
 
   load(); go(cur);
+
+  // ---------------------------------------------------------------- 月額会員のお客様だけ（2026-12-17 佐藤さんの決定）。何度でも送れる
+  function gate(){
+    var A = window.S2D && S2D.auth, msg = $("rf-gate-msg"), btns = $("rf-gate-btns");
+    var open = function(){ $("rf-gate").hidden = true; $("rf-wrap").hidden = false;
+      var e = $("f-email"); if (A && A.user && A.user.email && !e.value) e.value = A.user.email; go(cur); };
+    var shut = function(t){ $("rf-wrap").hidden = true; $("rf-gate").hidden = false; msg.textContent = t; btns.hidden = false; };
+    if (!A) { shut("会員かどうかを確かめられませんでした。ログインしてからもう一度開いてください。"); return; }
+    var check = function(){
+      if (!A.user) return shut("この相談は、月額会員のお客様のみご利用可能です。会員の方はログインしてください。");
+      if ((A.courses || []).length || A.member) return open();
+      shut("この相談は、月額会員のお客様のみご利用可能です。会員プラン（月額1,480円）にお申し込みいただくと、何度でもご相談いただけます。");
+    };
+    Promise.resolve(A.ready).then(check, check);
+    if (A.onChange) A.onChange(check);
+  }
+  gate();
 })();

@@ -933,6 +933,8 @@ def audio_chapters():
 # 中身は assets/my.js の PLAN_INCLUDES とそろえる
 PLAN_PRICE = 1480
 PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象・衛星開発・宇宙輸送の講座", "業界別レポート", "PDF版", "サットAI"]
+# トップの「見放題！」の下の札の行き先（2026-12-17 佐藤さんの依頼で、札をボタンにした）。PLAN_INCLUDES と同じ順
+PLAN_LINKS = ["courses/sdb/", "courses/marketer/", "courses/analysis/", "courses/#fields", "reports/", "shop/pdf/", "ai/"]
 
 
 def plan_volume():
@@ -997,7 +999,7 @@ def plan_banner(r="", hero=False):
     items = "".join(f"<li>{x}</li>" for x in PLAN_INCLUDES)
     if hero:
         return (f'<div class="b-price"><p class="b-price-main">月額<b>{PLAN_PRICE:,}</b>円で<em>見放題！</em></p>'
-                f'<ul class="b-price-list">{items}</ul>'
+                f'<ul class="b-price-list">{"".join(f'<li><a href="{r}{u}">{x}</a></li>' for x, u in zip(PLAN_INCLUDES, PLAN_LINKS))}</ul>'
                 f'<p class="b-price-sub">税込・いつでも解約できます。独自資格の受験料（1,000円）だけ別です。</p></div>')
     return (f'<a class="plan-banner" href="{r}my/plan/"><span class="pb-main">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></span>'
             f'<ul>{items}</ul><span class="pb-go">会員プランを見る →</span></a>')
@@ -2185,7 +2187,7 @@ def build_brand(notices):
   {SATS}
   {plan_banner(r, hero=True)}
   <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>{team_band(r)}
-  <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>
+  <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="ai/">サットAIにきく</a></p>
   <a class="b-ai" href="ai/"><span class="b-ai-ico" aria-hidden="true">{ico("help")}</span><span class="b-ai-txt"><b>衛星のこと、サットAIに聞いてみる</b><small>講座と記事をもとに、出典つきでその場で答えます。無料の登録で3回まで、会員は1日60回まで。</small></span><span class="b-ai-go">聞く →</span></a>
 </div></section>
 {agencies.band(r)}

@@ -66,8 +66,8 @@ jobs:
           path: |
             ek/sbv2
             ~/.cache/huggingface
-          key: event-sbv2-v1-${{ hashFiles('ek/video/voices.yaml') }}
-          restore-keys: event-sbv2-v1-
+          key: event-sbv2-v2-${{ hashFiles('ek/video/voices.yaml') }}
+          restore-keys: event-sbv2-v2-
       - name: Style-Bert-VITS2 を確かめ、無ければ作る（eisei-kouza の video.yml と同じ手順）
         if: steps.plan.outputs.ids != ''
         id: sbv2_build
@@ -84,13 +84,18 @@ jobs:
           open("/tmp/sbv2_build.sh", "w").write(st["run"])
           PY
           bash /tmp/sbv2_build.sh
+          # 新しい torch（2.16 など）は torch.jit.script が無く、Style-Bert-VITS2 が読み込めない。そのときだけ動く版に戻す
+          if ! sbv2/venv/bin/python -c "import torch; torch.jit.script" 2>/dev/null; then
+            sbv2/venv/bin/pip install -q "torch==2.5.1" --index-url https://download.pytorch.org/whl/cpu
+            echo "built=yes" >> "$GITHUB_OUTPUT"
+          fi
       - if: steps.plan.outputs.ids != '' && steps.sbv2_build.outputs.built == 'yes'
         uses: actions/cache/save@v4
         with:
           path: |
             ek/sbv2
             ~/.cache/huggingface
-          key: event-sbv2-v1-${{ hashFiles('ek/video/voices.yaml') }}
+          key: event-sbv2-v2-${{ hashFiles('ek/video/voices.yaml') }}
       - name: 音声を作る
         if: steps.plan.outputs.ids != ''
         working-directory: site

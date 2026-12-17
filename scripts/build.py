@@ -1004,8 +1004,6 @@ def audio_chapters():
 # 中身は assets/my.js の PLAN_INCLUDES とそろえる
 PLAN_PRICE = 1480
 PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象・衛星開発・宇宙輸送・データセンター衛星の講座", "業界別レポート", "PDF版", "サットAI"]
-# トップの「見放題！」の下の札の行き先（2026-12-17 佐藤さんの依頼で、札をボタンにした）。PLAN_INCLUDES と同じ順
-PLAN_LINKS = ["courses/sdb/", "courses/marketer/", "courses/analysis/", "courses/#fields", "reports/", "shop/pdf/", "ai/"]
 
 
 def plan_volume():
@@ -1067,12 +1065,38 @@ def plan_volume():
     return {"items": items, "total": total, "fields": "・".join(field_names), "fieldCount": len(field_names)}
 
 
+# トップの最初の画面の「何をする所か」の一文と、3つの入口（2026-12-17 佐藤さんの決定。
+# 「お客さんは Satellite to Decision が何をしているのか、すぐわかるかな？」から）。
+# 入口の中のタブは、それぞれのページへのリンク（オレンジの枠）
+HERO_WHAT = "衛星を軸に、キャリアや企業の判断に使えるようにするための講座・AI・相談の場所です"
+HERO_DOORS = [
+    ("ひとりで学ぶ", "第1章は無料、ログインなしで読めます", "courses/", "講座を選ぶ", [
+        ("検定対策講座", "courses/sdb/"), ("ビジネス活用講座", "courses/marketer/"),
+        ("解析エンジニア講座", "courses/analysis/"), ("分野の講座", "courses/#fields"),
+        ("業界別レポート", "reports/"), ("仕事入門（無料）", "learn/career/")]),
+    ("会社・チームで使う", "内容と人数に合わせてお見積もり", "business/", "法人の方へ", [
+        ("チームライセンス", "business/#g2"), ("法人研修", "business/#g2"), ("社内勉強会", "business/#g2"),
+        ("説明用スライド", "business/#g1"), ("団体受験", "business/#quote"), ("要件の相談（RFI・RFP）", "business/#rfp")]),
+    ("サットAIに聞く", "講座と記事をもとに、出典つきで答えます", "ai/", "聞いてみる", [
+        ("学習コーチ", "ai/?mode=study"), ("キャリア相談", "ai/?mode=career"), ("衛星・データ選び", "ai/?mode=select"),
+        ("活用事例さがし", "ai/?mode=cases"), ("PoC設計", "ai/?mode=poc")]),
+]
+
+
+def hero_doors(r=""):
+    out = []
+    for i, (h, sub, url, go, tabs) in enumerate(HERO_DOORS):
+        t = "".join(f'<li><a href="{r}{u}">{esc(x)}</a></li>' for x, u in tabs)
+        out.append(f'<li class="b-door{" ai" if i == 2 else ""}"><a class="b-door-h" href="{r}{url}"><b>{esc(h)}</b><small>{esc(sub)}</small></a>'
+                   f'<ul class="b-door-tabs">{t}</ul><a class="b-door-go" href="{r}{url}">{esc(go)} →</a></li>')
+    return f'<ul class="b-doors">{"".join(out)}</ul>'
+
+
 def plan_banner(r="", hero=False):
     """「月額1,480円で全講座見放題」の帯。hero=True はトップの最初の画面の大きな版"""
     items = "".join(f"<li>{x}</li>" for x in PLAN_INCLUDES)
     if hero:
         return (f'<div class="b-price"><p class="b-price-main">月額<b>{PLAN_PRICE:,}</b>円で<em>見放題！</em></p>'
-                f'<ul class="b-price-list">{"".join(f'<li><a href="{r}{u}">{x}</a></li>' for x, u in zip(PLAN_INCLUDES, PLAN_LINKS))}</ul>'
                 f'<p class="b-price-sub">税込・いつでも解約できます。独自資格の受験料（1,000円）だけ別です。</p></div>')
     return (f'<a class="plan-banner" href="{r}my/plan/"><span class="pb-main">月額<b>{PLAN_PRICE:,}</b>円で<em>全講座見放題</em></span>'
             f'<ul>{items}</ul><span class="pb-go">会員プランを見る →</span></a>')
@@ -2319,13 +2343,14 @@ def build_brand(notices):
 </div></header>
 <main>
 <section class="b-hero">{EARTH}<div class="in">
-  <p class="b-eyebrow">SATELLITE TO DECISION　サテライトデータビジネス検定 対策講座</p>
+  <p class="b-eyebrow">SATELLITE TO DECISION　衛星データの講座・AI・相談</p>
   <h1>衛星を軸に。</h1>
   {SATS}
+  <p class="b-what">{HERO_WHAT}</p>
+  {hero_doors(r)}
   {plan_banner(r, hero=True)}
-  <p class="b-lead b-lead-s">衛星データの講座と練習問題、検定の準備をまとめています。第1〜2章と10問力試しは無料、ログインも要りません。</p>{team_band(r)}
-  <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a><a class="btn line big" href="ai/">サットAIにきく</a></p>
-  <a class="b-ai" href="ai/"><span class="b-ai-ico" aria-hidden="true">{ico("help")}</span><span class="b-ai-txt"><b>衛星のこと、サットAIに聞いてみる</b><small>講座と記事をもとに、出典つきでその場で答えます。無料の登録で3回まで、会員は1日60回まで。</small></span><span class="b-ai-go">聞く →</span></a>
+  <p class="b-hero-cta"><a class="btn gold big" href="my/plan/">月額1,480円で始める</a><a class="btn line big" href="learn/#quiz">まず10問力試し（無料）</a></p>
+  {team_band(r)}
 </div></section>
 {agencies.band(r)}
 <section class="b-sec" id="for"><div class="in">

@@ -205,6 +205,8 @@ a.course-card:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08
 .prose figure{margin:26px 0;border:1px solid var(--line);border-radius:var(--r2);padding:10px;background:#fff;overflow-x:auto}
 .prose figure img{display:block;width:100%;height:auto;min-width:520px}
 .prose figcaption{font-size:13px;color:var(--muted);padding:6px 4px 0}
+.prose .note-link{margin:18px 0}
+.prose .note-link img{display:block;width:100%;max-width:640px;height:auto;border-radius:var(--r2)}
 .prose blockquote{margin:0 0 1.2em;padding:10px 16px;border-left:4px solid var(--line);color:var(--muted);background:var(--soft)}
 .prose sup.cite{font-size:.68em;color:var(--muted);margin-left:1px}
 .prose .callout{border:1px solid #cfdcea;background:var(--main-soft);border-radius:var(--r2);padding:14px 18px;margin:0 0 1.4em}
@@ -1414,3 +1416,11 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .b-door.ai .b-door-tabs a:hover,.b-door.ai .b-door-tabs a:focus-visible{background:#fff3d1}
 .b-doors .b-door-go{font-size:14px;font-weight:700;color:var(--main);text-decoration:none}
 @media (max-width:700px){.b-doors{grid-template-columns:1fr}.b-doors .b-door-tabs a{font-size:14px;padding:7px 12px}}
+/* 世界の宇宙産業レポートの国・地域の比較表（reports/world/。2026-12-17 成長の打ち手）。スマホで横に動かしても、何の課題の行かが分かるように */
+.prose table.matrix{border-collapse:separate;border-spacing:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.prose table.matrix th,.prose table.matrix td{text-align:center;padding:6px 8px;min-width:3.4em;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prose table.matrix tr>:first-child{position:sticky;left:0;z-index:1;background:#fff;text-align:left;min-width:8.5em;max-width:10em;white-space:normal;box-shadow:2px 0 0 var(--line)}
+.prose table.matrix thead tr>:first-child{background:var(--soft)}
+.prose table.matrix tbody tr>:nth-child(10){background:#fdf5e1}
+.prose table.matrix thead tr>:nth-child(10){background:#f6e2b0}
+.prose .matrix-hint{font-size:13px;color:var(--muted);margin:0 0 4px}

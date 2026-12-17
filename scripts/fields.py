@@ -13,6 +13,7 @@
   course/fields/<id>/ch01.js      第1章
 """
 import json
+import re
 
 import study_time  # 講座の学習の目安（scripts/study_time.py）
 
@@ -84,6 +85,31 @@ def glossary(c):
             for g in ch1.get("glossary", []) if g.get("term") and g.get("summary")]
 
 
+def field_news(b, c, r, n=3):
+    """この分野の新しいニュース・活用事例（build.py の FIELD_ARTS。言葉で振り分けた fields_of と同じ）。
+    学んだ仕組みが、いま現場のどこで使われているかを講座の紹介から見られるように（2026-12-17 成長の打ち手）。
+    分野をまたぐ講座と、記事が無い分野（通信など）には出さない"""
+    arts = getattr(b, "FIELD_ARTS", {}).get(c["field"], []) if c["field"] in ("eo", "gnss", "com", "wx") else []
+    if c["field"] == "eo":   # 観測はほかの分野に入らない記事も既定で入るので、題名に観測の言葉がある記事だけにする
+        arts = [a for a in arts
+                if re.search(r"衛星画像|衛星データ|SAR|光学|観測|干渉|Sentinel|Landsat|だいち", a["title"]) and "仕事で言うと" not in a["title"]]
+    if not arts:
+        return ""
+    esc = b.esc
+    fname = b.FIELD_NAME.get(c["field"], "")
+    kind = {"news": "ニュース", "cases": "活用事例"}
+    items = "".join(f'<li style="padding:8px 0;border-bottom:1px solid #e3e8ef"><a href="{r}{a["url"]}">{esc(a["title"].replace("：", "　"))}</a>'
+                    f'<br><small style="color:var(--muted)">{kind.get(a["kind"], "")}　{esc(a["date"])}</small></li>' for a in arts[:n])
+    # 測位・通信・気象は news/?f= に古い記事まで全部出る。観測は多いので、記事の一覧（articles/all/）へ
+    if c["field"] == "eo":
+        more = f'<p style="margin:10px 0 0;font-size:14px"><a href="{r}articles/all/">ニュースと活用事例の一覧を見る</a></p>'
+    else:
+        more = f'<p style="margin:10px 0 0;font-size:14px"><a href="{r}news/?f={c["field"]}">{esc(fname)}のニュースと活用事例をすべて見る（{len(arts)}本）</a></p>' if len(arts) > n else ""
+    return (f'<h2 class="cert-h" id="news">{esc(fname)}の、いまの動き</h2>'
+            f'<p style="margin:0 0 6px;font-size:14px;color:var(--muted)">講座で学ぶ仕組みが、いま現場でどう使われているか。新しいニュースと活用事例です（無料・出典つき）。</p>'
+            f'<ul style="list-style:none;margin:0;padding:0">{items}</ul>{more}')
+
+
 def build(b):
     esc = b.esc
     for c in load(b.ROOT):
@@ -132,6 +158,7 @@ def build(b):
 <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">どの章も、短い説明のステップ、例題、よくある誤解の○✕、章末テストでできています。本文の数字と制度には、各章の終わりに出典（一次資料）を付けています。</p>
 {''.join(toc)}
 {words}
+{field_news(b, c, r)}
 <p class="cert-op">{esc(title)}は、Satellite to Decision（Spacify合同会社が運営）が作り、運営しています。内容は作成時点のものです。制度やサービスの最新の情報は、各章の出典の提供元で確かめてください。</p>
 </div><div><div style="position:sticky;top:84px">{side}</div></div></div></div>
 <script>/* 学んだことがある人には「続きから」を出す（学習画面の記録 sdb-cert-<講座>-last。S2D.store だけで読む） */

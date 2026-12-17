@@ -2,6 +2,7 @@
 // 使い方：
 //   node scripts/free_report_pdf.mjs <id>                 公開用。free-reports.json の pdf の場所（assets/dl/…）に書く。本文を直したら作り直してコミットする
 //   node scripts/free_report_pdf.mjs <id> --out <file>    確認用の下見（draft でもよい）。佐藤さんの確認には /mnt/project-files/free-reports/ に書いて渡す
+// 書体はメイリオ（2026-12-17 佐藤さんの指示）。作る機械にメイリオが無いと次の書体に落ちるので、Word に入っている meiryo.ttc・meiryob.ttc を ~/.fonts に入れてから作る（書体のファイルはリポジトリに置かない）。
 // 本文は data/reports/free/<id>.html。class="matrix" の表（横に長い比較表）は小さな字にする。
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +27,7 @@ const WHEN = it.date ? `${it.date.slice(0, 4)}年${Number(it.date.slice(5, 7))}�
 const CSS = `
 @page { size: A4; margin: 16mm 14mm 16mm; }
 * { box-sizing: border-box; }
-body { font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Helvetica Neue", Arial, Meiryo, "IPAGothic", "Noto Sans CJK JP", sans-serif; color: #1d2733; font-size: 10pt; line-height: 1.65; margin: 0; }
+body { font-family: Meiryo, "メイリオ", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Helvetica Neue", Arial, "IPAGothic", "Noto Sans CJK JP", sans-serif; color: #1d2733; font-size: 10pt; line-height: 1.65; margin: 0; }
 .cover { border-bottom: 3px solid #12314f; padding-bottom: 8px; margin-bottom: 14px; }
 .cover .brand { color: #1f5f99; font-size: 10pt; font-weight: 700; letter-spacing: .06em; }
 h1 { color: #12314f; font-size: 18pt; margin: 4px 0 4px; line-height: 1.35; }
@@ -61,7 +62,7 @@ await page.setContent(html, { waitUntil: "load" });
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 await page.pdf({ path: OUT, format: "A4", printBackground: true, displayHeaderFooter: true,
   headerTemplate: "<span></span>",
-  footerTemplate: '<div style="width:100%;font-size:7.5pt;color:#7a8696;text-align:center"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+  footerTemplate: '<div style="width:100%;font-size:7.5pt;color:#7a8696;text-align:center;font-family:Meiryo"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
   margin: { top: "16mm", bottom: "16mm", left: "14mm", right: "14mm" } });
 await browser.close();
 console.log("wrote", OUT);

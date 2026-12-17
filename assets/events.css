@@ -1,0 +1,68 @@
+/* 月1回の無料勉強会（events/。scripts/events.py、assets/events.js） */
+.ev{padding-top:26px;padding-bottom:60px}
+.ev h2{font-size:21px;color:#12314f;margin:34px 0 12px}
+.ev-lead{font-size:17px;line-height:1.85}
+.ev-fine{font-size:13px;color:var(--muted);line-height:1.8}
+.ev-tag{display:inline-block;font-size:11.5px;font-weight:700;background:var(--gold-soft,#fff3d6);color:#6b4d00;border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:middle}
+.ev-next{background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:var(--r2);padding:20px 22px;margin-bottom:18px}
+.ev-next h2{margin:6px 0 8px;font-size:22px}
+.ev-next h2 a{color:#12314f;text-decoration:none}
+.ev-when{font-weight:700;color:#1f5f99;margin:0}
+.ev-for{font-size:14px;color:var(--muted)}
+.ev-how{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ev-how li{background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:14px 16px;font-size:15px;line-height:1.75}
+.ev-how b{display:block;color:#12314f;font-size:16px;margin-bottom:4px}
+.ev-list{list-style:none;padding:0;margin:0}
+.ev-list a{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:11px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ev-list a:hover b{color:#1f5f99}
+.ev-d{font-size:13.5px;color:var(--muted);min-width:150px}
+/* 申し込み */
+.ev-signup{background:#f5f8fb;border:1px solid var(--line);border-radius:var(--r2);padding:18px 20px;margin:22px 0}
+.ev-signup h2{margin:0 0 6px;font-size:19px}
+.ev-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.ev-form label{display:flex;flex-direction:column;font-size:13.5px;color:var(--muted);flex:1 1 260px}
+.ev-form input[type=email]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line2,#c9d3de);border-radius:var(--r);margin-top:4px}
+.ev-form .ev-chk{flex:1 1 100%;flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14.5px}
+.ev-msg{flex:1 1 100%;margin:0;font-size:14px;color:#a33}
+.ev-done{font-weight:600;color:#12314f}
+.ev-or{font-size:14px;margin:12px 0 4px}
+/* 会場 */
+.ev-stage{margin:18px 0}
+.ev-wait,.ev-live{background:#12314f;color:#fff;border-radius:var(--r2);padding:28px 24px;text-align:center}
+.ev-wait p,.ev-live p{color:#dfe8f2}
+.ev-count{font-size:34px;font-weight:800;color:#fff !important;margin:6px 0;font-variant-numeric:tabular-nums}
+.ev-badge{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.08em;border:1px solid #9fc3e6;color:#cfe3f7;border-radius:999px;padding:2px 12px;margin:0}
+.ev-badge.live{background:#d33;border-color:#d33;color:#fff}
+.ev-player{background:#12314f;border-radius:var(--r2);overflow:hidden}
+.ev-screen{min-height:360px;padding:26px 28px 18px;color:#fff;display:flex;flex-direction:column}
+.ev-slide h3{font-size:27px;margin:4px 0 14px;color:#fff}
+.ev-slide ul{margin:0;padding-left:1.2em;font-size:19px;line-height:1.8;color:#e7eef6}
+.ev-slide li::marker{color:var(--gold)}
+.ev-no{font-size:12.5px;color:#9fc3e6;margin:0}
+.ev-end p{color:#dfe8f2;font-size:17px}
+.ev-cap{margin:auto 0 0;padding-top:18px;font-size:15px;line-height:1.85;color:#cfdbe8;border-top:1px solid rgba(255,255,255,.15)}
+.ev-bar{height:4px;background:rgba(255,255,255,.15)}
+.ev-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.ev-ctl{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:10px 14px;background:#0d2640}
+.ev-ctl button{font:inherit;font-size:14px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:var(--r);padding:6px 12px;cursor:pointer}
+.ev-ctl .ev-badge{margin-right:auto}
+.ev-ask{margin:16px 0}
+.ev-quiz{background:#fff;border:1px solid var(--line);border-radius:var(--r2);padding:6px 20px 16px;margin:22px 0}
+.ev-q{margin:14px 0}
+.ev-qq{font-weight:700;color:#12314f}
+.ev-q button{display:block;width:100%;text-align:left;font:inherit;font-size:15.5px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:6px 0;cursor:pointer;color:var(--ink)}
+.ev-q button.ok{border-color:#2e8b57;background:#eaf6ef;font-weight:700}
+.ev-q button.ng{border-color:#c44;background:#fbecec}
+.ev-exp{font-size:14.5px;line-height:1.8;background:#f5f8fb;border-radius:var(--r);padding:10px 12px}
+.ev-script{margin:26px 0 10px;border:1px solid var(--line);border-radius:var(--r2);padding:10px 16px;background:#fff}
+.ev-script summary{cursor:pointer;font-weight:700;color:#12314f}
+.ev-script h3{font-size:16px;color:#12314f;margin:16px 0 4px}
+.ev-script p{font-size:15px;line-height:1.85}
+@media (max-width:720px){
+  .ev-how{grid-template-columns:1fr}
+  .ev-screen{min-height:300px;padding:18px 16px 14px}
+  .ev-slide h3{font-size:21px}
+  .ev-slide ul{font-size:16px}
+  .ev-cap{font-size:14px}
+  .ev-count{font-size:26px}
+}

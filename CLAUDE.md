@@ -366,3 +366,12 @@
 - 一覧は `data/free-reports.json`（status は draft か published）、本文は `data/reports/free/<id>.html`、PDF は `node scripts/free_report_pdf.mjs <id>`（下見は `--out`）。ページ・一覧 `reports/free/`・メニューは `scripts/reports.py` の `build_free_all` と `scripts/build.py` の `_report_menu` が json から作る
 - published にするのは佐藤さんの確認のあとだけ。数字は一次資料を開いて確かめたものだけ。社内の情報は載せない
 
+
+## 月1回の無料勉強会（2026-12-17）
+
+- 佐藤さんの依頼「決まった日に集まる場を自動化して」。形は佐藤さんの決定「録画を流して、かつ質問はサットAIに」。佐藤さんは出演しない（顔も声も出さない）
+- 毎月第3水曜 20:00（`data/events.json` の rule）。10分以内の講義（スライドと合成音声。声は阿井田茂）を、会場のページ `events/<YYYY-MM>/` で一斉に流す。途中から入った人はその時点から聞く。終わったら見逃し配信。講義のあとに確かめの3問。質問は「この回についてサットAIに質問する」（ai/?about=events/<回>/）。ページは `scripts/events.py`、画面は `assets/events.js`・`events.css`
+- 台本は `course/events/<話>.yaml`（事実は講座の無料の範囲の本文にあることだけ。全角のコロンを使わない）。その月の話は `plan`、無ければ台本のある話からアンコールを自動で当てるので、台本が増えなくても毎月開かれる。新しい台本はプルリクエストにし、`.github/workflows/event-audio.yml` が音声（`assets/events/<話>/`）を作ってブランチに載せる。音声が無い話は字幕だけで進む
+- 申し込みは `supabase/events.sql`（event_signups。SQL Editor で実行する）。サイトはメールアドレス、LINE は「勉強会」と送る（`line-webhook`。「勉強会停止」で取り消し）。「毎月の案内も受け取る」人は、毎月の回に自動で申し込まれる
+- 受け付け・前日・当日・あとの案内は、非公開のリポジトリの `ops/events/run.py`（1時間ごと、止めるのは `ops/switches.json` の events）。火・金の LINE の記事の配信は、8日以内に回があれば告知を1行添える（`scripts/ops/line_articles.py`）。予定の一覧 `events/feed.json` を、LINE と ops と記事の配信が読む
+- 申し込みの数を報告するときは、数え始め（2026-12-13 20:50 JST）より後の、運営の人を除いた数だけ

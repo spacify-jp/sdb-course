@@ -1,0 +1,14 @@
+{
+ "_note": "月1回の無料勉強会（events/。2026-12-17 佐藤さんの依頼「決まった日に集まる場を自動化して」）。決まりは CLAUDE.md の「月1回の無料勉強会」。回は rule の日に自動で決まる。plan に無い月は、公開済みの台本からアンコールを自動で当てる",
+ "on": true,
+ "name": "衛星データの無料勉強会",
+ "short": "無料勉強会",
+ "copy": "毎月第3水曜の夜、10分以内の講義と3問で、衛星データの要点をひとつ",
+ "rule": {"nth": 3, "weekday": 2, "time": "20:00", "first": "2027-01"},
+ "voice": "解説の声は合成音声（阿井田茂）です。質問には、その場でサットAIが答えます",
+ "plan": {"2027-01": "orbit", "2027-02": "free-data"},
+ "talks": [
+  {"id": "orbit", "script": "course/events/orbit.yaml"},
+  {"id": "free-data", "script": "course/events/free-data.yaml"}
+ ]
+}

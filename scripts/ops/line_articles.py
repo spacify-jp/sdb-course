@@ -176,6 +176,20 @@ def pick(arts, today, who):
     return cases[(n.week * 2 + (who - 1)) % len(cases)], 0
 
 
+def next_event(today):
+    """月1回の無料勉強会（events/feed.json）。次の回が今日から8日以内なら、その回（2026-12-17）"""
+    try:
+        with urllib.request.urlopen(SITE + "events/feed.json", timeout=30) as r:
+            ss = json.loads(r.read())["sessions"]
+    except Exception:  # noqa: BLE001
+        return None
+    for s in ss:
+        d = dt.date.fromisoformat(s["starts"][:10])
+        if today <= d <= today + dt.timedelta(days=8):
+            return s
+    return None
+
+
 def message(a, n_new, today, who):
     desc = a.get("desc", "").strip()
     if len(desc) > 90:
@@ -187,6 +201,10 @@ def message(a, n_new, today, who):
     else:
         parts.append("研修がないと、何をどの順に学ぶかも自分で決めることになります。この記事の仕事に、自分の経験はどう当たる？ 経験と仕事の対応表と、業界の最初の言葉をまとめました\n"
                      f"{SITE}career/?from=LINE")
+    ev = next_event(today)
+    if ev:
+        parts.append(f"無料勉強会のお知らせ　{ev['when']}\n「{ev['title']}」\n登録なしで参加でき、質問はその場でサットAIが答えます。このトークで「勉強会」と送ると、前日と当日にお知らせします\n"
+                     f"{SITE}{ev['url']}?from=LINE")
     if n_new > 1:
         parts.append(f"ほかにも新しい記事があります\n{SITE}articles/all/?from=LINE")
     # 月の最初の配信にだけ、ご意見の案内（毎回だとうるさいため）

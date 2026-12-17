@@ -109,13 +109,15 @@ export function prefsText(st: State) {
 }
 
 // 送られた言葉から、することを決める（6桁のコード・学習案内と記事の配信の停止と再開・設定の確認）。関係ない言葉は null（サットAIへ）
-type Intent = { kind: "link"; code: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
+type Intent = { kind: "link"; code: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" | "ev-join" | "ev-leave" };
 export function intent(text: string): Intent | null {
   const t = text.normalize("NFKC").trim();
   const m = t.match(/^(?:連携コード|コード)?\s*(\d{6})$/);   // サイトのボタンで開くと「連携コード 123456」が入っている
   if (m) return { kind: "link", code: m[1] };
   if (/^(記事停止|記事の?(配信)?を?(止める|停止)|ニュースを?(止める|停止))$/.test(t)) return { kind: "art-off" };
   if (/^(記事再開|記事の?(配信)?を?(受け取る|再開|開始)|ニュースを?(受け取る|再開|開始))$/.test(t)) return { kind: "art-on" };
+  if (/^(勉強会(を?(止める|停止|取り消す|キャンセル))|勉強会停止)$/.test(t)) return { kind: "ev-leave" };
+  if (/^(勉強会|勉強会に?(参加|申し込む|申込))$/.test(t)) return { kind: "ev-join" };
   if (/^(配信停止|すべて停止|全部停止)$/.test(t)) return { kind: "all-off" };
   if (/^(配信の?設定(を見る)?|設定)$/.test(t)) return { kind: "prefs" };
   if (/^(停止|学習案内を?(止める|停止)|ストップ)$/.test(t)) return { kind: "off" };
@@ -145,6 +147,31 @@ async function allOff(line: string, token: string) {
 async function prefs(line: string, token: string) {
   const st = await state(line);
   await send(token, [{ type: "text", text: prefsText(st), quickReply: quick(st) }]);
+}
+
+// 月1回の無料勉強会（2026-12-17。scripts/events.py、supabase/events.sql）。「勉強会」で次の回に申し込み、毎月の案内も受け取る。
+// 前日・当日・あとの案内は、非公開のリポジトリの ops/events/run.py がプッシュで送る。「勉強会停止」で取り消す
+type EvSession = { id: string; title: string; when: string; url: string; starts: string; ends: string; lead: string };
+async function nextEvent(): Promise<EvSession | null> {
+  try {
+    const d = await (await fetch(SITE + "events/feed.json", { signal: AbortSignal.timeout(10_000) })).json();
+    const now = Date.now();
+    return (d.sessions || []).find((s: EvSession) => Date.parse(s.ends) > now) || null;
+  } catch (e) { console.error("events feed", String(e)); return null; }
+}
+export function evJoinText(s: EvSession) {
+  return ["無料勉強会に申し込みました。", "", s.when, s.title, "", s.lead, "", "会場（当日このページを開くと始まります）", SITE + s.url + "?from=line-event", "",
+    "前日と当日に、このトークでお知らせします。毎月の勉強会の案内も届きます。取り消すときは「勉強会停止」と送ってください。"].join("\n");
+}
+async function evJoin(line: string, token: string) {
+  const s = await nextEvent();
+  if (!s) return send(token, [{ type: "text", text: "次の勉強会の予定を、いま読み込めませんでした。少し時間をおいて、もう一度「勉強会」と送ってください。\n" + SITE + "events/" }]);
+  await rpc("event_line_join", { p_line: line, p_session: s.id });
+  await send(token, [{ type: "text", text: evJoinText(s), quickReply: quick(await state(line)) }]);
+}
+async function evLeave(line: string, token: string) {
+  await rpc("event_line_leave", { p_line: line });
+  await send(token, [{ type: "text", text: "勉強会の申し込みと、毎月の案内を取り消しました。また参加するときは「勉強会」と送ってください。", quickReply: quick(await state(line)) }]);
 }
 
 // ふだんの質問は、LINE の中でサットAIが答える（2026-12-16 佐藤さん「LINEユーザーはその時点で会員登録みたいなものだから、すぐにサットAIを使えるようにして」）。
@@ -243,6 +270,8 @@ async function handle(e: Ev) {
   }
   if (it.kind === "art-on" || it.kind === "art-off") return articles(line, it.kind === "art-on", token);
   if (it.kind === "all-off") return allOff(line, token);
+  if (it.kind === "ev-join") return evJoin(line, token);
+  if (it.kind === "ev-leave") return evLeave(line, token);
   if (it.kind === "prefs") return prefs(line, token);
   return daily(line, it.kind === "on", token);
 }

@@ -251,6 +251,7 @@ def build_exam(b):
     body = b.pagehead("合格証の照会", "SD認定（衛星データビジネス活用・衛星データ解析実技）の合格証の番号から、Spacify合同会社が発行した有効な合格証かを確かめられます。",
                       ((r, "トップ"),), "Certificate") + """
 <div class="wrap" style="padding-top:22px;padding-bottom:60px"><div id="certificate"><noscript><p>照会には JavaScript を有効にしてください。</p></noscript></div></div>"""
+    body = body.replace('<div id="certificate">', f'<p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">{esc(SD_NOTE)}<a href="{r}sd/">SD認定について</a></p><div id="certificate">', 1)
     b.pub_page(path, "合格証の照会", "SD認定の合格証の番号から、Spacify合同会社が発行した有効な合格証かを確かめるページ。お名前と得点は表示しません。", body, "",
                page="certificate", scripts=("assets/store.js", "assets/sync.js", "assets/vendor/qrcode-generator-2.0.4.js", "assets/cert.js"))
 
@@ -264,3 +265,83 @@ def build_learn(b):
             continue
         b.learn_shell(f"learn/{cid}/index.html", c["course"], cid, f"course/certs/{cid}/course.js", base=f"course/certs/{cid}/")
 
+
+
+# ---------------------------------------------------------------- SD認定の案内（sd/。2026-12-18 佐藤さんの決定「独自資格に軸足を置く」）
+# 検定対策は入口、ゴールは SD認定。検定の受験者にも「合格の先に SD認定」を見せる。
+# 書き方の決まり（CLAUDE.md）。SD認定と書くときは、当社独自の認定で、サテライトデータビジネス検定とは別のものだと同じ文脈で添える。
+# まだ無い資格（分野ごとの SD認定など）を、受けられるように書かない。
+SD_NOTE = "「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。"
+
+
+def sd_box(r, esc, where=""):
+    """講座の紹介・試験情報・模擬試験の結果などに置く「合格の先に、SD認定」の囲み"""
+    c = next((x for x in load_cached()["certs"] if x.get("examOpen", True)), None)
+    if not c:
+        return ""
+    q = f"?from={where}" if where else ""
+    return f"""<div class="panel sd-next"><p class="eyebrow">Next</p><h3>検定の準備の先に、SD認定</h3>
+<p>検定対策で身につけた衛星データの基礎を、仕事で使う判断まで進めたら、名刺や履歴書に「{esc(c['sdTitle'])}」と書けます。いつでも受けられて、受験料は{esc(c['examFee'])}（税込）。講座は会員プランに含みます。</p>
+<p class="sd-note">{esc(SD_NOTE)}</p>
+<p class="plan-cta-btns"><a class="btn gold" href="{r}sd/{q}">SD認定について見る</a><a class="btn line" href="{r}courses/{c['id']}/sample/{q}">無料の模擬試験を解く</a></p></div>"""
+
+
+_CACHE = {}
+
+
+def load_cached():
+    if "d" not in _CACHE:
+        from pathlib import Path
+        _CACHE["d"] = load(Path(__file__).resolve().parent.parent)
+    return _CACHE["d"]
+
+
+def build_sd(b):
+    """SD認定の案内ページ（sd/）。今受けられる認定、取ったあとに使えるもの、書き方、会社・団体の方へ"""
+    data = load(b.ROOT)
+    esc = b.esc
+    path = "sd/index.html"; r = b.rel(path)
+    rows = []
+    for c in data["certs"]:
+        if c.get("examOpen", True):
+            st = f'<span class="tag gold">受付中</span>'
+            act = f'<a class="btn gold small" href="{r}courses/{c["id"]}/exam/">受験を申し込む</a><a class="btn line small" href="{r}courses/{c["id"]}/">講座と資格の内容</a>'
+            meta = f'受験料 {esc(c["examFee"])}（税込）。{esc(c["examWhen"])}'
+        else:
+            st = f'<span class="tag gray">準備中</span>'
+            act = f'<a class="btn line small" href="{r}courses/{c["id"]}/">講座の内容</a>'
+            meta = "検定は準備中です。受験の申し込みは止めています。"
+        rows.append(f"""<div class="panel sd-cert">{st}<h3>{esc(c['sdTitle'])}</h3>
+<p class="sd-cert-sub">{esc(c['cert'])}（{esc(c['course'])}）</p><p>{esc(c['card'])}</p><p class="sd-cert-meta">{meta}</p><p class="plan-cta-btns">{act}</p></div>""")
+    open_c = next((c for c in data["certs"] if c.get("examOpen", True)), data["certs"][0])
+    body = b.pagehead("SD認定", "学んだことを、名刺や履歴書に書ける形に。" + esc(SD_NOTE), ((r, "トップ"), (f"{r}courses/", "学ぶ")), "SD Certification", team=True) + f"""
+<div class="narrow" style="padding-top:30px;padding-bottom:60px"><div class="prose">
+<h2>SD認定とは</h2>
+<p>SD認定は、衛星データを使う側の判断と知識を、当社が出題し、合格した人に合格証を発行する認定です。SD は Satellite to Decision（衛星から、判断へ）の頭文字です。</p>
+<p>合格証の番号から、だれでも本物かを確かめられます。会社の人事や取引先が、履歴書や名刺に書かれた SD認定を、その場で照会できます。</p>
+<h2>検定の準備と、SD認定の関係</h2>
+<p>サテライトデータビジネス検定は、衛星データビジネスの基礎を広く問う外部の検定です。SD認定は、その基礎の上で、仕事で衛星データを選ぶ・買う・社内に説明する判断を問います。検定の準備で学んだことは、そのまま SD認定の前提になります。</p>
+<p>どちらか一方だけを受けることもできます。検定の日程と範囲は、検定の公式サイトでご確認ください。</p>
+</div>
+<h2 class="cert-h" id="list">SD認定の一覧</h2>
+<div class="sd-certs">{''.join(rows)}</div>
+<div class="prose">
+<h2 id="use">合格したら、使えるもの</h2>
+<ul><li><b>日本語と英語の合格証</b>（PDF に保存できます）</li>
+<li><b>照会のページ</b>。合格証の番号だけで、有効か・認定の名前・合格日が分かります。お名前と得点は出しません。会社が履歴書のお名前を入れると、一致するかだけが分かります（<a href="{r}certificate/">照会のページ</a>）</li>
+<li><b>バッジ</b>。SNS 向けの丸いバッジと、名刺やメールの署名向けの横長のバッジ（照会の QR つき）</li>
+<li><b>LinkedIn への追加</b>。合格証のページのボタンから、資格の欄に追加できます</li></ul>
+<h2 id="write">名刺や履歴書への書き方</h2>
+<p>履歴書の資格欄には、合格した年月と認定の名前を略さずに書き、当社独自の認定であることを添えます。</p>
+<ul><li>履歴書の例　「20XX年X月　{esc(open_c['sdTitle'])} 合格（Satellite to Decision 独自の認定）」</li>
+<li>名刺の例　「{esc(open_c['sdTitle'])}」と、照会の QR つきの横長のバッジ</li></ul>
+<p>名刺に資格を載せてよいかは、会社の決まりを確かめてください。</p>
+<h2 id="business">会社・団体の方へ</h2>
+<p>社内研修の修了の条件として、SD認定を使えます。受講者の講座の進み具合と、SD認定の合否と合格証の番号は、法人ライセンスの担当者の画面で確かめられます。受験料は1人{esc(open_c['examFee'])}で、講座と研修の費用は個別にお見積もりします。</p>
+<p><a href="{r}business/">法人の方へ</a>　<a href="{r}contact/?kind=business">お問い合わせ</a></p>
+</div>
+<p class="sd-note">{esc(SD_NOTE)}出題と合格証の発行は Spacify合同会社が行います。</p>
+</div>"""
+    b.pub_page(path, "SD認定（Satellite to Decision 独自の認定）",
+               "SD認定は、衛星データを使う側の判断と知識を問う Satellite to Decision 独自の認定です。いま受けられる認定、合格証と照会、名刺や履歴書への書き方、研修での使い方。サテライトデータビジネス検定とは別のものです。",
+               body, "courses/")

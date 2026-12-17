@@ -1120,6 +1120,16 @@ def career_page(o, n):
     pub_page(path, "宇宙業界に転職したい方へ　自習の道筋", "宇宙業界 転職を考えている方へ。社内研修の外でも、学ぶ順番はここにある。無料のミニ講座「宇宙業界の仕事入門」、宇宙ビジネスの仕事の種類、今の経験（営業・企画・データ分析など）と仕事の対応表、求人の探し方、最初に知っておきたい言葉、サテライトデータビジネス検定の勉強をどう生かすか。", body, "courses/")
 
 
+# 用語集の言葉に、検定対策講座の章のほかの読み先を足す（2026-12-18 成長の打ち手）。
+# 検索で「宇宙活動法 改正」を調べた人に、改正の中身を学べる講座と、無料で読める一次資料への道を出す。
+GL_MORE = {
+    "宇宙活動法": (
+        ("courses/space-transport/", "2026年の改正（衛星を載せない試験の打ち上げ、衛星ではない物体、落ちたときの賠償）は、宇宙輸送の技術とビジネス講座の第4章で学べます（会員。第1章は無料）"),
+        ("https://www.cao.go.jp/houan/pdf/221/221_2gaiyou.pdf", "改正の法律案の概要（内閣府、一次資料。2026年6月に成立）"),
+    ),
+}
+
+
 def glossary_page(o, n):
     """glossary/：用語集を、検索エンジンにも読める普通のページにする（2026-12-14 成長の打ち手）。
     学習画面の用語集（learn/#glossary）は JS で描くので、検索からは中身が見えない。言葉と一言の説明は course/glossary.js のまま。
@@ -1136,7 +1146,9 @@ def glossary_page(o, n):
         rows = "".join(
             f'<div class="gl-item" style="padding:12px 0;border-bottom:1px solid #e3e8ef"><b style="font-size:17px">{esc(g["term"])}</b>'
             f'<p style="margin:4px 0 2px">{esc(g["summary"])}</p>'
-            f'<a style="font-size:13.5px" href="{r}learn/#{cid}{"/" + g["step"] if g.get("step") else ""}">第{c["no"]}章の本文で読む{"（会員）" if c.get("paid") else "（無料）"}</a></div>'
+            f'<a style="font-size:13.5px" href="{r}learn/#{cid}{"/" + g["step"] if g.get("step") else ""}">第{c["no"]}章の本文で読む{"（会員）" if c.get("paid") else "（無料）"}</a>'
+            + "".join(f'<br><a style="font-size:13.5px" href="{u if u.startswith("http") else r + u}"{" target=\"_blank\" rel=\"noopener\"" if u.startswith("http") else ""}>{esc(t)}</a>' for u, t in GL_MORE.get(g["term"], ()))
+            + '</div>'
             for g in groups[cid])
         toc.append(f'<li><a href="#g-{cid}">第{c["no"]}章 {esc(c["title"])}</a>（{len(groups[cid])}語）</li>')
         secs.append(f'<h2 id="g-{cid}" style="font-size:20px;margin:34px 0 8px">第{c["no"]}章 {esc(c["title"])} {lock}</h2>'
@@ -1154,7 +1166,7 @@ def glossary_page(o, n):
                     ((r, "トップ"), (f"{r}courses/sdb/", "検定対策講座")), "Glossary") + f"""
 <div class="narrow" style="padding-top:24px;padding-bottom:60px"><div class="prose">
 <p>説明は、講座の本文の言葉にそろえています。「無料」の章（第1〜2章）は、ログインなしで本文まで読めます。「会員」の章の本文は会員プランで読めます。言葉を覚えるなら、<a href="{r}learn/#cards/s1">暗記カード</a>（科目1・2は登録なしで使えます）もどうぞ。</p>
-<ul>{"".join(toc)}{'<li><a href="#g-fields">分野の講座の言葉（観測・測位・通信・気象）</a></li>' if field_words else ""}</ul>
+<ul>{"".join(toc)}{'<li><a href="#g-fields">分野の講座の言葉（観測・測位・通信・気象・分野をまたぐ）</a></li>' if field_words else ""}</ul>
 {"".join(secs)}
 {field_words}
 <h2>次の一歩</h2>

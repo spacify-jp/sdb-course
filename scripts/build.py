@@ -1513,6 +1513,33 @@ def learn_top(o):
     pub_page(path, "学ぶ　衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（地球観測の基礎、衛星測位〔GNSS・みちびき〕の基礎、測位ビジネス活用、衛星通信の基礎、衛星通信ビジネス活用、気象衛星の基礎、気象データ活用、衛星開発の基礎、サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
 
 
+def business_hero(r):
+    """法人の方へ（business/）の最初の画面。2026-12-17 佐藤さん「デザインUXが悪いから、デザイン変えて」。
+    左に見出しと2つのボタン（見積もり・要件の相談）、右に担当者の画面のイメージ（ご利用イメージ。実在の会社・数字ではない）、下に運営・監修の帯。スマホは縦1列"""
+    rows = "".join(f'<li><span>受講者 {n}</span><i><b style="width:{w}%"></b></i><em>{s}ステップ</em></li>'
+                   for n, w, s in (("A", 86, 82), ("B", 64, 61), ("C", 41, 39), ("D", 23, 22)))
+    return f"""<section class="bz-hero"><div class="bz-earth" aria-hidden="true"></div>{ORBIT}<div class="wrap bz-hero-in">
+<div class="bz-copy">
+<div class="crumbs"><a href="{r}">トップ</a><span>›</span>法人の方へ</div>
+<p class="bz-eyebrow">For Organizations</p>
+<h1>衛星データを、<br><em>チームの共通言語</em>に。</h1>
+<p class="bz-lead">社内に教えられる先輩がいなくても、部署のみんなが同じ物差しで衛星データを読み、判断できるように。講座のチームライセンスから研修、説明用の資料、PoCと事業者選びの相談まで、部署や団体でまとめて使えます。</p>
+<div class="bz-ctas">
+<a class="bz-btn gold" href="#quote"><span><small>見積書をメールでお送りします</small>お見積もりを依頼する</span><b aria-hidden="true">→</b></a>
+<a class="bz-btn out" href="#rfp"><span><small>衛星データで調べたいことがある方へ</small>要件（RFI・RFP）を相談する</span></a>
+</div>
+<ul class="bz-checks"><li>見積書・請求書・領収書</li><li>請求書払い（銀行振込）</li><li>事業者から紹介料を受け取らない</li></ul>
+</div>
+<div class="bz-vis" aria-hidden="true">
+<img class="bz-sat" src="{r}assets/sats/landsat.webp" alt="" width="640" height="400" loading="eager">
+<div class="bz-chip">担当者の画面で<b>進み具合が見える</b>受講者を足すのも担当者だけで</div>
+<div class="bz-card"><p class="bz-card-h">チームの進み具合<span>ご利用イメージ</span></p><p class="bz-card-t">〇〇部　受講者 8名</p><ul>{rows}</ul></div>
+</div>
+</div>
+<div class="bz-team"><div class="wrap">{team_band(r)}</div></div>
+</section>"""
+
+
 def business_body(r):
     """法人の方へ：料金表と、見積り依頼のフォーム"""
     E = html.escape
@@ -1533,69 +1560,92 @@ def business_body(r):
             "vendor_selection": "要件の整理、比べる観点と比較表、問い合わせの文案。決めるのは貴社です。事業者から紹介料は受け取りません",
             "poc_review": "PoCの計画書への書面のコメントと、60分の打ち合わせ"}
     svc = {p["sku"]: p for p in d["price"]}
-    def card(sku, what, link=""):
-        p = svc[sku]
-        return (f"<tr><th>{E(p['item'])}</th><td>{what}{link}</td>"
-                f"<td style='white-space:nowrap'>{yen(p['price'])}<br><span style='font-size:12.5px;color:var(--muted)'>{E(p['unit'])}</span></td></tr>")
-    def group(h, rows):
-        return f"<h3>{h}</h3><div class=\"scroll-x\"><table style=\"display:table;table-layout:fixed;min-width:560px\"><colgroup><col style=\"width:31%\"><col><col style=\"width:9.5em\"></colgroup><thead><tr><th>サービス</th><th>中身</th><th>料金（税込）</th></tr></thead><tbody>{rows}</tbody></table></div>"
     def yen(v):
         return f"{v:,}円" if isinstance(v, int) else E(str(v))
-    rows = "".join(f"<tr><td>{E(p['item'])}</td><td>{E(p['unit'])}</td><td style='text-align:right;white-space:nowrap'>{yen(p['price'])}</td><td>{E(note.get(p['sku'], ''))}</td></tr>" for p in d["price"])
+    def svc_card(sku, what, link="", name=None, price=None, unit=None):
+        p = svc.get(sku, {})
+        return (f'<article class="bz-svc"><h4>{E(name or p["item"])}</h4><p>{what}{link}</p>'
+                f'<p class="bz-price"><b>{price or yen(p["price"])}</b><span>{E(unit or p["unit"])}</span></p></article>')
+    def group(no, h, cards):
+        return f'<div class="bz-group"><h3><span>{no}</span>{h}</h3><div class="bz-svcs">{cards}</div></div>'
+    def _np(p):
+        return f"<p>{E(note[p['sku']])}</p>" if note.get(p["sku"]) else ""
+    # 料金表はスマホで横にはみ出さないよう、表でなく行のカードにする（2026-12-17 佐藤さん「デザインUXが悪い」）
+    rows = "".join(f'<li><div class="bz-pl-h"><b>{E(p["item"])}</b><span class="bz-pl-p">{yen(p["price"])}</span></div>'
+                   f'<p class="bz-pl-u">単位　{E(p["unit"])}</p>{_np(p)}</li>' for p in d["price"])
     services = (
-        group("上司や関係部署に、衛星データのことを説明しなければならない",
-              card("slide_kit", "衛星データでできること・できないこと、光学とSARの違い、データの選び方と費用の考え方を、社内の説明に使えるスライドにまとめた素材です。社名を入れ、図や文を直して使えます（社内での利用に限ります）")
-              + card("template_review", "衛星データを使う社内の提案書、データや事業者の比較表、発注仕様書のテンプレートです。貴社が書いたものを添削し、抜けやすい点（撮影の頻度、雲、納期、ライセンスの範囲など）にコメントを付けて返します"))
-        + group("同僚にも学ばせたいが、社内に教えられる人がいない",
-                "<tr><th>チームライセンス</th><td>会員プランと同じ中身（検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート・サットAI）を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</td>"
-                "<td style='white-space:nowrap'>個別にお見積もり<br><span style='font-size:12.5px;color:var(--muted)'>1席・1か月か1年</span></td></tr>"
-                + card("pdf_corp", "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れるライセンスです（会員プランで受け取る PDF は、受け取った本人だけが読めます）", f'（<a href="{r}shop/pdf/">PDF版について</a>）')
-                + card("study_pack", "講師がいなくても、社内の方が進行役になって開ける勉強会のセットです。60〜90分の台本、説明用のスライド、ワークシート、確認テスト10問（解説つき）が入ります")
-                + card("corp_training", "衛星データの実務に携わる講師が、貴社の業務の場面に合わせて行う研修です。オンラインのみで行います（訪問はしていません）"))
-        + group("導入やPoCが始まったが、進め方を判断する物差しがない",
-                card("retainer", "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談を組み合わせた顧問です。質問の回数を決めて使うなら、下の料金表の「有料の顧問チャット（法人）」もあります")
-                + card("vendor_selection", "衛星データや解析の事業者を選ぶときに、要件の整理、比べる観点と比較表、問い合わせの文案づくり、届いた提案の読み比べを手伝います。決めるのは貴社です。特定の事業者を勧めることはなく、事業者から紹介料などのお金は受け取りません", f'（<a href="{r}about/#policy">中立性の方針</a>）')
-                + card("poc_review", "PoC（試しの導入）の計画書を読み、目的と評価の指標、データの選び方、期間と費用、衛星データでできないことの扱いについて、書面でコメントを返し、60分の打ち合わせでご説明します"))
+        group(1, "上司や関係部署に、衛星データのことを説明しなければならない",
+              svc_card("slide_kit", "衛星データでできること・できないこと、光学とSARの違い、データの選び方と費用の考え方を、社内の説明に使えるスライドにまとめた素材です。社名を入れ、図や文を直して使えます（社内での利用に限ります）")
+              + svc_card("template_review", "衛星データを使う社内の提案書、データや事業者の比較表、発注仕様書のテンプレートです。貴社が書いたものを添削し、抜けやすい点（撮影の頻度、雲、納期、ライセンスの範囲など）にコメントを付けて返します"))
+        + group(2, "同僚にも学ばせたいが、社内に教えられる人がいない",
+                svc_card("", "会員プランと同じ中身（検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート・サットAI）を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます",
+                         name="チームライセンス", price="個別にお見積もり", unit="1席・1か月か1年")
+                + svc_card("pdf_corp", "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れるライセンスです（会員プランで受け取る PDF は、受け取った本人だけが読めます）", f'（<a href="{r}shop/pdf/">PDF版について</a>）')
+                + svc_card("study_pack", "講師がいなくても、社内の方が進行役になって開ける勉強会のセットです。60〜90分の台本、説明用のスライド、ワークシート、確認テスト10問（解説つき）が入ります")
+                + svc_card("corp_training", "衛星データの実務に携わる講師が、貴社の業務の場面に合わせて行う研修です。オンラインのみで行います（訪問はしていません）"))
+        + group(3, "導入やPoCが始まったが、進め方を判断する物差しがない",
+                svc_card("retainer", "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談を組み合わせた顧問です。質問の回数を決めて使うなら、下の料金表の「有料の顧問チャット（法人）」もあります")
+                + svc_card("vendor_selection", "衛星データや解析の事業者を選ぶときに、要件の整理、比べる観点と比較表、問い合わせの文案づくり、届いた提案の読み比べを手伝います。決めるのは貴社です。特定の事業者を勧めることはなく、事業者から紹介料などのお金は受け取りません", f'（<a href="{r}about/#policy">中立性の方針</a>）')
+                + svc_card("poc_review", "PoC（試しの導入）の計画書を読み、目的と評価の指標、データの選び方、期間と費用、衛星データでできないことの扱いについて、書面でコメントを返し、60分の打ち合わせでご説明します"))
     )
     terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"])
     opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
                    for p in d["price"])
-    return f"""<div class="prose">
-<div class="rf-top"><p><b>衛星データで調べたいことがある方へ。</b><br>要件（RFI・RFP）を入れると、当社が整えて解析事業者に取り次ぎます。</p><a class="btn gold" href="#rfp">要件の相談について</a></div>
-<h2 id="scenes">こんな課題に</h2>
-<div class="scroll-x"><table><thead><tr><th>課題</th><th>使えるもの</th></tr></thead><tbody>
-<tr><th>社内に、衛星データを教えられる先輩がいない</th><td>検定対策講座の講座ライセンス。何から、どの順に学ぶかを示します。担当者の画面で進み具合を見られます</td></tr>
-<tr><th>異動や中途採用の人が、ひとりで学ぶしかない</th><td>1ステップ約5分の講座と練習問題、場面ごとの<a href="{r}courses/#routes">学ぶ順番</a>。通勤や昼休みにも進められます</td></tr>
-<tr><th>できる人を見分ける物差しがない</th><td>サテライトデータビジネス検定（外部の検定）の準備と模擬試験の点、当社の独自資格（<a href="{r}courses/marketer/">ビジネス活用</a>・<a href="{r}courses/analysis/">解析実技</a>）の団体受験</td></tr>
-</tbody></table></div>
-<p>{SITE_NAME} の講座、独自資格の団体受験、レポートは、組織でもお使いいただけます。どれも公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
-<p><b>見積書・請求書・領収書に対応しています。</b>請求書払い（銀行振込）もできます。<a href="#paperwork">くわしく</a></p>
+    ico = lambda path: f'<span class="bz-ico"><svg viewBox="0 0 24 24" aria-hidden="true">{path}</svg></span>'
+    scenes = [
+        (ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 11v6M14 14h6"/>'),
+         "社内に、衛星データを教えられる先輩がいない", "何から、どの順に学ぶかが決まった講座を、部署の人数分まとめて。担当者の画面で進み具合を見られます。", ("チームライセンス", "勉強会パッケージ"), "#g2", ""),
+        (ico('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7 10h6M7 13h4"/>'),
+         "上司や関係部署に、衛星データを説明しなければならない", "直して使える説明用のスライドと、提案書・比較表・仕様書のテンプレートと添削。", ("スライド素材", "テンプレートと添削"), "#g1", ""),
+        (ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+         "できる人を見分ける物差しや、PoCの進め方の物差しがない", "当社の独自資格（衛星データビジネス活用検定〔仮〕）の団体受験と、PoCの計画書へのコメント、月1回の顧問。", ("団体受験", "PoC設計レビュー", "顧問契約"), "#g3", ""),
+        (ico('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>'),
+         "衛星データで調べたいことがあるが、だれに何を頼めばよいか分からない", "要件（RFI・RFP）を6つのステップで入れると、当社が整えて解析事業者に取り次ぎます。", ("要件の相談", "ベンダー選定支援"), "#rfp", " bz-dark"),
+    ]
+    scene_html = "".join(f'<a class="bz-scene{cls}" href="{href}">{i}<h3>{h}</h3><p>{t}</p><span class="bz-tags">{"".join(f"<i>{E(x)}</i>" for x in tags)}</span><span class="bz-more">くわしく見る →</span></a>'
+                         for i, h, t, tags, href, cls in scenes)
+    return f"""<div class="bz-band"><div class="wrap">
+<p class="bz-kicker">Scenes</p><h2 class="bz-h">こんな困りごとから、選べます</h2>
+<p class="bz-sub">どのサービスも、内容と量をうかがって個別にお見積もりします（独自資格の団体受験は1人1,000円・税込）。</p>
+<div class="bz-scenes">{scene_html}</div>
+</div></div>
+<div class="narrow bz-main">
+<div class="prose">
 <h2 id="services">法人向けのサービス</h2>
-<p>部署やチームの困りごとに合わせて選べます。料金は、どのサービスも内容と量をうかがってお見積もりします（独自資格の団体受験は1人1,000円・税込）。<a href="#quote">お見積もりの依頼</a>で品目に数を入れてください。どのサービスも {SITE_NAME}（Spacify合同会社）が独自に行うもので、サテライトデータビジネス検定の運営団体とは関係ありません。</p>
-{services}
+<p>部署やチームの困りごとに合わせて選べます。<a href="#quote">お見積もりの依頼</a>で品目に数を入れてください。どのサービスも {SITE_NAME}（Spacify合同会社）が独自に行うもので、公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+</div>
+<div id="g1"></div>{services.replace('<div class="bz-group"><h3><span>2', '<div class="bz-group" id="g2"><h3><span>2').replace('<div class="bz-group"><h3><span>3', '<div class="bz-group" id="g3"><h3><span>3')}
+<div class="prose">
 {rfp.business_section(r)}
 <h2 id="municipal">自治体の職員研修パッケージ</h2>
 <p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
-<ul>
-<li><b>講座ライセンス（人数分・1年）</b><br>衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</li>
-<li><b>自治体向けの事例集</b><br><a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</li>
-<li><b>研修キット</b><br>90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</li>
-</ul>
+</div>
+<div class="bz-trio">
+<div><b>講座ライセンス（人数分・1年）</b><p>衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</p></div>
+<div><b>自治体向けの事例集</b><p><a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</p></div>
+<div><b>研修キット</b><p>90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</p></div>
+</div>
+<div class="prose">
 <p>料金は、人数と期間をうかがってお見積もりします。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れ、人数をご要望の欄に書いてください。請求書払いに対応します。</p>
-<h2>料金表</h2>
-<div style="overflow-x:auto"><table class="tbl"><tr><th>品目</th><th>単位</th><th>料金</th><th>備考</th></tr>{rows}</table></div>
+<h2 id="prices">料金表</h2>
+</div>
+<ul class="bz-plist">{rows}</ul>
+<div class="prose">
 <h2>お支払いと条件</h2><ul>{terms}</ul>
 <p>個別の調査（受託調査）は当社では行っていません。衛星データで調べたいことがあるときは、<a href="#rfp">要件の相談</a>から解析事業者に取り次ぎます。研修は<a href="#services">法人研修</a>をご覧ください。</p>
 <h2 id="paperwork">見積書・請求書・領収書</h2>
-<ul>
-<li><b>見積書</b><br>下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</li>
-<li><b>請求書</b><br>請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</li>
-<li><b>領収書</b><br>発行が可能です</li>
-</ul>
-<p>稟議や経費精算で決まった書式（宛名、但し書き、発行日など）があるときは、ご要望の欄に書いてください。個人で申し込んだ会員プランを会社の経費にするときも、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から見積書・領収書をご依頼いただけます。</p>
-<h2 id="quote">お見積もりの依頼</h2>
-<p>品目と数を入れて送ると、担当者が内容を確かめて、ご入力のメールアドレスにお見積書をお送りします（席数・人数・期間・使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
 </div>
+<div class="bz-trio">
+<div><b>見積書</b><p>下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</p></div>
+<div><b>請求書</b><p>請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</p></div>
+<div><b>領収書</b><p>発行が可能です</p></div>
+</div>
+<div class="prose">
+<p>稟議や経費精算で決まった書式（宛名、但し書き、発行日など）があるときは、ご要望の欄に書いてください。個人で申し込んだ会員プランを会社の経費にするときも、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から見積書・領収書をご依頼いただけます。</p>
+</div>
+<div class="bz-quote" id="quote">
+<h2>お見積もりの依頼</h2>
+<p>品目と数を入れて送ると、担当者が内容を確かめて、ご入力のメールアドレスにお見積書をお送りします（席数・人数・期間・使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
 <form class="form" id="qf" novalidate>
   <div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>
   <div class="f"><label for="q-org">種類</label><select id="q-org"><option value="company">会社</option><option value="municipality">自治体</option><option value="university">大学</option><option value="kosen">高専</option><option value="other">その他の団体</option></select></div>
@@ -1610,6 +1660,7 @@ def business_body(r):
   <p class="err" id="q-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
 </form>
 <div class="done-box" id="q-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">依頼を受け付けました</h2><p>担当者が内容を確かめて、ご入力のメールアドレスにお見積書をお送りします。</p></div>
+</div></div>
 <script>
 (function(){{
   var $ = function(i){{ return document.getElementById(i); }};
@@ -2232,9 +2283,8 @@ def build_brand_pages(notices):
 
     # 法人の方へ（料金表は data/business-prices.json。見積り依頼は Supabase の quote_requests に入り、非公開のリポジトリの定期処理が見積書を返す）
     path = "business/index.html"; r = rel(path)
-    body = pagehead("法人の方へ", "社内に衛星データを教えられる先輩がいない。異動や中途採用の人が、ひとりで学ぶしかない。できる人を見分ける物差しがない。講座のチームライセンス、勉強会と研修、説明用の資料、顧問とPoCの相談まで、部署や団体でまとめて使えます。見積書・請求書・領収書に対応します。", ((r, "トップ"),), "For Organizations") + \
-        f'<div class="narrow" style="padding-top:30px;padding-bottom:60px">{business_body(r)}</div>'
-    pub_page(path, "法人の方へ　衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/", extra_head=f'<link rel="stylesheet" href="{r}assets/rfp.css">\n')
+    body = business_hero(r) + business_body(r)
+    pub_page(path, "法人の方へ　衛星データの社内教育と、できる人を見分ける物差し", "社内に衛星データを教えられる先輩がいない部署に。チームライセンス、勉強会パッケージ、法人研修、改変できる説明用スライド、提案書・仕様書の添削、顧問契約、ベンダー選定支援、PoC設計レビュー。見積書・請求書・領収書に対応。", body, "business/", extra_head=f'<link rel="stylesheet" href="{r}assets/rfp.css">\n<link rel="stylesheet" href="{r}assets/business.css">\n')
 
     # 無料の質問（AI が答える。受け口は Supabase の questions、回答は非公開のリポジトリの定期処理）
     path = "ask/index.html"; r = rel(path)

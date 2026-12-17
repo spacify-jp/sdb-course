@@ -79,6 +79,7 @@ function route(){
   closeNav(); $("#tocbtn").hidden = true;
   const hm = location.hash.match(/^#(ch\d+)(?:\/([\w-]+))?$/) || [];
   const id = hm[1], want = hm[2];
+  if (LS.au && !LS.au.paused && !(id && LS.chObj && LS.chObj.id === id)) LS.au.pause();   // 章の画面を離れたら、音声を止める
   const pg = (location.hash.match(/^#(about|privacy|external)$/) || [])[1];
   if (pg) { location.replace(INTL ? LROOT + "#" + pg : ROOT + (pg === "external" ? "privacy/#external" : pg + "/")); return; }
   if (/^#glossary/.test(location.hash)) return renderGlossary();
@@ -618,18 +619,88 @@ function reportLink(i){
 function bindNav2(i){ const p = $("#prev"), n = $("#next"); if (p) p.onclick = () => go(i - 1); if (n) n.onclick = () => { if (!checksOf(ch.steps[i]).length) complete(ch.steps[i].id); go(i + 1); }; }
 
 // ---- 音声解説（試験的。course.js の章に audio: "assets/audio/chNN/" がある章だけ） ----
+// 2026-12-18 成長の打ち手：通勤中に耳で聞く人のため、音声を画面の外の1つの Audio で流す（問題に答えたりステップを替えたりして画面を描き直しても止まらない）。
+// 終わったら同じ章の次のステップを続けて流し、画面もそのステップへ進める（「続けて聞く」。既定は入。sdb-listen-v1）。速さは次のステップでも保つ。
+// ロック画面・イヤホンの操作（MediaSession）に、ステップの題名と前後への移動を出す（実機の iPhone・Android でロック中の自動の続きはまだ確かめていない）。章の画面を離れたら止める
 const audioIndex = {};
+const LISTEN_KEY = "sdb-listen-v1";
+const LS = {au: null, dir: "", chObj: null, step: "", ix: null, ended: false};
+const listenPref = () => Object.assign({rate: 1, cont: true}, load(LISTEN_KEY, {}));
+const mmss = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
 function listenSlot(ch, s){
   const meta = COURSE.chapters.find(c => c.id === ch.id) || {};
   if (!meta.audio || s.kind) return "";
   setTimeout(() => fillListen(meta.audio, s.id), 0);
   return `<div class="listen" id="listen" data-step="${esc(s.id)}"></div>`;
 }
-// ---- 解説の動画（検定対策講座の日本語の画面だけ。build.py の write_step_videos が learn/videos.js に書く。動画の無いステップは出さない） ----
-function videoSlot(ch, s){
-  const v = LANG === "ja" && CID === "sdb" && !s.kind && (window.SDB_VIDEOS || {})[`${ch.id}/${s.id}`];
-  if (!v) return "";
-  return `<p class="step-video"><a href="${esc(v.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>解説動画で見る（YouTube・無料）</span></a></p>`;
+function listenAudio(){
+  if (LS.au) return LS.au;
+  const au = LS.au = new Audio();
+  au.preload = "none";
+  ["play", "pause", "timeupdate", "loadedmetadata", "durationchange"].forEach(ev => au.addEventListener(ev, syncListen));
+  au.addEventListener("ended", listenNext);
+  const MS = navigator.mediaSession;
+  if (MS) {
+    const set = (a, f) => { try { MS.setActionHandler(a, f); } catch(e) {} };
+    set("play", () => au.play().catch(() => {}));
+    set("pause", () => au.pause());
+    // 15秒の送り・戻しは画面のボタンだけにする（iPhone のロック画面は、送り・戻しがあると前後のステップへの移動を出さないため）
+    set("previoustrack", () => { const p = listenNeighbor(-1); if (p) listenPlay(p.id, true); });
+    set("nexttrack", () => { const n = listenNeighbor(1); if (n) listenPlay(n.id, true); });
+  }
+  return au;
+}
+// 同じ章の、音声のある前後のステップ
+function listenNeighbor(d){
+  const c = LS.chObj, ix = LS.ix;
+  if (!c || !ix) return null;
+  const list = c.steps.filter(x => !x.kind && ix.steps[x.id]);
+  const k = list.findIndex(x => x.id === LS.step);
+  return k < 0 ? null : list[k + d] || null;
+}
+function listenPlay(step, follow){
+  const au = listenAudio(), was = LS.step;
+  if (step !== LS.step || !au.src) { au.src = ROOT + LS.dir + step + ".mp3"; LS.step = step; }
+  LS.ended = false;
+  au.playbackRate = listenPref().rate;
+  au.play().catch(() => {});
+  const s = LS.chObj.steps.find(x => x.id === step) || {};
+  if (navigator.mediaSession && window.MediaMetadata) {
+    try { navigator.mediaSession.metadata = new MediaMetadata({title: s.title || "", artist: chLabel(LS.chObj), album: COURSE.title, artwork: [{src: ROOT + "assets/brand/satai-icon.png", sizes: "512x512", type: "image/png"}]}); } catch(e) {}
+  }
+  // 見ていたのが前のステップなら、画面も聞いているステップへ進める
+  if (follow && ch === LS.chObj && ch.steps[st.cur] && ch.steps[st.cur].id === was) { const j = ch.steps.findIndex(x => x.id === step); if (j >= 0) go(j); }
+  syncListen();
+}
+function listenNext(){
+  const n = listenPref().cont && listenNeighbor(1);
+  if (n) return listenPlay(n.id, true);
+  LS.ended = true; syncListen();
+}
+// 画面の箱（いま見ているステップの音声のときだけ）を、再生の状態に合わせる
+function syncListen(){
+  const box = $("#listen");
+  if (!box || !LS.au) return;
+  const au = LS.au, mine = box.dataset.step === LS.step && ch === LS.chObj;
+  const other = box.querySelector(".listen-other");
+  if (other) {
+    const s = LS.chObj && LS.chObj.steps.find(x => x.id === LS.step);
+    other.hidden = mine || au.paused || !s;
+    if (s && !other.hidden) other.querySelector("span").textContent = `「${s.title}」の音声を再生中`;
+  }
+  if (!mine) return;
+  const pl = box.querySelector(".listen-player"), btn = box.querySelector(".listen-btn");
+  if (!pl) return;
+  if (pl.hidden && !au.paused) { pl.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+  const play = box.querySelector(".lp-play"), seek = box.querySelector(".lp-seek");
+  play.textContent = au.paused ? "▶" : "❚❚";
+  play.setAttribute("aria-label", au.paused ? "再生" : "一時停止");
+  const dur = isFinite(au.duration) ? au.duration : Number(seek.max) || 0;
+  seek.max = String(Math.max(1, Math.round(dur)));
+  if (!seek.matches(":active")) seek.value = String(Math.floor(au.currentTime || 0));
+  box.querySelector(".lp-time").textContent = `${mmss(au.currentTime)} / ${mmss(dur)}`;
+  const end = box.querySelector(".lp-end");
+  end.hidden = !LS.ended || !!listenNeighbor(1);
 }
 function fillListen(dir, step){
   const box = $("#listen");
@@ -638,17 +709,41 @@ function fillListen(dir, step){
   idx.then(ix => {
     const sec = ix && ix.steps && ix.steps[step];
     if (!sec || !box.isConnected) { box.remove(); return; }
-    const m = Math.max(1, Math.round(sec / 60));
+    const m = Math.max(1, Math.round(sec / 60)), pref = listenPref();
     box.innerHTML = `<button type="button" class="listen-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>音声で聞く（約${m}分）</span></button>
-      <div class="listen-player" hidden><audio controls preload="none" src="${ROOT + dir + step}.mp3"></audio>
-      <div class="listen-rate" role="group" aria-label="再生の速さ">${[1, 1.25, 1.5].map(r => `<button type="button" data-rate="${r}" ${r === 1 ? 'aria-pressed="true"' : ""}>${r}倍</button>`).join("")}</div>
-      <p class="listen-credit">試験公開中の音声解説です。本文をそのまま読み上げています。音声は ${esc(ix.credit || "")}</p></div>`;
-    const btn = box.querySelector(".listen-btn"), pl = box.querySelector(".listen-player"), au = box.querySelector("audio");
-    btn.onclick = () => { const open = pl.hidden; pl.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) au.play().catch(() => {}); else au.pause(); };
-    box.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => { au.playbackRate = Number(b.dataset.rate); box.querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+      <p class="listen-other" hidden><span></span><button type="button" class="lp-stop">止める</button></p>
+      <div class="listen-player" hidden>
+      <div class="lp-row"><button type="button" class="lp-play" aria-label="再生">▶</button><button type="button" class="lp-back">15秒戻る</button>
+        <input type="range" class="lp-seek" min="0" max="${sec}" step="1" value="0" aria-label="再生の位置"><span class="lp-time">0:00 / ${mmss(sec)}</span></div>
+      <div class="listen-rate" role="group" aria-label="再生の速さ">${[1, 1.25, 1.5].map(r => `<button type="button" data-rate="${r}" aria-pressed="${r === pref.rate}">${r}倍</button>`).join("")}</div>
+      <label class="lp-cont"><input type="checkbox" ${pref.cont ? "checked" : ""}> 終わったら次のステップを続けて聞く（画面も進みます）</label>
+      <p class="lp-end" hidden>この${UNIT}の音声は、ここまでです。</p>
+      <p class="listen-credit">試験公開中の音声解説です。本文をそのまま読み上げています。多くのブラウザでは、画面を消したり、ほかのアプリに切り替えたりしても聞けます（LINE などのアプリの中で開いているときは止まることがあります）。多くの端末では、ロック画面やイヤホンで止める・再生ができます。画面を消しているあいだに次のステップへ続くか、前後のステップへ移れるかは、端末によります。音声は ${esc(ix.credit || "")}</p></div>`;
+    const btn = box.querySelector(".listen-btn"), pl = box.querySelector(".listen-player");
+    const mine = () => LS.step === step && LS.chObj === ch;
+    const start = () => { if (!mine()) { listenAudio().pause(); LS.dir = dir; LS.chObj = ch; LS.ix = ix; LS.step = ""; } listenPlay(step, false); };
+    btn.onclick = () => { const open = pl.hidden; pl.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) start(); else if (mine()) LS.au.pause(); };
+    box.querySelector(".lp-play").onclick = () => { if (mine() && !LS.au.paused) LS.au.pause(); else start(); };
+    box.querySelector(".lp-back").onclick = () => { if (mine()) LS.au.currentTime = Math.max(0, LS.au.currentTime - 15); };
+    box.querySelector(".lp-seek").oninput = e => { if (mine()) LS.au.currentTime = Number(e.target.value); };
+    box.querySelector(".lp-stop").onclick = () => { if (LS.au) LS.au.pause(); };
+    box.querySelector(".lp-cont input").onchange = e => store(LISTEN_KEY, Object.assign(listenPref(), {cont: e.target.checked}));
+    box.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+      const r = Number(b.dataset.rate);
+      store(LISTEN_KEY, Object.assign(listenPref(), {rate: r}));
+      if (LS.au) LS.au.playbackRate = r;
+      box.querySelectorAll("[data-rate]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    });
+    syncListen();
   });
 }
 
+// ---- 解説の動画（検定対策講座の日本語の画面だけ。build.py の write_step_videos が learn/videos.js に書く。動画の無いステップは出さない） ----
+function videoSlot(ch, s){
+  const v = LANG === "ja" && CID === "sdb" && !s.kind && (window.SDB_VIDEOS || {})[`${ch.id}/${s.id}`];
+  if (!v) return "";
+  return `<p class="step-video"><a href="${esc(v.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>解説動画で見る（YouTube・無料）</span></a></p>`;
+}
 // ---- このステップについて AI に聞く（2026-12-14 佐藤さんの依頼。記事のページの assets/ask-ai.js・build.py の ask_ai と同じ行き先）----
 // ai/?about=<学習画面の場所>#<章>/<ステップ> へ。ai/ の入力欄の上に「講座『…』について質問する ×」の札が付き、AI はそのステップを先に使って答える。
 // 会員の章の本文は、ai-chat が読める人の回答にだけ使う（読めない人には題名とリンクだけ）。日本語の学習画面だけ

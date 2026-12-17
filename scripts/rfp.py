@@ -17,71 +17,58 @@ E = html.escape
 # 項目の形：text（1行）・area（複数行）・email・tel・radio（1つ選ぶ）・check（いくつでも）・date（日付か未定）
 #   note=True で「補足」の1行を付ける。ex は記入例
 STEPS = [
-    {"id": "s1", "title": "依頼者の情報", "lead": "このステップの内容は、受注側（解析事業者）には見せません。社名を見せるかどうかは、下の項目で選べます。", "fields": [
-        {"id": "company", "label": "会社名・団体名", "need": True, "type": "text", "ex": "○○電力株式会社", "ac": "organization"},
-        {"id": "dept", "label": "部署", "need": True, "type": "text", "ex": "送変電保守部"},
-        {"id": "person", "label": "ご担当者のお名前", "need": True, "type": "text", "ex": "山田 太郎", "ac": "name"},
-        {"id": "email", "label": "メールアドレス（会社・団体のもの）", "need": True, "type": "email", "ex": "name@example.co.jp", "help": "受け付けのメールと、要件の確認はこのアドレスに送ります"},
+    {"id": "s1", "title": "依頼者の情報", "lead": "このステップの内容は、受注側（データ提供事業者・解析事業者）には見せません。社名を見せるかどうかは、下の項目で選べます。", "fields": [
+        {"id": "want", "label": "ご希望", "need": True, "type": "check", "ex": "両方",
+         "opts": ["Satellite to Decision からの回答も得る", "データ提供事業者の紹介を希望する"],
+         "help": "当社の見立てだけでも、事業者の紹介だけでも、両方でも選べます"},
+        {"id": "company", "label": "会社名・団体名", "need": False, "type": "text", "ex": "○○電力株式会社", "ac": "organization"},
+        {"id": "dept", "label": "部署", "need": False, "type": "text", "ex": "送変電保守部"},
+        {"id": "person", "label": "ご担当者のお名前", "need": False, "type": "text", "ex": "山田 太郎", "ac": "name"},
+        {"id": "email", "label": "メールアドレス", "need": True, "type": "email", "ex": "name@example.co.jp", "help": "受け付けのメールと、回答・要件の確認はこのアドレスに送ります"},
         {"id": "tel", "label": "電話番号", "need": False, "type": "tel", "ex": "03-0000-0000"},
-        {"id": "industry", "label": "業種", "need": True, "type": "select", "ex": "インフラ（電力）",
-         "opts": ["インフラ（電力）", "インフラ（ガス・水道）", "インフラ（道路・鉄道・橋）", "建設・測量・不動産", "農業・林業", "水産・海洋",
-                  "保険・金融", "物流・海運", "エネルギー・資源", "製造・商社", "自治体・官公庁", "防災・環境の調査", "研究・教育", "その他"]},
         {"id": "disclose", "label": "受注側に社名を見せるか", "need": True, "type": "radio", "ex": "確定時に開示",
          "opts": ["伏せる", "確定時に開示", "開示可"], "keys": ["hide", "on_award", "ok"],
-         "help": "伏せるを選ぶと、事業者には業種と要件だけを伝えます"},
+         "help": "伏せるを選ぶと、事業者には要件だけを伝えます"},
     ]},
-    {"id": "s2", "title": "目的", "lead": "提案の中心になるところです。衛星やデータの名前ではなく、何を決めたいかを書いてください。", "fields": [
-        {"id": "decide", "label": "何を判断・決定したいか", "need": True, "type": "area", "ex": "送電鉄塔の基礎の補修を、どの区間から優先するか決めたい"},
-        {"id": "use", "label": "結果を誰がどう使うか", "need": True, "type": "radio", "note": True, "ex": "稟議（来年度の保全計画）",
+    {"id": "s2", "title": "目的", "lead": "衛星やデータの名前ではなく、何を決めたいかを書いてください。", "fields": [
+        {"id": "decide", "label": "何を判断・決定したいか", "need": False, "type": "area", "ex": "送電鉄塔の基礎の補修を、どの区間から優先するか決めたい"},
+        {"id": "use", "label": "結果を誰がどう使うか", "need": False, "type": "radio", "note": True, "ex": "稟議（来年度の保全計画）",
          "opts": ["社内報告", "稟議", "規制当局への提出", "保険の査定", "顧客への納品"], "notep": "補足（例　来年度の保全計画の稟議）"},
         {"id": "see", "label": "見たいもの", "need": True, "type": "check", "note": True, "ex": "変状・沈下",
          "opts": ["変状・沈下", "変化・進捗", "被害の範囲", "土地利用・植生", "浸水", "船舶", "その他"], "notep": "その他のときは、見たいものを書いてください"},
-        {"id": "detail", "label": "何が見分けられればよいか", "need": True, "type": "radio", "ex": "mm単位の変位",
+        {"id": "detail", "label": "何が見分けられればよいか", "need": False, "type": "radio", "ex": "mm単位の変位",
          "opts": ["mm単位の変位", "建物1棟", "車1台", "圃場1枚", "広域の傾向", "分からない"]},
-        {"id": "now", "label": "いまのやり方と不満", "need": True, "type": "check", "note": True, "ex": "現地踏査。巡視は年1回で、山間部に行けない区間がある",
-         "opts": ["航空測量", "ドローン", "現地踏査", "していない"], "notep": "不満（例　巡視は年1回。山間部に行けない区間がある）", "noteneed": True},
-        {"id": "risk", "label": "外れた・見逃したときの影響", "need": True, "type": "radio", "note": True, "ex": "大（鉄塔の傾斜は停電につながる）",
+        {"id": "now", "label": "いまのやり方と不満", "need": False, "type": "check", "note": True, "ex": "現地踏査。巡視は年1回で、山間部に行けない区間がある",
+         "opts": ["航空測量", "ドローン", "現地踏査", "していない"], "notep": "不満（例　巡視は年1回。山間部に行けない区間がある）"},
+        {"id": "risk", "label": "外れた・見逃したときの影響", "need": False, "type": "radio", "note": True, "ex": "大（鉄塔の傾斜は停電につながる）",
          "opts": ["小", "中", "大"], "notep": "補足（例　鉄塔の傾斜は停電につながる）"},
     ]},
-    {"id": "s3", "title": "対象", "lead": "地図に描くか、KML・KMZ・GeoJSON・SHP のファイルを取り込んでください。面積・延長・形は自動で計算します。", "fields": [
-        {"id": "aoi", "label": "対象の範囲（AOI）", "need": True, "type": "aoi", "ex": "送電線のルートの KML"},
+    {"id": "s3", "title": "対象", "lead": "地図に描くか、KML・KMZ・GeoJSON・SHP のファイルを取り込めます。面積・延長・形は自動で計算します。", "fields": [
+        {"id": "aoi", "label": "対象の範囲（AOI）", "need": False, "type": "aoi", "ex": "送電線のルートの KML"},
         {"id": "shape", "label": "対象の形", "need": True, "type": "radio", "ex": "線状、延長320km", "opts": ["面", "線状", "複数地点"],
          "help": "地図やファイルから自動で選びます。違うときは選び直してください"},
-        {"id": "access", "label": "現地への立ち入り", "need": True, "type": "radio", "ex": "一部不可（山間部）", "opts": ["可", "不可", "一部不可"],
+        {"id": "access", "label": "現地への立ち入り", "need": False, "type": "radio", "ex": "一部不可（山間部）", "opts": ["可", "不可", "一部不可"],
          "extra": "nofly", "note": True, "notep": "補足（例　山間部の一部は立ち入れない）"},
         {"id": "cond", "label": "現地の条件", "need": False, "type": "check", "ex": "植生が密", "opts": ["雲が多い", "夜間が必要", "植生が密", "海上"]},
     ]},
-    {"id": "s4", "title": "時期", "lead": "決まっていないところは「未定」「分からない」を選んでかまいません。", "fields": [
-        {"id": "period", "label": "対象の期間", "need": True, "type": "period", "ex": "過去3年分＋今後1年"},
+    {"id": "s4", "title": "時期", "lead": "", "fields": [
+        {"id": "period", "label": "対象の期間", "need": False, "type": "period", "ex": "過去3年分＋今後1年"},
         {"id": "freq", "label": "更新の頻度", "need": True, "type": "radio", "ex": "月次", "opts": ["1回", "月次", "週次", "災害時のみ"]},
-        {"id": "first", "label": "1回目の結果が要る日", "need": True, "type": "date", "ex": "2027年3月末"},
-        {"id": "tasking", "label": "新規撮影（タスキング）の要否", "need": True, "type": "radio", "ex": "分からない",
-         "opts": ["必要", "過去の画像で可", "分からない"], "extra": "taskcost"},
+        {"id": "first", "label": "1回目の結果が要る日", "need": False, "type": "date", "ex": "2027年3月末"},
     ]},
-    {"id": "s5", "title": "成果物と評価", "lead": "", "fields": [
-        {"id": "deliver", "label": "欲しい形", "need": True, "type": "check", "ex": "GISデータ＋報告書", "opts": ["報告書", "地図", "GISデータ", "数値表", "API"]},
-        {"id": "system", "label": "取り込み先のシステム・形式", "need": True, "type": "text", "ex": "自社GIS、Excelの鉄塔台帳"},
-        {"id": "lang", "label": "言語", "need": True, "type": "radio", "ex": "日本語", "opts": ["日本語", "英語", "その他"]},
+    {"id": "s5", "title": "成果物と予算", "lead": "", "fields": [
+        {"id": "deliver", "label": "欲しい形", "need": False, "type": "check", "ex": "GISデータ＋報告書", "opts": ["報告書", "地図", "GISデータ", "数値表", "API"]},
+        {"id": "system", "label": "取り込み先のシステム・形式", "need": False, "type": "text", "ex": "自社GIS、Excelの鉄塔台帳"},
         {"id": "budget", "label": "予算感", "need": True, "type": "radio", "ex": "〜1,000万、未確保（来年度予算で取る）",
          "opts": ["〜50万円", "〜200万円", "〜1,000万円", "それ以上", "未定"], "extra": "secured"},
-        {"id": "stage", "label": "発注予定の時期と稟議の段階", "need": True, "type": "radio", "note": True, "ex": "予算取り",
+        {"id": "stage", "label": "発注予定の時期と稟議の段階", "need": False, "type": "radio", "note": True, "ex": "予算取り",
          "opts": ["情報収集", "予算取り", "今期発注"], "notep": "発注の予定の時期（例　2027年度の上期）"},
-        {"id": "criteria", "label": "提案の評価基準", "need": True, "type": "rank", "ex": "精度＞継続性＞価格", "opts": ["価格", "精度", "納期", "実績", "継続性"]},
-        {"id": "truth", "label": "正解データの有無", "need": False, "type": "radio", "note": True, "ex": "あり（一部区間の水準測量）",
-         "opts": ["あり", "なし"], "notep": "内容（例　一部区間の水準測量）"},
-        {"id": "deadline", "label": "提案の締め切り", "need": True, "type": "date", "ex": "2027年1月末"},
     ]},
     {"id": "s6", "title": "条件", "lead": "", "fields": [
         {"id": "license", "label": "データ・成果物のライセンスの範囲", "need": True, "type": "check", "ex": "社内利用＋規制当局への提出",
          "opts": ["社内利用", "グループ会社", "第三者に提出", "公開・再販"]},
-        {"id": "combo", "label": "提案の組み合わせ", "need": True, "type": "radio", "ex": "指定なし", "opts": ["衛星のみ", "衛星＋航空測量", "衛星＋ドローン", "指定なし"]},
-        {"id": "bidder", "label": "提案者の条件", "need": False, "type": "check", "note": True, "ex": "日本語対応、NDA締結済みのみ",
-         "opts": ["日本語対応", "国内の事業者", "NDA締結済みのみ", "Gold会員のみ"], "notep": "国・地域などの条件があれば"},
+        {"id": "combo", "label": "提案の組み合わせ", "need": False, "type": "radio", "ex": "指定なし", "opts": ["衛星のみ", "衛星＋航空測量", "衛星＋ドローン", "指定なし"]},
         {"id": "sub", "label": "下請けの案件か", "need": False, "type": "radio", "ex": "いいえ", "opts": ["はい", "いいえ"]},
-        {"id": "share", "label": "相乗りしてよいか", "need": False, "type": "radio", "ex": "不可", "opts": ["可", "不可"],
-         "help": "同じ場所・時期の撮影を、ほかの依頼者と分け合ってよいか（費用が下がることがあります）"},
-        {"id": "docs", "label": "提供できる資料", "need": False, "type": "area", "ex": "過去の点検報告書",
-         "help": "資料の名前を書いてください。ファイルは、送信のあとに届く受け付けのメールに返信して添付してください"},
     ]},
 ]
 
@@ -168,7 +155,10 @@ def form_html(r):
         f'<section class="rf-step" data-s="{i}" hidden><h2>ステップ{i + 1}　{E(s["title"])}</h2>' + (f'<p class="rf-lead">{E(s["lead"])}</p>' if s["lead"] else "")
         + "".join(_field(f) for f in s["fields"]) + "</section>"
         for i, s in enumerate(STEPS))
-    return f"""<ol class="rf-nav" id="rf-nav" aria-label="入力のステップ">{nav}</ol>
+    return f"""<div class="rf-member-note"><p><b>月額会員のお客様のみご利用可能です。</b>何件でも、何度でもご相談いただけます。</p><p>任意の箇所は空欄で問題ありません。必須の項目だけでも送れます。</p></div>
+<div class="rf-gate" id="rf-gate"><p id="rf-gate-msg">会員かどうかを確かめています…</p><div id="rf-gate-btns" hidden><a class="btn gold" href="{r}my/plan/?from=rfp">会員プランを見る（月額1,480円）</a> <a class="btn line" href="{r}login/?next=business/rfp/">ログインする</a></div></div>
+<div id="rf-wrap" hidden>
+<ol class="rf-nav" id="rf-nav" aria-label="入力のステップ">{nav}</ol>
 <form class="form rf-form" id="rf" novalidate>
 {steps}
 <section class="rf-step" data-s="{len(STEPS)}" hidden><h2>ステップ{len(STEPS) + 1}　確認</h2>
@@ -186,16 +176,17 @@ def form_html(r):
 <p class="err" id="rf-fail" role="alert" style="margin-top:10px">送信できませんでした。通信の状態を確かめて、もう一度お試しください。入れた内容はこのブラウザに残っています。</p>
 </form>
 <div class="done-box" id="rf-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">要件を受け付けました</h2>
-<p>ご入力のメールアドレスに、受け付けのメールをお送りしました。担当者が要件を読み、足りない点があればメールでおうかがいします。提供できる資料は、受け付けのメールに返信して添付してください。</p>
+<p>ご入力のメールアドレスに、受け付けのメールをお送りしました。担当者が要件を読み、足りない点があればメールでおうかがいします。資料があるときは、受け付けのメールに返信して添付してください。</p>
 <p style="margin-bottom:0"><a href="{r}business/">法人の方へ に戻る</a></p></div>
+</div>
 <noscript><p>この入力の画面は JavaScript を使います。使えない場合は<a href="{r}contact/?kind=business">お問い合わせ</a>から、目的・対象・時期・成果物・条件をお書きください。</p></noscript>"""
 
 
 FLOW = [
-    ("要件を入れる", "このページの6つのステップに入れて送ります。決まっていない項目は「分からない」「未定」を選べます"),
-    ("当社が要件を整える", "担当者が読み、足りない点や、衛星では難しい点があればメールでおうかがいします"),
-    ("事業者に取り次ぐ", "要件に合いそうな解析事業者に、ステップ2〜6の内容を渡します。社名はステップ1で選んだとおりに扱います"),
-    ("提案と見積もりを比べる", "届いた提案を、ステップ5で付けた評価の順位で比べます。決めるのは貴社です"),
+    ("要件を入れる", "このページの6つのステップに入れて送ります。任意の項目は空欄のままで送れます"),
+    ("当社が要件を整える", "担当者が読み、当社の見立てをお返しします。足りない点や、衛星では難しい点があればメールでおうかがいします"),
+    ("事業者に取り次ぐ", "紹介を希望されたときは、要件に合いそうなデータ提供事業者・解析事業者に、ステップ2〜6の内容を渡します。社名はステップ1で選んだとおりに扱います"),
+    ("提案と見積もりを比べる", "届いた提案と見積もりを比べて、決めるのは貴社です"),
 ]
 
 
@@ -207,8 +198,9 @@ def business_section(r):
     """法人の方へ（business/）に置く説明とボタン"""
     steps = "・".join(s["title"] for s in STEPS)
     return f"""<h2 id="rfp">衛星データの要件の相談（RFI・RFP）</h2>
-<p>「衛星データで確かめたいことはあるが、どの事業者に、何をどう頼めばよいか分からない」ときに。要件を6つのステップ（{E(steps)}）で入れていただくと、当社が要件を整え、合いそうな解析事業者に取り次ぎます。解析そのものは事業者が行います。</p>
+<p>「衛星データで確かめたいことはあるが、どの事業者に、何をどう頼めばよいか分からない」ときに。要件を6つのステップ（{E(steps)}）で入れていただくと、当社が要件を整えて見立てをお返しし、ご希望があれば合いそうなデータ提供事業者・解析事業者に取り次ぎます。解析そのものは事業者が行います。</p>
 <p>情報を集めている段階（RFI）でも、提案を募る段階（RFP）でも使えます。会社名・部署・ご担当者などの依頼者の情報は、受注側には見せません。</p>
+<p><b>月額会員のお客様のみご利用可能です。</b>Satellite to Decision からの回答と、データ提供事業者の紹介のどちらも、何度でもご相談いただけます。</p>
 {flow_html()}
 <p class="rf-cta"><a class="btn gold" href="{r}business/rfp/">要件を入れて相談する（RFI・RFP）</a></p>"""
 
@@ -216,7 +208,7 @@ def business_section(r):
 def build(b):
     path = "business/rfp/index.html"
     r = b.rel(path)
-    lead = "衛星データで判断したいこと、対象の場所と時期、欲しい成果物と条件を、6つのステップで入れてください。当社が要件を整えて、合いそうな解析事業者に取り次ぎます。"
+    lead = "衛星データで判断したいこと、対象の場所と時期、欲しい成果物と条件を、6つのステップで入れてください。当社が要件を整えて見立てをお返しし、ご希望があればデータ提供事業者・解析事業者をご紹介します。"
     body = b.pagehead("衛星データの要件の相談（RFI・RFP）", lead, ((r, "トップ"), (r + "business/", "法人の方へ"), ("", "要件の相談")), "RFI / RFP") + f"""
 <div class="narrow" style="padding-top:26px;padding-bottom:60px">
 <details class="rf-about"><summary>送ったあとの流れ</summary>{flow_html()}</details>
@@ -227,5 +219,5 @@ def build(b):
     spec = {"steps": [{"id": s["id"], "title": s["title"], "fields": [{"id": f["id"], "label": f["label"], "type": f["type"], "need": f["need"]} for f in s["fields"]]} for s in STEPS]}
     body += f'<script>window.RFP = {json.dumps(spec, ensure_ascii=False)};</script>'
     b.pub_page(path, "衛星データの要件の相談（RFI・RFP）　解析事業者への取り次ぎ",
-               "衛星データで判断したいこと、対象の範囲（地図・KML）、時期、成果物、予算、評価基準を入れると、要件を整えて解析事業者に取り次ぎます。RFI・RFP の段階のどちらでも。依頼者の情報は受注側に見せません。",
-               body, "business/", extra_head=extra, scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/rfp.js"))
+               "衛星データで判断したいこと、対象の範囲（地図・KML）、時期、成果物、予算を入れると、要件を整えて見立てをお返しし、データ提供事業者・解析事業者をご紹介します。会員プランのお客様は何度でも。依頼者の情報は受注側に見せません。",
+               body, "business/", extra_head=extra, page="rfp", scripts=("assets/sync.js", "assets/vendor/leaflet-1.9.4/leaflet.js", "assets/rfp.js"))

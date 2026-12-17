@@ -34,6 +34,7 @@ const ICON = {
   quiz: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9.5 17h5"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
+  rfp: '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8 12h8M8 16h5"/>',
   book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
 };
 const ico = (n, cls) => `<svg class="${cls || "ico"}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -295,7 +296,7 @@ function pageTop(){
   // 学習ツール
   const tools = [["review", "問題復習", ROOT + "my/review/", true], ["search", "用語検索", ROOT + "my/search/"], ["chart", "学習レポート", ROOT + "my/summary/"],
     ["note", "マイノート", ROOT + "my/note/"], ["sticky", "メモ", ROOT + "my/sticky/"], ["quiz", "10問力試し", ROOT + "learn/#quiz"],
-    ["diag", "弱点診断", ROOT + "learn/#diag"], ["cards", "暗記カード", ROOT + "learn/#cards"]];
+    ["diag", "弱点診断", ROOT + "learn/#diag"], ["cards", "暗記カード", ROOT + "learn/#cards"], ["rfp", "衛星データの要件を相談", ROOT + "business/rfp/"]];
   $("#d-tools").innerHTML = tools.map(([i, t, u, hot]) => `<a class="tile" href="${u}">${hot ? '<span class="hot">人気</span>' : ""}<span class="ic">${ico(i)}</span>${t}</a>`).join("");
   // 試験情報
   const mk = mocks();
@@ -800,7 +801,7 @@ function pagePlan(){
     if (live) {
       const justPaid = qs.get("done") === "1";
       // 2026-12-14（成長の打ち手）：お支払いの直後に、学び始める入口がなく「契約の確認・解約」だけが出ていた
-      const startBox = `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">全講座の会員の章が使えます。検定対策講座の会員の章は第3章からです。</p><a class="btn gold" href="${ROOT}learn/#ch03">第3章から学ぶ</a><h3 style="margin:18px 0 6px;font-size:15px">すぐ使える資料（PDF・${PLAN_DL.length}つ）</h3><ul style="margin:0;padding-left:1.2em;font-size:14px">${PLAN_DL.map(d => `<li style="margin:0 0 6px"><a href="${ROOT}assets/dl/${d[0]}" download>${d[1]}</a><br><span style="font-size:12.5px;color:var(--muted)">${d[2]}</span></li>`).join("")}</ul>${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>`;
+      const startBox = `<section class="panel"${justPaid ? ' style="border:2px solid #e0a21b"' : ""}><h2>${justPaid ? "お申し込みありがとうございます。会員になりました" : "会員の章を学ぶ"}</h2><p style="margin:-4px 0 12px">全講座の会員の章が使えます。検定対策講座の会員の章は第3章からです。</p><a class="btn gold" href="${ROOT}learn/#ch03">第3章から学ぶ</a><p style="margin:14px 0 0;font-size:14px">衛星データで調べたいことがあるときは、<a href="${ROOT}business/rfp/">要件の相談（RFI・RFP）</a>から何度でもご相談いただけます。</p><h3 style="margin:18px 0 6px;font-size:15px">すぐ使える資料（PDF・${PLAN_DL.length}つ）</h3><ul style="margin:0;padding-left:1.2em;font-size:14px">${PLAN_DL.map(d => `<li style="margin:0 0 6px"><a href="${ROOT}assets/dl/${d[0]}" download>${d[1]}</a><br><span style="font-size:12.5px;color:var(--muted)">${d[2]}</span></li>`).join("")}</ul>${justPaid ? `<p style="font-size:13px;color:var(--muted);margin:10px 0 0">${row.plan === "buyout" ? "買い切りは自動の更新がないので、解約の手続きは要りません。使える期限は、このページの下に出ます。" : "お支払いの記録の確認と解約は、このページの下の「契約の確認・解約」（Stripe の画面）からいつでもできます。"}領収書が要るときは<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から。</p>` : ""}</section>`;
       const kind = row.plan === "buyout" ? "買い切り" : row.plan === "yearly" ? "年額プラン" : row.plan === "org" ? "法人のライセンス" : "月額プラン";
       const legacy = (row.course && row.course !== "sdb") || row.plan === "buyout" || row.plan === "yearly";
       const what = (legacy && row.course && PLAN_COURSES[row.course] ? PLAN_COURSES[row.course].short + "の" : "") + kind;

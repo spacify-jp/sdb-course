@@ -10,6 +10,8 @@
 // 2026-12-16 から「毎日の学習案内」（supabase/line.sql）も受ける：
 //   サイトの「記録と設定」で出した6桁のコードが送られてきたら、本人とつなぐ（line_link_by_code）。
 //   「停止」「再開」の言葉か、学習案内の下のボタン（postback の daily=off / daily=on）で、受け取るかを切り替える。友だちを外したら止める。
+// 2026-12-17 から、火曜と金曜の記事の配信も一人ずつ止められる（postback の articles=off / on、「記事停止」「記事再開」。line_prefs）。
+//   届いたできごとのたびに line_seen で友だちを覚える。「配信の設定」でいまの設定とボタンを出す。
 //   この部分は SUPABASE_URL と SUPABASE_SERVICE_ROLE_KEY（自動で入る）を使う。
 const SITE = Deno.env.get("SITE_URL") || "https://satellite-to-decision.com/";
 const FROM = "?from=LINE-welcome";
@@ -18,7 +20,7 @@ const enc = new TextEncoder();
 export const WELCOME = [
   "友だち追加ありがとうございます。Satellite to Decision です。衛星を軸に。",
   "",
-  "火曜と金曜の朝に、衛星データの新しいニュースや活用事例を1本ずつお届けします（無料）。",
+  "火曜と金曜の朝に、衛星データの新しいニュースや活用事例を1本ずつお届けします（無料）。止めるときは「記事停止」と送ってください。",
   "",
   "▼ Web で、会員の学び場を運営中です",
   "衛星データのことを社内で聞ける人がいない方、会社の研修がなくひとりで学ぶ方のための場所です。",
@@ -81,30 +83,68 @@ async function rpc(name: string, args: Record<string, unknown>) {
   const t = await r.text();
   return t ? JSON.parse(t) : null;
 }
-// 学習案内の下に出すボタン（daily.py の QUICK と同じ）
-export const QUICK = { items: [
-  { type: "action", action: { type: "postback", label: "学習案内を止める", data: "daily=off", displayText: "停止" } },
-  { type: "action", action: { type: "postback", label: "学習案内を受け取る", data: "daily=on", displayText: "再開" } },
-] };
+// 配信の切り替えボタン（トークの下に出るクイックリプライ。2026-12-17 佐藤さんの依頼で、記事の配信のオンオフと設定の確認を足した）。
+// いまの設定に合わせて、押して意味のあるほうだけを出す。postback の data は daily=on|off、articles=on|off、prefs=show。
+// 非公開のリポジトリの ops/line/daily.py と scripts/ops/line_articles.py も同じ data を使う。
+type State = { daily: "on" | "off" | "none"; articles: boolean };
+const pb = (label: string, data: string, displayText: string) => ({ type: "action", action: { type: "postback", label, data, displayText } });
+export function quick(st: State) {
+  return { items: [
+    st.daily === "on" ? pb("学習案内を止める", "daily=off", "停止") : pb("学習案内を受け取る", "daily=on", "再開"),
+    st.articles ? pb("記事の配信を止める", "articles=off", "記事停止") : pb("記事の配信を受け取る", "articles=on", "記事再開"),
+    pb("配信の設定を見る", "prefs=show", "配信の設定"),
+  ] };
+}
 const SETTINGS = SITE + "my/settings/?from=line-daily#line";
 const NOT_LINKED = "毎朝の学習案内は、サイトの学習ページとつなぐと届きます。\n「記録と設定」の「LINE とつなぐ」を押すと出る6桁のコードを、ここに送ってください。\n" + SETTINGS;
 const ON_TEXT = "毎朝の学習案内を受け取る設定にしました。毎朝7時半ごろ、次に学ぶステップと、その音声・動画をお届けします。\n止めるときは「停止」と送るか、下のボタンを押してください。";
-const OFF_TEXT = "毎朝の学習案内を止めました。火曜と金曜の記事の配信は今までどおり届きます。\nまた受け取るときは「再開」と送るか、下のボタンを押してください。";
+const offText = (st: State) => "毎朝の学習案内を止めました。" + (st.articles ? "火曜と金曜の記事の配信は今までどおり届きます。" : "") +
+  "\nまた受け取るときは「再開」と送るか、下のボタンを押してください。";
+const ART_ON = "火曜と金曜の朝の記事の配信を受け取る設定にしました。衛星データの新しいニュースや活用事例を1本ずつお届けします。\n止めるときは「記事停止」と送るか、下のボタンを押してください。";
+const ART_OFF = "火曜と金曜の記事の配信を止めました。サットAIへの質問は、今までどおりこのトークで使えます。\nまた受け取るときは「記事再開」と送るか、下のボタンを押してください。";
+export function prefsText(st: State) {
+  const d = st.daily === "on" ? "受け取る" : st.daily === "off" ? "止めている" : "サイトとつなぐと届きます";
+  return ["いまの配信の設定です。", "", "毎朝の学習案内　" + d, "火曜と金曜の記事の配信　" + (st.articles ? "受け取る" : "止めている"), "",
+    "下のボタンで切り替えられます。"].join("\n") + (st.daily === "none" ? "\n\n学習案内をつなぐ方法\n" + SETTINGS : "");
+}
 
-// 送られた言葉から、することを決める（6桁のコード・停止・再開）。関係ない言葉は null（何も返さない）
-export function intent(text: string): { kind: "link"; code: string } | { kind: "on" | "off" } | null {
+// 送られた言葉から、することを決める（6桁のコード・学習案内と記事の配信の停止と再開・設定の確認）。関係ない言葉は null（サットAIへ）
+type Intent = { kind: "link"; code: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
+export function intent(text: string): Intent | null {
   const t = text.normalize("NFKC").trim();
   const m = t.match(/^(?:連携コード|コード)?\s*(\d{6})$/);   // サイトのボタンで開くと「連携コード 123456」が入っている
   if (m) return { kind: "link", code: m[1] };
-  if (/^(停止|学習案内を?(止める|停止)|配信停止|ストップ)$/.test(t)) return { kind: "off" };
+  if (/^(記事停止|記事の?(配信)?を?(止める|停止)|ニュースを?(止める|停止))$/.test(t)) return { kind: "art-off" };
+  if (/^(記事再開|記事の?(配信)?を?(受け取る|再開|開始)|ニュースを?(受け取る|再開|開始))$/.test(t)) return { kind: "art-on" };
+  if (/^(配信停止|すべて停止|全部停止)$/.test(t)) return { kind: "all-off" };
+  if (/^(配信の?設定(を見る)?|設定)$/.test(t)) return { kind: "prefs" };
+  if (/^(停止|学習案内を?(止める|停止)|ストップ)$/.test(t)) return { kind: "off" };
   if (/^(再開|学習案内を?(受け取る|再開))$/.test(t)) return { kind: "on" };
   return null;
 }
 
+const state = async (line: string): Promise<State> => (await rpc("line_state", { p_line: line })) as State;
 async function daily(line: string, on: boolean, token: string) {
   const r = await rpc("line_daily_by_line", { p_line: line, p_on: on });
-  if (r === "none") return send(token, [{ type: "text", text: NOT_LINKED }]);
-  await send(token, [{ type: "text", text: on ? ON_TEXT : OFF_TEXT, quickReply: QUICK }]);
+  const st = await state(line);
+  if (r === "none") return send(token, [{ type: "text", text: NOT_LINKED, quickReply: quick(st) }]);
+  await send(token, [{ type: "text", text: on ? ON_TEXT : offText(st), quickReply: quick(st) }]);
+}
+async function articles(line: string, on: boolean, token: string) {
+  await rpc("line_articles_set", { p_line: line, p_on: on });
+  const st = await state(line);
+  await send(token, [{ type: "text", text: on ? ART_ON : ART_OFF, quickReply: quick(st) }]);
+}
+async function allOff(line: string, token: string) {
+  await rpc("line_articles_set", { p_line: line, p_on: false });
+  await rpc("line_daily_by_line", { p_line: line, p_on: false });
+  const st = await state(line);
+  await send(token, [{ type: "text", quickReply: quick(st),
+    text: "火曜と金曜の記事の配信" + (st.daily === "none" ? "" : "と、毎朝の学習案内") + "を止めました。サットAIへの質問は、今までどおりこのトークで使えます。\nまた受け取るときは、下のボタンを押してください。" }]);
+}
+async function prefs(line: string, token: string) {
+  const st = await state(line);
+  await send(token, [{ type: "text", text: prefsText(st), quickReply: quick(st) }]);
 }
 
 // ふだんの質問は、LINE の中でサットAIが答える（2026-12-16 佐藤さん「LINEユーザーはその時点で会員登録みたいなものだから、すぐにサットAIを使えるようにして」）。
@@ -178,12 +218,16 @@ async function askAI(token: string, line: string, text: string) {
 type Ev = { type: string; replyToken?: string; source?: { userId?: string }; message?: { type: string; text?: string }; postback?: { data?: string } };
 async function handle(e: Ev) {
   const line = e.source?.userId || "", token = e.replyToken || "";
+  if (e.type === "follow" && line) await rpc("line_seen", { p_line: line }).catch((err) => console.error("line_seen", String(err)));
   if (e.type === "follow" && token) return send(token, [{ type: "text", text: WELCOME }, BUTTONS]);
   if (e.type === "unfollow" && line) return rpc("line_unfollow", { p_line: line });
   if (!line || !token) return;
+  await rpc("line_seen", { p_line: line }).catch((err) => console.error("line_seen", String(err)));   // 記事の配信の相手として覚える
   if (e.type === "postback") {
     const d = e.postback?.data || "";
     if (d === "daily=on" || d === "daily=off") return daily(line, d === "daily=on", token);
+    if (d === "articles=on" || d === "articles=off") return articles(line, d === "articles=on", token);
+    if (d === "prefs=show") return prefs(line, token);
     return;
   }
   if (e.type !== "message" || e.message?.type !== "text") return;
@@ -191,10 +235,13 @@ async function handle(e: Ev) {
   if (!it) return askAI(token, line, e.message.text || "");
   if (it.kind === "link") {
     const r = await rpc("line_link_by_code", { p_code: it.code, p_line: line });
-    return send(token, [{ type: "text", quickReply: QUICK, text: r === "ok"
+    return send(token, [{ type: "text", quickReply: quick(await state(line)), text: r === "ok"
       ? "サイトの学習ページとつながりました。\n" + ON_TEXT
       : "コードが違うか、期限（30分）が切れています。サイトの「記録と設定」で「LINE とつなぐ」をもう一度押し、新しいコードを送ってください。\n" + SETTINGS }]);
   }
+  if (it.kind === "art-on" || it.kind === "art-off") return articles(line, it.kind === "art-on", token);
+  if (it.kind === "all-off") return allOff(line, token);
+  if (it.kind === "prefs") return prefs(line, token);
   return daily(line, it.kind === "on", token);
 }
 

@@ -205,6 +205,8 @@ a.course-card:hover{border-color:#b9cde2;box-shadow:0 6px 20px rgba(18,49,79,.08
 .prose figure{margin:26px 0;border:1px solid var(--line);border-radius:var(--r2);padding:10px;background:#fff;overflow-x:auto}
 .prose figure img{display:block;width:100%;height:auto;min-width:520px}
 .prose figcaption{font-size:13px;color:var(--muted);padding:6px 4px 0}
+.prose .note-link{margin:18px 0}
+.prose .note-link img{display:block;width:100%;max-width:640px;height:auto;border-radius:var(--r2)}
 .prose blockquote{margin:0 0 1.2em;padding:10px 16px;border-left:4px solid var(--line);color:var(--muted);background:var(--soft)}
 .prose sup.cite{font-size:.68em;color:var(--muted);margin-left:1px}
 .prose .callout{border:1px solid #cfdcea;background:var(--main-soft);border-radius:var(--r2);padding:14px 18px;margin:0 0 1.4em}

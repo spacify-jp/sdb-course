@@ -363,3 +363,12 @@
 - 一覧は `data/free-reports.json`（status は draft か published）、本文は `data/reports/free/<id>.html`、PDF は `node scripts/free_report_pdf.mjs <id>`（下見は `--out`）。ページ・一覧 `reports/free/`・メニューは `scripts/reports.py` の `build_free_all` と `scripts/build.py` の `_report_menu` が json から作る
 - published にするのは佐藤さんの確認のあとだけ。数字は一次資料を開いて確かめたものだけ。社内の情報は載せない
 
+
+## SD認定を軸に（2026-12-18）
+
+- 佐藤さんの決定「独自資格に軸足を置いた形にしたい」。検定対策は入口、ゴールは SD認定。検定の受験者にも「合格の先に SD認定」を見せる。料金・契約・URL・トップのデザインは変えていない
+- 案内のページは `sd/`（`scripts/certs.py` の `build_sd`）。今ある認定（course/certs.json）、合格したら使えるもの（合格証・照会・バッジ・LinkedIn）、名刺と履歴書の書き方、会社・団体の方へ。まだ無い分野の SD認定を「受けられる」「予定」と書かない
+- 「検定の準備の先に、SD認定」の囲みは `certs.sd_box`（`courses/sdb/`・`exam/`）と、模擬試験の結果（`learn/engine.js` の `mockGrade`）。LINE の毎朝の学習案内は全部終えた人に、X の場面3 の購入意向は `sd/` へ（非公開のリポジトリ）
+- 法人の担当者の画面（`my/org/`）は、受講者の SD認定の合格（合格証の名前と番号）を出す（`supabase/org.sql` の `org_progress` の sd_cert。不合格や受験したかどうかは出さない）。研修の修了の条件に使える。org.sql を直したら exams.sql のあとに SQL Editor で実行する
+- サットAI は `ai-chat` の RULES「SD認定」を正本に答える。資格を足す・名前を変えたら、ここと `sd/`、よくある質問、certs.json をそろえる
+- 資格の正式名（今の「衛星データビジネス活用検定〔仮〕」）は、商標を確かめてから佐藤さんが決める。決まるまで名前は変えない。分野ごとの問題づくりは待ち（佐藤さんの指示）

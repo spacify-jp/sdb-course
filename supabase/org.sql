@@ -91,8 +91,11 @@ revoke execute on function public.org_remove(bigint, text) from public, anon;
 grant execute on function public.org_remove(bigint, text) to authenticated;
 
 -- 受講者の進み具合（担当者だけ）。学習の中身（解答、ノート、メモ）は見せず、数だけ
+-- 2026-12-18 から SD認定の合格（取り消していない合格証の名前と番号）も返す。研修の修了の条件に使えるように（佐藤さんの決定「独自資格に軸足を置く」）
+-- 不合格や受験したかどうかは返さない。返す列を変えたので、作り直す前に消す（exams.sql のあとに実行する）
+drop function if exists public.org_progress(bigint);
 create or replace function public.org_progress(p_org bigint)
-returns table (email text, joined boolean, steps int, last_day text, best_mock int)
+returns table (email text, joined boolean, steps int, last_day text, best_mock int, sd_cert text)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.orgs where id = p_org and lower(admin_email) = public._my_email()) then return; end if;
@@ -102,7 +105,9 @@ begin
               from public.progress p where p.user_id = s.user_id and p.key like 'sdb-prep-ch%'), 0),
     (select max(k) from public.progress p, jsonb_object_keys(coalesce(p.value -> 'days', '{}'::jsonb)) k where p.user_id = s.user_id and p.key = 'sdb-focus-v1'),
     (select max((v.value ->> 'n')::int) from public.progress p, jsonb_each(case when jsonb_typeof(p.value) = 'object' then p.value else '{}'::jsonb end) v
-      where p.user_id = s.user_id and p.key = 'sdb-mock-v1' and jsonb_typeof(v.value) = 'object' and (v.value ->> 'n') ~ '^\d+$')
+      where p.user_id = s.user_id and p.key = 'sdb-mock-v1' and jsonb_typeof(v.value) = 'object' and (v.value ->> 'n') ~ '^\d+$'),
+    (select string_agg(c.title || '（' || c.id || '）', '、' order by c.issued_on) from public.certificates c
+      where c.user_id = s.user_id and s.user_id is not null and not c.revoked)
   from public.org_seats s where s.org_id = p_org order by s.added_at;
 end $$;
 revoke execute on function public.org_progress(bigint) from public, anon;

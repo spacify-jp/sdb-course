@@ -538,3 +538,8 @@ html:not([lang="ja"]) .tf-btns button{width:auto;min-width:64px;padding:0 10px;f
 .qz-join{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:6px;justify-items:start}
 .qz-join span{font-size:14px;line-height:1.75}
 .is-user .qz-join{display:none}
+/* 模擬試験の結果の「検定の準備の先に、SD認定」（2026-12-18） */
+#view .sd-next{margin:28px 0 8px;padding:16px 18px;border:1px solid var(--line,#d9e1ea);border-left:4px solid #e0a21b;border-radius:10px;background:var(--soft)}
+#view .sd-next h3{margin:2px 0 6px;font-size:18px}
+#view .sd-next p{margin:0 0 10px}
+#view .sd-next .sd-note{font-size:13px;color:var(--muted,#5b6b7b)}

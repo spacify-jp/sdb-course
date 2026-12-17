@@ -412,6 +412,11 @@ function mockGrade(){
       ${r.ok ? "" : `<p>${tr("正解　")}${KEYS[ci]}　${esc(r.q.choices[ci].t)}<br>${esc(r.q.choices[ci].why)}</p>`}
       <p>${c.file ? `<a href="#${c.id}">${chName(c.no)}で復習する →</a>` : `${chName(c.no || "")}で扱います`}</p></details></li>`; }).join("")}</ol>
     <div class="actions"><a class="btn ghost" href="#exam">模擬試験の一覧へ</a><a class="btn" href="${HOME}">講座トップへ</a></div>`;
+  // 検定の準備の先に、SD認定（2026-12-18 佐藤さんの決定「独自資格に軸足を置く」。scripts/certs.py の sd_box と同じ中身）
+  if (CID === "sdb" && !INTL) $("#view").insertAdjacentHTML("beforeend", `<div class="sd-next"><p class="eyebrow">NEXT</p><h3>検定の準備の先に、SD認定</h3>
+    <p>衛星データの基礎を、仕事で使う判断まで進めたら、名刺や履歴書に「SD認定 衛星データビジネス活用」と書けます。いつでも受けられて、受験料は1,000円（税込）。講座は会員プランに含みます。</p>
+    <p class="sd-note">「SD認定」は Satellite to Decision（Spacify合同会社が運営）独自の認定で、サテライトデータビジネス検定とは別のものです。</p>
+    <div class="actions"><a class="btn warm" href="${ROOT}sd/?from=mock-result">SD認定について見る</a><a class="btn ghost" href="${ROOT}courses/marketer/sample/?from=mock-result">無料の模擬試験を解く</a></div></div>`);
   $("#view").insertAdjacentHTML("beforeend", shareLine(`${COURSE.title}の模擬試験を解きました`) + fbLine("模擬試験の結果"));
   window.scrollTo(0, 0);
 }

@@ -627,7 +627,7 @@ function pageSettings(){
         <button type="button" class="btn ghost" id="g-clr" style="color:var(--ng);border-color:#e7b9b0">${render.sure ? "本当にすべて消す" : "このブラウザの学習記録を消す"}</button></div></section>`;
     if (u) inviteBox($("#invite"));
     if (u && A.client) A.client().then(sb => sb.rpc("org_seat_of_me")).then(({data}) => { if (data && data.length && $("#account")) $("#account").insertAdjacentHTML("beforeend",
-      `<p style="font-size:13px;margin:12px 0 0;padding:10px 12px;background:#f4f7fb;border-radius:8px">法人の受講者として登録されています（${data.map(o => esc(o.name)).join("、")}）。法人の担当者は、あなたの終えたステップの数・最後に学んだ日・模擬試験の最高点を見られます。解答やノートの中身は見られません。</p>`); }).catch(() => {});
+      `<p style="font-size:13px;margin:12px 0 0;padding:10px 12px;background:#f4f7fb;border-radius:8px">法人の受講者として登録されています（${data.map(o => esc(o.name)).join("、")}）。法人の担当者は、あなたの終えたステップの数・最後に学んだ日・模擬試験の最高点と、SD認定の合格（合格証の名前と番号）を見られます。解答やノートの中身は見られません。</p>`); }).catch(() => {});
     if ($("#g-mail")) $("#g-mail").onchange = async e => {
       const on = e.target.checked; e.target.disabled = true;
       try { const sb = await A.client(); const {error} = await sb.from("profiles").update({marketing_ok: on, marketing_at: new Date().toISOString()}).eq("id", u.id); if (error) throw error;
@@ -864,11 +864,11 @@ function pageOrg(){
         <p style="margin:-4px 0 12px;font-size:13.5px">席 <b>${o.used}</b> / ${o.seats}　期限 ${day(o.ends_at)}</p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><input type="email" id="og-e-${o.id}" placeholder="受講者のメールアドレス" style="flex:1;min-width:220px"><button class="btn gold" data-add="${o.id}" type="button">受講者を足す</button></div>
         <p id="og-m-${o.id}" role="status" style="font-size:13px;margin:8px 0 12px"></p>
-        <div class="table-wrap"><table class="tbl"><thead><tr><th>メールアドレス</th><th>状態</th><th class="r">終えたステップ</th><th>最後に学んだ日</th><th class="r">模擬試験の最高</th><th></th></tr></thead><tbody>
-        ${(rows || []).map(r => `<tr><td>${esc(r.email)}</td><td>${r.joined ? "受講中" : "ログイン待ち"}</td><td class="r num">${r.steps}${total && o.course === "sdb" ? " / " + total : ""}</td><td>${r.last_day ? esc(r.last_day) : "―"}</td><td class="r num">${r.best_mock != null ? r.best_mock + "問" : "―"}</td>
-          <td class="r"><button class="btn small line" data-rm="${o.id}" data-email="${esc(r.email)}" type="button">外す</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted)">まだ受講者がいません。上から足してください。</td></tr>`}
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>メールアドレス</th><th>状態</th><th class="r">終えたステップ</th><th>最後に学んだ日</th><th class="r">模擬試験の最高</th><th>SD認定</th><th></th></tr></thead><tbody>
+        ${(rows || []).map(r => `<tr><td>${esc(r.email)}</td><td>${r.joined ? "受講中" : "ログイン待ち"}</td><td class="r num">${r.steps}${total && o.course === "sdb" ? " / " + total : ""}</td><td>${r.last_day ? esc(r.last_day) : "―"}</td><td class="r num">${r.best_mock != null ? r.best_mock + "問" : "―"}</td><td>${r.sd_cert ? esc(r.sd_cert) : "―"}</td>
+          <td class="r"><button class="btn small line" data-rm="${o.id}" data-email="${esc(r.email)}" type="button">外す</button></td></tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted)">まだ受講者がいません。上から足してください。</td></tr>`}
         </tbody></table></div>
-        <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">見られるのは、終えたステップの数・最後に学んだ日・模擬試験の最高点だけです。解答やノートの中身は見られません。受講者の学習ページにも、担当者が進み具合を見られることを表示しています。外すと、その方は法人の会員でなくなります（学習の記録は本人に残ります）。</p></section>`;
+        <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">見られるのは、終えたステップの数・最後に学んだ日・模擬試験の最高点と、SD認定の合格（合格証の名前と番号）だけです。不合格や受験したかどうかは出ません。研修の修了の条件に SD認定を使うときは、この欄で確かめられます。解答やノートの中身は見られません。受講者の学習ページにも、担当者が進み具合を見られることを表示しています。外すと、その方は法人の会員でなくなります（学習の記録は本人に残ります）。</p></section>`;
     }
     box.innerHTML = html;
     $$("[data-add]").forEach(b => b.onclick = async () => {

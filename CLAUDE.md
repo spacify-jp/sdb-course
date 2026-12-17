@@ -356,3 +356,10 @@
 - 区分とラベルは `data/space.json`（運営が用意した選択肢。id は変えない、消すときは hidden）。上限（月の申請数・組み合わせの数・見た人・1日のメッセージ数）の正本は `supabase/space.sql` の `space_settings`。data/space.json の plans の文と合わせて直す
 - 使えるのは会員プランの人と運営（`space_tier()`）。無料の登録の人にひらくときは `space_settings.free_join` を true にする。表は直接読めず、関数だけを通す。運営の確認済みバッジ・止めるは `space_admin()`
 - 「求職中」「採用中」のラベルは入れない（入れるなら職業安定法の届出が先。求職者から料金を取らない、成果連動にしない）。年齢・性別・写真は聞かない（出会い系に見えないように）。利用規約は第14条の10
+
+## 配れる無料レポート（週1本。2026-12-17）
+
+- 佐藤さんの依頼「（無料資料を）もっと高い頻度で出そう」。`reports/world/` を型に、登録なしで読めて PDF を落とせる無料レポートを週1本（木曜）出す。決まり・1週の流れ・題材の台帳は `docs/free-reports.md`
+- 一覧は `data/free-reports.json`（status は draft か published）、本文は `data/reports/free/<id>.html`、PDF は `node scripts/free_report_pdf.mjs <id>`（下見は `--out`）。ページ・一覧 `reports/free/`・メニューは `scripts/reports.py` の `build_free_all` と `scripts/build.py` の `_report_menu` が json から作る
+- published にするのは佐藤さんの確認のあとだけ。数字は一次資料を開いて確かめたものだけ。社内の情報は載せない
+

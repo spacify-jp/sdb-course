@@ -1,7 +1,9 @@
 """業界別 衛星データ利活用レポートと、予約・待機リストのページ（build.py から呼ぶ）。
 
 - reports/            レポートの一覧（個人は会員プラン 月額1,480円に含む〔2026-12-15〕。法人版は見積り）
-- reports/world/      世界の宇宙産業レポート（2026-12-17。だれでも読めて PDF をダウンロードできる。本文は data/reports/world-space-industry.html、PDF は scripts/world_report_pdf.mjs で assets/dl/ に作る）
+- reports/world/ ほか  配れる無料レポート（2026-12-17。だれでも読めて PDF をダウンロードできる。週1本。一覧は data/free-reports.json、
+                      本文は data/reports/free/<id>.html、PDF は scripts/free_report_pdf.mjs で assets/dl/ に作る。手順は docs/free-reports.md）
+- reports/free/       無料レポートの一覧（新しい順）
 - reports/<id>/       無料の要約版（data/reports/<id>-summary.html があるときだけ）
 - reports/read/?id=   本文を読む（会員か、前にそのレポートを買った人。本文は Supabase の course_files にだけある）
 - shop/pdf/           検定対策講座の本の PDF 版（会員プランに含む〔2026-12-15〕。会員がこのページで受け取り、透かし入りの PDF をメールとこのページで受け取る）
@@ -30,36 +32,69 @@ def free_box(r, it):
             f'<p style="margin:0"><a class="btn gold" href="{r}reports/request/?id={esc(it["id"])}">全文を無料で受け取る</a></p></section>')
 
 
-WORLD_TITLE = "世界の宇宙産業の構造的課題　国・地域別レポート（2026年12月）"
-WORLD_PATH = "reports/world/"
-WORLD_PDF = "assets/dl/world-space-industry-2026-12.pdf"
-# 国・地域の比較表（15列）はスマホで横に動かして読むので、左の「課題」の列を止め、日本の列に色を付ける（2026-12-17 成長の打ち手）
+# 国・地域の比較表（横に長い表）はスマホで横に動かして読むので、左の「課題」の列を止め、日本の列に色を付ける（2026-12-17 成長の打ち手）
 MATRIX_HINT = '<p class="matrix-hint">表は横に動かせます。左の「課題」の列は止まったままで、日本の列には色を付けています。</p>'
-WORLD_SRC = lambda b: b.ROOT / "data" / "reports" / "world-space-industry.html"
+FREE_LIST = "reports/free/"
 
 
-def build_world(b, scripts):
-    """世界の宇宙産業レポート（2026-12-17 佐藤さんの依頼「レポート化して」「ダウンロード可能にして。誰でも」）。登録なしで読めて、PDF も落とせる"""
-    f = WORLD_SRC(b)
-    if not f.exists():
-        return
+def free_reports(b, all_=False):
+    """配れる無料レポート（data/free-reports.json）。公開（published）で本文のあるものだけ、新しい順。draft はサイトに出さない"""
+    f = b.ROOT / "data" / "free-reports.json"
+    items = json.loads(f.read_text(encoding="utf-8")).get("items", []) if f.exists() else []
+    items = [it for it in items if (all_ or it.get("status") == "published") and (b.ROOT / "data" / "reports" / "free" / f"{it['id']}.html").exists()]
+    return sorted(items, key=lambda it: it.get("date", ""), reverse=True)
+
+
+def build_free(b, scripts, it):
+    """無料レポート1本のページ（2026-12-17 佐藤さんの依頼「レポート化して」「ダウンロード可能にして。誰でも」）。登録なしで読めて、PDF も落とせる"""
     esc, rel = b.esc, b.rel
-    path = WORLD_PATH + "index.html"; r = rel(path)
-    has_pdf = (b.ROOT / WORLD_PDF).exists()
+    src = (b.ROOT / "data" / "reports" / "free" / f"{it['id']}.html").read_text(encoding="utf-8")
+    title, base = it["title"], it["path"]
+    path = base + "index.html"; r = rel(path)
+    pdf = it.get("pdf", "")
+    has_pdf = bool(pdf) and (b.ROOT / pdf).exists()
     # サットAIに聞く（ほかの記事・レポートと同じ。2026-12-17 成長の打ち手）
-    ai_top = b.ask_ai(r, WORLD_PATH, WORLD_TITLE, "レポート")
-    ai_end = b.ask_ai(r, WORLD_PATH, WORLD_TITLE, "レポート", fab=True)
-    dl = (f'<a class="btn gold" href="{r}{WORLD_PDF}" download>PDFをダウンロード（無料・登録なし）</a>' if has_pdf else "")
-    body = b.pagehead(WORLD_TITLE, "市場は広がっているのに、価値と能力は少数に集まっている。米国・中国・欧州・日本など14の国と地域の課題を、比較表と出典つきで整理しました。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
+    ai_top = b.ask_ai(r, base, title, "レポート")
+    ai_end = b.ask_ai(r, base, title, "レポート", fab=True)
+    dl = (f'<a class="btn gold" href="{r}{pdf}" download>PDFをダウンロード（無料・登録なし）</a>' if has_pdf else "")
+    # 最後の見出し（参考資料）へ飛べるようにする
+    hs = re.findall(r"<h2>([^<]*参考資料[^<]*)</h2>", src)
+    refs = ""
+    if hs:
+        src = src.replace(f"<h2>{hs[-1]}</h2>", f'<h2 id="refs">{hs[-1]}</h2>', 1)
+        refs = '<a class="btn line" href="#refs">参考資料へ</a>'
+    src = src.replace('<table class="matrix">', MATRIX_HINT + '<table class="matrix">')
+    nx = it.get("next") or {}
+    links = "".join(f'<a class="btn line" href="{r}{esc(u)}">{esc(t)}</a>' for u, t in nx.get("links", []))
+    d = it.get("date", "")
+    when = f"{d[:4]}年{int(d[5:7])}月" if len(d) >= 7 else ""
+    body = b.pagehead(title, it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界・市場レポート"), (f"{r}{FREE_LIST}", "無料レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">
-<p class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 22px">{dl}<a class="btn line" href="#s6">参考資料へ</a></p>
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 22px">{dl}{refs}</p>
 {ai_top}
-<p style="font-size:13px;color:var(--muted);margin:0 0 18px">Satellite to Decision 編集部　2026年12月時点。だれでも読めて、PDFは社内での共有や印刷にもお使いいただけます。</p>
-<article class="prose">{f.read_text(encoding="utf-8").replace("<h2>6. 参考資料</h2>", '<h2 id="s6">6. 参考資料</h2>').replace('<table class="matrix">', MATRIX_HINT + '<table class="matrix">')}</article>
+<p style="font-size:13px;color:var(--muted);margin:0 0 18px">Satellite to Decision 編集部　{when}時点。だれでも読めて、PDFは社内での共有や印刷にもお使いいただけます。</p>
+<article class="prose">{src}</article>
 {ai_end}
-<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">打上げのしくみと選び方、日本の決まりは宇宙輸送の講座（第1章は無料）で、業界ごとの衛星データの使い道と市場は業界別レポートで読めます。</p>
-<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{dl}<a class="btn line" href="{r}courses/space-transport/">宇宙輸送の技術とビジネス講座</a><a class="btn line" href="{r}reports/">業界・市場レポートを見る</a><a class="btn line" href="{r}feedback/?from=report-world">このレポートへのご意見</a></p></section></div>"""
-    b.pub_page(path, WORLD_TITLE, "世界の宇宙産業の構造的課題を、米国・中国・欧州・日本・インド・韓国・中東など14の国と地域ごとに整理。打上げの集中、官需と防衛への依存、資金のかたより、デブリとルールづくり。比較表と出典つき、PDFは無料でダウンロードできます。", body, "reports/", page="reports", scripts=scripts + ("assets/ask-ai.js",))
+<section class="panel" style="margin-top:24px">{f'<p style="margin:0 0 10px">{esc(nx["text"])}</p>' if nx.get("text") else ""}
+<p class="row" style="gap:8px;flex-wrap:wrap;margin:0">{dl}{links}<a class="btn line" href="{r}{FREE_LIST}">ほかの無料レポート</a><a class="btn line" href="{r}feedback/?from=report-{esc(it['id'])}">このレポートへのご意見</a></p></section></div>"""
+    b.pub_page(path, title, it.get("desc") or it.get("lead", ""), body, "reports/", page="reports", scripts=scripts + ("assets/ask-ai.js",))
+
+
+def free_cards(b, r, items):
+    return "".join(b.lt_card(r, it["path"], it["title"], "無料・PDFあり" if it.get("pdf") and (b.ROOT / it["pdf"]).exists() else "無料", it.get("card") or it.get("lead", "")) for it in items)
+
+
+def build_free_all(b, scripts):
+    items = free_reports(b)
+    for it in items:
+        build_free(b, scripts, it)
+    if not items:
+        return
+    path = FREE_LIST + "index.html"; r = b.rel(path)
+    body = b.pagehead("無料レポート", "衛星と宇宙のビジネスを、比較表と出典つきでまとめています。新しいものを順に足していきます。登録なしで読めて、PDFは社内での共有や印刷にもお使いいただけます。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Free reports") + f"""
+<div class="wrap" style="padding-top:30px;padding-bottom:60px"><div class="lt-cards">{free_cards(b, r, items)}</div>
+<p class="lt-note">業界ごとの詳しいレポートは<a href="{r}reports/">業界・市場レポート</a>へ。</p></div>"""
+    b.pub_page(path, "無料レポート　衛星と宇宙のビジネスを出典つきで", "衛星と宇宙のビジネスを、比較表と出典つきでまとめた無料レポート。登録なしで読めて、PDFをダウンロードできます。", body, "reports/", page="reports", scripts=scripts)
 
 
 def build(b):
@@ -123,7 +158,7 @@ def build(b):
                           f'<p class="ichips">{chips}</p><a class="lt-wait" href="{r}waitlist/?p={wid[k]}">できたら知らせてもらう →</a></div>'))
     tabs, tjs = b.field_tabs(panels, "分野")
 
-    sms = (b.lt_card(r, WORLD_PATH, WORLD_TITLE, "無料・PDFあり", "14の国と地域の課題を、比較表と出典つきで。登録なしで読めて、PDFをダウンロードできます。") if WORLD_SRC(b).exists() else "") + \
+    sms = free_cards(b, r, free_reports(b)) + \
         "".join(b.lt_card(r, f"reports/{it['id']}/", it["title"], "無料", "各業界の要点を8ページほどにまとめた要約版です。") for it in items if has_sm(it))
     body = b.ab_hero(r, "Reports", "衛星ビジネスの今を、<br>業界ごとに読む。",
                      "観測・測位・通信・気象。業界ごとに、衛星データの使い道と市場を、公開情報から出典つきでまとめています。特定の事業者をすすめることはしません。",
@@ -153,7 +188,7 @@ def build(b):
 {tjs}"""
     pub_page(path, "業界・市場レポート　衛星データの業界別レポートと業界マップ", "観測・測位・通信・気象の4分野で、業界ごとに衛星データの使い道と市場を出典つきでまとめたレポート。市場レポートの一部と業界マップは無料。会員プラン（月額1,480円）で全文、法人版はお見積もり。", body, "reports/", page="reports", scripts=scripts)
 
-    build_world(b, scripts)
+    build_free_all(b, scripts)
 
     # 無料の要約版
     for it in reps.get("items", []):

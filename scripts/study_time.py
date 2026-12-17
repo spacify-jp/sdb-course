@@ -51,8 +51,12 @@ def certs_course(cid):
     n = sum(len(ch.get("sections", [])) for ch in chs)
     what = {"marketer": "本文と例題、実務演習、章末テスト、第12章の総合演習",
             "analysis": "解説と、Google Colab でコードを書く演習、小テスト"}.get(cid, "本文と演習")
-    return {"total": total, "steps": n, "per_step": round(total / n) if n else 10,
-            "unit": "節", "what": what}
+    v = {"total": total, "steps": n, "per_step": round(total / n) if n else 10, "unit": "節", "what": what}
+    if cid == "analysis":
+        # コードの演習はパソコンで（用意するもの「スマホでは演習が難しい」）。すき間に何ができるかを分けて書く
+        v["lead"] = (f"1節は約{v['per_step']}分。解説と小テストは、通勤の電車や昼休みのすき間にスマホで読めます。"
+                     "Google Colab でコードを書く演習は、パソコンを開ける日にまとめて進めます。次に開くと続きから始まります。")
+    return v
 
 
 def field_course(c):
@@ -107,10 +111,11 @@ def panel(v, esc, note=""):
                     f'{f"<small>（{sp}）</small>" if sp else ""}</span></li>')
     head_d = days(v["total"], PER_DAY[0])
     head_sp = span(head_d) or f"約{head_d}日"
+    lead = v.get("lead") or f'1{v["unit"]}は約{v["per_step"]}分。通勤の電車や昼休みのすき間に1つずつ進められ、次に開くと続きから始まります。'
     return (f'<section class="panel study-pace" aria-label="学習の目安">'
             f'<p class="sp-copy">{COPY}</p>'
             f'<h2 class="sp-h">1日{PER_DAY[0]}分で、{esc(head_sp)}で一通り終わります</h2>'
-            f'<p class="sp-lead">1{v["unit"]}は約{v["per_step"]}分。通勤の電車や昼休みのすき間に1つずつ進められ、次に開くと続きから始まります。</p>'
+            f'<p class="sp-lead">{esc(lead)}</p>'
             f'<ul class="sp-rows">{"".join(rows)}</ul>'
             f'<p class="sp-note">全体の目安は{hours(v["total"])}（{esc(v["what"])}。全{v["steps"]}{v["unit"]}）。'
             f'毎日続けた場合の目安で、休む日があればそのぶん延びます。間違えた問題の解き直しの時間は含めていません。{note}</p>'

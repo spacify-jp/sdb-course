@@ -33,6 +33,7 @@ import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/�
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 import agencies  # 宇宙機関の新しい動き（agencies/、トップの機関名の帯。scripts/agencies.py、data/agencies.json）
+import events  # 月1回の無料勉強会（events/。scripts/events.py、data/events.json、course/events/、supabase/events.sql）
 import study_time  # 講座の学習の目安（1日○分で○日。scripts/study_time.py）
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,7 +260,7 @@ LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検�
               ("gnss", [_field_row("gnss-basic", "衛星測位（GNSS・みちびき）の基礎講座"), _field_row("gnss-biz", "測位ビジネス活用講座")]),
               ("com", [_field_row("satcom-basic", "衛星通信の基礎講座"), _field_row("satcom-biz", "衛星通信ビジネス活用講座")]),
               ("wx", [_field_row("wx-basic", "気象衛星の基礎講座"), _field_row("wx-data", "気象データ活用講座")]),
-              ("cross", [_cert_row("marketer"), _field_row("satdev-basic", "衛星開発の基礎講座"), _field_row("space-dc", "データセンター衛星の基礎講座"), _field_row("space-transport", "宇宙輸送の技術とビジネス講座"), ("career/intro/", "宇宙業界の仕事入門", "無料")])]
+              ("cross", [_cert_row("marketer"), _field_row("satdev-basic", "衛星開発の基礎講座"), _field_row("space-dc", "データセンター衛星の基礎講座"), _field_row("space-transport", "宇宙輸送の技術とビジネス講座"), ("career/intro/", "宇宙業界の仕事入門", "無料"), ("events/", "無料勉強会（毎月第3水曜の夜）", "無料")])]
 # 分野ごとの業界（業界・市場レポートの中）。観測は data/reports.json の公開中のレポートと、業界から事例を探す（articles/）
 REPORT_FIELD_INDUSTRIES = {"gnss": "建設・農機の自動運転・物流・ドローン", "com": "海運・山間地と離島・災害時の通信・IoT", "wx": "エネルギー・農業・小売・航空と海運"}
 
@@ -2721,6 +2722,7 @@ def main():
     certs.build_learn(sys.modules[__name__])
     fields.build(sys.modules[__name__])
     usetime.build(sys.modules[__name__])
+    events.build(sys.modules[__name__])
     rfp.build(sys.modules[__name__])
     space.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])

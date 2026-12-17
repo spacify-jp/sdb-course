@@ -1,0 +1,110 @@
+# 無料勉強会の台本（course/events/<話>.yaml）の音声を作り、プルリクエストのブランチに載せる（2026-12-17）。
+# 作り方は scripts/make_event_audio.py（声は講座の音声解説と同じ阿井田茂。Style-Bert-VITS2 の準備は旧サイト eisei-kouza の video.yml と同じ手順）。
+# 動かし方
+#   (1) 台本を足す・直すプルリクエスト（このリポジトリのブランチから）　変わった台本だけ作って、そのブランチにコミットする
+#   (2) 手動　talks に話の id をスペース区切りで。ref に載せるブランチ（main には載せない）
+# 読みが未登録の英字の言葉は、ログに出す（読みは佐藤さんに確かめてから scripts/audio_readings.yaml に足す）
+name: event-audio
+
+on:
+  pull_request:
+    paths: ["course/events/*.yaml"]
+  workflow_dispatch:
+    inputs:
+      talks:
+        description: "作る話の id（スペース区切り）"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: event-audio-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audio:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: main には載せない
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: echo "::error::main には直接載せません。ブランチを選んで動かしてください" && exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          fetch-depth: 0
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          repository: spacify-jp/eisei-kouza
+          path: ek
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 作る話を決める
+        id: plan
+        shell: bash
+        working-directory: site
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then ids="${{ github.event.inputs.talks }}"
+          else ids=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'course/events/*.yaml' | xargs -r -n1 basename | sed 's/\.yaml$//' | sort -u); fi
+          ids=$(for i in $ids; do [ -f "course/events/$i.yaml" ] && echo "$i"; done | xargs)
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "作る話　$ids"
+      - if: steps.plan.outputs.ids != ''
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install pyyaml
+      - name: 読みが未登録の英字の言葉（止めない）
+        if: steps.plan.outputs.ids != ''
+        working-directory: site
+        run: for i in ${{ steps.plan.outputs.ids }}; do echo "== $i"; python scripts/make_event_audio.py --check "$i" ../ek || echo "::warning::$i に読みが未登録の言葉があります"; done
+      - name: Style-Bert-VITS2（前回の結果）
+        if: steps.plan.outputs.ids != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ek/sbv2
+            ~/.cache/huggingface
+          key: event-sbv2-v1-${{ hashFiles('ek/video/voices.yaml') }}
+          restore-keys: event-sbv2-v1-
+      - name: Style-Bert-VITS2 を確かめ、無ければ作る（eisei-kouza の video.yml と同じ手順）
+        if: steps.plan.outputs.ids != ''
+        id: sbv2_build
+        working-directory: ek
+        shell: bash
+        env:
+          SBV2_MODELS: ${{ github.workspace }}/ek/sbv2/models
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+        run: |
+          python - <<'PY'
+          import yaml
+          wf = yaml.safe_load(open(".github/workflows/video.yml", encoding="utf-8"))
+          st = next(s for s in wf["jobs"]["render-and-upload"]["steps"] if s.get("id") == "sbv2_build")
+          open("/tmp/sbv2_build.sh", "w").write(st["run"])
+          PY
+          bash /tmp/sbv2_build.sh
+      - if: steps.plan.outputs.ids != '' && steps.sbv2_build.outputs.built == 'yes'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ek/sbv2
+            ~/.cache/huggingface
+          key: event-sbv2-v1-${{ hashFiles('ek/video/voices.yaml') }}
+      - name: 音声を作る
+        if: steps.plan.outputs.ids != ''
+        working-directory: site
+        env:
+          SBV2_PY: ${{ github.workspace }}/ek/sbv2/venv/bin/python
+          SBV2_MODELS: ${{ github.workspace }}/ek/sbv2/models
+        run: for i in ${{ steps.plan.outputs.ids }}; do python scripts/make_event_audio.py "$i" 阿井田茂 ../ek; done
+      - name: ブランチに載せる
+        if: steps.plan.outputs.ids != ''
+        working-directory: site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/events
+          git diff --cached --quiet && { echo "変わりなし"; exit 0; }
+          git commit -m "勉強会の音声を作る（${{ steps.plan.outputs.ids }}）"
+          git push origin HEAD:${{ github.head_ref || github.ref_name }}

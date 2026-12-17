@@ -112,7 +112,7 @@ const chalHTML = x => `<div class="chal ${x.got ? "got" : ""}"><div class="badge
   ${x.got ? "" : `<a class="btn small line" href="${x.go}">挑戦する</a>`}</div>`;
 
 // ---------------------------------------------------------------- マイページ（講座トップ）
-// 分野の講座（観測・測位・通信・気象）で学んだことがある講座に、続きからの入口を出す（成長の打ち手 2026-12-15）
+// 分野の講座（観測・測位・通信・気象と分野をまたぐ講座）で学んだことがある講座に、続きからの入口を出す（成長の打ち手 2026-12-15）
 // 講座の一覧は my/index.html の window.FIELD_COURSES（scripts/build.py が scripts/fields.py から作る）。記録は学習画面と同じキー
 function fieldPanel(){
   const box = $("#d-fields"), FC = window.FIELD_COURSES || [];
@@ -123,12 +123,12 @@ function fieldPanel(){
     const sum = DB.get(`sdb-cert-${fc.id}-summary`, {});
     const avg = Math.round(fc.chapters.reduce((a, x) => a + ((sum[x.id] || {}).pct || 0), 0) / fc.chapters.length);
     return `<li style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line,#e3e8ee)">
-      <div style="min-width:0"><small style="color:var(--muted)">${esc(fc.field)}の講座</small><br><b>${esc(fc.title)}</b>
+      <div style="min-width:0"><small style="color:var(--muted)">${fc.field === "分野をまたぐ" ? "分野をまたぐ講座" : esc(fc.field) + "の講座"}</small><br><b>${esc(fc.title)}</b>
       <div class="rs" style="font-size:13.5px;color:var(--muted)">第${ch.no}章 ${esc(ch.title)}${last.title ? `　ステップ ${last.cur + 1}　${esc(last.title)}` : ""}（講座全体 ${avg}%）</div></div>
       <a class="btn line" href="${ROOT}learn/${fc.id}/">続きから</a></li>`;
   }).join("");
   if (!rows) return;
-  box.innerHTML = `<div class="panel-h"><span>学んでいる講座（観測・測位・通信・気象）</span></div><ul style="list-style:none;margin:0;padding:0">${rows}</ul>`;
+  box.innerHTML = `<div class="panel-h"><span>学んでいる分野の講座</span></div><ul style="list-style:none;margin:0;padding:0">${rows}</ul>`;
   box.hidden = false;
 }
 function pageTop(){
@@ -728,7 +728,7 @@ const PLAN_INCLUDES = [
   ["サテライトデータビジネス検定 対策講座", "第3〜11章と模擬試験2回"],
   ["衛星データビジネス活用講座", "第2〜12章（実務演習・章末問題・実務形式の総合演習）"],
   ["衛星データ解析エンジニア講座 超入門", "全6回（第2〜6回は会員の回）"],
-  ["観測・測位・通信・気象・衛星開発・宇宙輸送の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用・衛星開発の基礎・宇宙輸送の技術とビジネスの第2章から"],
+  ["観測・測位・通信・気象・衛星開発・宇宙輸送・データセンター衛星の講座", "地球観測の基礎・衛星測位の基礎・測位ビジネス活用・衛星通信の基礎・衛星通信ビジネス活用・気象衛星の基礎・気象データ活用・衛星開発の基礎・宇宙輸送の技術とビジネス・データセンター衛星の基礎の第2章から"],
   ["業界別 衛星データ利活用レポート", "公開中のすべての業界の本文"],
   ["PDF版「衛星データビジネスの基礎」", "お名前の透かし入りの PDF を受け取れます"],
   ["サットAI", "会員の章とレポートも根拠にして、1日60回まで"]
@@ -755,16 +755,19 @@ function pagePlan(){
   const esc = t => String(t || "").replace(/[<>&"]/g, "");
   // 会員の範囲の量（scripts/build.py の plan_volume が assets/plan-volume.js に書く。無いページでは出さない）
   const VOL = window.PLAN_VOLUME || {items: [], total: ""};
-  const incl = `<ul class="plan-incl">${PLAN_INCLUDES.map(([a, b], i) => `<li><b>${a}</b><span>${b}</span>${VOL.items[i] ? `<span class="plan-vol">${VOL.items[i]}</span>` : ""}</li>`).join("")}</ul>${VOL.total ? `<p class="plan-vol-total">${VOL.total}</p>` : ""}`;
+  // 分野の講座の名前と数は目次から（plan-volume.js）。講座を足しても書き忘れないように（2026-12-17 成長の打ち手）
+  const INC = PLAN_INCLUDES.map(([a, b], i) => i === 3 && VOL.fields ? [a, `${VOL.fields}の第2章から`] : [a, b]);
+  const freeFields = VOL.fieldCount ? `分野の講座（上の${VOL.fieldCount}講座）の第1章` : "観測・測位・通信・気象と分野をまたぐ講座の第1章";
+  const incl = `<ul class="plan-incl">${INC.map(([a, b], i) => `<li><b>${a}</b><span>${b}</span>${VOL.items[i] ? `<span class="plan-vol">${VOL.items[i]}</span>` : ""}</li>`).join("")}</ul>${VOL.total ? `<p class="plan-vol-total">${VOL.total}</p>` : ""}`;
   const terms = `<section class="panel"><h2>お申し込みの前に</h2><table class="plan-terms"><tbody>
     <tr><th>料金</th><td>月額 ${yen(PLAN.m)}／月（税込）</td></tr>
-    <tr><th>使えるもの</th><td>${PLAN_INCLUDES.map(([a, b]) => `${a}（${b}）`).join("、")}。独自資格（衛星データビジネス活用検定〔仮〕）の受験料1,000円は別にかかります</td></tr>
+    <tr><th>使えるもの</th><td>${INC.map(([a, b]) => `${a}（${b}）`).join("、")}。独自資格（衛星データビジネス活用検定〔仮〕）の受験料1,000円は別にかかります</td></tr>
     <tr><th>お支払いの時期</th><td>お申し込みのときに初回分をお支払いいただき、以後は1か月ごとに、同じ日に自動で更新・お支払いとなります</td></tr>
     <tr><th>お支払いの方法</th><td>クレジットカード（Stripe の画面で入力します。カードの番号は当方に届きません）</td></tr>
     <tr><th>見積書・領収書</th><td>会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です。<a href="${ROOT}contact/?kind=paperwork">お問い合わせ</a>から、お申し込みのメールアドレスと宛名を添えてご依頼ください。チームでまとめて使うときは<a href="${ROOT}business/">法人の方へ</a></td></tr>
     <tr><th>使い始め</th><td>お支払いが済むと、すぐに上のすべてが使えるようになります</td></tr>
     <tr><th>解約</th><td>このページの「契約の確認・解約」から、いつでも手続きできます。解約しても、お支払い済みの期間の終わりまで使えます。次の更新日からは請求されません。期間の途中の解約による日割りの返金はありません</td></tr>
-    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、観測・測位・通信・気象の7講座と衛星開発の基礎講座の第1章、業界別レポートの要約版は、会員でなくても使えます</td></tr>
+    <tr><th>無料の範囲</th><td>検定対策講座の第1〜2章と10問力試し、ビジネス活用講座の第1章、解析エンジニア講座の第1回、${freeFields}、業界別レポートの要約版は、会員でなくても使えます</td></tr>
     </tbody></table><p class="plan-fine"><a href="${ROOT}legal/">特定商取引法に基づく表示</a>　<a href="${ROOT}terms/">利用規約</a>　<a href="${ROOT}privacy/">プライバシーポリシー</a></p></section>`;
   const btn = open ? `<button type="button" class="btn gold" data-plan="monthly">月額 ${yen(PLAN.m)} で申し込む</button>` : "";
   const cards = `<div class="plan-cards one">

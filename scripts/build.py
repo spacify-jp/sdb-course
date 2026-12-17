@@ -932,7 +932,7 @@ def audio_chapters():
 # 会員プラン（2026-12-15 佐藤さんの決定：個人向けは月額1,480円の1つで全部見放題。トップには「月額1,480円で見放題！」と大きく出す）
 # 中身は assets/my.js の PLAN_INCLUDES とそろえる
 PLAN_PRICE = 1480
-PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象・衛星開発・宇宙輸送の講座", "業界別レポート", "PDF版", "サットAI"]
+PLAN_INCLUDES = ["検定対策講座", "ビジネス活用講座", "解析エンジニア講座", "観測・測位・通信・気象・衛星開発・宇宙輸送・データセンター衛星の講座", "業界別レポート", "PDF版", "サットAI"]
 # トップの「見放題！」の下の札の行き先（2026-12-17 佐藤さんの依頼で、札をボタンにした）。PLAN_INCLUDES と同じ順
 PLAN_LINKS = ["courses/sdb/", "courses/marketer/", "courses/analysis/", "courses/#fields", "reports/", "shop/pdf/", "ai/"]
 
@@ -984,6 +984,8 @@ def plan_volume():
             m = re.search(r"約(\d+)分", ch.get("time", ""))
             mn += int(m.group(1)) if m else 0
     items.append(f"{n_c}講座・{n_ch}章・{st}節（目安 {hm(mn)}）")
+    # 分野の講座の名前（my/plan/ の「含むもの」と「無料の範囲」に使う。講座を足すと自動で増える。2026-12-17 成長の打ち手）
+    field_names = [c["title"].removesuffix("講座") for c in _FIELD_COURSES.values()]
     total_steps += st; total_min += mn
     # 業界別レポート：いま読める業界の数
     reps = json.loads((ROOT / "data" / "reports.json").read_text(encoding="utf-8")).get("items", [])
@@ -991,7 +993,7 @@ def plan_volume():
     items += ["", ""]
     total = (f"会員の範囲は、合わせて{total_steps}のステップ・節です。時間の目安がある講座だけで{hm(total_min)}分あります"
              "（ビジネス活用講座は目安が無いため含めていません）。")
-    return {"items": items, "total": total}
+    return {"items": items, "total": total, "fields": "・".join(field_names), "fieldCount": len(field_names)}
 
 
 def plan_banner(r="", hero=False):
@@ -1120,7 +1122,7 @@ def glossary_page(o, n):
     # 分野の講座（観測・測位・通信・気象）の言葉は、各講座の紹介のページ（#words）にある。ここからは入口だけ（2026-12-15 成長の打ち手）
     fl = [(c, len(fields.glossary(c))) for c in _FIELD_COURSES.values()]
     fl = [(c, k) for c, k in fl if k]
-    field_words = (f'<h2 id="g-fields" style="font-size:20px;margin:34px 0 8px">分野の講座の言葉（観測・測位・通信・気象）</h2>'
+    field_words = (f'<h2 id="g-fields" style="font-size:20px;margin:34px 0 8px">分野の講座の言葉（観測・測位・通信・気象・分野をまたぐ）</h2>'
                    f'<p>みちびき・CLAS・静止衛星・数値予報など、分野の講座で出てくる言葉は、各講座の紹介のページに一言の説明つきでまとめています（第1章の言葉。無料）。</p><ul>'
                    + "".join(f'<li><a href="{r}courses/{c["id"]}/#words">{esc(c["title"])}</a>（{k}語）</li>' for c, k in fl) + "</ul>") if fl else ""
     body = pagehead("衛星データビジネスの用語集", f"サテライトデータビジネス検定のシラバスの6科目に沿った当講座の章から、主な言葉{len(o['glossary'])}語を章の順にまとめました。一言の説明と、講座の本文の場所つき。用語集は無料です。",
@@ -1510,7 +1512,7 @@ def learn_top(o):
 <div class="lt-purpose">{prow}</div></div></section>
 {plan_cta(r, f"月額{PLAN_PRICE:,}円で全講座を見放題にする")}
 {js}"""
-    pub_page(path, "学ぶ　衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（地球観測の基礎、衛星測位〔GNSS・みちびき〕の基礎、測位ビジネス活用、衛星通信の基礎、衛星通信ビジネス活用、気象衛星の基礎、気象データ活用、衛星開発の基礎、サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
+    pub_page(path, "学ぶ　衛星の観測・測位・通信・気象の講座", "衛星を軸に。観測・測位・通信・気象の4分野の講座（地球観測の基礎、衛星測位〔GNSS・みちびき〕の基礎、測位ビジネス活用、衛星通信の基礎、衛星通信ビジネス活用、気象衛星の基礎、気象データ活用、衛星開発の基礎、宇宙輸送の技術とビジネス、データセンター衛星の基礎、サテライトデータビジネス検定 対策講座、衛星データ解析エンジニア講座、衛星データビジネス活用講座、宇宙業界の仕事入門）。月額1,480円で全講座見放題。10問力試しと第1〜2章は無料。", body, "courses/")
 
 
 def business_hero(r):

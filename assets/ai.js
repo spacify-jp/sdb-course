@@ -46,7 +46,11 @@
       ["部内の勉強会", "週1回1時間の勉強会を2か月。どう組み立てる？"]]},
   ];
   const MODE_KEY = "sdb-ai-mode-v1";
-  let mode = (() => { try { const m = window.S2D && S2D.store && S2D.store.get(MODE_KEY); return MODES.some(x => x.id === m) ? m : "general"; } catch(e) { return "general"; } })();
+  // ?mode=<id> で相談の種類を選んで開く（トップの入口のタブ。2026-12-17）
+  let mode = (() => { try {
+    const u = new URLSearchParams(location.search).get("mode");
+    if (u && MODES.some(x => x.id === u)) { try { S2D.store.set(MODE_KEY, u); } catch(e) {} return u; }
+    const m = window.S2D && S2D.store && S2D.store.get(MODE_KEY); return MODES.some(x => x.id === m) ? m : "general"; } catch(e) { return "general"; } })();
   const curMode = () => MODES.find(x => x.id === mode) || MODES[0];
   let thread = null, busy = false, status = null, ctl = null;
 

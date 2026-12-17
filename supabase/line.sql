@@ -99,3 +99,54 @@ revoke all on function public.line_me(), public.line_link_code(), public.line_da
 grant execute on function public.line_me(), public.line_link_code(), public.line_daily_set(boolean), public.line_unlink() to authenticated;
 revoke execute on function public.line_link_by_code(text, text), public.line_daily_by_line(text, boolean), public.line_unfollow(text) from authenticated;
 grant execute on function public.line_link_by_code(text, text), public.line_daily_by_line(text, boolean), public.line_unfollow(text) to service_role;
+
+-- ---- 火曜と金曜の記事の配信も、友だちが一人ずつオンオフできるようにする（2026-12-17 佐藤さんの依頼。ここから下も何度実行してもよい）
+-- 記事の配信は友だち全員に届く（初めは受け取る）。サイトとつないでいない友だちも切り替えられるよう、LINE の userId で持つ。
+-- line-webhook が、届いたできごとのたびに line_seen で友だちを覚え、ボタン・言葉（「記事停止」「記事再開」）で line_articles_set を呼ぶ。
+-- 送る側（scripts/ops/line_articles.py）は、止めた人がいなければ今までどおり全員に、いれば止めた人を除いて送る。
+create table if not exists public.line_prefs (
+  line_user_id text primary key,             -- LINE の userId（U で始まる33文字）
+  articles_on boolean not null default true, -- 火曜と金曜の記事の配信を受け取るか
+  following boolean not null default true,   -- 友だちのままか（ブロックしたら false）
+  first_seen timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.line_prefs enable row level security;
+revoke all on public.line_prefs from anon, authenticated;
+grant all on public.line_prefs to service_role;
+
+-- 友だちを覚える（追加・メッセージ・ボタンのたび）
+create or replace function public.line_seen(p_line text) returns void
+language sql security definer set search_path = public as $$
+  insert into line_prefs (line_user_id) select p_line where p_line ~ '^U[0-9a-f]{32}$'
+    on conflict (line_user_id) do update set following = true, updated_at = case when line_prefs.following then line_prefs.updated_at else now() end;
+$$;
+
+-- 記事の配信を受け取る・止める。返すのは on / off
+create or replace function public.line_articles_set(p_line text, p_on boolean) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_line !~ '^U[0-9a-f]{32}$' then return 'bad'; end if;
+  insert into line_prefs (line_user_id, articles_on) values (p_line, p_on)
+    on conflict (line_user_id) do update set articles_on = p_on, following = true, updated_at = now();
+  return case when p_on then 'on' else 'off' end;
+end;
+$$;
+
+-- いまの設定（ボタンの出し分けに使う）。daily は on / off / none（サイトとつないでいない）
+create or replace function public.line_state(p_line text) returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'daily', coalesce((select case when daily_on then 'on' else 'off' end from line_links where line_user_id = p_line), 'none'),
+    'articles', coalesce((select articles_on from line_prefs where line_user_id = p_line), true));
+$$;
+
+-- 友だちを外したら、学習案内を止め、友だちでない印を付ける（記事の配信の選択は残す）
+create or replace function public.line_unfollow(p_line text) returns void
+language sql security definer set search_path = public as $$
+  update line_links set daily_on = false, updated_at = now() where line_user_id = p_line;
+  update line_prefs set following = false, updated_at = now() where line_user_id = p_line;
+$$;
+
+revoke all on function public.line_seen(text), public.line_articles_set(text, boolean), public.line_state(text) from public, anon, authenticated;
+grant execute on function public.line_seen(text), public.line_articles_set(text, boolean), public.line_state(text) to service_role;

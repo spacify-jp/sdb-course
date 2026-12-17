@@ -7,13 +7,19 @@
   新しい記事が無い週は、活用事例を週ごとに順に送る
 - 「合格できる」「転職できる」などの約束はしない。月の最初の配信にだけ、ご意見の案内を添える
 - 今月の送信の上限を超えそうなら送らない。公開リポジトリのログなので、数字は出さない
-環境変数: LINE_CHANNEL_ACCESS_TOKEN
+- 2026-12-17 から、友だちが一人ずつ止められる（佐藤さんの依頼。LINE で「記事停止」かトークの下のボタン。表は supabase/line.sql の line_prefs）。
+  止めた人がいなければ今までどおり全員に（broadcast）。いれば止めた人を除いて送る。除き方は、友だちの一覧が取れるアカウントなら一覧から（multicast）、
+  取れなければ止めた人のオーディエンスを除くナローキャスト、それも送れなければ webhook が覚えている友だち（line_prefs）だけに送る
+- 動かすのは非公開のリポジトリの .github/workflows/line-articles.yml（Supabase の鍵がそちらにあるため。このリポジトリを読み込んで動かす）
+環境変数: LINE_CHANNEL_ACCESS_TOKEN、SUPABASE_URL、SUPABASE_SECRET_KEY
 使い方: --check（鍵の確かめと下見）、--dry（下見だけ）、--date 2026-12-11（その日として下見）
 """
 import datetime as dt
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -32,14 +38,113 @@ WORDS = {
 HEAD = {1: "衛星データのことを、社内で聞ける人がいない方へ", 2: "会社の研修がないので、ひとりで学ぶしかない方へ"}
 
 
-def api(path, body=None):
-    req = urllib.request.Request("https://api.line.me/v2/bot/" + path, method="POST" if body is not None else "GET",
+# 記事の下に出す切り替えボタン（supabase/functions/line-webhook/index.ts の quick と同じ postback）
+QUICK = {"items": [
+    {"type": "action", "action": {"type": "postback", "label": "記事の配信を止める", "data": "articles=off", "displayText": "記事停止"}},
+    {"type": "action", "action": {"type": "postback", "label": "配信の設定を見る", "data": "prefs=show", "displayText": "配信の設定"}},
+]}
+
+
+def api(path, body=None, method=None, headers=False):
+    req = urllib.request.Request("https://api.line.me/v2/bot/" + path, method=method or ("POST" if body is not None else "GET"),
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": "Bearer " + os.environ["LINE_CHANNEL_ACCESS_TOKEN"],
                                           "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         raw = r.read()
-        return json.loads(raw) if raw else {}
+        out = json.loads(raw) if raw else {}
+        return (out, r.headers) if headers else out
+
+
+def prefs():
+    """(止めた人, webhook が覚えている受け取る友だち) を返す"""
+    url, key = os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_SECRET_KEY")
+    if not url or not key:
+        raise SystemExit("Supabase の鍵が未設定なので送らない（記事の配信を止めた人に届いてしまうため）")
+    req = urllib.request.Request(url + "/rest/v1/line_prefs?select=line_user_id,articles_on,following&limit=100000",
+                                 headers={"apikey": key, "Authorization": "Bearer " + key})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            rows = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if e.code != 404:   # 表がまだ無い（supabase/line.sql の後半を実行する前）ときだけ、だれも止めていない扱い
+            raise
+        rows = []
+    off = {r["line_user_id"] for r in rows if not r["articles_on"]}
+    known = {r["line_user_id"] for r in rows if r["articles_on"] and r["following"]}
+    return off, known
+
+
+def multicast(ids, messages):
+    ids = sorted(ids)
+    for i in range(0, len(ids), 500):
+        api("message/multicast", {"to": ids[i:i + 500], "messages": messages})
+
+
+def followers():
+    """友だちの一覧（認証済み・プレミアムのアカウントだけ取れる）。取れなければ None"""
+    ids, start = [], None
+    try:
+        while True:
+            d = api("followers/ids?limit=1000" + (f"&start={start}" if start else ""))
+            ids += d.get("userIds", [])
+            start = d.get("next")
+            if not start:
+                return ids
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 400):
+            return None
+        raise
+
+
+def narrowcast_except(off, messages):
+    """止めた人のオーディエンスを除いて全員に送る。送れたら True"""
+    gid = None
+    try:
+        g = api("audienceGroup/upload", {"description": "記事の配信を止めた人", "audiences": [{"id": i} for i in sorted(off)]})
+        gid = g["audienceGroupId"]
+        for _ in range(30):
+            if api(f"audienceGroup/{gid}")["audienceGroup"].get("status") == "READY":
+                break
+            time.sleep(5)
+        _, h = api("message/narrowcast", {"messages": messages,
+                                          "recipient": {"type": "operator", "not": {"type": "audience", "audienceGroupId": gid}}},
+                   headers=True)
+        rid = h.get("X-Line-Request-Id")
+        for _ in range(36):
+            time.sleep(5)
+            p = api(f"message/progress/narrowcast?requestId={rid}")
+            if p.get("phase") == "succeeded":
+                return True
+            if p.get("phase") == "failed":
+                print("ナローキャストで送れなかった", p.get("errorCode"), (p.get("failedDescription") or "")[:80])
+                return False
+        print("ナローキャストの結果が分からない（届いている可能性があるので、ほかの送り方はしない）")
+        return True
+    except urllib.error.HTTPError as e:
+        print("ナローキャストを使えなかった", e.code)
+        return False
+    finally:
+        if gid:
+            try:
+                api(f"audienceGroup/{gid}", method="DELETE")
+            except urllib.error.HTTPError:
+                pass
+
+
+def deliver(messages):
+    off, known = prefs()
+    if not off:
+        api("message/broadcast", {"messages": messages})
+        return "全員に送った"
+    ids = followers()
+    if ids is not None:
+        multicast(set(ids) - off, messages)
+        return "止めた人を除いて送った（友だちの一覧から）"
+    if narrowcast_except(off, messages):
+        return "止めた人を除いて送った（ナローキャスト）"
+    multicast(known - off, messages)
+    return "止めた人を除いて、覚えている友だちに送った"
 
 
 def articles():
@@ -83,6 +188,7 @@ def message(a, n_new, today, who):
     # 月の最初の配信にだけ、ご意見の案内（毎回だとうるさいため）
     if today.day <= (4 if today.weekday() == 1 else 3):
         parts.append(f"ご意見・ご感想も歓迎です。このトークにそのまま送るか、こちらからどうぞ（1分・名前不要）\n{SITE}feedback/?from=LINE")
+    parts.append("記事の配信を止めるときは、下のボタンを押すか「記事停止」と送ってください。")
     return "\n\n".join(parts)
 
 
@@ -121,8 +227,7 @@ def main():
     if quota.get("type") == "limited" and used + max(fl, 1) > quota.get("value", 0):
         print("今月の送信の上限に近いので送らない")
         return
-    api("message/broadcast", {"messages": [{"type": "text", "text": text}]})
-    print("送った")
+    print(deliver([{"type": "text", "text": text, "quickReply": QUICK}]))
 
 
 if __name__ == "__main__":

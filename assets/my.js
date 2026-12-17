@@ -665,7 +665,7 @@ function lineBox(u){
   if (v === false) return head + `<p style="font-size:13px;margin:0">いまは読み込めませんでした。時間をおいて開き直してください。</p></section>`;
   if (v.linked) return head + `<div class="seg" role="group" aria-label="毎朝の学習案内"><button type="button" data-line="on" aria-pressed="${v.daily_on}">受け取る</button><button type="button" data-line="off" aria-pressed="${!v.daily_on}">受け取らない</button></div>
       <p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status">${v.daily_on ? "いまは受け取る設定です。" : "いまは受け取らない設定です。"}LINE の中でも、「停止」「再開」と送るか、学習案内の下のボタンで切り替えられます。</p>
-      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">火曜と金曜の記事の配信は、ここの設定にかかわらず届きます。<button type="button" id="ln-unlink" style="background:none;border:0;padding:0;color:var(--blue,#1f5f99);text-decoration:underline;cursor:pointer;font-size:inherit">LINE とのつながりを外す</button></p></section>`;
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">火曜と金曜の記事の配信は、LINE で「記事停止」「記事再開」と送るか、トークの下のボタンで切り替えられます。<button type="button" id="ln-unlink" style="background:none;border:0;padding:0;color:var(--blue,#1f5f99);text-decoration:underline;cursor:pointer;font-size:inherit">LINE とのつながりを外す</button></p></section>`;
   const code = lineBox.code;
   if (!code) return head + `<p style="font-size:13px;margin:0 0 10px">はじめに、LINE の公式アカウントとこの学習ページをつなぎます。</p><button type="button" class="btn gold" id="ln-link">LINE とつなぐ</button><p id="ln-msg" style="font-size:13px;margin:8px 0 0" role="status"></p></section>`;
   const msg = "連携コード " + code;

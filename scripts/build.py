@@ -1663,7 +1663,7 @@ def business_body(r):
             "advisory": "質問の数と回答までの日数をうかがってお見積もりします",
             "municipal_training": "講座ライセンスと研修キットつき",
             "slide_kit": "PowerPoint。社外への配布・販売はできません", "template_review": "テンプレート3種と、1文書への添削",
-            "pdf_corp": "社外への配布はできません", "study_pack": "台本・スライド・ワークシート・確認テスト",
+            "study_pack": "台本・スライド・ワークシート・確認テスト",
             "corp_training": "オンラインのみ。毎月の受付数に限りがあります", "retainer": "毎月の受付数に限りがあります",
             "vendor_selection": "事業者から紹介料は受け取りません", "poc_review": "書面のコメントと60分の打ち合わせ"}
     def yen(v):
@@ -1715,11 +1715,8 @@ def business_body(r):
                  ["60〜90分の台本と説明用のスライド", "ワークシート", "確認テスト10問（解説つき）"])
           + card("corp_training", "法人研修（講師つき）",
                  "衛星データの実務に携わる講師が、貴社の業務の場面に合わせて行う研修です。",
-                 ["内容と時間は業務の場面に合わせます", "オンラインのみ（訪問はしていません）"])
-          + card("pdf_corp", "PDF版の社内共有ライセンス",
-                 "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れます。",
-                 ["会員プランで受け取る PDF は本人だけが読めるもの。こちらは社内で配れます", "社外への配布はできません"],
-                 f'（<a href="{r}shop/pdf/">PDF版について</a>）'))
+                 ["内容と時間は業務の場面に合わせます", "オンラインのみ（訪問はしていません）"]))
+
     g1 = (card("slide_kit", "説明用スライド素材（改変可・社内利用）",
                "社内の説明にそのまま使えるスライドです。社名を入れ、図や文を直して使えます。",
                ["衛星データでできること・できないこと", "光学とSARの違い", "データの選び方と費用の考え方"])
@@ -1771,7 +1768,7 @@ def business_body(r):
     terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"] if "freee" not in x)
 
     # 見積もりのフォームの品目は、上と同じ困りごとの順にまとめ、選んだものだけ数を入れる
-    form_groups = [("1　教えられる人がいない", ["sdb_license_monthly", "sdb_license", "study_pack", "corp_training", "pdf_corp"]),
+    form_groups = [("1　教えられる人がいない", ["sdb_license_monthly", "sdb_license", "study_pack", "corp_training"]),
                    ("2　説明しなければならない", ["slide_kit", "template_review", "report_corp"]),
                    ("3　物差しがない", ["exam_marketer", "poc_review", "retainer", "advisory"]),
                    ("4　調べたいことがある", ["vendor_selection"]),

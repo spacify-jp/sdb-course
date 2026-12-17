@@ -1656,130 +1656,112 @@ def business_hero(r):
 
 
 def business_body(r):
-    """法人の方へ：料金表と、見積り依頼のフォーム"""
+    """法人の方へ（business/）の本文。2026-12-18 佐藤さんが案B（3つのプランで選ぶ）に決めた（「これでいこう」）。
+    順は 3つのプラン（学ぶ・伝える・進める。料金表のように横に並べる） → 要件の相談（会員プランに含む） → 自治体 → どれを選べばよいか（比べる表）
+    → ご依頼から始まるまで（流れ・書類） → よくあるご質問 → お見積もりの依頼（プランを選んで、会社名・メール・人数と時期を書くだけ）。
+    フォームは quote_requests に、選んだプランの品目（PLANS の sku）と、プラン名を頭に付けたご要望を送る。料金は受験料のほか個別にお見積もり。
+    飛び先 #g1（伝える）・#g2（学ぶ）・#g3（進める）・#rfp・#services・#municipal・#prices・#paperwork・#quote は、トップのタブやほかのページから使うので変えない"""
     E = html.escape
     d = json.loads((ROOT / "data" / "business-prices.json").read_text(encoding="utf-8"))
-    note = {"sdb_license_monthly": "最低5席。席数・期間・使い方をうかがって、担当者がお見積もりします。担当者の画面で受講者を足し、進み具合を見られます",
-            "sdb_license": "最低5席。席数・期間・使い方をうかがって、担当者がお見積もりします",
-            "exam_marketer": "いつでも受験（申し込みから14日以内）。人数をうかがって、まとめてお申し込みいただけます", "exam_analysis": "試験の日程が決まりしだい受付",
-            "cert_license": "最低5席。担当者がお見積もりします", "report_corp": "社内で共有でき、図表を社内資料に使えます。1年分の更新つき",
-            "advisory": "チャットで質問。質問の数と回答までの日数をうかがってお見積もりします",
-            "municipal_training": "講座ライセンスと研修キットつき。人数と期間をうかがってお見積もりします",
-            # 2026-12-15 佐藤さんの決定で、受験料を除いてすべて見積もり（見積りの依頼は担当者に回る）。割引の記載はいったん削除
-            "slide_kit": "PowerPoint。社名・図・文を直して、社内の説明に使えます。社外への配布・販売はできません",
-            "template_review": "テンプレート3種と、貴社が書いた1文書への添削（コメントつきで返却）",
-            "pdf_corp": "社内の共有フォルダや研修で配れます。社外への配布はできません",
-            "study_pack": "講師なしで社内の方が進められる、60〜90分の勉強会の台本・スライド・ワークシート・確認テスト",
-            "corp_training": "オンラインのみ。内容と時間は業務の場面に合わせます。毎月の受付数に限りがあります",
-            "retainer": "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談。毎月の受付数に限りがあります",
-            "vendor_selection": "要件の整理、比べる観点と比較表、問い合わせの文案。決めるのは貴社です。事業者から紹介料は受け取りません",
-            "poc_review": "PoCの計画書への書面のコメントと、60分の打ち合わせ"}
-    svc = {p["sku"]: p for p in d["price"]}
-    def yen(v):
-        return f"{v:,}円" if isinstance(v, int) else E(str(v))
-    def svc_card(sku, what, link="", name=None, price=None, unit=None):
-        p = svc.get(sku, {})
-        return (f'<article class="bz-svc"><h4>{E(name or p["item"])}</h4><p>{what}{link}</p>'
-                f'<p class="bz-price"><b>{price or yen(p["price"])}</b><span>{E(unit or p["unit"])}</span></p></article>')
-    def group(no, h, cards):
-        return f'<div class="bz-group"><h3><span>{no}</span>{h}</h3><div class="bz-svcs">{cards}</div></div>'
-    def _np(p):
-        return f"<p>{E(note[p['sku']])}</p>" if note.get(p["sku"]) else ""
-    # 料金表はスマホで横にはみ出さないよう、表でなく行のカードにする（2026-12-17 佐藤さん「デザインUXが悪い」）
-    rows = "".join(f'<li><div class="bz-pl-h"><b>{E(p["item"])}</b><span class="bz-pl-p">{yen(p["price"])}</span></div>'
-                   f'<p class="bz-pl-u">単位　{E(p["unit"])}</p>{_np(p)}</li>' for p in d["price"])
-    services = (
-        group(1, "上司や関係部署に、衛星データのことを説明しなければならない",
-              svc_card("slide_kit", "衛星データでできること・できないこと、光学とSARの違い、データの選び方と費用の考え方を、社内の説明に使えるスライドにまとめた素材です。社名を入れ、図や文を直して使えます（社内での利用に限ります）")
-              + svc_card("template_review", "衛星データを使う社内の提案書、データや事業者の比較表、発注仕様書のテンプレートです。貴社が書いたものを添削し、抜けやすい点（撮影の頻度、雲、納期、ライセンスの範囲など）にコメントを付けて返します"))
-        + group(2, "同僚にも学ばせたいが、社内に教えられる人がいない",
-                svc_card("", "会員プランと同じ中身（検定対策講座・ビジネス活用講座・解析エンジニア講座・業界別レポート・サットAI）を、部署やチームの人数分まとめて使えます（最低5席）。担当者の画面で受講者を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます",
-                         name="チームライセンス", price="個別にお見積もり", unit="1席・1か月か1年")
-                + svc_card("pdf_corp", "PDF版「衛星データビジネスの基礎」を、社内の共有フォルダや研修の資料として配れるライセンスです（会員プランで受け取る PDF は、受け取った本人だけが読めます）", f'（<a href="{r}shop/pdf/">PDF版について</a>）')
-                + svc_card("study_pack", "講師がいなくても、社内の方が進行役になって開ける勉強会のセットです。60〜90分の台本、説明用のスライド、ワークシート、確認テスト10問（解説つき）が入ります")
-                + svc_card("corp_training", "衛星データの実務に携わる講師が、貴社の業務の場面に合わせて行う研修です。オンラインのみで行います（訪問はしていません）"))
-        + group(3, "導入やPoCが始まったが、進め方を判断する物差しがない",
-                svc_card("retainer", "月1回の定例の打ち合わせ（60分・オンライン）と、チャットでの相談を組み合わせた顧問です。質問の回数を決めて使うなら、下の料金表の「有料の顧問チャット（法人）」もあります")
-                + svc_card("vendor_selection", "衛星データや解析の事業者を選ぶときに、要件の整理、比べる観点と比較表、問い合わせの文案づくり、届いた提案の読み比べを手伝います。決めるのは貴社です。特定の事業者を勧めることはなく、事業者から紹介料などのお金は受け取りません", f'（<a href="{r}about/#policy">中立性の方針</a>）')
-                + svc_card("poc_review", "PoC（試しの導入）の計画書を読み、目的と評価の指標、データの選び方、期間と費用、衛星データでできないことの扱いについて、書面でコメントを返し、60分の打ち合わせでご説明します"))
-    )
-    terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"])
-    opts = "".join(f'<div class="f qi"><label for="q-{p["sku"]}">{E(p["item"])}（{E(p["unit"])}）</label><input type="number" min="0" max="5000" inputmode="numeric" id="q-{p["sku"]}" data-sku="{p["sku"]}" placeholder="0"></div>'
-                   for p in d["price"])
-    ico = lambda path: f'<span class="bz-ico"><svg viewBox="0 0 24 24" aria-hidden="true">{path}</svg></span>'
-    scenes = [
-        (ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 11v6M14 14h6"/>'),
-         "社内に、衛星データを教えられる先輩がいない", "何から、どの順に学ぶかが決まった講座を、部署の人数分まとめて。担当者の画面で進み具合を見られます。", ("チームライセンス", "勉強会パッケージ"), "#g2", ""),
-        (ico('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7 10h6M7 13h4"/>'),
-         "上司や関係部署に、衛星データを説明しなければならない", "直して使える説明用のスライドと、提案書・比較表・仕様書のテンプレートと添削。", ("スライド素材", "テンプレートと添削"), "#g1", ""),
-        (ico('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
-         "できる人を見分ける物差しや、PoCの進め方の物差しがない", "当社の独自資格（衛星データビジネス活用検定〔仮〕）の団体受験と、PoCの計画書へのコメント、月1回の顧問。", ("団体受験", "PoC設計レビュー", "顧問契約"), "#g3", ""),
-        (ico('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/>'),
-         "衛星データで調べたいことがあるが、だれに何を頼めばよいか分からない", "要件（RFI・RFP）を6つのステップで入れると、当社が整えて解析事業者に取り次ぎます。", ("要件の相談", "ベンダー選定支援"), "#rfp", " bz-dark"),
+    P = {p["sku"]: p for p in d["price"]}
+    # (id, 飛び先, 英字, 名前, だれに, 一言, 中身, 単位, 時期, おすすめ, 見積もりに入れる品目)
+    PLANS = [
+        ("learn", "g2", "Learn", "チームで学ぶ", "社内に教えられる人がいない部署に",
+         "まず全員が同じ言葉で話せるように。講座を人数分そろえ、進み具合を担当者が見ます。",
+         ["チームライセンス（全講座・サットAI・業界別レポート）", "担当者の画面で進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見る",
+          "社内勉強会パッケージ（台本・スライド・ワークシート・確認テスト）", "当社独自の資格（SD認定）の団体受験（1人1,000円・税込）"],
+         "最低5席から", "これから学び始めるとき", False, [("sdb_license_monthly", 5), ("study_pack", 1)]),
+        ("explain", "g1", "Explain", "社内に伝える", "上司や関係部署に説明しなければならない方に",
+         "稟議や提案の場で使える資料と、講師つきの研修で、社内の理解をそろえます。",
+         ["説明用スライド素材（改変可・社内利用）", "提案書・比較表・発注仕様書のテンプレートと添削",
+          "業界別レポートの法人版（社内公開可）", "法人研修（講師つき・オンラインのみ）"],
+         "1社・1文書・1回から", "会議や稟議が控えているとき", True,
+         [("slide_kit", 1), ("template_review", 1), ("report_corp", 1), ("corp_training", 1)]),
+        ("advance", "g3", "Advance", "導入を進める", "PoCや事業者選びが始まった方に",
+         "計画に第三者の目を入れ、事業者選びと要件づくりに伴走します。決めるのは貴社です。",
+         ["PoC設計レビュー（書面のコメントと60分の打ち合わせ）", "顧問契約（月1回の定例）か、法人の顧問チャット",
+          f'ベンダー選定支援（事業者から紹介料は受け取りません。<a href="{r}about/#policy">中立性の方針</a>）', "要件の相談（RFI・RFP。会員プランに含む）"],
+         "1件・1か月から", "PoCの計画から事業者を決めるまで", False,
+         [("poc_review", 1), ("retainer", 1), ("vendor_selection", 1)]),
     ]
-    scene_html = "".join(f'<a class="bz-scene{cls}" href="{href}">{i}<h3>{h}</h3><p>{t}</p><span class="bz-tags">{"".join(f"<i>{E(x)}</i>" for x in tags)}</span><span class="bz-more">くわしく見る →</span></a>'
-                         for i, h, t, tags, href, cls in scenes)
-    return f"""<div class="bz-band"><div class="wrap">
-<p class="bz-kicker">Scenes</p><h2 class="bz-h">こんな困りごとから、選べます</h2>
-<p class="bz-sub">どのサービスも、内容と量をうかがって個別にお見積もりします（独自資格の団体受験は1人1,000円・税込）。</p>
-<div class="bz-scenes">{scene_html}</div>
+    cols = ""
+    for pid, anchor, en, name, who, lead, items, unit, when, rec, _ in PLANS:
+        li = "".join(f"<li>{x}</li>" for x in items)
+        cols += (f'<article class="pk{" rec" if rec else ""}" id="{anchor}">{"<span class=pk-rec>おすすめ</span>" if rec else ""}'
+                 f'<p class="pk-en">{en}</p><h3>{name}</h3><p class="pk-who">{who}</p><p class="pk-lead">{lead}</p><ul>{li}</ul>'
+                 f'<dl><div><dt>単位</dt><dd>{unit}</dd></div><div><dt>時期</dt><dd>{when}</dd></div></dl>'
+                 f'<a class="pk-btn" href="#quote" data-plan="{pid}">「{name}」で見積もる</a></article>')
+    rows = [("こんなときに", "教えられる人がいない", "説明・稟議が控えている", "PoC・事業者選びが始まった"),
+            ("動く人", "受講者の全員", "担当者と上司", "担当者（当社が伴走）"),
+            ("届くもの", "講座・進み具合・団体受験", "資料・添削・研修", "コメント・比較表・要件書"),
+            ("組み合わせ", "「社内に伝える」と一緒に", "「チームで学ぶ」と一緒に", "「社内に伝える」と一緒に")]
+    tbl = "".join(f"<tr><th>{a}</th><td>{b}</td><td>{c}</td><td>{e}</td></tr>" for a, b, c, e in rows)
+    def yen(v):
+        return f"{v:,}円（税込）" if isinstance(v, int) else E(str(v))
+    plist = "".join(f'<li><b>{E(p["item"])}</b><span>{yen(p["price"])}　単位　{E(p["unit"])}</span></li>' for p in d["price"])
+    terms = "".join(f"<li>{E(x)}</li>" for x in d["terms"] if "freee" not in x)
+    faq = [("いくらかかりますか", "独自資格の団体受験（1人1,000円・税込）のほかは、人数・期間・内容をうかがって個別にお見積もりします。見積書は担当者が確かめてからメールでお送りし、有効期限は発行から30日です。"),
+           ("プランをまたいで頼めますか", "はい。3つのプランは入り方の目安です。品目は自由に組み合わせられます。ご要望の欄に書いてください。"),
+           ("請求書払いはできますか", "できます。前払いで、カード（Stripe）か請求書払い（発行から30日以内に銀行振込、振込手数料はお客様）です。入金を確かめてから提供を始めます。"),
+           ("見積書・請求書・領収書は出せますか", f'出せます。どれも会社名・団体名の宛名で、PDF をメールでお送りします。稟議や経費精算で決まった書式（宛名、但し書き、発行日など）は、ご要望の欄にお書きください。個人で申し込んだ会員プランを会社の経費にするときは、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>からご依頼ください。'),
+           ("訪問の研修はありますか", "研修はオンラインのみです。講師なしで社内の方が進める勉強会パッケージもあります。"),
+           ("特定の事業者を勧められませんか", f'勧めません。事業者から紹介料などのお金は受け取りません（<a href="{r}about/#policy">中立性の方針</a>）。'),
+           ("調査そのもの（受託調査）は頼めますか", '当社では行っていません。調べたいことは<a href="#rfp">要件の相談</a>から、解析事業者に取り次ぎます。')]
+    faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)
+    steps = "・".join(s["title"] for s in rfp.STEPS)
+    radios = "".join(f'<label><input type="radio" name="q-plan" value="{pid}"{" checked" if i == 0 else ""}> {name}</label>' for i, (pid, _, _, name, *_rest) in enumerate(PLANS))
+    radios += '<label><input type="radio" name="q-plan" value="muni"> 自治体の職員研修</label><label><input type="radio" name="q-plan" value="none"> まだ決めていない</label>'
+    plan_js = json.dumps({pid: {"name": name, "items": [s for s, _ in its if s in P], "qty": {s: q for s, q in its}}
+                          for pid, _, _, name, *_r, its in PLANS} | {"muni": {"name": "自治体の職員研修", "items": ["municipal_training"], "qty": {}},
+                                                                     "none": {"name": "まだ決めていない", "items": [], "qty": {}}}, ensure_ascii=False)
+
+    return f"""<div class="pk-band" id="services"><div class="wrap">
+<p class="bz-kicker">Plans</p><h2 class="bz-h">3つの入り方から選ぶ</h2>
+<p class="bz-sub">目的に近いものを1つ選んでください。品目はあとから足したり外したりできます。料金は独自資格の団体受験（1人1,000円・税込）のほか、個別にお見積もりします。</p>
+<div class="pk-grid">{cols}</div>
 </div></div>
-<div class="narrow bz-main">
-<div class="prose">
-<h2 id="services">法人向けのサービス</h2>
-<p>部署やチームの困りごとに合わせて選べます。<a href="#quote">お見積もりの依頼</a>で品目に数を入れてください。どのサービスも {SITE_NAME}（Spacify合同会社）が独自に行うもので、公開資料と自社の分析だけで作っており、特定の事業者を勧めるものではありません。</p>
+<div class="wrap pk-main">
+<section class="pk-rfp" id="rfp"><div class="pk-rfp-t"><span class="pk-badge">会員プランに含む</span>
+<h3>衛星データで調べたいことがあるが、だれに何を頼めばよいか分からないときは</h3>
+<p>要件を6つのステップ（{E(steps)}）で入れると、当社が整えて見立てをお返しし、ご希望があればデータ提供事業者・解析事業者に取り次ぎます。会社名・部署・ご担当者は受注側に見せません。月額会員のお客様は何度でも相談できます。</p></div>
+<a class="pk-btn gold" href="{r}business/rfp/">要件を入れて相談する（RFI・RFP）</a></section>
+<section class="pk-muni" id="municipal"><div><h3>自治体の職員研修パッケージ</h3>
+<p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体で衛星データが使われた事例から、職員の方が「自分の課の業務にどう使えるか」を考えられる研修のセットです。講座ライセンス（人数分・1年）、<a href="{r}articles/industry/public/">国・自治体の活用事例</a>を選んだ事例集、研修キット（90分×2回の研修案・ワークシート・確認テスト10問）が入ります。講師の派遣はありません。</p></div>
+<a class="pk-btn line" href="#quote" data-plan="muni">自治体のパッケージで見積もる</a></section>
+<section class="pk-sec"><p class="bz-kicker">Compare</p><h2 class="bz-h">どれを選べばよいか</h2>
+<div class="pk-tw"><table class="pk-t"><thead><tr><th></th><th>チームで学ぶ</th><th class="rec">社内に伝える</th><th>導入を進める</th></tr></thead><tbody>{tbl}</tbody></table></div></section>
+<section class="pk-sec" id="paperwork"><p class="bz-kicker">How it works</p><h2 class="bz-h">ご依頼から始まるまで</h2>
+<ol class="pk-steps"><li><b>1</b>下のフォームで送る<span>プランと人数・時期を書くだけ</span></li><li><b>2</b>見積書がメールで届く<span>担当者が確かめてからお送りします。有効期限は30日</span></li><li><b>3</b>注文書か承諾のメール<span>見積書への承諾のメールで注文になります</span></li><li><b>4</b>前払いのあと開始<span>カードか請求書払い。見積書・請求書・領収書を発行できます</span></li></ol></section>
+<section class="pk-sec" id="faq"><p class="bz-kicker">FAQ</p><h2 class="bz-h">よくあるご質問</h2><div class="pk-faq">{faq_html}
+<details id="prices"><summary>品目と単位の一覧・お支払いの条件</summary><ul class="pk-plist">{plist}</ul><ul class="pk-terms">{terms}</ul></details></div></section>
+<section class="pk-quote" id="quote"><h2>お見積もりの依頼</h2><p>選んだプランと、おおよその人数・時期を書いて送るだけです。担当者が内容を確かめて、見積書をメールでお送りします。品目の細かい指定は要りません。</p>
+<form class="form pk-form" id="qf" novalidate>
+<fieldset class="f"><legend>プラン</legend><div class="pk-radios">{radios}</div></fieldset>
+<div class="pk-2">
+<div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>
+<div class="f" data-need="email"><label for="q-email">メールアドレス（会社・団体のもの）<span class="req">必須</span></label><input type="email" id="q-email" autocomplete="email" maxlength="200"><p class="err">メールアドレスの形を確かめてください。</p></div>
+<div class="f"><label for="q-name">ご担当者のお名前<span class="opt">任意</span></label><input type="text" id="q-name" autocomplete="name" maxlength="100"></div>
+<div class="f"><label for="q-org">種類</label><select id="q-org"><option value="company">会社</option><option value="municipality">自治体</option><option value="university">大学</option><option value="kosen">高専</option><option value="other">その他の団体</option></select></div>
 </div>
-<div id="g1"></div>{services.replace('<div class="bz-group"><h3><span>2', '<div class="bz-group" id="g2"><h3><span>2').replace('<div class="bz-group"><h3><span>3', '<div class="bz-group" id="g3"><h3><span>3')}
-<div class="prose">
-{rfp.business_section(r)}
-<h2 id="municipal">自治体の職員研修パッケージ</h2>
-<p>防災、農業、インフラ、固定資産の調査、不法投棄の見つけ出しなど、自治体の仕事で衛星データが使われた事例をもとに、職員の方が「自分の課の業務にどう使えるか」を考えられるようにする研修のセットです。講師の派遣はなく、職員の方の自習と、担当者が進める集合研修のどちらでも使えます。</p>
-</div>
-<div class="bz-trio">
-<div><b>講座ライセンス（人数分・1年）</b><p>衛星データの種類、補正、市場、法律までを11章で。担当者の画面で職員を足し、進み具合（終えたステップの数・最後に学んだ日・模擬試験の最高点）を見られます</p></div>
-<div><b>自治体向けの事例集</b><p><a href="{r}articles/industry/public/">国・自治体の活用事例</a>と、防災・農業・インフラの事例から、研修で使うものを選んだ一覧</p></div>
-<div><b>研修キット</b><p>90分×2回の研修案（自習の版と集合研修の版）、「自分の課の業務×衛星データ」を考えるワークシート、確認テスト10問（解説つき）、修了の一覧の出し方</p></div>
-</div>
-<div class="prose">
-<p>料金は、人数と期間をうかがってお見積もりします。下の<a href="#quote">お見積もりの依頼</a>で「自治体の職員研修パッケージ」に1を入れ、人数をご要望の欄に書いてください。請求書払いに対応します。</p>
-<h2 id="prices">料金表</h2>
-</div>
-<ul class="bz-plist">{rows}</ul>
-<div class="prose">
-<h2>お支払いと条件</h2><ul>{terms}</ul>
-<p>個別の調査（受託調査）は当社では行っていません。衛星データで調べたいことがあるときは、<a href="#rfp">要件の相談</a>から解析事業者に取り次ぎます。研修は<a href="#services">法人研修</a>をご覧ください。</p>
-<h2 id="paperwork">見積書・請求書・領収書</h2>
-</div>
-<div class="bz-trio">
-<div><b>見積書</b><p>下の<a href="#quote">お見積もりの依頼</a>から。担当者が内容を確かめてから、見積書をメールでお送りします</p></div>
-<div><b>請求書</b><p>請求書払い（銀行振込）に対応します。会社名・団体名の宛名で、PDF をメールでお送りします</p></div>
-<div><b>領収書</b><p>発行が可能です</p></div>
-</div>
-<div class="prose">
-<p>稟議や経費精算で決まった書式（宛名、但し書き、発行日など）があるときは、ご要望の欄に書いてください。個人で申し込んだ会員プランを会社の経費にするときも、<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から見積書・領収書をご依頼いただけます。</p>
-</div>
-<div class="bz-quote" id="quote">
-<h2>お見積もりの依頼</h2>
-<p>品目と数を入れて送ると、担当者が内容を確かめて、ご入力のメールアドレスにお見積書をお送りします（席数・人数・期間・使い方を下の欄に書いていただけると、早くお返事できます）。表にない条件（契約書、秘密保持契約、支払い時期のご相談など）は、担当者が確かめてからお返事します。</p>
-<form class="form" id="qf" novalidate>
-  <div class="f" data-need="1"><label for="q-company">会社名・団体名<span class="req">必須</span></label><input type="text" id="q-company" autocomplete="organization" maxlength="200"><p class="err">会社名・団体名を入れてください。</p></div>
-  <div class="f"><label for="q-org">種類</label><select id="q-org"><option value="company">会社</option><option value="municipality">自治体</option><option value="university">大学</option><option value="kosen">高専</option><option value="other">その他の団体</option></select></div>
-  <div class="f"><label for="q-name">ご担当者のお名前<span class="opt">任意</span></label><input type="text" id="q-name" autocomplete="name" maxlength="100"></div>
-  <div class="f" data-need="email"><label for="q-email">メールアドレス（会社・団体のもの）<span class="req">必須</span></label><input type="email" id="q-email" autocomplete="email" maxlength="200"><p class="help">お見積書はこのアドレスに送ります。会社・団体のメールアドレスでお願いします。</p><p class="err">メールアドレスの形を確かめてください。</p></div>
-  <fieldset class="f" style="border:0;padding:0"><legend>品目と数（席・人・業界・か月・件・回）</legend>{opts}<p class="help">顧問チャットと顧問契約は「か月」、レポートは「業界の数」を入れてください。個別にお見積もりする品目は、おおよその数でかまいません。</p></fieldset>
-  <div class="f"><label for="q-pay">お支払い</label><select id="q-pay"><option value="invoice">請求書払い</option><option value="card">カード</option></select></div>
-  <div class="f"><label for="q-msg">ご要望・ご質問<span class="opt">任意</span></label><textarea id="q-msg" maxlength="4000"></textarea></div>
-  <div class="hp" aria-hidden="true"><label for="q-web">この欄は空のままにしてください</label><input type="text" id="q-web" tabindex="-1" autocomplete="off"></div>
-  <div class="f agree" data-need="agree"><input type="checkbox" id="q-agree"><label for="q-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
-  <button class="btn" type="submit" id="q-send">見積りを依頼する</button>
-  <p class="err" id="q-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
+<div class="f"><label for="q-msg">人数・時期・ご要望<span class="opt">任意</span></label><textarea id="q-msg" maxlength="4000" placeholder="例　営業企画部の8名で、来月から半年。団体受験も考えています"></textarea></div>
+<div class="f"><label for="q-pay">お支払い</label><select id="q-pay"><option value="invoice">請求書払い</option><option value="card">カード</option></select></div>
+<div class="hp" aria-hidden="true"><label for="q-web">この欄は空のままにしてください</label><input type="text" id="q-web" tabindex="-1" autocomplete="off"></div>
+<div class="f agree" data-need="agree"><input type="checkbox" id="q-agree"><label for="q-agree"><a href="{r}privacy/" target="_blank">プライバシーポリシー</a>に同意して送信します<span class="req">必須</span></label><p class="err" style="flex-basis:100%">同意のチェックを入れてください。</p></div>
+<button class="btn" type="submit" id="q-send">見積りを依頼する</button>
+<p class="err" id="q-fail" role="alert" style="margin-top:10px">送信できませんでした。時間をおいてもう一度お試しいただくか、<a href="{r}contact/">お問い合わせ</a>からお送りください。</p>
 </form>
-<div class="done-box" id="q-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">依頼を受け付けました</h2><p>担当者が内容を確かめて、ご入力のメールアドレスにお見積書をお送りします。</p></div>
-</div></div>
+<div class="done-box" id="q-done" role="status" tabindex="-1"><h2 style="margin-top:0;font-size:19px">依頼を受け付けました</h2><p>担当者が内容を確かめて、ご入力のメールアドレスに見積書をお送りします。</p></div>
+</section>
+</div>
 <script>
 (function(){{
   var $ = function(i){{ return document.getElementById(i); }};
   var form = $("qf"), SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
+  var PLANS = {plan_js};
+  // プランのボタンを押すと、下のフォームのプランが選ばれる
+  document.querySelectorAll("[data-plan]").forEach(function(b){{
+    b.addEventListener("click", function(){{ var x = form.querySelector('input[name="q-plan"][value="' + b.getAttribute("data-plan") + '"]'); if (x) x.checked = true; }});
+  }});
   form.addEventListener("submit", function(e){{
     e.preventDefault();
     if ($("q-web").value) return;
@@ -1791,18 +1773,14 @@ def business_body(r):
       if (k === "agree") ok = el.checked;
       f.classList.toggle("bad", !ok); if (!ok) bad = true;
     }});
-    var items = [];
-    form.querySelectorAll("[data-sku]").forEach(function(el){{
-      var n = parseInt(el.value, 10); if (!(n > 0)) return;
-      var it = {{sku: el.getAttribute("data-sku")}};
-      if (it.sku === "advisory") it.months = n; else it.qty = n;
-      items.push(it);
-    }});
-    if (bad) return;
+    if (bad) {{ var f1 = form.querySelector(".bad input"); if (f1) f1.focus(); return; }}
+    var pick = form.querySelector('input[name="q-plan"]:checked'), plan = PLANS[pick ? pick.value : "none"];
+    var items = plan.items.map(function(s){{ var it = {{sku: s}}; if (s === "advisory") it.months = 1; else it.qty = plan.qty[s] || 1; return it; }});
+    var msg = "プラン　" + plan.name + ($("q-msg").value.trim() ? "\\n" + $("q-msg").value.trim() : "");
     var b = $("q-send"); b.disabled = true; b.textContent = "送信しています…"; $("q-fail").style.display = "none";
     fetch(SB + "/rest/v1/quote_requests", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}},
       body: JSON.stringify({{company: $("q-company").value.trim(), org_type: $("q-org").value, contact_name: $("q-name").value.trim() || null,
-        contact_email: $("q-email").value.trim(), items: items, payment: $("q-pay").value, message: $("q-msg").value.trim() || null}})
+        contact_email: $("q-email").value.trim(), items: items, payment: $("q-pay").value, message: msg}})
     }}).then(function(res){{
       if (!res.ok) throw new Error(res.status);
       form.style.display = "none"; var x = $("q-done"); x.style.display = "block"; x.focus();
@@ -1810,7 +1788,6 @@ def business_body(r):
   }});
 }})();
 </script>"""
-
 
 
 def ask_body(r):

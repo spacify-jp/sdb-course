@@ -31,6 +31,7 @@ import reports  # 業界別レポートと予約・待機リストのページ�
 import space  # サットSPACE（事業と人の交流の場）。space/・space/app/（scripts/space.py、assets/space.js、supabase/space.sql、data/space.json）
 import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import buildings  # 新しい建物・造成地を調べる（学習用の無料ツール・試作）。lab/buildings/（scripts/buildings.py、assets/buildings.js）
+import answers  # みんなの疑問（answers/。scripts/answers.py、data/answers.json。2026-12-18）
 import flood  # 浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（scripts/flood.py、assets/flood.js）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
@@ -81,7 +82,7 @@ def faq_page():
     body = pagehead("よくある質問", "講座・料金・ログイン・試験について、よくいただく質問をまとめています。届いたご質問をもとに、少しずつ足しています。",
                     ((r, "トップ"),), "FAQ") + \
         f'''<div class="narrow" style="padding-top:10px;padding-bottom:60px">{"".join(secs)}
-<p style="margin-top:28px">ここに無いことは、<a href="{r}ai/">サットAIに聞く</a>（出典つきでその場で答えます。無料の登録で3回まで）、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
+<p style="margin-top:28px">衛星データの入手・使い方・独学の順番など、講座の外の疑問は<a href="{r}answers/">みんなの疑問</a>にまとめています。ここに無いことは、<a href="{r}ai/">サットAIに聞く</a>（出典つきでその場で答えます。無料の登録で3回まで）、<a href="{r}ask/">AI に質問する</a>（無料。根拠を付けて1日以内にメールでお答えします）か、<a href="{r}contact/">お問い合わせ</a>からどうぞ。</p></div>'''
     pub_page(path, "よくある質問", "サテライトデータビジネス検定の対策講座 Satellite to Decision の、よくある質問。未経験・社内に詳しい人がいなくても学べるか、宇宙業界への転職に役立つか、学んだことをどう示すか、料金と試験。", body, "", head_ld)
 esc = lambda s: html.escape(str(s), quote=True)
 
@@ -2735,6 +2736,7 @@ def main():
     usetime.build(sys.modules[__name__])
     rfp.build(sys.modules[__name__])
     flood.build(sys.modules[__name__])
+    answers.build(sys.modules[__name__])
     buildings.build(sys.modules[__name__])
     space.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])

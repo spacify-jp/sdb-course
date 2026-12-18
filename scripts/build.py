@@ -1958,7 +1958,7 @@ def feedback_body(r):
     """ご意見の受け口。名前もメールも取らない。Supabase の survey 表に kind=fb で入れる"""
     return f"""<div class="prose">
 <p>講座とサイトへの感想・要望・使いにくい所を、いつでも受け付けています。いただいた声は、週2回の教材の見直しと、画面の改善に使います。名前やメールアドレスは送りません（お返事が必要なときは<a href="{r}contact/">お問い合わせ</a>からどうぞ）。</p>
-<p>本文や問題の誤りは、各ステップの下の「このステップについて質問する」からも送れます。LINE でも受け付けています。<a href="https://line.me/R/ti/p/@690hrwei" target="_blank" rel="noopener">LINE の友だちに追加して送る</a></p>
+<p>本文や問題の誤りは、各ステップの下の「このステップについて質問する」からも送れます。LINE でも受け付けています。トークで「ご意見」と書いてから続けて送ってください（ほかの言葉で始まるものは、サットAIへの質問として答えが返ります）。<a href="https://line.me/R/oaMessage/@690hrwei/?%E3%81%94%E6%84%8F%E8%A6%8B%20" target="_blank" rel="noopener">LINE で送る（「ご意見」が入った状態で開きます）</a></p>
 </div>
 <section class="panel" id="fb-box" style="margin-top:18px">
 <div class="field"><span>どんなご意見ですか</span><div class="seg" role="group" id="fb-kind">

@@ -66,3 +66,11 @@
 .fl-evlist .none{font-size:14px;color:var(--muted)}
 .fl-picked{font-size:13.5px;color:var(--main-ink);flex:1 1 100%}
 .fl-evnote{border-left:4px solid var(--gold);padding-left:10px}
+.fl-evlist button em{font-style:normal;display:flex;gap:4px;flex-wrap:wrap}
+.fl-evlist button em i{font-style:normal;font-size:11.5px;padding:1px 7px;border-radius:999px;font-weight:600}
+.fl-evlist .t-ok{background:#e3f4ea;color:#1c7a45}.fl-evlist .t-no{background:#eef1f4;color:#6b7785}
+.fl-evlist .t-chk{background:#fff3d6;color:#8a6100}.fl-evlist .t-un{background:#eef1f4;color:#5b6b7c}
+.fl-evlist button:disabled{cursor:default;opacity:.6}
+.fl-evlist .more{grid-column:1/-1}.fl-evlist .more button{align-items:center;background:#fff;color:var(--main);font-weight:600}
+.fl-evopt{font-size:13.5px;margin:8px 0 0;color:var(--muted)}.fl-evopt label{color:var(--ink)}
+.fl-evsrc{font-size:12.5px;color:var(--muted);margin:8px 0 0}

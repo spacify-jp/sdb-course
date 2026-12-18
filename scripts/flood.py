@@ -13,6 +13,7 @@
 """
 
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 READY = True   # 浸水域。False にすると noindex・メニューから外れる
@@ -34,10 +35,28 @@ def lab_menu(r, on):
 EXAMPLE = {"name": "2019年 台風19号の阿武隈川（宮城県角田市のあたり）", "bbox": [140.74, 37.92, 140.88, 38.02], "date": "2019-10-12"}
 
 
+def _jst(t):
+    """撮影の日時（UTC）を、日本時間の日付（ツールの画面の表示とそろえる）に"""
+    if not t:
+        return ""
+    return (datetime.fromisoformat(t.replace("Z", "+00:00")) + timedelta(hours=9)).strftime("%Y-%m-%d")
+
+
 def events(root):
-    """過去の水害の一覧（data/flood-events.json）"""
-    f = Path(root) / "data" / "flood-events.json"
-    return json.loads(f.read_text(encoding="utf-8"))["events"] if f.exists() else []
+    """過去の水害の一覧。結果を確かめた例（data/flood-events.json。checked）を先に、
+    データベースから足したもの（data/flood-events-db.json。scripts/flood_events_db.py。前後の組 pair の有無で「解析できる」の札）を後に"""
+    root = Path(root)
+    f = root / "data" / "flood-events.json"
+    out = [dict(e, checked=True, ok=True) for e in (json.loads(f.read_text(encoding="utf-8"))["events"] if f.exists() else [])]
+    seen = {e["id"] for e in out}
+    f = root / "data" / "flood-events-db.json"
+    for e in (json.loads(f.read_text(encoding="utf-8"))["events"] if f.exists() else []):
+        if e["id"] in seen:
+            continue
+        p = e.get("pair") or {}
+        out.append({k: e[k] for k in ("id", "region", "name", "place", "date", "bbox", "see", "src", "link", "orbit") if k in e}
+                   | {"checked": False, "ok": bool(p), "pre": _jst(p.get("pre")), "post": _jst(p.get("post"))})
+    return out
 
 
 def build(b):
@@ -66,7 +85,9 @@ def build(b):
 <div class="fl-ev">
   <div class="fl-row"><label for="fl-q" class="fl-lab">災害を探す</label><input type="search" id="fl-q" placeholder="例　台風19号、千曲川、2020、海外" autocomplete="off">
   <span class="fl-evtabs" role="group" aria-label="地域"><button type="button" class="on" data-r="">すべて</button><button type="button" data-r="日本">日本</button><button type="button" data-r="海外">海外</button></span></div>
+  <p class="fl-evopt"><label><input type="checkbox" id="fl-okonly" checked> 解析できるものだけ（前後の Sentinel-1 の画像があるもの）</label><span id="fl-evcount"></span></p>
   <ul class="fl-evlist" id="fl-evlist"></ul>
+  <p class="fl-evsrc">「確かめた例」は当社で解析して結果を確かめた水害です。「未確認」は、海外は <a href="https://rapidmapping.emergency.copernicus.eu/" target="_blank" rel="noopener">Copernicus EMS</a>（EU の緊急の地図づくり）、日本は国土地理院が浸水推定図を出した水害から自動で載せたもので、前後の画像があるかだけを確かめています。</p>
 </div>
 <div class="fl-row"><label for="fl-date" class="fl-lab">災害の日</label><input type="date" id="fl-date" min="2015-01-01"><span class="fl-picked" id="fl-picked"></span></div>
 </section>

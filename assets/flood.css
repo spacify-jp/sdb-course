@@ -50,3 +50,17 @@
 .fl-list{margin:10px 0 0;padding-left:1.4em;font-size:14.5px;line-height:1.9}
 .fl-list button{background:none;border:0;padding:0;color:var(--main);text-decoration:underline;cursor:pointer;font:inherit}
 .fl-h3{font-size:17px;color:var(--band);margin:22px 0 0}
+.fl-ev{border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px;background:#fff;margin:6px 0 14px}
+#fl-q{flex:1 1 220px;padding:9px 12px;border:1px solid #c9d3de;border-radius:var(--r);font:inherit}
+.fl-evtabs{display:inline-flex;gap:4px}
+.fl-evtabs button{padding:7px 12px;border:1px solid #c9d3de;border-radius:999px;background:#fff;color:var(--main);font:inherit;font-size:13.5px;cursor:pointer}
+.fl-evtabs button.on{background:var(--main);border-color:var(--main);color:#fff}
+.fl-evlist{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;max-height:340px;overflow:auto}
+.fl-evlist button{width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.fl-evlist button b{color:var(--band);font-size:14.5px}
+.fl-evlist button span{font-size:12.5px;color:var(--muted)}
+.fl-evlist button:hover{border-color:var(--main)}
+.fl-evlist button.on{border-color:var(--gold);background:#fff8e6;box-shadow:inset 0 0 0 1px var(--gold)}
+.fl-evlist .none{font-size:14px;color:var(--muted)}
+.fl-picked{font-size:13.5px;color:var(--main-ink);flex:1 1 100%}
+.fl-evnote{border-left:4px solid var(--gold);padding-left:10px}

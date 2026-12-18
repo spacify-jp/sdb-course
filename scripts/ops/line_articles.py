@@ -132,11 +132,11 @@ def narrowcast_except(off, messages):
                 pass
 
 
-SENDER = {"name": "サットAI", "iconUrl": SITE + "assets/brand/satai-icon.png"}   # 2026-12-18 話し手はサットAI（非公開のリポジトリの ops/persona/README.md）
+# 2026-12-19：送り主（sender）の上書きはやめた。名前を付けると LINE が「サットAI from 'サットAI【衛星FAQ対応】'」と出すため。
+# 公式アカウント自体の名前とアイコンが、サットAIと S2D の印になっている（非公開のリポジトリの ops/persona/README.md）
 
 
 def deliver(messages):
-    messages = [{**m, "sender": SENDER} for m in messages]
     off, known = prefs()
     if not off:
         api("message/broadcast", {"messages": messages})

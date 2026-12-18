@@ -20,10 +20,10 @@ READY = True   # 浸水域。False にすると noindex・メニューから外�
 BUILDINGS_READY = False   # 新しい建物・造成地。試作のあいだは False（noindex。公開のページの切り替えにも出さない）
 
 MENU = [("flood", "lab/flood/", "浸水域"), ("buildings", "lab/buildings/", "新しい建物・造成地"),
-        ("veg", "lab/veg/", "植物の育ち（NDVI）"), ("burn", "lab/burn/", "焼け跡・伐採"), ("water", "lab/water/", "水域と雪"),
+        ("veg", "lab/veg/", "植物の育ち（NDVI）"), ("burn", "lab/burn/", "焼け跡・伐採"), ("water", "lab/water/", "水域と雪"), ("ash", "lab/ash/", "火山の降灰域"),
         ("landcover", "lab/landcover/", "土地の使われ方")]
 # 試作（False）のページは noindex で、公開のページの切り替えにも出さない。植物・焼け跡・水域と雪・土地の使われ方は scripts/lab.py（2026-12-19）
-LAB_READY = {"flood": READY, "buildings": BUILDINGS_READY, "veg": False, "burn": False, "water": False, "landcover": False}
+LAB_READY = {"flood": READY, "buildings": BUILDINGS_READY, "veg": False, "burn": False, "water": False, "ash": False, "landcover": False}
 
 
 def lab_menu(r, on):

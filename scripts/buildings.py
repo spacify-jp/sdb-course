@@ -8,7 +8,7 @@
 - 10m の画素なので、家1軒は見分けられない。耕しただけの畑・工事中の裸地・太陽光発電所も候補に入る。ページには「候補」と書く
 - 学習用の無料の位置づけ。有料の解析サービスとしては出さない（scripts/flood.py と同じ）。試作のあいだは noindex
 """
-from flood import READY, lab_menu
+from flood import BUILDINGS_READY as READY, lab_menu
 
 EXAMPLE = {"name": "熊本県菊陽町のあたり（2020年と2024年）", "bbox": [130.77, 32.86, 130.84, 32.91], "y0": 2020, "y1": 2024}
 

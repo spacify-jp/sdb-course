@@ -32,7 +32,7 @@ import space  # サットSPACE（事業と人の交流の場）。space/・space
 import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import buildings  # 新しい建物・造成地を調べる（学習用の無料ツール・試作）。lab/buildings/（scripts/buildings.py、assets/buildings.js）
 import answers  # みんなの疑問（answers/。scripts/answers.py、data/answers.json。2026-12-18）
-import flood  # 浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（scripts/flood.py、assets/flood.js）
+import flood  # 浸水域を調べる（学習用の無料ツール）。lab/flood/（scripts/flood.py、assets/flood.js）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
 import fields  # 分野の講座（観測・測位・通信・気象。scripts/fields.py、course/fields/）
 import agencies  # 宇宙機関の新しい動き（agencies/、トップの機関名の帯。scripts/agencies.py、data/agencies.json）
@@ -258,7 +258,7 @@ def _field_row(cid, title):
     return (f"courses/{cid}/", c["title"], "公開中") if c else ("", title, "準備中")
 
 
-LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")]),
+LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")] + ([("lab/flood/", "浸水域を調べる（無料ツール）", "無料")] if flood.READY else [])),
               ("gnss", [_field_row("gnss-basic", "衛星測位（GNSS・みちびき）の基礎講座"), _field_row("gnss-biz", "測位ビジネス活用講座")]),
               ("com", [_field_row("satcom-basic", "衛星通信の基礎講座"), _field_row("satcom-biz", "衛星通信ビジネス活用講座")]),
               ("wx", [_field_row("wx-basic", "気象衛星の基礎講座"), _field_row("wx-data", "気象データ活用講座")]),
@@ -1539,7 +1539,8 @@ FIELD_LEAD = {"eo": "地球を撮る衛星の画像とデータ。光学とSAR�
               "wx": "ひまわりなどの気象衛星と、気象データ。エネルギー・小売・農業の判断に使われます。"}
 # 準備中の講座・レポートの予約（data/waitlist.json に同じ id がある）
 FIELD_WAIT = {"eo": "course-eo-basic", "gnss": "course-gnss", "com": "course-satcom", "wx": "course-weather"}
-COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。第1〜2章は無料。",
+COURSE_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れると、レーダー衛星の前後の画像から浸水域を推定します。登録なし・無料。",
+               "courses/sdb/": "シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。第1〜2章は無料。",
                "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"} | {f"courses/{k}/": c["card"] for k, c in _FIELD_COURSES.items()}
 
 

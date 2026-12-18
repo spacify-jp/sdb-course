@@ -74,3 +74,13 @@
 .fl-evlist .more{grid-column:1/-1}.fl-evlist .more button{align-items:center;background:#fff;color:var(--main);font-weight:600}
 .fl-evopt{font-size:13.5px;margin:8px 0 0;color:var(--muted)}.fl-evopt label{color:var(--ink)}
 .fl-evsrc{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+/* 植物・焼け跡・水域と雪・土地の使われ方（lab/veg/ など。scripts/lab.py、assets/lab.js） */
+.fl-legend i.lg-wide{width:60px}
+.fl-legend{line-height:2}
+.fl-tablewrap{overflow-x:auto;margin:14px 0 6px}
+.fl-table{border-collapse:collapse;font-size:14px;min-width:280px}
+.fl-table caption{text-align:left;font-weight:700;color:var(--main);margin-bottom:6px}
+.fl-table th,.fl-table td{border-bottom:1px solid #e3e8ee;padding:6px 10px;text-align:right;white-space:nowrap}
+.fl-table th:first-child{text-align:left;font-weight:600}
+.fl-table tr:first-child th{background:#f3f6f9}
+.lc-dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}

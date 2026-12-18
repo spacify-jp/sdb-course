@@ -82,3 +82,4 @@
 .rf-gate{border:1px solid var(--line);border-radius:var(--r2);padding:18px;background:#fff;margin-bottom:20px}
 .rf-gate p{margin:0 0 12px}
 .rf-gate .btn{margin:4px 6px 0 0}
+.rf-gate .rf-gate-org{margin:14px 0 0;font-size:14px;line-height:1.7}

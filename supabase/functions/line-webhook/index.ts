@@ -1,5 +1,7 @@
 // LINE の公式アカウントの webhook。友だち追加（follow）のときに、最初のあいさつを返す（2026-12-10）。
 //   1通目：あいさつと、Web の「会員の学び場」の案内（会員登録＝メールアドレスでのログインへ誘導）
+//   2026-12-19 佐藤さんの依頼で、あいさつのすぐ下に「衛星のこと・このサービスのこと、なんでも聞いて」の呼びかけと質問の例を置いた。
+//   友だち追加の入口（サイトの LINE_URL など）はどれも「記事の配信」として案内しているので、質問できることは最初に伝える。
 //   2通目：ボタン（無料で会員登録・10問力試し・宇宙業界の仕事入門）
 // 「コミュニティ」とは書かない。勉強仲間・Q&A はまだ作っていないため（2026-12-10、佐藤さんの決定：今ある会員の学び場として書く）。
 // この関数は「JWT の確認」を切って載せる（LINE はログインしていないため）。代わりに x-line-signature を確かめる。
@@ -20,6 +22,10 @@ const enc = new TextEncoder();
 export const WELCOME = [
   "友だち追加ありがとうございます。Satellite to Decision です。衛星を軸に。",
   "",
+  "衛星のこと、このサービスのこと、なんでも気軽に聞いてください。このトークに質問を送ると、AI の案内役「サットAI」がその場でお答えします。",
+  "たとえば「SAR と光学衛星の違いは？」「検定は何から勉強すればいい？」「会員プランで何が見られる？」のように送ってください。",
+  "（無料で3回。会員プラン〔月額1,480円〕の方は、LINE とつなぐと1日60回）",
+  "",
   "火曜と金曜の朝に、衛星データの新しいニュースや活用事例を1本ずつお届けします（無料）。止めるときは「記事停止」と送ってください。",
   "",
   "▼ Web で、会員の学び場を運営中です",
@@ -32,21 +38,21 @@ export const WELCOME = [
   "無料で会員登録する",
   SITE + "login/" + FROM,
   "",
-  "▼ このトークで、サットAIに質問できます",
-  "衛星データや講座・料金のことを送ると、サットAIがその場で答えます（無料で3回。会員の方は LINE とつなぐと1日60回）。",
-  "",
   "▼ 毎朝、次に学ぶステップを LINE で",
   "会員登録のあと、学習ページの「記録と設定」で LINE とつなぐと、次に読むステップと、その音声・動画を毎朝1通お届けします。いつでも止められます。",
   SITE + "my/settings/" + FROM + "#line",
 ].join("\n");
 
-const BUTTONS = {
+// 2026-12-19 佐藤さんの依頼で「サットAIに聞いてみる」を足した。押すと例の質問がそのまま送られ、サットAIが答える（無料の3回のうちの1回）
+export const TRY_Q = "SAR衛星と光学衛星の違いは？";
+export const BUTTONS = {
   type: "template",
-  altText: "無料で会員登録する／まず10問力試し／宇宙業界の仕事入門",
+  altText: "サットAIに聞いてみる／無料で会員登録する／まず10問力試し／宇宙業界の仕事入門",
   template: {
     type: "buttons",
     text: "どこから始めますか？（どれも無料）",
     actions: [
+      { type: "message", label: "サットAIに聞いてみる", text: TRY_Q },
       { type: "uri", label: "無料で会員登録する", uri: SITE + "login/" + FROM },
       { type: "uri", label: "まず10問力試し", uri: SITE + "learn/" + FROM + "#quiz" },
       { type: "uri", label: "宇宙業界の仕事入門", uri: SITE + "career/intro/" + FROM },
@@ -109,9 +115,13 @@ export function prefsText(st: State) {
 }
 
 // 送られた言葉から、することを決める（6桁のコード・学習案内と記事の配信の停止と再開・設定の確認）。関係ない言葉は null（サットAIへ）
-type Intent = { kind: "link"; code: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
+type Intent = { kind: "link"; code: string } | { kind: "fb"; text: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
 export function intent(text: string): Intent | null {
   const t = text.normalize("NFKC").trim();
+  // 「ご意見」で始まる言葉は、サイトのご意見の窓口（feedback/）と同じ survey 表に入れる（2026-12-18 成長の打ち手。
+  // サイトに「LINE でも受け付けています」と書いているのに、サットAIが答えて無料の回数を使い、運営に届いていなかった）
+  const f = t.match(/^[「『]?ご意見(?:です)?[」』]?[\s:、。,.\-ー]*([\s\S]*)$/);
+  if (f) return { kind: "fb", text: (f[1] || "").trim() };
   const m = t.match(/^(?:連携コード|コード)?\s*(\d{6})$/);   // サイトのボタンで開くと「連携コード 123456」が入っている
   if (m) return { kind: "link", code: m[1] };
   if (/^(記事停止|記事の?(配信)?を?(止める|停止)|ニュースを?(止める|停止))$/.test(t)) return { kind: "art-off" };
@@ -142,6 +152,21 @@ async function allOff(line: string, token: string) {
   await send(token, [{ type: "text", quickReply: quick(st),
     text: "火曜と金曜の記事の配信" + (st.daily === "none" ? "" : "と、毎朝の学習案内") + "を止めました。サットAIへの質問は、今までどおりこのトークで使えます。\nまた受け取るときは、下のボタンを押してください。" }]);
 }
+// ご意見（名前も LINE の id も残さない。サイトの feedback/ と同じ形。page は LINE）
+export const FB_URL = SITE + "feedback/?from=LINE";
+async function feedback(text: string, token: string) {
+  if (text.replace(/\s/g, "").length < 2) return send(token, [{ type: "text",
+    text: "「ご意見」に続けて、感想・要望・使いにくい所・本文や問題の誤りを書いて、1通で送ってください。\n例　ご意見　第2章の図の文字が小さくて読みにくい\n\nサイトからも送れます。\n" + FB_URL }]);
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const r = await fetch(SB + "/rest/v1/survey", { method: "POST",
+    headers: { apikey: SR, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ kind: "fb", score: null, comment: Array.from("［LINE］" + text).slice(0, 500).join(""), page: "LINE" }) });
+  if (!r.ok) {
+    console.error("survey", r.status, await r.text());
+    return send(token, [{ type: "text", text: "いまご意見を受け取れませんでした。お手数ですが、サイトの窓口から送ってください。\n" + FB_URL }]);
+  }
+  await send(token, [{ type: "text", text: "ご意見を受け取りました。ありがとうございます。週2回の教材の見直しと、画面の改善に使います。\n（ご意見は、お名前や LINE のアカウントと結びつけずに保存しています。お返事が必要なときは、サイトのお問い合わせからお送りください）\n" + SITE + "contact/?from=LINE" }]);
+}
 async function prefs(line: string, token: string) {
   const st = await state(line);
   await send(token, [{ type: "text", text: prefsText(st), quickReply: quick(st) }]);
@@ -167,13 +192,16 @@ export function lineText(d: { text: string; sources?: { n: number; title: string
   if (src.length) t += "\n\n出典\n" + src.map((s) => `[${s.n}] ${s.title}\n${SITE}${s.url}`).join("\n");
   return t;
 }
-const PLAN_URL = SITE + "my/plan/?from=line-ai";
+// 無料の3回を使い切ったときに出す特典（2026-12-19 佐藤さんの決定。stripe-checkout の PROMO_CODES、利用規約 第14条の11）
+export const PROMO = "SATAI6";
+const PROMO_URL = SITE + "my/plan/?code=" + PROMO + "&from=line-ai-quota";
+const PROMO_TEXT = `▼ 使い切った方への特典\n会員プランに初めて申し込む方は、特典コード「${PROMO}」で最初の6か月が半額（月額740円・税込）になります。下のリンクから開くと、コードが入った状態で申し込めます。\n${PROMO_URL}`;
 // 2026-12-18：サットAIの答えは、送り主をサットAIと S2D の印にする（非公開のリポジトリの ops/persona/README.md）
 const SATAI = { name: "サットAI", iconUrl: SITE.replace(/\/?$/, "/") + "assets/brand/satai-icon.png" };
 export function aiError(d: any, q: string): string {
-  if (d.error === "quota") return d.linked === false || d.linked === undefined
-    ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。\n${PLAN_URL}`
-    : `無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。\n${PLAN_URL}`;
+  if (d.error === "quota") return (d.linked === false || d.linked === undefined
+    ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。検定対策講座の第3〜11章と模擬試験、ほかの講座、業界別レポートも見放題です。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。`
+    : `無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。検定対策講座の第3〜11章と模擬試験、ほかの講座、業界別レポートも見放題です。`) + "\n\n" + PROMO_TEXT;
   if (d.error === "daily") return "今日の質問の回数（60回）を使い切りました。明日またお送りください。";
   if (d.error === "busy") return "前の質問に答えているところです。答えが届いてから、次の質問を送ってください。";
   if (d.error === "length") return "質問は2000文字までで送ってください。";
@@ -204,8 +232,8 @@ async function askAI(token: string, line: string, text: string) {
   let out = d.error ? aiError(d, q) : lineText(d);
   if (!d.error && d.linked === false && typeof d.free_left === "number") {
     out += d.free_left > 0
-      ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員の方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
-      : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ ${PLAN_URL} ）`;
+      ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員プランの方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
+      : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ）\n\n${PROMO_TEXT}`;
   }
   const messages = [{ type: "text", text: out.slice(0, 4900), sender: SATAI }];
   // 答えに時間がかかって返信の期限が切れたときだけ、プッシュで送る
@@ -241,6 +269,7 @@ async function handle(e: Ev) {
       ? "サイトの学習ページとつながりました。\n" + ON_TEXT
       : "コードが違うか、期限（30分）が切れています。サイトの「記録と設定」で「LINE とつなぐ」をもう一度押し、新しいコードを送ってください。\n" + SETTINGS }]);
   }
+  if (it.kind === "fb") return feedback(it.text, token);
   if (it.kind === "art-on" || it.kind === "art-off") return articles(line, it.kind === "art-on", token);
   if (it.kind === "all-off") return allOff(line, token);
   if (it.kind === "prefs") return prefs(line, token);

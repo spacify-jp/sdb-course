@@ -376,6 +376,18 @@ table.cmp tbody th{white-space:nowrap;background:var(--soft)}
 .listen-rate button:hover{border-color:var(--main)}
 .listen-rate button[aria-pressed="true"]{background:var(--main);color:var(--bg);border-color:var(--main)}
 .listen-credit{margin:8px 0 0;font-size:12px;color:var(--muted)}
+/* 2026-12-18 画面の外の1つの音声で流す自前の操作（learn/engine.js の fillListen）。続けて聞く・ロック画面の操作 */
+.lp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lp-play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--main);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.lp-back{flex:none;font:inherit;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.lp-seek{flex:1 1 140px;min-width:120px;accent-color:var(--main)}
+.lp-time{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lp-cont{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;font-size:14px;line-height:1.5;cursor:pointer}
+.lp-cont input{margin:3px 0 0;width:18px;height:18px;flex:none;accent-color:var(--main)}
+.lp-end{margin:8px 0 0;font-size:14px;font-weight:700}
+.listen-other{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;color:var(--muted)}
+.listen-other[hidden]{display:none}
+.lp-stop{font:inherit;font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 /* 解き直しのボタン（完了の印は消さず、選択と正誤の表示だけを消す） */
 .redo{margin:18px 0 0}
 .btn.redo-btn{color:var(--main);border-color:var(--main);font-weight:700}

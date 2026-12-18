@@ -156,7 +156,7 @@ def form_html(r):
         + "".join(_field(f) for f in s["fields"]) + "</section>"
         for i, s in enumerate(STEPS))
     return f"""<div class="rf-member-note"><p><b>月額会員のお客様のみご利用可能です。</b>何件でも、何度でもご相談いただけます。</p><p>任意の箇所は空欄で問題ありません。必須の項目だけでも送れます。</p></div>
-<div class="rf-gate" id="rf-gate"><p id="rf-gate-msg">会員かどうかを確かめています…</p><div id="rf-gate-btns" hidden><a class="btn gold" href="{r}my/plan/?from=rfp">会員プランを見る（月額1,480円）</a> <a class="btn line" href="{r}login/?next=business/rfp/">ログインする</a></div></div>
+<div class="rf-gate" id="rf-gate"><p id="rf-gate-msg">会員かどうかを確かめています…</p><div id="rf-gate-btns" hidden><a class="btn gold" href="{r}my/plan/?from=rfp">会員プランを見る（月額1,480円）</a> <a class="btn line" href="{r}login/?next=business/rfp/">ログインする</a><p class="rf-gate-org">会社・団体の契約で要件の相談を使いたい方は、<a href="{r}business/?plan=learn&amp;about=%E8%A1%9B%E6%98%9F%E3%83%87%E3%83%BC%E3%82%BF%E3%81%AE%E8%A6%81%E4%BB%B6%E3%81%AE%E7%9B%B8%E8%AB%87%E3%82%92%E4%BC%9A%E7%A4%BE%E3%81%AE%E5%A5%91%E7%B4%84%E3%81%A7%E4%BD%BF%E3%81%86%E3%81%93%E3%81%A8#quote">お見積もりの依頼</a>から、使う人数（最低5席から）と時期を書いて送ってください。チームライセンスの席がある方は、担当者が席に登録したメールアドレスでログインすると使えます。見積書と請求書払いに対応しています。</p></div></div>
 <div id="rf-wrap" hidden>
 <ol class="rf-nav" id="rf-nav" aria-label="入力のステップ">{nav}</ol>
 <form class="form rf-form" id="rf" novalidate>

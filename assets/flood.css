@@ -42,3 +42,11 @@
 .fl-credit{font-size:12.5px;color:var(--faint);margin-top:12px}
 .fl-how{margin-top:20px;font-size:14.5px;line-height:1.8}
 .fl-how summary{cursor:pointer;font-weight:700;color:var(--main)}
+.fl-menu{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.fl-menu a{padding:8px 16px;border-radius:999px;border:1px solid #c9d3de;background:#fff;color:var(--main);font-weight:700;font-size:14px;text-decoration:none}
+.fl-menu a.on{background:var(--main);border-color:var(--main);color:#fff}
+.fl-row select{padding:9px 12px;border:1px solid #c9d3de;border-radius:var(--r);background:#fff;font:inherit}
+.lg-n{background:#e63946}
+.fl-list{margin:10px 0 0;padding-left:1.4em;font-size:14.5px;line-height:1.9}
+.fl-list button{background:none;border:0;padding:0;color:var(--main);text-decoration:underline;cursor:pointer;font:inherit}
+.fl-h3{font-size:17px;color:var(--band);margin:22px 0 0}

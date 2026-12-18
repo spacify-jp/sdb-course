@@ -13,6 +13,15 @@
 
 READY = False   # 試作のあいだは False（noindex・メニューに載せない）
 
+MENU = [("flood", "lab/flood/", "浸水域"), ("buildings", "lab/buildings/", "新しい建物・造成地")]
+
+
+def lab_menu(r, on):
+    """解析ツールのメニューの切り替え（lab/ の各ページの上に出す）"""
+    return '<nav class="fl-menu" aria-label="解析のメニュー">' + "".join(
+        f'<a href="{r}{u}"' + (' class="on" aria-current="page"' if k == on else "") + f'>{t}</a>' for k, u, t in MENU) + "</nav>"
+
+
 EXAMPLE = {"name": "2019年 台風19号の阿武隈川（宮城県角田市のあたり）", "bbox": [140.74, 37.92, 140.88, 38.02], "date": "2019-10-12"}
 
 
@@ -22,6 +31,7 @@ def build(b):
     lead = "地図で範囲を囲み、大雨や台風の日を入れると、その前後のレーダー衛星の画像を比べて、新しく水に覆われた範囲を推定します。登録なし・無料の学習用のツールです。"
     body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "浸水域を調べる")), "学習用の無料ツール（試作）") + f"""
 <div class="wrap fl-wrap">
+{lab_menu(r, "flood")}
 <div class="fl-note"><b>学習用の無料ツール（試作）です。</b>無料で公開されている衛星データ（Sentinel-1）を、公開されている決まった手順で解析します。結果は推定で、精度は確かめていません。<b>避難や救助の判断には使わないでください。</b>災害のときは、自治体と気象庁の情報に従ってください。</div>
 
 <section class="fl-step" id="fl-s1"><h2><span>1</span>調べる範囲を囲む</h2>

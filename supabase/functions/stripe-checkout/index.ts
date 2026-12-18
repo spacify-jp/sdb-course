@@ -72,13 +72,20 @@ async function stripe(path: string, params?: URLSearchParams, method = "POST", v
 const REF_COUPON = "REF_FRIEND_560";
 // 本の巻末の特典コード：検定対策講座の会員プランの最初の1か月を無料にする（30日のお試し期間）。この講座を初めて申し込む人だけ
 const BOOK_CODES = new Set(["BOOK1M"]);
+// サットAIの特典（2026-12-19 佐藤さんの決定）。無料の3回を使い切った人に、サイトの ai/ と LINE の返信でコードを出す。
+// 会員プランに初めて申し込む人だけ、最初の6か月を半額にする（Stripe のクーポン、6か月くり返し）。紹介・本の特典と重ねない。利用規約 第14条の11
+const PROMO_CODES: Record<string, { coupon: string; pct: number; months: number; name: string; note: string }> = {
+  SATAI6: { coupon: "SATAI_HALF_6M", pct: 50, months: 6, name: "サットAIの特典（最初の6か月半額）",
+    note: "サットAIの特典で、最初の6か月は月額740円（税込。半額）です。7か月目から月額1,480円（税込）になり、そのあとは自動で更新されます。解約は学習ページの「会員プラン」からいつでもでき、次の更新日からは請求されません。お申し込みにより、[利用規約](https://satellite-to-decision.com/terms/)と[プライバシーポリシー](https://satellite-to-decision.com/privacy/)に同意したことになります。" },
+};
+const ownCode = (c: string) => BOOK_CODES.has(c) || c in PROMO_CODES;
 // 紹介パートナー（インフルエンサー。2026-12-14。supabase/affiliate.sql）：?aff=<コード> のリンクか、特典コードの欄に入れたコード。
 // 申し込みに metadata[aff] を付け、stripe-webhook が「だれの紹介か」と報酬を記録する。初めての申し込みなら、フォロワーの初回を discount_pct ％引き
 type Aff = { id: number; code: string; user_id: string | null; discount: number };
 async function affOf(raw: unknown, uid: string): Promise<Aff | null> {
   if (typeof raw !== "string") return null;
   const code = raw.trim().toUpperCase();
-  if (!/^[A-Z0-9]{3,20}$/.test(code) || BOOK_CODES.has(code)) return null;
+  if (!/^[A-Z0-9]{3,20}$/.test(code) || ownCode(code)) return null;
   const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
   const h = { headers: { apikey: SR, Authorization: "Bearer " + SR } };
   const a = await fetch(SB + "/rest/v1/affiliates?select=id,code,user_id&active=eq.true&code=eq." + code, h).then((r) => r.json()).catch(() => []);
@@ -159,7 +166,7 @@ Deno.serve(async (req) => {
     const base = typeof back === "string" && ALLOWED.some((a) => back.startsWith(a + "/")) ? back
       : SITE + "my/plan/";
     // 紹介パートナー：リンクのコード、なければ特典コードの欄に入れたコード（本の特典コードは別）
-    const typedAff = typeof code === "string" && code.trim() && !BOOK_CODES.has(code.trim().toUpperCase()) ? code : null;
+    const typedAff = typeof code === "string" && code.trim() && !ownCode(code.trim().toUpperCase()) ? code : null;
     const aff = await affOf(typedAff || affRaw, user.id);
     if (typedAff && !aff) return json({ error: "code" }, 400, origin);
     const bookCode = typedAff ? "" : code;
@@ -204,8 +211,20 @@ Deno.serve(async (req) => {
         p.set("metadata[ref_by]", referrer);
       }
     }
+    // サットAIの特典コード（どの講座も初めての申し込みだけ。紹介の割引とは重ねない）
+    const promo = typeof bookCode === "string" ? PROMO_CODES[bookCode.trim().toUpperCase()] : undefined;
+    if (promo) {
+      if (list.length) return json({ error: "code" }, 400, origin);
+      try { await stripe("coupons/" + promo.coupon, undefined, "GET"); }
+      catch { await stripe("coupons", new URLSearchParams({ id: promo.coupon, percent_off: String(promo.pct), duration: "repeating", duration_in_months: String(promo.months), name: promo.name })); }
+      p.delete("metadata[ref_by]");
+      p.set("discounts[0][coupon]", promo.coupon);
+      p.set("metadata[promo]", bookCode.trim().toUpperCase());
+      p.set("subscription_data[metadata][promo]", bookCode.trim().toUpperCase());
+      p.set("custom_text[submit][message]", promo.note);
+    }
     // 本の特典コード
-    if (typeof bookCode === "string" && bookCode.trim()) {
+    else if (typeof bookCode === "string" && bookCode.trim()) {
       const cd = bookCode.trim().toUpperCase();
       if (!BOOK_CODES.has(cd) || cur) return json({ error: "code" }, 400, origin);
       if (affDisc) p.delete("discounts[0][coupon]");   // 30日の無料と初回の割引は重ねない

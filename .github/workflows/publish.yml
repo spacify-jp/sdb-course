@@ -47,6 +47,11 @@ jobs:
         working-directory: content/eisei-kouza
         run: python scripts/figures.py
 
+      - name: 浸水域のツールの災害の一覧に、新しい水害を足す（Copernicus EMS と Sentinel-1 の前後の組。失敗したら前の一覧のまま）
+        run: python scripts/flood_events_db.py
+        continue-on-error: true
+        timeout-minutes: 10
+
       - name: サイトを作る
         run: python scripts/build.py
 

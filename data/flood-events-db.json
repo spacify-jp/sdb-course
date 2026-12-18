@@ -1,0 +1,5480 @@
+{
+ "note": "浸水域を調べる（lab/flood/）の災害の一覧を、データベースから足す（2026-12-18 佐藤さん「データベースに繋げて、",
+ "updated": "2026-12-18",
+ "events": [
+  {
+   "id": "emsr940-1",
+   "region": "海外",
+   "name": "Flood in Maldives",
+   "place": "Maabaidhoo（モルディブ）",
+   "date": "2026-12-11",
+   "bbox": [
+    73.5144,
+    1.9805,
+    73.5967,
+    2.1429
+   ],
+   "src": "Copernicus EMS EMSR940",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR940",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 63,
+    "state": "descending",
+    "post": "2026-12-13T00:50:38.660852Z",
+    "pre": "2026-12-07T00:50:31.843517Z"
+   },
+   "orbit": 63
+  },
+  {
+   "id": "emsr940-2",
+   "region": "海外",
+   "name": "Flood in Maldives",
+   "place": "Fonadhoo（モルディブ）",
+   "date": "2026-12-11",
+   "bbox": [
+    73.4424,
+    1.8248,
+    73.5503,
+    1.9333
+   ],
+   "src": "Copernicus EMS EMSR940",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR940",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 63,
+    "state": "descending",
+    "post": "2026-12-13T00:51:00.978705Z",
+    "pre": "2026-12-07T00:50:31.843517Z"
+   },
+   "orbit": 63
+  },
+  {
+   "id": "emsr940-3",
+   "region": "海外",
+   "name": "Flood in Maldives",
+   "place": "Maamendhoo（モルディブ）",
+   "date": "2026-12-11",
+   "bbox": [
+    73.2728,
+    1.7854,
+    73.3807,
+    1.8939
+   ],
+   "src": "Copernicus EMS EMSR940",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR940",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 63,
+    "state": "descending",
+    "post": "2026-12-13T00:51:00.978705Z",
+    "pre": "2026-12-07T00:50:56.843901Z"
+   },
+   "orbit": 63
+  },
+  {
+   "id": "emsr939-1",
+   "region": "海外",
+   "name": "Flood in Manabi, Ecuador",
+   "place": "San Vicente（エクアドル）",
+   "date": "2026-12-06",
+   "bbox": [
+    -80.4218,
+    -0.618,
+    -80.3318,
+    -0.5587
+   ],
+   "src": "Copernicus EMS EMSR939",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR939",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2026-12-09T23:36:41.613844Z",
+    "pre": "2026-12-03T23:36:48.531298Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr936-1",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Milagro（エクアドル）",
+   "date": "2026-11-14",
+   "bbox": [
+    -79.6875,
+    -2.1702,
+    -79.5796,
+    -2.0616
+   ],
+   "src": "Copernicus EMS EMSR936",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR936",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2026-11-15T23:36:17.732822Z",
+    "pre": "2026-11-09T23:36:24.365658Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr935-1",
+   "region": "海外",
+   "name": "Flood in Alicante-Valencia Regions, Spain",
+   "place": "Moraira（スペイン）",
+   "date": "2026-10-20",
+   "bbox": [
+    -0.0797,
+    38.7844,
+    0.0587,
+    38.8929
+   ],
+   "src": "Copernicus EMS EMSR935",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR935",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2026-10-22T06:09:46.403159Z",
+    "pre": "2026-10-16T06:09:33.241247Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr935-2",
+   "region": "海外",
+   "name": "Flood in Alicante-Valencia Regions, Spain",
+   "place": "Gandia（スペイン）",
+   "date": "2026-10-20",
+   "bbox": [
+    -0.1863,
+    38.8832,
+    -0.0477,
+    38.9918
+   ],
+   "src": "Copernicus EMS EMSR935",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR935",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2026-10-22T06:09:46.403159Z",
+    "pre": "2026-10-16T06:09:33.241247Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr933-1",
+   "region": "海外",
+   "name": "Flood in Crete, Greece",
+   "place": "Kastelli（ギリシャ）",
+   "date": "2026-10-02",
+   "bbox": [
+    25.2532,
+    35.1342,
+    25.3851,
+    35.2427
+   ],
+   "src": "Copernicus EMS EMSR933",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR933",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 102,
+    "state": "ascending",
+    "post": "2026-10-04T16:22:29.079288Z",
+    "pre": "2026-09-28T16:22:05.882537Z"
+   },
+   "orbit": 102
+  },
+  {
+   "id": "emsr933-2",
+   "region": "海外",
+   "name": "Flood in Crete, Greece",
+   "place": "Irakleio（ギリシャ）",
+   "date": "2026-10-02",
+   "bbox": [
+    25.0625,
+    35.2309,
+    25.1864,
+    35.3499
+   ],
+   "src": "Copernicus EMS EMSR933",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR933",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 102,
+    "state": "ascending",
+    "post": "2026-10-04T16:22:29.079288Z",
+    "pre": "2026-09-28T16:22:05.882537Z"
+   },
+   "orbit": 102
+  },
+  {
+   "id": "emsr933-3",
+   "region": "海外",
+   "name": "Flood in Crete, Greece",
+   "place": "Tzermiado（ギリシャ）",
+   "date": "2026-10-02",
+   "bbox": [
+    25.4166,
+    35.1245,
+    25.5895,
+    35.2271
+   ],
+   "src": "Copernicus EMS EMSR933",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR933",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 102,
+    "state": "ascending",
+    "post": "2026-10-04T16:22:29.079288Z",
+    "pre": "2026-09-28T16:22:05.882537Z"
+   },
+   "orbit": 102
+  },
+  {
+   "id": "emsr927-1",
+   "region": "海外",
+   "name": "Flood in Nepal",
+   "place": "Syapru Besi（ネパール）",
+   "date": "2026-08-27",
+   "bbox": [
+    85.3232,
+    28.1491,
+    85.3483,
+    28.1882
+   ],
+   "src": "Copernicus EMS EMSR927",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR927",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 85,
+    "state": "ascending",
+    "post": "2026-08-28T12:21:54.261291Z",
+    "pre": "2026-08-16T12:21:53.557589Z"
+   },
+   "orbit": 85
+  },
+  {
+   "id": "emsr927-2",
+   "region": "海外",
+   "name": "Flood in Nepal",
+   "place": "Timure（ネパール）",
+   "date": "2026-08-27",
+   "bbox": [
+    85.3571,
+    28.2424,
+    85.3806,
+    28.2799
+   ],
+   "src": "Copernicus EMS EMSR927",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR927",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 85,
+    "state": "ascending",
+    "post": "2026-08-28T12:21:54.261291Z",
+    "pre": "2026-08-16T12:21:53.557589Z"
+   },
+   "orbit": 85
+  },
+  {
+   "id": "emsr927-3",
+   "region": "海外",
+   "name": "Flood in Nepal",
+   "place": "Bidur（ネパール）",
+   "date": "2026-08-27",
+   "bbox": [
+    85.0992,
+    27.8567,
+    85.1929,
+    28.0091
+   ],
+   "src": "Copernicus EMS EMSR927",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR927",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 85,
+    "state": "ascending",
+    "post": "2026-08-28T12:21:54.261291Z",
+    "pre": "2026-08-16T12:21:53.557589Z"
+   },
+   "orbit": 85
+  },
+  {
+   "id": "emsr926-1",
+   "region": "海外",
+   "name": "Flood in Latvia and Lithuania",
+   "place": "Kuldiga（ラトビア・リトアニア）",
+   "date": "2026-08-23",
+   "bbox": [
+    22.1647,
+    56.8807,
+    22.3623,
+    56.9893
+   ],
+   "src": "Copernicus EMS EMSR926",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR926",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 29,
+    "state": "ascending",
+    "post": "2026-08-24T16:19:58.176565Z",
+    "pre": "2026-08-18T16:19:45.802012Z"
+   },
+   "orbit": 29
+  },
+  {
+   "id": "emsr926-2",
+   "region": "海外",
+   "name": "Flood in Latvia and Lithuania",
+   "place": "Dobele（ラトビア・リトアニア）",
+   "date": "2026-08-23",
+   "bbox": [
+    23.2861,
+    56.579,
+    23.4821,
+    56.6875
+   ],
+   "src": "Copernicus EMS EMSR926",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR926",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 131,
+    "state": "ascending",
+    "post": "2026-08-25T16:11:36.156175Z",
+    "pre": "2026-08-19T16:11:47.757756Z"
+   },
+   "orbit": 131
+  },
+  {
+   "id": "emsr926-3",
+   "region": "海外",
+   "name": "Flood in Latvia and Lithuania",
+   "place": "Liepaja（ラトビア・リトアニア）",
+   "date": "2026-08-23",
+   "bbox": [
+    21.2266,
+    56.3686,
+    21.4215,
+    56.4771
+   ],
+   "src": "Copernicus EMS EMSR926",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR926",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 29,
+    "state": "ascending",
+    "post": "2026-08-24T16:19:58.176565Z",
+    "pre": "2026-08-18T16:19:45.802012Z"
+   },
+   "orbit": 29
+  },
+  {
+   "id": "emsr871-1",
+   "region": "海外",
+   "name": "Flood in Abruzzo, Molise and Basilicata regions, Italy",
+   "place": "Romualdi（イタリア）",
+   "date": "2026-04-01",
+   "bbox": [
+    14.8437,
+    41.8493,
+    14.9885,
+    41.9579
+   ],
+   "src": "Copernicus EMS EMSR871",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR871",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2026-04-01T05:11:09.844344Z",
+    "pre": "2026-03-26T05:11:56.616381Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr871-2",
+   "region": "海外",
+   "name": "Flood in Abruzzo, Molise and Basilicata regions, Italy",
+   "place": "Montero di Bisaccia（イタリア）",
+   "date": "2026-04-01",
+   "bbox": [
+    14.6775,
+    41.8749,
+    14.8224,
+    41.9835
+   ],
+   "src": "Copernicus EMS EMSR871",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR871",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2026-04-01T05:11:09.844344Z",
+    "pre": "2026-03-26T05:11:56.616381Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr871-3",
+   "region": "海外",
+   "name": "Flood in Abruzzo, Molise and Basilicata regions, Italy",
+   "place": "San Paolo di Civitate（イタリア）",
+   "date": "2026-04-01",
+   "bbox": [
+    14.9557,
+    41.6043,
+    15.1,
+    41.7129
+   ],
+   "src": "Copernicus EMS EMSR871",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR871",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2026-04-01T05:11:09.844344Z",
+    "pre": "2026-03-26T05:11:56.616381Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr870-1",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Alluriquin（エクアドル）",
+   "date": "2026-03-04",
+   "bbox": [
+    -79.0493,
+    -0.349,
+    -78.9394,
+    -0.2611
+   ],
+   "src": "Copernicus EMS EMSR870",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR870",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2026-03-07T23:36:43.238037Z",
+    "pre": "2026-03-01T23:37:22.645542Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr870-2",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Valle Hermoso（エクアドル）",
+   "date": "2026-03-04",
+   "bbox": [
+    -79.3188,
+    -0.1239,
+    -79.2371,
+    -0.0412
+   ],
+   "src": "Copernicus EMS EMSR870",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR870",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2026-03-07T23:36:43.238037Z",
+    "pre": "2026-03-01T23:37:52.490053Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr870-3",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "El Carmen（エクアドル）",
+   "date": "2026-03-04",
+   "bbox": [
+    -79.5054,
+    -0.3206,
+    -79.4169,
+    -0.2412
+   ],
+   "src": "Copernicus EMS EMSR870",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR870",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2026-03-07T23:36:43.238037Z",
+    "pre": "2026-03-01T23:37:22.645542Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr868-1",
+   "region": "海外",
+   "name": "Flood in Evros River basin, Greece",
+   "place": "Orestiada（ギリシャ）",
+   "date": "2026-02-20",
+   "bbox": [
+    26.3643,
+    41.4035,
+    26.5082,
+    41.5121
+   ],
+   "src": "Copernicus EMS EMSR868",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR868",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 131,
+    "state": "ascending",
+    "post": "2026-02-19T16:07:20.018679Z",
+    "pre": "2026-02-13T16:08:32.245156Z"
+   },
+   "orbit": 131
+  },
+  {
+   "id": "emsr868-2",
+   "region": "海外",
+   "name": "Flood in Evros River basin, Greece",
+   "place": "Feres（ギリシャ）",
+   "date": "2026-02-20",
+   "bbox": [
+    26.0576,
+    40.9318,
+    26.2004,
+    41.0404
+   ],
+   "src": "Copernicus EMS EMSR868",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR868",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 131,
+    "state": "ascending",
+    "post": "2026-02-19T16:07:20.018679Z",
+    "pre": "2026-02-13T16:08:07.244707Z"
+   },
+   "orbit": 131
+  },
+  {
+   "id": "emsr866-1",
+   "region": "海外",
+   "name": "Flood in New Aquitaine, France",
+   "place": "Cognac（フランス）",
+   "date": "2026-02-13",
+   "bbox": [
+    -0.6107,
+    45.6278,
+    -0.4564,
+    45.7363
+   ],
+   "src": "Copernicus EMS EMSR866",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR866",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2026-02-12T17:55:17.337725Z",
+    "pre": "2026-02-06T17:56:35.982489Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr866-2",
+   "region": "海外",
+   "name": "Flood in New Aquitaine, France",
+   "place": "Libourne（フランス）",
+   "date": "2026-02-13",
+   "bbox": [
+    -0.2989,
+    44.9874,
+    -0.1463,
+    45.096
+   ],
+   "src": "Copernicus EMS EMSR866",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR866",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2026-02-12T17:55:17.337725Z",
+    "pre": "2026-02-06T17:56:10.982470Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr866-3",
+   "region": "海外",
+   "name": "Flood in New Aquitaine, France",
+   "place": "Bergerac（フランス）",
+   "date": "2026-02-13",
+   "bbox": [
+    1.0843,
+    44.8597,
+    1.2365,
+    44.9682
+   ],
+   "src": "Copernicus EMS EMSR866",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR866",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 132,
+    "state": "ascending",
+    "post": "2026-02-13T17:48:00.221125Z",
+    "pre": "2026-02-07T17:47:10.489279Z"
+   },
+   "orbit": 132
+  },
+  {
+   "id": "emsr864-1",
+   "region": "海外",
+   "name": "Flood in Portugal and Spain",
+   "place": "Ermidas Sado（ポルトガル）",
+   "date": "2026-02-04",
+   "bbox": [
+    -8.4814,
+    37.8232,
+    -8.3448,
+    37.9317
+   ],
+   "src": "Copernicus EMS EMSR864",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR864",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2026-02-07T06:42:30.985811Z",
+    "pre": "2026-01-26T06:42:31.045994Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr864-2",
+   "region": "海外",
+   "name": "Flood in Portugal and Spain",
+   "place": "Rio de Moinhos（ポルトガル）",
+   "date": "2026-02-04",
+   "bbox": [
+    -8.5558,
+    38.2219,
+    -8.4185,
+    38.3304
+   ],
+   "src": "Copernicus EMS EMSR864",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR864",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2026-02-07T06:42:30.985811Z",
+    "pre": "2026-01-26T06:42:31.045994Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr864-3",
+   "region": "海外",
+   "name": "Flood in Portugal and Spain",
+   "place": "Salvaterra de Magos（ポルトガル）",
+   "date": "2026-02-04",
+   "bbox": [
+    -8.6512,
+    39.014,
+    -8.5123,
+    39.1225
+   ],
+   "src": "Copernicus EMS EMSR864",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR864",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2026-02-07T06:42:30.985811Z",
+    "pre": "2026-01-26T06:42:31.045994Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr861-1",
+   "region": "海外",
+   "name": "Storm Kristin and Flooding in Central Portugal, Galicia and Andalusia, Spain",
+   "place": "Cordoba（スペイン・ポルトガル）",
+   "date": "2026-01-29",
+   "bbox": [
+    -5.054,
+    37.8468,
+    -4.9174,
+    37.9554
+   ],
+   "src": "Copernicus EMS EMSR861",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR861",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 74,
+    "state": "ascending",
+    "post": "2026-01-28T18:18:51.585805Z",
+    "pre": "2026-01-22T18:17:59.980566Z"
+   },
+   "orbit": 74
+  },
+  {
+   "id": "emsr861-2",
+   "region": "海外",
+   "name": "Storm Kristin and Flooding in Central Portugal, Galicia and Andalusia, Spain",
+   "place": "Granada（スペイン・ポルトガル）",
+   "date": "2026-01-29",
+   "bbox": [
+    -3.8502,
+    37.158,
+    -3.7148,
+    37.2666
+   ],
+   "src": "Copernicus EMS EMSR861",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR861",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 74,
+    "state": "ascending",
+    "post": "2026-01-28T18:18:51.585805Z",
+    "pre": "2026-01-22T18:17:34.980200Z"
+   },
+   "orbit": 74
+  },
+  {
+   "id": "emsr861-3",
+   "region": "海外",
+   "name": "Storm Kristin and Flooding in Central Portugal, Galicia and Andalusia, Spain",
+   "place": "Mengibar（スペイン・ポルトガル）",
+   "date": "2026-01-29",
+   "bbox": [
+    -3.9374,
+    37.9281,
+    -3.8006,
+    38.0367
+   ],
+   "src": "Copernicus EMS EMSR861",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR861",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 74,
+    "state": "ascending",
+    "post": "2026-01-28T18:18:51.585805Z",
+    "pre": "2026-01-22T18:17:59.980566Z"
+   },
+   "orbit": 74
+  },
+  {
+   "id": "emsr865-1",
+   "region": "海外",
+   "name": "Flood in Cordoba, Colombia",
+   "place": "Monterìa（コロンビア）",
+   "date": "2026-01-27",
+   "bbox": [
+    -75.9457,
+    8.6623,
+    -75.8367,
+    8.7708
+   ],
+   "src": "Copernicus EMS EMSR865",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR865",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 142,
+    "state": "descending",
+    "post": "2026-01-27T10:49:19.672213Z",
+    "pre": "2026-01-21T10:50:19.043401Z"
+   },
+   "orbit": 142
+  },
+  {
+   "id": "emsr858-1",
+   "region": "海外",
+   "name": "Flood in  Southern Italy",
+   "place": "Reggio Calabria（イタリア）",
+   "date": "2026-01-21",
+   "bbox": [
+    15.8063,
+    38.0866,
+    15.9434,
+    38.1952
+   ],
+   "src": "Copernicus EMS EMSR858",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR858",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2026-01-20T16:55:47.181679Z",
+    "pre": "2026-01-14T16:56:57.118635Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr858-2",
+   "region": "海外",
+   "name": "Flood in  Southern Italy",
+   "place": "Catania（イタリア）",
+   "date": "2026-01-21",
+   "bbox": [
+    14.8749,
+    37.5526,
+    15.011,
+    37.6611
+   ],
+   "src": "Copernicus EMS EMSR858",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR858",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2026-01-20T16:55:47.181679Z",
+    "pre": "2026-01-14T16:56:32.118670Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr858-3",
+   "region": "海外",
+   "name": "Flood in  Southern Italy",
+   "place": "Soverato（イタリア）",
+   "date": "2026-01-21",
+   "bbox": [
+    16.7683,
+    38.8567,
+    16.9068,
+    38.9652
+   ],
+   "src": "Copernicus EMS EMSR858",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR858",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 51,
+    "state": "descending",
+    "post": "2026-01-21T04:55:38.456908Z",
+    "pre": "2026-01-15T04:56:29.852157Z"
+   },
+   "orbit": 51
+  },
+  {
+   "id": "emsr857-1",
+   "region": "海外",
+   "name": "Flood in  Mozambique and South Africa",
+   "place": "Chibabel（モザンビーク・南アフリカ）",
+   "date": "2026-01-12",
+   "bbox": [
+    33.2561,
+    -24.8313,
+    33.3748,
+    -24.7228
+   ],
+   "src": "Copernicus EMS EMSR857",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR857",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 6,
+    "state": "descending",
+    "post": "2026-01-12T03:10:46.939529Z",
+    "pre": "2026-01-06T03:09:45.018206Z"
+   },
+   "orbit": 6
+  },
+  {
+   "id": "emsr857-2",
+   "region": "海外",
+   "name": "Flood in  Mozambique and South Africa",
+   "place": "Massiguita（モザンビーク・南アフリカ）",
+   "date": "2026-01-12",
+   "bbox": [
+    32.3897,
+    -25.3694,
+    32.509,
+    -25.2608
+   ],
+   "src": "Copernicus EMS EMSR857",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR857",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 6,
+    "state": "descending",
+    "post": "2026-01-12T03:10:46.939529Z",
+    "pre": "2026-01-06T03:10:10.018022Z"
+   },
+   "orbit": 6
+  },
+  {
+   "id": "emsr857-3",
+   "region": "海外",
+   "name": "Flood in  Mozambique and South Africa",
+   "place": "Boane（モザンビーク・南アフリカ）",
+   "date": "2026-01-12",
+   "bbox": [
+    32.2732,
+    -26.1248,
+    32.3932,
+    -26.0163
+   ],
+   "src": "Copernicus EMS EMSR857",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR857",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 72,
+    "state": "ascending",
+    "post": "2026-01-16T16:22:50.186506Z",
+    "pre": "2026-01-04T16:22:51.211939Z"
+   },
+   "orbit": 72
+  },
+  {
+   "id": "emsr856-1",
+   "region": "海外",
+   "name": "Flood in  Albania and Montenegro",
+   "place": "Velipoje（アルバニア・モンテネグロ）",
+   "date": "2026-01-08",
+   "bbox": [
+    19.3916,
+    41.893,
+    19.5365,
+    42.0015
+   ],
+   "src": "Copernicus EMS EMSR856",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR856",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2026-01-10T04:47:32.882104Z",
+    "pre": "2026-01-04T04:46:36.667123Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr856-2",
+   "region": "海外",
+   "name": "Flood in  Albania and Montenegro",
+   "place": "Spiten（アルバニア・モンテネグロ）",
+   "date": "2026-01-08",
+   "bbox": [
+    19.6533,
+    41.707,
+    19.6971,
+    41.7503
+   ],
+   "src": "Copernicus EMS EMSR856",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR856",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2026-01-10T04:47:32.882104Z",
+    "pre": "2026-01-04T04:46:36.667123Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr856-3",
+   "region": "海外",
+   "name": "Flood in  Albania and Montenegro",
+   "place": "Balldren（アルバニア・モンテネグロ）",
+   "date": "2026-01-08",
+   "bbox": [
+    19.4948,
+    41.8134,
+    19.6395,
+    41.9219
+   ],
+   "src": "Copernicus EMS EMSR856",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR856",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2026-01-10T04:47:32.882104Z",
+    "pre": "2026-01-04T04:46:36.667123Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr854-1",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Konjic-Kalinovik（ボスニア・ヘルツェゴビナ）",
+   "date": "2026-01-08",
+   "bbox": [
+    18.0854,
+    43.4758,
+    18.2341,
+    43.5844
+   ],
+   "src": "Copernicus EMS EMSR854",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR854",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 51,
+    "state": "descending",
+    "post": "2026-01-09T04:54:23.927594Z",
+    "pre": "2026-01-03T04:55:15.801922Z"
+   },
+   "orbit": 51
+  },
+  {
+   "id": "emsr854-2",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Capljina（ボスニア・ヘルツェゴビナ）",
+   "date": "2026-01-08",
+   "bbox": [
+    17.4123,
+    43.1907,
+    17.5603,
+    43.2993
+   ],
+   "src": "Copernicus EMS EMSR854",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR854",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2026-01-08T05:03:26.982847Z",
+    "pre": "2026-01-02T05:02:35.964820Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr855-1",
+   "region": "海外",
+   "name": "Flood in  Italy",
+   "place": "Aniene River（イタリア）",
+   "date": "2026-01-07",
+   "bbox": [
+    12.542,
+    41.8983,
+    12.7994,
+    41.9685
+   ],
+   "src": "Copernicus EMS EMSR855",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR855",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2026-01-07T05:11:10.630235Z",
+    "pre": "2026-01-01T05:12:24.895580Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr853-1",
+   "region": "海外",
+   "name": "Flood in  Bolivia",
+   "place": "Portachuelo（ボリビア）",
+   "date": "2025-12-15",
+   "bbox": [
+    -63.4977,
+    -17.4448,
+    -63.3848,
+    -17.3363
+   ],
+   "src": "Copernicus EMS EMSR853",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR853",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": null
+  },
+  {
+   "id": "emsr853-2",
+   "region": "海外",
+   "name": "Flood in  Bolivia",
+   "place": "Santa Rosa del Sara（ボリビア）",
+   "date": "2025-12-15",
+   "bbox": [
+    -63.9958,
+    -16.6271,
+    -63.8833,
+    -16.5186
+   ],
+   "src": "Copernicus EMS EMSR853",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR853",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 83,
+    "state": "descending",
+    "post": "2025-12-18T09:50:30.533692Z",
+    "pre": "2025-12-06T09:50:30.940595Z"
+   },
+   "orbit": 83
+  },
+  {
+   "id": "emsr853-3",
+   "region": "海外",
+   "name": "Flood in  Bolivia",
+   "place": "La Guardia（ボリビア）",
+   "date": "2025-12-15",
+   "bbox": [
+    -63.2891,
+    -18.1065,
+    -63.1757,
+    -17.998
+   ],
+   "src": "Copernicus EMS EMSR853",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR853",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": null
+  },
+  {
+   "id": "emsr851-1",
+   "region": "海外",
+   "name": "Flood in  Sri Lanka",
+   "place": "Colombo（スリランカ）",
+   "date": "2025-12-02",
+   "bbox": [
+    79.8479,
+    6.9317,
+    79.9107,
+    6.9845
+   ],
+   "src": "Copernicus EMS EMSR851",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR851",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 19,
+    "state": "descending",
+    "post": "2025-12-02T00:24:42.034070Z",
+    "pre": "2025-11-26T00:25:52.751267Z"
+   },
+   "orbit": 19
+  },
+  {
+   "id": "emsr851-2",
+   "region": "海外",
+   "name": "Flood in  Sri Lanka",
+   "place": "Kelani Ganga River（スリランカ）",
+   "date": "2025-12-02",
+   "bbox": [
+    79.9741,
+    6.8896,
+    80.0826,
+    6.9981
+   ],
+   "src": "Copernicus EMS EMSR851",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR851",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 19,
+    "state": "descending",
+    "post": "2025-12-02T00:24:42.034070Z",
+    "pre": "2025-11-26T00:25:52.751267Z"
+   },
+   "orbit": 19
+  },
+  {
+   "id": "emsr851-3",
+   "region": "海外",
+   "name": "Flood in  Sri Lanka",
+   "place": "Mahaveli Ganga River（スリランカ）",
+   "date": "2025-12-02",
+   "bbox": [
+    80.5607,
+    7.1922,
+    80.6693,
+    7.3007
+   ],
+   "src": "Copernicus EMS EMSR851",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR851",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 19,
+    "state": "descending",
+    "post": "2025-12-02T00:24:42.034070Z",
+    "pre": "2025-11-26T00:25:27.546194Z"
+   },
+   "orbit": 19
+  },
+  {
+   "id": "emsr850-1",
+   "region": "海外",
+   "name": "Flood in  Albania",
+   "place": "Delvine（アルバニア）",
+   "date": "2025-11-20",
+   "bbox": [
+    20.0546,
+    39.9297,
+    20.1072,
+    39.9597
+   ],
+   "src": "Copernicus EMS EMSR850",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR850",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2025-11-23T04:48:02.904177Z",
+    "pre": "2025-11-17T04:46:57.892652Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr850-2",
+   "region": "海外",
+   "name": "Flood in  Albania",
+   "place": "Gjirokaster（アルバニア）",
+   "date": "2025-11-20",
+   "bbox": [
+    20.0838,
+    40.0423,
+    20.2248,
+    40.1508
+   ],
+   "src": "Copernicus EMS EMSR850",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR850",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2025-11-23T04:48:02.904177Z",
+    "pre": "2025-11-17T04:46:57.892652Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr850-3",
+   "region": "海外",
+   "name": "Flood in  Albania",
+   "place": "Mamurras（アルバニア）",
+   "date": "2025-11-20",
+   "bbox": [
+    19.599,
+    41.5135,
+    19.7431,
+    41.622
+   ],
+   "src": "Copernicus EMS EMSR850",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR850",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2025-11-23T04:47:37.904716Z",
+    "pre": "2025-11-17T04:46:32.892809Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr848-1",
+   "region": "海外",
+   "name": "Flood in central Viet Nam",
+   "place": "Quang Ngai（ベトナム）",
+   "date": "2025-10-30",
+   "bbox": [
+    108.593,
+    15.0013,
+    108.7047,
+    15.1098
+   ],
+   "src": "Copernicus EMS EMSR848",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR848",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 120,
+    "state": "descending",
+    "post": "2025-11-02T22:35:14.251066Z",
+    "pre": "2025-10-27T22:36:22.654428Z"
+   },
+   "orbit": 120
+  },
+  {
+   "id": "emsr848-2",
+   "region": "海外",
+   "name": "Flood in central Viet Nam",
+   "place": "Tam Ky（ベトナム）",
+   "date": "2025-10-30",
+   "bbox": [
+    108.3258,
+    15.4446,
+    108.4377,
+    15.5531
+   ],
+   "src": "Copernicus EMS EMSR848",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR848",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 120,
+    "state": "descending",
+    "post": "2025-11-02T22:35:14.251066Z",
+    "pre": "2025-10-27T22:36:22.654428Z"
+   },
+   "orbit": 120
+  },
+  {
+   "id": "emsr848-3",
+   "region": "海外",
+   "name": "Flood in central Viet Nam",
+   "place": "Da Nang（ベトナム）",
+   "date": "2025-10-30",
+   "bbox": [
+    108.0317,
+    15.8587,
+    108.1438,
+    15.9672
+   ],
+   "src": "Copernicus EMS EMSR848",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR848",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 18,
+    "state": "descending",
+    "post": "2025-11-01T22:44:26.540641Z",
+    "pre": "2025-10-26T22:43:29.247169Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr846-1",
+   "region": "海外",
+   "name": "Flood in  Panama",
+   "place": "Boquete（パナマ）",
+   "date": "2025-10-16",
+   "bbox": [
+    -82.5018,
+    8.6638,
+    -82.3928,
+    8.7724
+   ],
+   "src": "Copernicus EMS EMSR846",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR846",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 11,
+    "state": "descending",
+    "post": "2025-10-20T11:15:09.899650Z",
+    "pre": "2025-10-08T11:15:10.185513Z"
+   },
+   "orbit": 11
+  },
+  {
+   "id": "emsr845-1",
+   "region": "海外",
+   "name": "Flood in Mexico",
+   "place": "Alamo（メキシコ）",
+   "date": "2025-10-14",
+   "bbox": [
+    -97.6357,
+    20.8718,
+    -97.5203,
+    20.9804
+   ],
+   "src": "Copernicus EMS EMSR845",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR845",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 5,
+    "state": "ascending",
+    "post": "2025-10-14T00:40:07.341079Z",
+    "pre": "2025-10-08T00:41:21.837039Z"
+   },
+   "orbit": 5
+  },
+  {
+   "id": "emsr845-2",
+   "region": "海外",
+   "name": "Flood in Mexico",
+   "place": "Cazones de Herrera（メキシコ）",
+   "date": "2025-10-14",
+   "bbox": [
+    -97.3679,
+    20.6279,
+    -97.2527,
+    20.7364
+   ],
+   "src": "Copernicus EMS EMSR845",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR845",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 5,
+    "state": "ascending",
+    "post": "2025-10-14T00:40:07.341079Z",
+    "pre": "2025-10-08T00:40:56.837062Z"
+   },
+   "orbit": 5
+  },
+  {
+   "id": "emsr845-3",
+   "region": "海外",
+   "name": "Flood in Mexico",
+   "place": "Poza Rica（メキシコ）",
+   "date": "2025-10-14",
+   "bbox": [
+    -97.529,
+    20.4941,
+    -97.4138,
+    20.6026
+   ],
+   "src": "Copernicus EMS EMSR845",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR845",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 5,
+    "state": "ascending",
+    "post": "2025-10-14T00:40:07.341079Z",
+    "pre": "2025-10-08T00:40:56.837062Z"
+   },
+   "orbit": 5
+  },
+  {
+   "id": "emsr844-1",
+   "region": "海外",
+   "name": "Flood in Viet Nam",
+   "place": "Quang Chau（ベトナム）",
+   "date": "2025-10-09",
+   "bbox": [
+    106.0842,
+    21.1382,
+    106.1998,
+    21.2467
+   ],
+   "src": "Copernicus EMS EMSR844",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR844",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 55,
+    "state": "ascending",
+    "post": "2025-10-11T10:58:38.133882Z",
+    "pre": "2025-09-29T10:58:37.506786Z"
+   },
+   "orbit": 55
+  },
+  {
+   "id": "emsr843-1",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Seveso（イタリア）",
+   "date": "2025-09-23",
+   "bbox": [
+    9.0611,
+    45.5943,
+    9.2153,
+    45.7028
+   ],
+   "src": "Copernicus EMS EMSR843",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR843",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 66,
+    "state": "descending",
+    "post": "2025-09-24T05:34:56.579634Z",
+    "pre": "2025-09-18T05:35:48.324350Z"
+   },
+   "orbit": 66
+  },
+  {
+   "id": "emsr843-2",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Blevio（イタリア）",
+   "date": "2025-09-23",
+   "bbox": [
+    9.0585,
+    45.809,
+    9.1309,
+    45.8477
+   ],
+   "src": "Copernicus EMS EMSR843",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR843",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 66,
+    "state": "descending",
+    "post": "2025-09-24T05:34:56.579634Z",
+    "pre": "2025-09-18T05:35:48.324350Z"
+   },
+   "orbit": 66
+  },
+  {
+   "id": "emsr841-1",
+   "region": "海外",
+   "name": "Flood in Vasternorrland County, Sweden",
+   "place": "Gottne（スウェーデン）",
+   "date": "2025-09-08",
+   "bbox": [
+    18.1491,
+    63.3493,
+    18.3899,
+    63.4578
+   ],
+   "src": "Copernicus EMS EMSR841",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR841",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2025-09-08T05:14:26.539050Z",
+    "pre": "2025-09-02T05:13:31.526718Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr841-2",
+   "region": "海外",
+   "name": "Flood in Vasternorrland County, Sweden",
+   "place": "Bjasta（スウェーデン）",
+   "date": "2025-09-08",
+   "bbox": [
+    18.0309,
+    63.2245,
+    18.2707,
+    63.333
+   ],
+   "src": "Copernicus EMS EMSR841",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR841",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2025-09-08T05:14:26.539050Z",
+    "pre": "2025-09-02T05:13:31.526718Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr838-1",
+   "region": "海外",
+   "name": "Flood in Pakistan",
+   "place": "Rasoo Nagar（パキスタン）",
+   "date": "2025-08-30",
+   "bbox": [
+    73.73,
+    32.2435,
+    73.8576,
+    32.352
+   ],
+   "src": "Copernicus EMS EMSR838",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR838",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 100,
+    "state": "ascending",
+    "post": "2025-09-08T13:04:57.195309Z",
+    "pre": "2025-08-27T13:04:56.838632Z"
+   },
+   "orbit": 100
+  },
+  {
+   "id": "emsr838-2",
+   "region": "海外",
+   "name": "Flood in Pakistan",
+   "place": "Sharaqpur（パキスタン）",
+   "date": "2025-08-30",
+   "bbox": [
+    74.054,
+    31.4139,
+    74.1804,
+    31.5224
+   ],
+   "src": "Copernicus EMS EMSR838",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR838",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 34,
+    "state": "descending",
+    "post": "2025-09-04T01:00:12.587244Z",
+    "pre": "2025-08-23T01:00:12.540162Z"
+   },
+   "orbit": 34
+  },
+  {
+   "id": "emsr838-3",
+   "region": "海外",
+   "name": "Flood in Pakistan",
+   "place": "Pir Khalis（パキスタン）",
+   "date": "2025-08-30",
+   "bbox": [
+    73.3127,
+    30.2224,
+    73.4375,
+    30.3309
+   ],
+   "src": "Copernicus EMS EMSR838",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR838",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 173,
+    "state": "ascending",
+    "post": "2025-09-01T13:12:40.831811Z",
+    "pre": "2025-08-20T13:12:40.595274Z"
+   },
+   "orbit": 173
+  },
+  {
+   "id": "emsr813-1",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Cumbaratza（エクアドル）",
+   "date": "2025-07-04",
+   "bbox": [
+    -78.8869,
+    -4.0173,
+    -78.8242,
+    -3.9546
+   ],
+   "src": "Copernicus EMS EMSR813",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR813",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2025-07-04T23:36:41.574574Z",
+    "pre": "2025-06-28T23:35:28.270403Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr813-2",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "La Mica（エクアドル）",
+   "date": "2025-07-04",
+   "bbox": [
+    -78.2624,
+    -0.5508,
+    -78.2222,
+    -0.5359
+   ],
+   "src": "Copernicus EMS EMSR813",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR813",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 120,
+    "state": "ascending",
+    "post": "2025-07-05T23:28:09.273110Z",
+    "pre": "2025-06-23T23:28:08.720419Z"
+   },
+   "orbit": 120
+  },
+  {
+   "id": "emsr802-1",
+   "region": "海外",
+   "name": "Flood in Romania",
+   "place": "Ghimbav（ルーマニア）",
+   "date": "2025-05-27",
+   "bbox": [
+    25.5069,
+    45.7295,
+    25.6615,
+    45.838
+   ],
+   "src": "Copernicus EMS EMSR802",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR802",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 7,
+    "state": "descending",
+    "post": "2025-05-29T04:29:54.688409Z",
+    "pre": "2025-05-23T04:28:59.613544Z"
+   },
+   "orbit": 7
+  },
+  {
+   "id": "emsr802-2",
+   "region": "海外",
+   "name": "Flood in Romania",
+   "place": "Lunca Marcusului（ルーマニア）",
+   "date": "2025-05-27",
+   "bbox": [
+    25.7179,
+    45.716,
+    25.8724,
+    45.8246
+   ],
+   "src": "Copernicus EMS EMSR802",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR802",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 7,
+    "state": "descending",
+    "post": "2025-05-29T04:29:54.688409Z",
+    "pre": "2025-05-23T04:28:59.613544Z"
+   },
+   "orbit": 7
+  },
+  {
+   "id": "emsr802-3",
+   "region": "海外",
+   "name": "Flood in Romania",
+   "place": "Borosneu Mare（ルーマニア）",
+   "date": "2025-05-27",
+   "bbox": [
+    25.9271,
+    45.7866,
+    26.0819,
+    45.8951
+   ],
+   "src": "Copernicus EMS EMSR802",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR802",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 7,
+    "state": "descending",
+    "post": "2025-05-29T04:29:54.688409Z",
+    "pre": "2025-05-23T04:28:59.613544Z"
+   },
+   "orbit": 7
+  },
+  {
+   "id": "emsr800-1",
+   "region": "海外",
+   "name": "Flood in Lombardy - Italy",
+   "place": "San Sebastiano da Po（イタリア）",
+   "date": "2025-04-18",
+   "bbox": [
+    7.9124,
+    45.1577,
+    7.9687,
+    45.1867
+   ],
+   "src": "Copernicus EMS EMSR800",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR800",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 66,
+    "state": "descending",
+    "post": "2025-04-21T05:35:01.678666Z",
+    "pre": "2025-04-15T05:36:16.171576Z"
+   },
+   "orbit": 66
+  },
+  {
+   "id": "emsr800-2",
+   "region": "海外",
+   "name": "Flood in Lombardy - Italy",
+   "place": "Pavia（イタリア）",
+   "date": "2025-04-18",
+   "bbox": [
+    9.1965,
+    45.0484,
+    9.3492,
+    45.157
+   ],
+   "src": "Copernicus EMS EMSR800",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR800",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 66,
+    "state": "descending",
+    "post": "2025-04-21T05:35:01.678666Z",
+    "pre": "2025-04-15T05:36:16.171576Z"
+   },
+   "orbit": 66
+  },
+  {
+   "id": "emsr799-1",
+   "region": "海外",
+   "name": "Flood in Bolivia",
+   "place": "La Paz（ボリビア）",
+   "date": "2025-04-05",
+   "bbox": [
+    -68.107,
+    -16.5696,
+    -68.0443,
+    -16.5053
+   ],
+   "src": "Copernicus EMS EMSR799",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR799",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 76,
+    "state": "ascending",
+    "post": "2025-04-09T22:59:11.922877Z",
+    "pre": "2025-04-03T23:00:26.248358Z"
+   },
+   "orbit": 76
+  },
+  {
+   "id": "emsr799-2",
+   "region": "海外",
+   "name": "Flood in Bolivia",
+   "place": "Rio Desaguadero（ボリビア）",
+   "date": "2025-04-05",
+   "bbox": [
+    -68.8347,
+    -16.9927,
+    -68.7221,
+    -16.8841
+   ],
+   "src": "Copernicus EMS EMSR799",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR799",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 149,
+    "state": "ascending",
+    "post": "2025-04-08T23:08:28.252121Z",
+    "pre": "2025-04-02T23:07:13.259805Z"
+   },
+   "orbit": 149
+  },
+  {
+   "id": "emsr799-3",
+   "region": "海外",
+   "name": "Flood in Bolivia",
+   "place": "Rio Mamore（ボリビア）",
+   "date": "2025-04-05",
+   "bbox": [
+    -65.0069,
+    -14.8048,
+    -64.8954,
+    -14.6963
+   ],
+   "src": "Copernicus EMS EMSR799",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR799",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 83,
+    "state": "descending",
+    "post": "2025-04-10T09:49:53.023309Z",
+    "pre": "2025-04-04T09:51:20.131880Z"
+   },
+   "orbit": 83
+  },
+  {
+   "id": "emsr797-1",
+   "region": "海外",
+   "name": "Flood in northern Bosnia-Herzegovina",
+   "place": "Kotor Varos（ボスニア・ヘルツェゴビナ）",
+   "date": "2025-03-29",
+   "bbox": [
+    17.3912,
+    44.5223,
+    17.5426,
+    44.6308
+   ],
+   "src": "Copernicus EMS EMSR797",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR797",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2025-03-28T16:41:07.311553Z",
+    "pre": "2025-03-22T16:42:08.110205Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr797-2",
+   "region": "海外",
+   "name": "Flood in northern Bosnia-Herzegovina",
+   "place": "Stanari（ボスニア・ヘルツェゴビナ）",
+   "date": "2025-03-29",
+   "bbox": [
+    17.6223,
+    44.7295,
+    17.7742,
+    44.8381
+   ],
+   "src": "Copernicus EMS EMSR797",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR797",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2025-03-28T16:41:07.311553Z",
+    "pre": "2025-03-22T16:42:33.110072Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr797-3",
+   "region": "海外",
+   "name": "Flood in northern Bosnia-Herzegovina",
+   "place": "Teslic（ボスニア・ヘルツェゴビナ）",
+   "date": "2025-03-29",
+   "bbox": [
+    17.7916,
+    44.5213,
+    17.943,
+    44.6298
+   ],
+   "src": "Copernicus EMS EMSR797",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR797",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2025-03-28T16:41:07.311553Z",
+    "pre": "2025-03-22T16:42:08.110205Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr795-1",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Florence（イタリア）",
+   "date": "2025-03-15",
+   "bbox": [
+    11.1955,
+    43.7418,
+    11.3317,
+    43.7998
+   ],
+   "src": "Copernicus EMS EMSR795",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR795",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2025-03-17T05:28:03.291164Z",
+    "pre": "2025-03-05T05:28:02.995281Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr795-2",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Sesto Fiorentino（イタリア）",
+   "date": "2025-03-15",
+   "bbox": [
+    11.039,
+    43.7589,
+    11.1884,
+    43.8674
+   ],
+   "src": "Copernicus EMS EMSR795",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR795",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2025-03-17T05:28:03.291164Z",
+    "pre": "2025-03-05T05:28:02.995281Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr795-3",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Marradi（イタリア）",
+   "date": "2025-03-15",
+   "bbox": [
+    11.6364,
+    44.0605,
+    11.7865,
+    44.169
+   ],
+   "src": "Copernicus EMS EMSR795",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR795",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2025-03-24T05:19:54.389318Z",
+    "pre": "2025-03-12T05:19:54.103113Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr794-1",
+   "region": "海外",
+   "name": "Flood in Madrid, Toledo and Guadalajara Provinces, Spain",
+   "place": "Talavera de la Reina（スペイン）",
+   "date": "2025-03-09",
+   "bbox": [
+    -4.6206,
+    40.0446,
+    -4.4797,
+    40.1531
+   ],
+   "src": "Copernicus EMS EMSR794",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR794",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 81,
+    "state": "descending",
+    "post": "2025-03-11T06:18:33.966535Z",
+    "pre": "2025-02-27T06:18:33.758285Z"
+   },
+   "orbit": 81
+  },
+  {
+   "id": "emsr794-2",
+   "region": "海外",
+   "name": "Flood in Madrid, Toledo and Guadalajara Provinces, Spain",
+   "place": "Guadalajara（スペイン）",
+   "date": "2025-03-09",
+   "bbox": [
+    -3.2809,
+    40.6278,
+    -3.1388,
+    40.7363
+   ],
+   "src": "Copernicus EMS EMSR794",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR794",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 81,
+    "state": "descending",
+    "post": "2025-03-11T06:18:33.966535Z",
+    "pre": "2025-02-27T06:18:33.758285Z"
+   },
+   "orbit": 81
+  },
+  {
+   "id": "emsr794-3",
+   "region": "海外",
+   "name": "Flood in Madrid, Toledo and Guadalajara Provinces, Spain",
+   "place": "Cuenca rio Jarama（スペイン）",
+   "date": "2025-03-09",
+   "bbox": [
+    -3.575,
+    40.5364,
+    -3.433,
+    40.6449
+   ],
+   "src": "Copernicus EMS EMSR794",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR794",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 81,
+    "state": "descending",
+    "post": "2025-03-11T06:18:33.966535Z",
+    "pre": "2025-02-27T06:18:33.758285Z"
+   },
+   "orbit": 81
+  },
+  {
+   "id": "emsr792-1",
+   "region": "海外",
+   "name": "Flood in Valencia, Spain",
+   "place": "Valencia（スペイン）",
+   "date": "2025-03-06",
+   "bbox": [
+    -1.1328,
+    39.3545,
+    -0.9933,
+    39.4631
+   ],
+   "src": "Copernicus EMS EMSR792",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR792",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2025-03-06T06:10:22.271486Z",
+    "pre": "2025-02-22T06:10:47.169811Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr792-2",
+   "region": "海外",
+   "name": "Flood in Valencia, Spain",
+   "place": "Castellon de la Plana（スペイン）",
+   "date": "2025-03-06",
+   "bbox": [
+    -0.6175,
+    40.3321,
+    -0.476,
+    40.4406
+   ],
+   "src": "Copernicus EMS EMSR792",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR792",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2025-03-06T06:10:22.271486Z",
+    "pre": "2025-02-22T06:10:22.169751Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr789-1",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Tosagua（エクアドル）",
+   "date": "2025-02-28",
+   "bbox": [
+    -80.2653,
+    -0.8448,
+    -80.1575,
+    -0.7363
+   ],
+   "src": "Copernicus EMS EMSR789",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR789",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2025-03-06T23:37:33.765173Z",
+    "pre": "2025-02-22T23:37:33.657276Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr789-2",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Portoviejo（エクアドル）",
+   "date": "2025-02-28",
+   "bbox": [
+    -80.5141,
+    -0.9725,
+    -80.4063,
+    -0.864
+   ],
+   "src": "Copernicus EMS EMSR789",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR789",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 91,
+    "state": "ascending",
+    "post": "2025-02-27T23:45:44.205846Z",
+    "pre": "2025-02-15T23:45:44.351353Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr789-3",
+   "region": "海外",
+   "name": "Flood in Ecuador",
+   "place": "Poza Honda dam（エクアドル）",
+   "date": "2025-02-28",
+   "bbox": [
+    -80.3333,
+    -1.2062,
+    -80.2255,
+    -1.0977
+   ],
+   "src": "Copernicus EMS EMSR789",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR789",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 91,
+    "state": "ascending",
+    "post": "2025-02-27T23:45:44.205846Z",
+    "pre": "2025-02-15T23:45:44.351353Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr796-1",
+   "region": "海外",
+   "name": "Flood In Ecuador",
+   "place": "Celica（エクアドル）",
+   "date": "2025-02-27",
+   "bbox": [
+    -79.9701,
+    -4.1296,
+    -79.9421,
+    -4.0937
+   ],
+   "src": "Copernicus EMS EMSR796",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR796",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 91,
+    "state": "ascending",
+    "post": "2025-02-27T23:44:51.585787Z",
+    "pre": "2025-02-15T23:44:51.733473Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr796-2",
+   "region": "海外",
+   "name": "Flood In Ecuador",
+   "place": "Portovelo（エクアドル）",
+   "date": "2025-02-27",
+   "bbox": [
+    -79.6502,
+    -3.763,
+    -79.5894,
+    -3.7006
+   ],
+   "src": "Copernicus EMS EMSR796",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR796",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2025-03-06T23:36:43.765316Z",
+    "pre": "2025-02-22T23:36:43.657483Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr796-3",
+   "region": "海外",
+   "name": "Flood In Ecuador",
+   "place": "San Roque（エクアドル）",
+   "date": "2025-02-27",
+   "bbox": [
+    -79.7302,
+    -3.7631,
+    -79.6398,
+    -3.719
+   ],
+   "src": "Copernicus EMS EMSR796",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR796",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 18,
+    "state": "ascending",
+    "post": "2025-03-06T23:36:43.765316Z",
+    "pre": "2025-02-22T23:36:43.657483Z"
+   },
+   "orbit": 18
+  },
+  {
+   "id": "emsr788-1",
+   "region": "海外",
+   "name": "Flood in Ille-et-Vilaine, France",
+   "place": "Ille-et-vilaine（フランス）",
+   "date": "2025-01-31",
+   "bbox": [
+    -1.9212,
+    47.7737,
+    -1.7607,
+    47.8822
+   ],
+   "src": "Copernicus EMS EMSR788",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR788",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2025-01-30T17:57:11.935163Z",
+    "pre": "2025-01-18T17:57:13.636425Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr788-2",
+   "region": "海外",
+   "name": "Flood in Ille-et-Vilaine, France",
+   "place": "Rennes（フランス）",
+   "date": "2025-01-31",
+   "bbox": [
+    -1.7811,
+    48.0525,
+    -1.6582,
+    48.1338
+   ],
+   "src": "Copernicus EMS EMSR788",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR788",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2025-01-30T17:57:11.935163Z",
+    "pre": "2025-01-18T17:57:13.636425Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr788-3",
+   "region": "海外",
+   "name": "Flood in Ille-et-Vilaine, France",
+   "place": "Bruz（フランス）",
+   "date": "2025-01-31",
+   "bbox": [
+    -1.8298,
+    47.9985,
+    -1.5811,
+    48.072
+   ],
+   "src": "Copernicus EMS EMSR788",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR788",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2025-01-30T17:57:11.935163Z",
+    "pre": "2025-01-18T17:57:13.636425Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr783-1",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "Aviemore（イギリス）",
+   "date": "2025-01-01",
+   "bbox": [
+    -3.8434,
+    57.268,
+    -3.6438,
+    57.3766
+   ],
+   "src": "Copernicus EMS EMSR783",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR783",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2025-01-01T06:38:20.089685Z",
+    "pre": "2024-12-20T06:38:46.034045Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr783-2",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "Aberfeldy（イギリス）",
+   "date": "2025-01-01",
+   "bbox": [
+    -4.3951,
+    56.6257,
+    -4.1989,
+    56.7342
+   ],
+   "src": "Copernicus EMS EMSR783",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR783",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2025-01-01T06:38:45.090129Z",
+    "pre": "2024-12-20T06:38:46.034045Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr783-3",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "Crieff（イギリス）",
+   "date": "2025-01-01",
+   "bbox": [
+    -3.8568,
+    56.3081,
+    -3.6622,
+    56.4166
+   ],
+   "src": "Copernicus EMS EMSR783",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR783",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 125,
+    "state": "descending",
+    "post": "2025-01-01T06:38:45.090129Z",
+    "pre": "2024-12-20T06:38:46.034045Z"
+   },
+   "orbit": 125
+  },
+  {
+   "id": "emsr779-1",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Yagoua（カメルーン）",
+   "date": "2024-11-22",
+   "bbox": [
+    15.0163,
+    10.381,
+    15.1259,
+    10.4895
+   ],
+   "src": "Copernicus EMS EMSR779",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR779",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-11-23T04:48:05.473448Z",
+    "pre": "2024-11-11T04:48:06.371300Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr779-2",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Makari（カメルーン）",
+   "date": "2024-11-22",
+   "bbox": [
+    14.4421,
+    12.5211,
+    14.5526,
+    12.6296
+   ],
+   "src": "Copernicus EMS EMSR779",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR779",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-11-23T04:47:40.473652Z",
+    "pre": "2024-11-11T04:47:41.371333Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr779-3",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Waza（カメルーン）",
+   "date": "2024-11-22",
+   "bbox": [
+    14.6853,
+    11.4229,
+    14.7953,
+    11.5314
+   ],
+   "src": "Copernicus EMS EMSR779",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR779",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-11-23T04:48:05.473448Z",
+    "pre": "2024-11-11T04:48:06.371300Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr776-1",
+   "region": "海外",
+   "name": "Flood in Panama",
+   "place": "Tonosi（パナマ）",
+   "date": "2024-11-05",
+   "bbox": [
+    -80.4679,
+    7.3767,
+    -80.3592,
+    7.4853
+   ],
+   "src": "Copernicus EMS EMSR776",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR776",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 113,
+    "state": "descending",
+    "post": "2024-11-13T11:07:31.888034Z",
+    "pre": "2024-10-20T11:07:32.615399Z"
+   },
+   "orbit": 113
+  },
+  {
+   "id": "emsr776-2",
+   "region": "海外",
+   "name": "Flood in Panama",
+   "place": "La Villa（パナマ）",
+   "date": "2024-11-05",
+   "bbox": [
+    -80.4939,
+    7.902,
+    -80.3538,
+    8.0043
+   ],
+   "src": "Copernicus EMS EMSR776",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR776",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 113,
+    "state": "descending",
+    "post": "2024-11-13T11:07:31.888034Z",
+    "pre": "2024-10-20T11:07:32.615399Z"
+   },
+   "orbit": 113
+  },
+  {
+   "id": "emsr776-3",
+   "region": "海外",
+   "name": "Flood in Panama",
+   "place": "Llano de Mariato（パナマ）",
+   "date": "2024-11-05",
+   "bbox": [
+    -81.0329,
+    7.5994,
+    -80.904,
+    7.7136
+   ],
+   "src": "Copernicus EMS EMSR776",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR776",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 11,
+    "state": "descending",
+    "post": "2024-11-06T11:15:39.203379Z",
+    "pre": "2024-10-25T11:15:39.197753Z"
+   },
+   "orbit": 11
+  },
+  {
+   "id": "emsr775-1",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Olden（ノルウェー）",
+   "date": "2024-11-02",
+   "bbox": [
+    6.7032,
+    61.6957,
+    6.931,
+    61.8042
+   ],
+   "src": "Copernicus EMS EMSR775",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR775",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2024-11-06T06:04:14.047930Z",
+    "pre": "2024-10-25T06:04:39.066961Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr775-2",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Oyane（ノルウェー）",
+   "date": "2024-11-02",
+   "bbox": [
+    5.8082,
+    61.3257,
+    6.0332,
+    61.4343
+   ],
+   "src": "Copernicus EMS EMSR775",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR775",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2024-11-06T06:04:39.048086Z",
+    "pre": "2024-10-25T06:04:39.066961Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr775-3",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Aurlandsvangen（ノルウェー）",
+   "date": "2024-11-02",
+   "bbox": [
+    6.9739,
+    60.9027,
+    7.196,
+    61.0112
+   ],
+   "src": "Copernicus EMS EMSR775",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR775",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2024-11-06T06:04:39.048086Z",
+    "pre": "2024-10-25T06:04:39.066961Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr773-1",
+   "region": "海外",
+   "name": "Flood in Valencia Region, Spain",
+   "place": "Valencia province（スペイン）",
+   "date": "2024-10-30",
+   "bbox": [
+    -0.8138,
+    39.3022,
+    -0.6744,
+    39.4108
+   ],
+   "src": "Copernicus EMS EMSR773",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR773",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 110,
+    "state": "descending",
+    "post": "2024-11-01T06:02:19.665430Z",
+    "pre": "2024-10-20T06:02:44.757665Z"
+   },
+   "orbit": 110
+  },
+  {
+   "id": "emsr773-2",
+   "region": "海外",
+   "name": "Flood in Valencia Region, Spain",
+   "place": "Plana de Utiel（スペイン）",
+   "date": "2024-10-30",
+   "bbox": [
+    -1.2547,
+    39.4809,
+    -1.1149,
+    39.5894
+   ],
+   "src": "Copernicus EMS EMSR773",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR773",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2024-11-06T06:10:29.048026Z",
+    "pre": "2024-10-25T06:10:29.066876Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr773-3",
+   "region": "海外",
+   "name": "Flood in Valencia Region, Spain",
+   "place": "Horta Sud（スペイン）",
+   "date": "2024-10-30",
+   "bbox": [
+    -0.5702,
+    39.3745,
+    -0.4306,
+    39.483
+   ],
+   "src": "Copernicus EMS EMSR773",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR773",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 110,
+    "state": "descending",
+    "post": "2024-11-01T06:02:19.665430Z",
+    "pre": "2024-10-20T06:02:44.757665Z"
+   },
+   "orbit": 110
+  },
+  {
+   "id": "emsr774-1",
+   "region": "海外",
+   "name": "Floods in Veracruz, Mexico",
+   "place": "Tlacotalpan（メキシコ）",
+   "date": "2024-10-29",
+   "bbox": [
+    -95.5969,
+    18.1654,
+    -95.4834,
+    18.2739
+   ],
+   "src": "Copernicus EMS EMSR774",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR774",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 107,
+    "state": "ascending",
+    "post": "2024-11-01T00:32:11.576689Z",
+    "pre": "2024-10-20T00:32:14.415783Z"
+   },
+   "orbit": 107
+  },
+  {
+   "id": "emsr774-2",
+   "region": "海外",
+   "name": "Floods in Veracruz, Mexico",
+   "place": "Minatitlan（メキシコ）",
+   "date": "2024-10-29",
+   "bbox": [
+    -94.7339,
+    17.8734,
+    -94.6206,
+    17.982
+   ],
+   "src": "Copernicus EMS EMSR774",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR774",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 107,
+    "state": "ascending",
+    "post": "2024-11-01T00:32:11.576689Z",
+    "pre": "2024-10-20T00:32:14.415783Z"
+   },
+   "orbit": 107
+  },
+  {
+   "id": "emsr772-1",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Yagoua（カメルーン）",
+   "date": "2024-10-26",
+   "bbox": [
+    15.0163,
+    10.381,
+    15.1259,
+    10.4895
+   ],
+   "src": "Copernicus EMS EMSR772",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR772",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-10-30T04:48:06.792731Z",
+    "pre": "2024-10-18T04:48:06.926342Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr772-2",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Makari（カメルーン）",
+   "date": "2024-10-26",
+   "bbox": [
+    14.4421,
+    12.5211,
+    14.5526,
+    12.6296
+   ],
+   "src": "Copernicus EMS EMSR772",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR772",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-10-30T04:47:41.792933Z",
+    "pre": "2024-10-18T04:47:41.926433Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr772-3",
+   "region": "海外",
+   "name": "Flood in Cameroon",
+   "place": "Waza（カメルーン）",
+   "date": "2024-10-26",
+   "bbox": [
+    14.6853,
+    11.4229,
+    14.7953,
+    11.5314
+   ],
+   "src": "Copernicus EMS EMSR772",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR772",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2024-10-30T04:48:06.792731Z",
+    "pre": "2024-10-18T04:48:06.926342Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr771-1",
+   "region": "海外",
+   "name": "Flood in Emilia- Romagna, Italy",
+   "place": "Budrio-Molinella（イタリア）",
+   "date": "2024-10-21",
+   "bbox": [
+    11.612,
+    44.5024,
+    11.7632,
+    44.611
+   ],
+   "src": "Copernicus EMS EMSR771",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR771",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2024-10-20T17:07:10.489270Z",
+    "pre": "2024-10-08T17:07:10.811239Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr771-2",
+   "region": "海外",
+   "name": "Flood in Emilia- Romagna, Italy",
+   "place": "Bologna（イタリア）",
+   "date": "2024-10-21",
+   "bbox": [
+    11.2706,
+    44.4443,
+    11.4217,
+    44.5528
+   ],
+   "src": "Copernicus EMS EMSR771",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR771",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2024-10-20T17:07:10.489270Z",
+    "pre": "2024-10-08T17:07:10.811239Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr771-3",
+   "region": "海外",
+   "name": "Flood in Emilia- Romagna, Italy",
+   "place": "Pianoro（イタリア）",
+   "date": "2024-10-21",
+   "bbox": [
+    11.2716,
+    44.3358,
+    11.4225,
+    44.4444
+   ],
+   "src": "Copernicus EMS EMSR771",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR771",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2024-10-20T17:07:10.489270Z",
+    "pre": "2024-10-08T17:07:10.811239Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr770-1",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Konjic（ボスニア・ヘルツェゴビナ）",
+   "date": "2024-10-05",
+   "bbox": [
+    17.7367,
+    43.6528,
+    17.8858,
+    43.7613
+   ],
+   "src": "Copernicus EMS EMSR770",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR770",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2024-10-05T16:42:14.840262Z",
+    "pre": "2024-09-23T16:42:14.459089Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr770-2",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Jablanica（ボスニア・ヘルツェゴビナ）",
+   "date": "2024-10-05",
+   "bbox": [
+    17.6562,
+    43.5452,
+    17.805,
+    43.6537
+   ],
+   "src": "Copernicus EMS EMSR770",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR770",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2024-10-05T16:42:14.840262Z",
+    "pre": "2024-09-23T16:42:14.459089Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr770-3",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Bakovici（ボスニア・ヘルツェゴビナ）",
+   "date": "2024-10-05",
+   "bbox": [
+    17.9109,
+    43.8684,
+    17.9634,
+    43.9464
+   ],
+   "src": "Copernicus EMS EMSR770",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR770",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2024-10-05T16:42:14.840262Z",
+    "pre": "2024-09-23T16:42:14.459089Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr768-1",
+   "region": "海外",
+   "name": "Flood in Croatia and Slovenia",
+   "place": "Petrinja（スロベニア・クロアチア）",
+   "date": "2024-10-05",
+   "bbox": [
+    15.9296,
+    45.4363,
+    16.0833,
+    45.5448
+   ],
+   "src": "Copernicus EMS EMSR768",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR768",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-10-09T05:03:18.002148Z",
+    "pre": "2024-09-27T05:03:17.040751Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr768-2",
+   "region": "海外",
+   "name": "Flood in Croatia and Slovenia",
+   "place": "Karlovac（スロベニア・クロアチア）",
+   "date": "2024-10-05",
+   "bbox": [
+    15.2234,
+    45.3756,
+    15.377,
+    45.4841
+   ],
+   "src": "Copernicus EMS EMSR768",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR768",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-10-09T05:03:18.002148Z",
+    "pre": "2024-09-27T05:03:17.040751Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr766-1",
+   "region": "海外",
+   "name": "Flood in Croatia",
+   "place": "Osijek（クロアチア）",
+   "date": "2024-09-26",
+   "bbox": [
+    18.7694,
+    45.6432,
+    18.9238,
+    45.7517
+   ],
+   "src": "Copernicus EMS EMSR766",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR766",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 51,
+    "state": "descending",
+    "post": "2024-10-04T04:54:40.631289Z",
+    "pre": "2024-09-22T04:55:05.397142Z"
+   },
+   "orbit": 51
+  },
+  {
+   "id": "emsr766-2",
+   "region": "海外",
+   "name": "Flood in Croatia",
+   "place": "Vukovar（クロアチア）",
+   "date": "2024-09-26",
+   "bbox": [
+    19.0011,
+    45.2742,
+    19.1545,
+    45.3827
+   ],
+   "src": "Copernicus EMS EMSR766",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR766",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2024-09-29T04:46:58.335675Z",
+    "pre": "2024-09-17T04:46:58.312714Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr763-1",
+   "region": "海外",
+   "name": "Flood in Germany",
+   "place": "BRANDENBURG（ドイツ）",
+   "date": "2024-09-23",
+   "bbox": [
+    14.2296,
+    52.5726,
+    14.4072,
+    52.6811
+   ],
+   "src": "Copernicus EMS EMSR763",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR763",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2024-09-23T16:44:44.458687Z",
+    "pre": "2024-09-11T16:44:43.950971Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "noto-2024",
+   "region": "日本",
+   "name": "令和6年9月 能登半島の大雨",
+   "place": "河原田川・町野川（石川県輪島市のあたり）",
+   "date": "2024-09-21",
+   "bbox": [
+    136.85,
+    37.35,
+    137.05,
+    37.42
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 119,
+    "state": "descending",
+    "post": "2024-09-26T20:51:37.420683Z",
+    "pre": "2024-09-14T20:51:37.400003Z"
+   },
+   "orbit": 119
+  },
+  {
+   "id": "emsr762-1",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Brisighella（イタリア）",
+   "date": "2024-09-19",
+   "bbox": [
+    11.8848,
+    44.2237,
+    12.0353,
+    44.3322
+   ],
+   "src": "Copernicus EMS EMSR762",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR762",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2024-09-25T05:20:00.899196Z",
+    "pre": "2024-09-13T05:20:00.759342Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr762-2",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Idice（イタリア）",
+   "date": "2024-09-19",
+   "bbox": [
+    11.5523,
+    44.4217,
+    11.7034,
+    44.5303
+   ],
+   "src": "Copernicus EMS EMSR762",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR762",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2024-09-25T05:20:00.899196Z",
+    "pre": "2024-09-13T05:20:00.759342Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr762-3",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Castel Bolognese（イタリア）",
+   "date": "2024-09-19",
+   "bbox": [
+    11.7661,
+    44.3289,
+    11.9169,
+    44.4374
+   ],
+   "src": "Copernicus EMS EMSR762",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR762",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2024-09-25T05:20:00.899196Z",
+    "pre": "2024-09-13T05:20:00.759342Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr761-1",
+   "region": "海外",
+   "name": "Flood in Dresden, Germany",
+   "place": "Dresden（ドイツ）",
+   "date": "2024-09-19",
+   "bbox": [
+    13.6829,
+    51.0053,
+    13.8544,
+    51.1138
+   ],
+   "src": "Copernicus EMS EMSR761",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR761",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2024-09-21T17:00:32.606572Z",
+    "pre": "2024-09-09T17:00:32.201657Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr764-1",
+   "region": "海外",
+   "name": "Flood in Lower Austria, Austria",
+   "place": "Mank（オーストリア）",
+   "date": "2024-09-15",
+   "bbox": [
+    15.257,
+    48.003,
+    15.4183,
+    48.1115
+   ],
+   "src": "Copernicus EMS EMSR764",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR764",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2024-09-16T16:51:32.969302Z",
+    "pre": "2024-09-04T16:51:32.160862Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr764-2",
+   "region": "海外",
+   "name": "Flood in Lower Austria, Austria",
+   "place": "Lilienfeld（オーストリア）",
+   "date": "2024-09-15",
+   "bbox": [
+    15.4582,
+    48.0046,
+    15.6195,
+    48.1131
+   ],
+   "src": "Copernicus EMS EMSR764",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR764",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:02:27.084388Z",
+    "pre": "2024-09-03T05:02:26.380224Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr764-3",
+   "region": "海外",
+   "name": "Flood in Lower Austria, Austria",
+   "place": "Gaming（オーストリア）",
+   "date": "2024-09-15",
+   "bbox": [
+    15.0591,
+    47.8662,
+    15.22,
+    47.9747
+   ],
+   "src": "Copernicus EMS EMSR764",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR764",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2024-09-16T16:51:32.969302Z",
+    "pre": "2024-09-04T16:51:32.160862Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr758-1",
+   "region": "海外",
+   "name": "Flood in Galati and Vaslui counties, Romania",
+   "place": "Jorasti（ルーマニア）",
+   "date": "2024-09-15",
+   "bbox": [
+    27.7012,
+    45.9487,
+    27.8564,
+    46.0573
+   ],
+   "src": "Copernicus EMS EMSR758",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR758",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 36,
+    "state": "descending",
+    "post": "2024-09-21T04:13:29.403154Z",
+    "pre": "2024-09-09T04:13:54.096402Z"
+   },
+   "orbit": 36
+  },
+  {
+   "id": "emsr758-2",
+   "region": "海外",
+   "name": "Flood in Galati and Vaslui counties, Romania",
+   "place": "Cudalbi（ルーマニア）",
+   "date": "2024-09-15",
+   "bbox": [
+    27.6607,
+    45.7525,
+    27.8153,
+    45.8611
+   ],
+   "src": "Copernicus EMS EMSR758",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR758",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 36,
+    "state": "descending",
+    "post": "2024-09-21T04:13:54.403304Z",
+    "pre": "2024-09-09T04:13:54.096402Z"
+   },
+   "orbit": 36
+  },
+  {
+   "id": "emsr758-3",
+   "region": "海外",
+   "name": "Flood in Galati and Vaslui counties, Romania",
+   "place": "Pechea（ルーマニア）",
+   "date": "2024-09-15",
+   "bbox": [
+    27.6644,
+    45.5453,
+    27.8185,
+    45.6538
+   ],
+   "src": "Copernicus EMS EMSR758",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR758",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 36,
+    "state": "descending",
+    "post": "2024-09-21T04:13:54.403304Z",
+    "pre": "2024-09-09T04:13:54.096402Z"
+   },
+   "orbit": 36
+  },
+  {
+   "id": "emsr756-1",
+   "region": "海外",
+   "name": "Flood in South West Poland",
+   "place": "Swidnica（ポーランド・チェコ）",
+   "date": "2024-09-15",
+   "bbox": [
+    16.4643,
+    50.8825,
+    16.6354,
+    50.991
+   ],
+   "src": "Copernicus EMS EMSR756",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR756",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:01:37.084116Z",
+    "pre": "2024-09-03T05:01:36.380484Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr756-2",
+   "region": "海外",
+   "name": "Flood in South West Poland",
+   "place": "Jelenia Gora（ポーランド・チェコ）",
+   "date": "2024-09-15",
+   "bbox": [
+    15.8232,
+    50.7872,
+    15.994,
+    50.8958
+   ],
+   "src": "Copernicus EMS EMSR756",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR756",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2024-09-16T16:52:22.969724Z",
+    "pre": "2024-09-04T16:52:22.160420Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr756-3",
+   "region": "海外",
+   "name": "Flood in South West Poland",
+   "place": "Nysa（ポーランド・チェコ）",
+   "date": "2024-09-15",
+   "bbox": [
+    16.9827,
+    50.3597,
+    17.1518,
+    50.4683
+   ],
+   "src": "Copernicus EMS EMSR756",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR756",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:01:37.084116Z",
+    "pre": "2024-09-03T05:02:01.380354Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr755-1",
+   "region": "海外",
+   "name": "Flood in Brandenbourg, Germany",
+   "place": "Guben（ドイツ）",
+   "date": "2024-09-15",
+   "bbox": [
+    14.5845,
+    51.8131,
+    14.7591,
+    51.9216
+   ],
+   "src": "Copernicus EMS EMSR755",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR755",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2024-09-16T16:52:47.969174Z",
+    "pre": "2024-09-04T16:52:47.160957Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr759-1",
+   "region": "海外",
+   "name": "Flood on the Danube in Hungary, Austria, and Slovakia",
+   "place": "Esztergom（ハンガリー・オーストリア・スロバキア）",
+   "date": "2024-09-14",
+   "bbox": [
+    18.8428,
+    47.6738,
+    19.0031,
+    47.7823
+   ],
+   "src": "Copernicus EMS EMSR759",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR759",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 175,
+    "state": "ascending",
+    "post": "2024-09-18T16:35:02.777601Z",
+    "pre": "2024-09-06T16:35:02.127725Z"
+   },
+   "orbit": 175
+  },
+  {
+   "id": "emsr759-2",
+   "region": "海外",
+   "name": "Flood on the Danube in Hungary, Austria, and Slovakia",
+   "place": "Komarno（ハンガリー・オーストリア・スロバキア）",
+   "date": "2024-09-14",
+   "bbox": [
+    17.9685,
+    47.7099,
+    18.1289,
+    47.8184
+   ],
+   "src": "Copernicus EMS EMSR759",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR759",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:02:27.084388Z",
+    "pre": "2024-09-03T05:02:26.380224Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr757-1",
+   "region": "海外",
+   "name": "Flood in March, Morava Basins, Slovakia",
+   "place": "Morava（スロバキア）",
+   "date": "2024-09-14",
+   "bbox": [
+    16.9983,
+    48.4165,
+    17.1609,
+    48.5251
+   ],
+   "src": "Copernicus EMS EMSR757",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR757",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:02:27.084388Z",
+    "pre": "2024-09-03T05:02:26.380224Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr757-2",
+   "region": "海外",
+   "name": "Flood in March, Morava Basins, Slovakia",
+   "place": "Myjava（スロバキア）",
+   "date": "2024-09-14",
+   "bbox": [
+    17.284,
+    48.6213,
+    17.4472,
+    48.7299
+   ],
+   "src": "Copernicus EMS EMSR757",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR757",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2024-09-15T05:02:27.084388Z",
+    "pre": "2024-09-03T05:02:26.380224Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr753-1",
+   "region": "海外",
+   "name": "Flood in Borno, Nigeria",
+   "place": "Maiduguri（ナイジェリア）",
+   "date": "2024-09-11",
+   "bbox": [
+    13.1507,
+    11.7521,
+    13.2609,
+    11.8606
+   ],
+   "src": "Copernicus EMS EMSR753",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR753",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2024-09-17T04:55:53.029585Z",
+    "pre": "2024-09-05T04:55:52.297450Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr754-1",
+   "region": "海外",
+   "name": "Flood in Viet Nam",
+   "place": "Co Tiet（ベトナム）",
+   "date": "2024-09-10",
+   "bbox": [
+    105.2277,
+    21.242,
+    105.317,
+    21.3532
+   ],
+   "src": "Copernicus EMS EMSR754",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR754",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 91,
+    "state": "descending",
+    "post": "2024-09-12T22:51:27.180785Z",
+    "pre": "2024-08-19T22:51:26.609667Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr754-2",
+   "region": "海外",
+   "name": "Flood in Viet Nam",
+   "place": "Nong Trang（ベトナム）",
+   "date": "2024-09-10",
+   "bbox": [
+    105.3519,
+    21.2609,
+    105.4676,
+    21.3694
+   ],
+   "src": "Copernicus EMS EMSR754",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR754",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 91,
+    "state": "descending",
+    "post": "2024-09-12T22:51:27.180785Z",
+    "pre": "2024-08-19T22:51:26.609667Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr754-3",
+   "region": "海外",
+   "name": "Flood in Viet Nam",
+   "place": "Hanoi（ベトナム）",
+   "date": "2024-09-10",
+   "bbox": [
+    105.7747,
+    20.954,
+    105.8902,
+    21.0626
+   ],
+   "src": "Copernicus EMS EMSR754",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR754",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 91,
+    "state": "descending",
+    "post": "2024-09-12T22:51:27.180785Z",
+    "pre": "2024-08-19T22:51:26.609667Z"
+   },
+   "orbit": 91
+  },
+  {
+   "id": "emsr750-1",
+   "region": "海外",
+   "name": "Flood in Sudan",
+   "place": "Arbaat Dam（スーダン）",
+   "date": "2024-08-26",
+   "bbox": [
+    36.9332,
+    19.8201,
+    36.9972,
+    19.8517
+   ],
+   "src": "Copernicus EMS EMSR750",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR750",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 50,
+    "state": "descending",
+    "post": "2024-08-29T03:23:13.879118Z",
+    "pre": "2024-08-17T03:23:13.543120Z"
+   },
+   "orbit": 50
+  },
+  {
+   "id": "emsr750-2",
+   "region": "海外",
+   "name": "Flood in Sudan",
+   "place": "Khor Maluqirm（スーダン）",
+   "date": "2024-08-26",
+   "bbox": [
+    37.0126,
+    19.7934,
+    37.09,
+    19.8312
+   ],
+   "src": "Copernicus EMS EMSR750",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR750",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 50,
+    "state": "descending",
+    "post": "2024-08-29T03:23:13.879118Z",
+    "pre": "2024-08-17T03:23:13.543120Z"
+   },
+   "orbit": 50
+  },
+  {
+   "id": "emsr750-3",
+   "region": "海外",
+   "name": "Flood in Sudan",
+   "place": "Eshnik District（スーダン）",
+   "date": "2024-08-26",
+   "bbox": [
+    37.1301,
+    19.7842,
+    37.1576,
+    19.804
+   ],
+   "src": "Copernicus EMS EMSR750",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR750",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 50,
+    "state": "descending",
+    "post": "2024-08-29T03:23:13.879118Z",
+    "pre": "2024-08-17T03:23:13.543120Z"
+   },
+   "orbit": 50
+  },
+  {
+   "id": "mogami-2024",
+   "region": "日本",
+   "name": "令和6年7月25日からの大雨",
+   "place": "最上川（山形県戸沢村・新庄市のあたり）",
+   "date": "2024-07-25",
+   "bbox": [
+    140.15,
+    38.7,
+    140.32,
+    38.8
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2024-08-04T20:43:17.137370Z",
+    "pre": "2024-07-23T20:43:17.007336Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "arase-2024",
+   "region": "日本",
+   "name": "令和6年7月25日からの大雨",
+   "place": "荒瀬川（山形県酒田市のあたり）",
+   "date": "2024-07-25",
+   "bbox": [
+    139.88,
+    38.9,
+    140.0,
+    38.99
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2024-08-04T20:42:52.137043Z",
+    "pre": "2024-07-23T20:42:52.007086Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "emsr728-1",
+   "region": "海外",
+   "name": "Flood in Germany",
+   "place": "Stuttgart（ドイツ）",
+   "date": "2024-06-01",
+   "bbox": [
+    9.1739,
+    48.7238,
+    9.3374,
+    48.8323
+   ],
+   "src": "Copernicus EMS EMSR728",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR728",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 66,
+    "state": "descending",
+    "post": "2024-06-07T05:35:08.415395Z",
+    "pre": "2024-05-26T05:35:09.128642Z"
+   },
+   "orbit": 66
+  },
+  {
+   "id": "emsr728-2",
+   "region": "海外",
+   "name": "Flood in Germany",
+   "place": "Erlangen（ドイツ）",
+   "date": "2024-06-01",
+   "bbox": [
+    10.9242,
+    49.5155,
+    11.0904,
+    49.624
+   ],
+   "src": "Copernicus EMS EMSR728",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR728",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2024-06-02T05:26:56.016768Z",
+    "pre": "2024-05-21T05:26:55.971498Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr728-3",
+   "region": "海外",
+   "name": "Flood in Germany",
+   "place": "Regensburg（ドイツ）",
+   "date": "2024-06-01",
+   "bbox": [
+    12.4206,
+    48.8835,
+    12.5847,
+    48.992
+   ],
+   "src": "Copernicus EMS EMSR728",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR728",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2024-06-02T05:26:56.016768Z",
+    "pre": "2024-05-21T05:26:55.971498Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr725-1",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Haparanda（スウェーデン）",
+   "date": "2024-05-22",
+   "bbox": [
+    24.0781,
+    65.8114,
+    24.204,
+    65.9041
+   ],
+   "src": "Copernicus EMS EMSR725",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR725",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2024-05-23T05:05:35.459804Z",
+    "pre": "2024-05-11T05:05:35.952520Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr725-2",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Pajala（スウェーデン）",
+   "date": "2024-05-22",
+   "bbox": [
+    23.3037,
+    67.1958,
+    23.4243,
+    67.241
+   ],
+   "src": "Copernicus EMS EMSR725",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR725",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2024-05-23T05:05:10.460183Z",
+    "pre": "2024-05-11T05:05:10.952919Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr725-3",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Overtornea（スウェーデン）",
+   "date": "2024-05-22",
+   "bbox": [
+    23.5622,
+    66.3462,
+    23.7444,
+    66.4425
+   ],
+   "src": "Copernicus EMS EMSR725",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR725",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 22,
+    "state": "descending",
+    "post": "2024-05-23T05:05:35.459804Z",
+    "pre": "2024-05-11T05:05:35.952520Z"
+   },
+   "orbit": 22
+  },
+  {
+   "id": "emsr722-1",
+   "region": "海外",
+   "name": "Flood in Saarland region, Germany",
+   "place": "Blies（ドイツ）",
+   "date": "2024-05-18",
+   "bbox": [
+    7.1117,
+    49.2599,
+    7.277,
+    49.3684
+   ],
+   "src": "Copernicus EMS EMSR722",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR722",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 139,
+    "state": "descending",
+    "post": "2024-05-19T05:43:06.936883Z",
+    "pre": "2024-05-07T05:43:07.093667Z"
+   },
+   "orbit": 139
+  },
+  {
+   "id": "emsr722-2",
+   "region": "海外",
+   "name": "Flood in Saarland region, Germany",
+   "place": "Saar（ドイツ）",
+   "date": "2024-05-18",
+   "bbox": [
+    6.7311,
+    49.2877,
+    6.8965,
+    49.3962
+   ],
+   "src": "Copernicus EMS EMSR722",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR722",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 139,
+    "state": "descending",
+    "post": "2024-05-19T05:43:06.936883Z",
+    "pre": "2024-05-07T05:43:07.093667Z"
+   },
+   "orbit": 139
+  },
+  {
+   "id": "emsr721-1",
+   "region": "海外",
+   "name": "Flood in Lombardy, Italy",
+   "place": "Gorgonzola（イタリア）",
+   "date": "2024-05-15",
+   "bbox": [
+    9.2958,
+    45.4549,
+    9.4496,
+    45.5634
+   ],
+   "src": "Copernicus EMS EMSR721",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR721",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2024-05-21T05:27:45.971730Z",
+    "pre": "2024-05-09T05:27:46.657095Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr720-1",
+   "region": "海外",
+   "name": "Flood in Rio Grande Do Sul State, Brazil",
+   "place": "Guapore（ブラジル）",
+   "date": "2024-05-03",
+   "bbox": [
+    -51.9183,
+    -29.1995,
+    -51.8184,
+    -29.1055
+   ],
+   "src": "Copernicus EMS EMSR720",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR720",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": null
+  },
+  {
+   "id": "emsr720-2",
+   "region": "海外",
+   "name": "Flood in Rio Grande Do Sul State, Brazil",
+   "place": "Encantado（ブラジル）",
+   "date": "2024-05-03",
+   "bbox": [
+    -51.9041,
+    -29.2644,
+    -51.831,
+    -29.1991
+   ],
+   "src": "Copernicus EMS EMSR720",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR720",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": null
+  },
+  {
+   "id": "emsr720-3",
+   "region": "海外",
+   "name": "Flood in Rio Grande Do Sul State, Brazil",
+   "place": "Roca Sales（ブラジル）",
+   "date": "2024-05-03",
+   "bbox": [
+    -51.9233,
+    -29.3254,
+    -51.8405,
+    -29.2618
+   ],
+   "src": "Copernicus EMS EMSR720",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR720",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": null
+  },
+  {
+   "id": "emsr718-1",
+   "region": "海外",
+   "name": "Flood in Ireland",
+   "place": "Castleplunket（アイルランド）",
+   "date": "2024-04-13",
+   "bbox": [
+    -8.4185,
+    53.716,
+    -8.2904,
+    53.7679
+   ],
+   "src": "Copernicus EMS EMSR718",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR718",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 1,
+    "state": "ascending",
+    "post": "2024-04-15T18:15:34.777798Z",
+    "pre": "2024-03-22T18:15:34.337226Z"
+   },
+   "orbit": 1
+  },
+  {
+   "id": "emsr718-2",
+   "region": "海外",
+   "name": "Flood in Ireland",
+   "place": "Lough Funshinagh（アイルランド）",
+   "date": "2024-04-13",
+   "bbox": [
+    -8.2341,
+    53.4511,
+    -8.0572,
+    53.5343
+   ],
+   "src": "Copernicus EMS EMSR718",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR718",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 1,
+    "state": "ascending",
+    "post": "2024-04-15T18:15:34.777798Z",
+    "pre": "2024-03-22T18:15:34.337226Z"
+   },
+   "orbit": 1
+  },
+  {
+   "id": "emsr713-1",
+   "region": "海外",
+   "name": "Flood in Saarland region,  Germany",
+   "place": "Prims River（ドイツ）",
+   "date": "2024-01-04",
+   "bbox": [
+    6.7578,
+    49.3999,
+    6.9236,
+    49.5084
+   ],
+   "src": "Copernicus EMS EMSR713",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR713",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 88,
+    "state": "ascending",
+    "post": "2024-01-04T17:24:53.432444Z",
+    "pre": "2023-12-23T17:24:53.893442Z"
+   },
+   "orbit": 88
+  },
+  {
+   "id": "emsr712-1",
+   "region": "海外",
+   "name": "Flood in Lower Saxony region, Germany",
+   "place": "Hase River（ドイツ）",
+   "date": "2023-12-25",
+   "bbox": [
+    7.6805,
+    52.3951,
+    7.8574,
+    52.5036
+   ],
+   "src": "Copernicus EMS EMSR712",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR712",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2023-12-25T17:09:16.656836Z",
+    "pre": "2023-12-13T17:09:17.625557Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr712-2",
+   "region": "海外",
+   "name": "Flood in Lower Saxony region, Germany",
+   "place": "Hunte River（ドイツ）",
+   "date": "2023-12-25",
+   "bbox": [
+    8.263,
+    52.6886,
+    8.441,
+    52.7971
+   ],
+   "src": "Copernicus EMS EMSR712",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR712",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2023-12-25T17:09:16.656836Z",
+    "pre": "2023-12-13T17:09:17.625557Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr712-3",
+   "region": "海外",
+   "name": "Flood in Lower Saxony region, Germany",
+   "place": "Weser River North（ドイツ）",
+   "date": "2023-12-25",
+   "bbox": [
+    8.8329,
+    52.6565,
+    9.0108,
+    52.765
+   ],
+   "src": "Copernicus EMS EMSR712",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR712",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 117,
+    "state": "ascending",
+    "post": "2023-12-25T17:09:16.656836Z",
+    "pre": "2023-12-13T17:09:17.625557Z"
+   },
+   "orbit": 117
+  },
+  {
+   "id": "emsr711-1",
+   "region": "海外",
+   "name": "Flood in southwestern France",
+   "place": "Rochefort（フランス）",
+   "date": "2023-12-15",
+   "bbox": [
+    -0.5296,
+    45.7272,
+    -0.3751,
+    45.8357
+   ],
+   "src": "Copernicus EMS EMSR711",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR711",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 132,
+    "state": "ascending",
+    "post": "2023-12-14T17:48:45.347711Z",
+    "pre": "2023-12-02T17:48:45.863360Z"
+   },
+   "orbit": 132
+  },
+  {
+   "id": "emsr711-2",
+   "region": "海外",
+   "name": "Flood in southwestern France",
+   "place": "Saintes（フランス）",
+   "date": "2023-12-15",
+   "bbox": [
+    -0.6609,
+    45.6833,
+    -0.5235,
+    45.7929
+   ],
+   "src": "Copernicus EMS EMSR711",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR711",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 8,
+    "state": "descending",
+    "post": "2023-12-18T06:08:51.366471Z",
+    "pre": "2023-12-06T06:08:52.028779Z"
+   },
+   "orbit": 8
+  },
+  {
+   "id": "emsr711-3",
+   "region": "海外",
+   "name": "Flood in southwestern France",
+   "place": "Angouleme（フランス）",
+   "date": "2023-12-15",
+   "bbox": [
+    0.0143,
+    45.5976,
+    0.176,
+    45.7409
+   ],
+   "src": "Copernicus EMS EMSR711",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR711",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 132,
+    "state": "ascending",
+    "post": "2023-12-14T17:48:45.347711Z",
+    "pre": "2023-12-02T17:48:45.863360Z"
+   },
+   "orbit": 132
+  },
+  {
+   "id": "emsr710-1",
+   "region": "海外",
+   "name": "Flood in Romania",
+   "place": "Crisul Repede（ルーマニア）",
+   "date": "2023-12-02",
+   "bbox": [
+    22.2896,
+    46.904,
+    22.4475,
+    47.0125
+   ],
+   "src": "Copernicus EMS EMSR710",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR710",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2023-12-04T04:46:11.351368Z",
+    "pre": "2023-11-22T04:46:11.711350Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr710-2",
+   "region": "海外",
+   "name": "Flood in Romania",
+   "place": "Stei（ルーマニア）",
+   "date": "2023-12-02",
+   "bbox": [
+    22.3818,
+    46.5368,
+    22.5386,
+    46.6453
+   ],
+   "src": "Copernicus EMS EMSR710",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR710",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 153,
+    "state": "descending",
+    "post": "2023-12-04T04:46:36.351552Z",
+    "pre": "2023-11-22T04:46:36.711468Z"
+   },
+   "orbit": 153
+  },
+  {
+   "id": "emsr708-1",
+   "region": "海外",
+   "name": "Flood in Belgium",
+   "place": "Westhoek（ベルギー）",
+   "date": "2023-11-11",
+   "bbox": [
+    2.7288,
+    50.9549,
+    2.9001,
+    51.0635
+   ],
+   "src": "Copernicus EMS EMSR708",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR708",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 161,
+    "state": "ascending",
+    "post": "2023-11-10T17:33:26.805201Z",
+    "pre": "2023-10-29T17:33:52.346754Z"
+   },
+   "orbit": 161
+  },
+  {
+   "id": "emsr708-2",
+   "region": "海外",
+   "name": "Flood in Belgium",
+   "place": "Kachtem（ベルギー）",
+   "date": "2023-11-11",
+   "bbox": [
+    3.1549,
+    50.9096,
+    3.2442,
+    50.9465
+   ],
+   "src": "Copernicus EMS EMSR708",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR708",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 161,
+    "state": "ascending",
+    "post": "2023-11-10T17:33:26.805201Z",
+    "pre": "2023-10-29T17:33:27.346687Z"
+   },
+   "orbit": 161
+  },
+  {
+   "id": "emsr708-3",
+   "region": "海外",
+   "name": "Flood in Belgium",
+   "place": "Moorsele Wevelgem（ベルギー）",
+   "date": "2023-11-11",
+   "bbox": [
+    3.0559,
+    50.7881,
+    3.2266,
+    50.8967
+   ],
+   "src": "Copernicus EMS EMSR708",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR708",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 161,
+    "state": "ascending",
+    "post": "2023-11-10T17:33:26.805201Z",
+    "pre": "2023-10-29T17:33:27.346687Z"
+   },
+   "orbit": 161
+  },
+  {
+   "id": "emsr706-1",
+   "region": "海外",
+   "name": "Flood in northern France",
+   "place": "Calais（フランス）",
+   "date": "2023-11-08",
+   "bbox": [
+    2.282,
+    50.6173,
+    2.4521,
+    50.7258
+   ],
+   "src": "Copernicus EMS EMSR706",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR706",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 161,
+    "state": "ascending",
+    "post": "2023-11-10T17:33:26.805201Z",
+    "pre": "2023-10-29T17:33:27.346687Z"
+   },
+   "orbit": 161
+  },
+  {
+   "id": "emsr706-2",
+   "region": "海外",
+   "name": "Flood in northern France",
+   "place": "Desvres（フランス）",
+   "date": "2023-11-08",
+   "bbox": [
+    1.6688,
+    50.6301,
+    1.8389,
+    50.7386
+   ],
+   "src": "Copernicus EMS EMSR706",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR706",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 132,
+    "state": "ascending",
+    "post": "2023-11-08T17:50:01.066698Z",
+    "pre": "2023-10-27T17:50:01.959335Z"
+   },
+   "orbit": 132
+  },
+  {
+   "id": "emsr706-3",
+   "region": "海外",
+   "name": "Flood in northern France",
+   "place": "Lumbres（フランス）",
+   "date": "2023-11-08",
+   "bbox": [
+    2.0999,
+    50.6168,
+    2.27,
+    50.7253
+   ],
+   "src": "Copernicus EMS EMSR706",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR706",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 161,
+    "state": "ascending",
+    "post": "2023-11-10T17:33:26.805201Z",
+    "pre": "2023-10-29T17:33:27.346687Z"
+   },
+   "orbit": 161
+  },
+  {
+   "id": "emsr705-1",
+   "region": "海外",
+   "name": "Flood in Tuscany region, Italy",
+   "place": "Prato（イタリア）",
+   "date": "2023-11-04",
+   "bbox": [
+    11.0207,
+    43.7985,
+    11.1702,
+    43.9071
+   ],
+   "src": "Copernicus EMS EMSR705",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR705",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-11-06T05:20:04.911859Z",
+    "pre": "2023-10-25T05:20:05.199056Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr705-2",
+   "region": "海外",
+   "name": "Flood in Tuscany region, Italy",
+   "place": "Fucecchio（イタリア）",
+   "date": "2023-11-04",
+   "bbox": [
+    10.7946,
+    43.6764,
+    10.9438,
+    43.7849
+   ],
+   "src": "Copernicus EMS EMSR705",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR705",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-11-06T05:20:04.911859Z",
+    "pre": "2023-10-25T05:20:05.199056Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr705-3",
+   "region": "海外",
+   "name": "Flood in Tuscany region, Italy",
+   "place": "Pontedera（イタリア）",
+   "date": "2023-11-04",
+   "bbox": [
+    10.5264,
+    43.5517,
+    10.6753,
+    43.6602
+   ],
+   "src": "Copernicus EMS EMSR705",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR705",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-11-06T05:20:04.911859Z",
+    "pre": "2023-10-25T05:20:30.198814Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr701-1",
+   "region": "海外",
+   "name": "Flood in Schleswig Holstein region, Germany",
+   "place": "Flensburg Fjord（ドイツ）",
+   "date": "2023-10-21",
+   "bbox": [
+    9.556,
+    54.7584,
+    9.7431,
+    54.8669
+   ],
+   "src": "Copernicus EMS EMSR701",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR701",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2023-10-21T17:01:52.122377Z",
+    "pre": "2023-10-09T17:01:51.786929Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr701-2",
+   "region": "海外",
+   "name": "Flood in Schleswig Holstein region, Germany",
+   "place": "Kappeln（ドイツ）",
+   "date": "2023-10-21",
+   "bbox": [
+    9.8952,
+    54.6425,
+    10.0522,
+    54.706
+   ],
+   "src": "Copernicus EMS EMSR701",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR701",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2023-10-21T17:01:52.122377Z",
+    "pre": "2023-10-09T17:01:51.786929Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr701-3",
+   "region": "海外",
+   "name": "Flood in Schleswig Holstein region, Germany",
+   "place": "Eckernforde（ドイツ）",
+   "date": "2023-10-21",
+   "bbox": [
+    9.6368,
+    54.4441,
+    9.8224,
+    54.5526
+   ],
+   "src": "Copernicus EMS EMSR701",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR701",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 44,
+    "state": "ascending",
+    "post": "2023-10-21T17:01:52.122377Z",
+    "pre": "2023-10-09T17:01:51.786929Z"
+   },
+   "orbit": 44
+  },
+  {
+   "id": "emsr698-1",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "River Spey（イギリス）",
+   "date": "2023-10-08",
+   "bbox": [
+    -3.7249,
+    57.2222,
+    -3.5255,
+    57.3308
+   ],
+   "src": "Copernicus EMS EMSR698",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR698",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2023-10-08T17:59:52.442114Z",
+    "pre": "2023-09-26T17:59:52.465931Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr698-2",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "River Tay（イギリス）",
+   "date": "2023-10-08",
+   "bbox": [
+    -3.7782,
+    56.5024,
+    -3.5826,
+    56.6109
+   ],
+   "src": "Copernicus EMS EMSR698",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR698",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2023-10-08T17:59:52.442114Z",
+    "pre": "2023-09-26T17:59:52.465931Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr698-3",
+   "region": "海外",
+   "name": "Flood in Scotland, United Kingdom",
+   "place": "Kelvin-Teith（イギリス）",
+   "date": "2023-10-08",
+   "bbox": [
+    -4.3909,
+    56.0813,
+    -4.1974,
+    56.1899
+   ],
+   "src": "Copernicus EMS EMSR698",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR698",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 30,
+    "state": "ascending",
+    "post": "2023-10-08T17:59:52.442114Z",
+    "pre": "2023-09-26T17:59:52.465931Z"
+   },
+   "orbit": 30
+  },
+  {
+   "id": "emsr697-1",
+   "region": "海外",
+   "name": "Flood in Thessaly and Sterea Ellada regions, Greece",
+   "place": "Lamia（ギリシャ）",
+   "date": "2023-09-29",
+   "bbox": [
+    22.2743,
+    38.8148,
+    22.4127,
+    38.9233
+   ],
+   "src": "Copernicus EMS EMSR697",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR697",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2023-09-30T04:40:25.370825Z",
+    "pre": "2023-09-18T04:40:25.107643Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr697-2",
+   "region": "海外",
+   "name": "Flood in Thessaly and Sterea Ellada regions, Greece",
+   "place": "Orchomenus（ギリシャ）",
+   "date": "2023-09-29",
+   "bbox": [
+    22.9186,
+    38.4585,
+    23.0564,
+    38.567
+   ],
+   "src": "Copernicus EMS EMSR697",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR697",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 7,
+    "state": "descending",
+    "post": "2023-10-07T04:32:10.799570Z",
+    "pre": "2023-09-25T04:32:10.892655Z"
+   },
+   "orbit": 7
+  },
+  {
+   "id": "emsr697-3",
+   "region": "海外",
+   "name": "Flood in Thessaly and Sterea Ellada regions, Greece",
+   "place": "Trikala（ギリシャ）",
+   "date": "2023-09-29",
+   "bbox": [
+    21.8025,
+    39.5675,
+    21.9424,
+    39.676
+   ],
+   "src": "Copernicus EMS EMSR697",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR697",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2023-09-30T04:40:00.370854Z",
+    "pre": "2023-09-18T04:40:00.107734Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr696-1",
+   "region": "海外",
+   "name": "Flood in Libya",
+   "place": "Derna（リビア）",
+   "date": "2023-09-12",
+   "bbox": [
+    22.5398,
+    32.6776,
+    22.6679,
+    32.7861
+   ],
+   "src": "Copernicus EMS EMSR696",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR696",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 175,
+    "state": "ascending",
+    "post": "2023-09-12T16:30:56.559126Z",
+    "pre": "2023-08-19T16:30:55.512668Z"
+   },
+   "orbit": 175
+  },
+  {
+   "id": "emsr696-2",
+   "region": "海外",
+   "name": "Flood in Libya",
+   "place": "Benghazi（リビア）",
+   "date": "2023-09-12",
+   "bbox": [
+    20.0482,
+    32.058,
+    20.1754,
+    32.1665
+   ],
+   "src": "Copernicus EMS EMSR696",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR696",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 73,
+    "state": "ascending",
+    "post": "2023-09-17T16:38:58.533703Z",
+    "pre": "2023-09-05T16:38:58.039629Z"
+   },
+   "orbit": 73
+  },
+  {
+   "id": "emsr696-3",
+   "region": "海外",
+   "name": "Flood in Libya",
+   "place": "Al Marj（リビア）",
+   "date": "2023-09-12",
+   "bbox": [
+    20.7931,
+    32.4668,
+    20.8686,
+    32.5264
+   ],
+   "src": "Copernicus EMS EMSR696",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR696",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 7,
+    "state": "descending",
+    "post": "2023-09-13T04:33:50.326063Z",
+    "pre": "2023-09-01T04:33:49.897815Z"
+   },
+   "orbit": 7
+  },
+  {
+   "id": "iwaki-2023",
+   "region": "日本",
+   "name": "令和5年台風第13号",
+   "place": "夏井川・新川（福島県いわき市のあたり）",
+   "date": "2023-09-08",
+   "bbox": [
+    140.82,
+    36.98,
+    140.94,
+    37.08
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2023-09-15T20:43:46.953909Z",
+    "pre": "2023-09-03T20:43:46.570286Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "emsr693-1",
+   "region": "海外",
+   "name": "Flood in Burgas, Bulgaria",
+   "place": "Tsarevo（ブルガリア）",
+   "date": "2023-09-07",
+   "bbox": [
+    27.8575,
+    42.0245,
+    28.0027,
+    42.133
+   ],
+   "src": "Copernicus EMS EMSR693",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR693",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 131,
+    "state": "ascending",
+    "post": "2023-09-09T16:08:53.535170Z",
+    "pre": "2023-08-28T16:08:52.957023Z"
+   },
+   "orbit": 131
+  },
+  {
+   "id": "emsr692-1",
+   "region": "海外",
+   "name": "Flood in Greece",
+   "place": "Magnesia（ギリシャ）",
+   "date": "2023-09-06",
+   "bbox": [
+    22.4041,
+    39.5015,
+    22.5439,
+    39.61
+   ],
+   "src": "Copernicus EMS EMSR692",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR692",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2023-09-06T04:39:59.594421Z",
+    "pre": "2023-08-25T04:39:58.938373Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr692-2",
+   "region": "海外",
+   "name": "Flood in Greece",
+   "place": "Palamas（ギリシャ）",
+   "date": "2023-09-06",
+   "bbox": [
+    22.1257,
+    39.3634,
+    22.2652,
+    39.4719
+   ],
+   "src": "Copernicus EMS EMSR692",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR692",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2023-09-06T04:39:59.594421Z",
+    "pre": "2023-08-25T04:40:23.938149Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr692-3",
+   "region": "海外",
+   "name": "Flood in Greece",
+   "place": "Larissa（ギリシャ）",
+   "date": "2023-09-06",
+   "bbox": [
+    22.4226,
+    39.601,
+    22.5626,
+    39.7095
+   ],
+   "src": "Copernicus EMS EMSR692",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR692",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 80,
+    "state": "descending",
+    "post": "2023-09-06T04:39:59.594421Z",
+    "pre": "2023-08-25T04:39:58.938373Z"
+   },
+   "orbit": 80
+  },
+  {
+   "id": "emsr694-1",
+   "region": "海外",
+   "name": "Flood in Spain",
+   "place": "Toledo（スペイン）",
+   "date": "2023-09-05",
+   "bbox": [
+    -4.0216,
+    39.7789,
+    -3.9523,
+    39.9013
+   ],
+   "src": "Copernicus EMS EMSR694",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR694",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 81,
+    "state": "descending",
+    "post": "2023-09-06T06:18:44.348320Z",
+    "pre": "2023-08-25T06:18:43.704921Z"
+   },
+   "orbit": 81
+  },
+  {
+   "id": "emsr694-2",
+   "region": "海外",
+   "name": "Flood in Spain",
+   "place": "Calalberche（スペイン）",
+   "date": "2023-09-05",
+   "bbox": [
+    -4.3311,
+    40.181,
+    -4.1899,
+    40.2896
+   ],
+   "src": "Copernicus EMS EMSR694",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR694",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 74,
+    "state": "ascending",
+    "post": "2023-09-05T18:20:01.540839Z",
+    "pre": "2023-08-24T18:20:00.814065Z"
+   },
+   "orbit": 74
+  },
+  {
+   "id": "emsr694-3",
+   "region": "海外",
+   "name": "Flood in Spain",
+   "place": "El Alamo（スペイン）",
+   "date": "2023-09-05",
+   "bbox": [
+    -4.0242,
+    40.1865,
+    -3.9291,
+    40.3246
+   ],
+   "src": "Copernicus EMS EMSR694",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR694",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 81,
+    "state": "descending",
+    "post": "2023-09-06T06:18:44.348320Z",
+    "pre": "2023-08-25T06:18:43.704921Z"
+   },
+   "orbit": 81
+  },
+  {
+   "id": "emsr684-1",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Mora（スウェーデン）",
+   "date": "2023-08-16",
+   "bbox": [
+    14.7065,
+    60.8458,
+    14.9281,
+    60.9543
+   ],
+   "src": "Copernicus EMS EMSR684",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR684",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2023-08-19T05:23:37.631365Z",
+    "pre": "2023-08-07T05:23:36.787920Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr684-2",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Svardsjo（スウェーデン）",
+   "date": "2023-08-16",
+   "bbox": [
+    15.8222,
+    60.7282,
+    15.9955,
+    60.7945
+   ],
+   "src": "Copernicus EMS EMSR684",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR684",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2023-08-19T05:23:37.631365Z",
+    "pre": "2023-08-07T05:23:36.787920Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr684-3",
+   "region": "海外",
+   "name": "Flood in Sweden",
+   "place": "Falun（スウェーデン）",
+   "date": "2023-08-16",
+   "bbox": [
+    15.543,
+    60.4893,
+    15.7622,
+    60.5978
+   ],
+   "src": "Copernicus EMS EMSR684",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR684",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 168,
+    "state": "descending",
+    "post": "2023-08-19T05:23:37.631365Z",
+    "pre": "2023-08-07T05:23:36.787920Z"
+   },
+   "orbit": 168
+  },
+  {
+   "id": "emsr683-1",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Vagamo（ノルウェー）",
+   "date": "2023-08-09",
+   "bbox": [
+    9.0497,
+    61.8403,
+    9.2406,
+    61.8932
+   ],
+   "src": "Copernicus EMS EMSR683",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR683",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 37,
+    "state": "descending",
+    "post": "2023-08-10T05:47:56.591615Z",
+    "pre": "2023-07-29T05:47:56.783836Z"
+   },
+   "orbit": 37
+  },
+  {
+   "id": "emsr683-2",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Selsverket（ノルウェー）",
+   "date": "2023-08-09",
+   "bbox": [
+    9.4011,
+    61.7378,
+    9.5734,
+    61.8572
+   ],
+   "src": "Copernicus EMS EMSR683",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR683",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 37,
+    "state": "descending",
+    "post": "2023-08-10T05:47:56.591615Z",
+    "pre": "2023-07-29T05:47:56.783836Z"
+   },
+   "orbit": 37
+  },
+  {
+   "id": "emsr683-3",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Ringebu（ノルウェー）",
+   "date": "2023-08-09",
+   "bbox": [
+    9.9236,
+    61.4428,
+    10.1495,
+    61.5514
+   ],
+   "src": "Copernicus EMS EMSR683",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR683",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 37,
+    "state": "descending",
+    "post": "2023-08-10T05:47:56.591615Z",
+    "pre": "2023-07-29T05:47:56.783836Z"
+   },
+   "orbit": 37
+  },
+  {
+   "id": "emsr680-1",
+   "region": "海外",
+   "name": "Flood in Slovenia",
+   "place": "Kranj（スロベニア）",
+   "date": "2023-08-05",
+   "bbox": [
+    14.2816,
+    46.1682,
+    14.4375,
+    46.2767
+   ],
+   "src": "Copernicus EMS EMSR680",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR680",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2023-08-05T16:51:10.015288Z",
+    "pre": "2023-07-24T16:51:09.154504Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr680-2",
+   "region": "海外",
+   "name": "Flood in Slovenia",
+   "place": "Dravograd（スロベニア）",
+   "date": "2023-08-05",
+   "bbox": [
+    14.9992,
+    46.4809,
+    15.1559,
+    46.5895
+   ],
+   "src": "Copernicus EMS EMSR680",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR680",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2023-08-05T16:51:10.015288Z",
+    "pre": "2023-07-24T16:51:09.154504Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "emsr680-3",
+   "region": "海外",
+   "name": "Flood in Slovenia",
+   "place": "Zalec（スロベニア）",
+   "date": "2023-08-05",
+   "bbox": [
+    14.9186,
+    46.256,
+    15.0747,
+    46.3646
+   ],
+   "src": "Copernicus EMS EMSR680",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR680",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 146,
+    "state": "ascending",
+    "post": "2023-08-05T16:51:10.015288Z",
+    "pre": "2023-07-24T16:51:09.154504Z"
+   },
+   "orbit": 146
+  },
+  {
+   "id": "akita-2023",
+   "region": "日本",
+   "name": "令和5年7月の大雨",
+   "place": "太平川・旧雄物川（秋田県秋田市のあたり）",
+   "date": "2023-07-15",
+   "bbox": [
+    140.08,
+    39.66,
+    140.2,
+    39.76
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2023-07-17T20:42:53.832593Z",
+    "pre": "2023-06-23T20:42:52.355639Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "toyokawa-2023",
+   "region": "日本",
+   "name": "令和5年台風第2号と梅雨前線の大雨",
+   "place": "豊川（愛知県豊川市・豊橋市のあたり）",
+   "date": "2023-06-02",
+   "bbox": [
+    137.33,
+    34.78,
+    137.45,
+    34.88
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 119,
+    "state": "descending",
+    "post": "2023-06-04T20:52:27.786576Z",
+    "pre": "2023-05-23T20:52:27.208969Z"
+   },
+   "orbit": 119
+  },
+  {
+   "id": "emsr668-1",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Drammen（ノルウェー）",
+   "date": "2023-05-24",
+   "bbox": [
+    9.8819,
+    59.7254,
+    10.2353,
+    59.788
+   ],
+   "src": "Copernicus EMS EMSR668",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR668",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 139,
+    "state": "descending",
+    "post": "2023-05-25T05:40:07.829581Z",
+    "pre": "2023-05-13T05:40:07.528350Z"
+   },
+   "orbit": 139
+  },
+  {
+   "id": "emsr668-2",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Amot（ノルウェー）",
+   "date": "2023-05-24",
+   "bbox": [
+    9.6817,
+    59.9772,
+    9.8975,
+    60.0857
+   ],
+   "src": "Copernicus EMS EMSR668",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR668",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 139,
+    "state": "descending",
+    "post": "2023-05-25T05:40:07.829581Z",
+    "pre": "2023-05-13T05:40:07.528350Z"
+   },
+   "orbit": 139
+  },
+  {
+   "id": "emsr668-3",
+   "region": "海外",
+   "name": "Flood in Norway",
+   "place": "Honefoss（ノルウェー）",
+   "date": "2023-05-24",
+   "bbox": [
+    10.1614,
+    60.0843,
+    10.3262,
+    60.2103
+   ],
+   "src": "Copernicus EMS EMSR668",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR668",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 139,
+    "state": "descending",
+    "post": "2023-05-25T05:40:07.829581Z",
+    "pre": "2023-05-13T05:40:07.528350Z"
+   },
+   "orbit": 139
+  },
+  {
+   "id": "emsr665-1",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Prijedor（ボスニア・ヘルツェゴビナ）",
+   "date": "2023-05-18",
+   "bbox": [
+    16.6873,
+    44.7741,
+    16.8393,
+    44.8826
+   ],
+   "src": "Copernicus EMS EMSR665",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR665",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 51,
+    "state": "descending",
+    "post": "2023-05-19T04:55:02.953836Z",
+    "pre": "2023-05-07T04:55:02.272983Z"
+   },
+   "orbit": 51
+  },
+  {
+   "id": "emsr665-2",
+   "region": "海外",
+   "name": "Flood in Bosnia and Herzegovina",
+   "place": "Bihac（ボスニア・ヘルツェゴビナ）",
+   "date": "2023-05-18",
+   "bbox": [
+    16.035,
+    44.6427,
+    16.1867,
+    44.7512
+   ],
+   "src": "Copernicus EMS EMSR665",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR665",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 124,
+    "state": "descending",
+    "post": "2023-05-24T05:03:14.585318Z",
+    "pre": "2023-05-12T05:03:14.072819Z"
+   },
+   "orbit": 124
+  },
+  {
+   "id": "emsr664-1",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Forlì（イタリア）",
+   "date": "2023-05-17",
+   "bbox": [
+    11.8547,
+    44.2424,
+    12.0053,
+    44.351
+   ],
+   "src": "Copernicus EMS EMSR664",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR664",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-22T05:19:58.610817Z",
+    "pre": "2023-05-10T05:19:57.807607Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr664-2",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Lugo（イタリア）",
+   "date": "2023-05-17",
+   "bbox": [
+    11.7366,
+    44.4353,
+    11.8877,
+    44.5439
+   ],
+   "src": "Copernicus EMS EMSR664",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR664",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-22T05:19:58.610817Z",
+    "pre": "2023-05-10T05:19:57.807607Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr664-3",
+   "region": "海外",
+   "name": "Flood in Italy",
+   "place": "Castel Bolognese（イタリア）",
+   "date": "2023-05-17",
+   "bbox": [
+    11.7067,
+    44.2567,
+    11.8398,
+    44.3383
+   ],
+   "src": "Copernicus EMS EMSR664",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR664",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-22T05:19:58.610817Z",
+    "pre": "2023-05-10T05:19:57.807607Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr662-1",
+   "region": "海外",
+   "name": "Flood in Uganda",
+   "place": "Nkozi（ウガンダ）",
+   "date": "2023-05-12",
+   "bbox": [
+    31.7147,
+    -0.017,
+    31.8225,
+    0.0916
+   ],
+   "src": "Copernicus EMS EMSR662",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR662",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 123,
+    "state": "descending",
+    "post": "2023-05-12T03:37:05.916463Z",
+    "pre": "2023-04-18T03:37:04.611146Z"
+   },
+   "orbit": 123
+  },
+  {
+   "id": "emsr659-1",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Spazzate-Sassatelli（イタリア）",
+   "date": "2023-05-04",
+   "bbox": [
+    11.7598,
+    44.4907,
+    11.911,
+    44.5992
+   ],
+   "src": "Copernicus EMS EMSR659",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR659",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-10T05:19:57.807607Z",
+    "pre": "2023-04-28T05:19:57.314357Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr659-2",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Lamone-Faenza（イタリア）",
+   "date": "2023-05-04",
+   "bbox": [
+    11.8711,
+    44.27,
+    11.9367,
+    44.2968
+   ],
+   "src": "Copernicus EMS EMSR659",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR659",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-10T05:19:57.807607Z",
+    "pre": "2023-04-28T05:19:57.314357Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr659-3",
+   "region": "海外",
+   "name": "Flood in Emilia-Romagna, Italy",
+   "place": "Bagnacavallo（イタリア）",
+   "date": "2023-05-04",
+   "bbox": [
+    11.925,
+    44.371,
+    12.0673,
+    44.4856
+   ],
+   "src": "Copernicus EMS EMSR659",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR659",
+   "see": "データベースから載せた水害で、結果は確かめていません。",
+   "pair": {
+    "orbit": 95,
+    "state": "descending",
+    "post": "2023-05-10T05:19:57.807607Z",
+    "pre": "2023-04-28T05:19:57.314357Z"
+   },
+   "orbit": 95
+  },
+  {
+   "id": "emsr657-1",
+   "region": "海外",
+   "name": "Flood in Daugava River valley, Latvia",
+   "place": "DaugavaRiver（ラトビア）",
+   "date": "2023-03-31",
+   "bbox": [
+    26.2461,
+    55.9994,
+    26.4391,
+    56.108
+   ],
+   "src": "Copernicus EMS EMSR657",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR657",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": {
+    "orbit": 58,
+    "state": "ascending",
+    "post": "2023-04-01T16:04:19.057849Z",
+    "pre": "2023-03-20T16:04:18.578268Z"
+   },
+   "orbit": 58
+  },
+  {
+   "id": "emsr663-1",
+   "region": "海外",
+   "name": "Flood in Mozambique",
+   "place": "Burnett（モザンビーク）",
+   "date": "2023-03-13",
+   "bbox": [
+    35.7847,
+    -15.3009,
+    35.8965,
+    -15.1924
+   ],
+   "src": "Copernicus EMS EMSR663",
+   "link": "https://rapidmapping.emergency.copernicus.eu/EMSR663",
+   "see": "データベースから載せた水害で、結果は確かめていません。地図を作った範囲が広いので、その真ん中の12km四方を入れています。地図で囲み直して調べられます。",
+   "pair": null
+  },
+  {
+   "id": "sekikawa-2022",
+   "region": "日本",
+   "name": "令和4年8月3日からの大雨",
+   "place": "荒川（新潟県村上市・関川村のあたり）",
+   "date": "2022-08-04",
+   "bbox": [
+    139.45,
+    38.03,
+    139.6,
+    38.12
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2022-08-03T20:43:14.935071Z",
+    "pre": "2022-07-22T20:43:14.140627Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "oishida-2020",
+   "region": "日本",
+   "name": "令和2年7月豪雨",
+   "place": "最上川（山形県大石田町のあたり）",
+   "date": "2020-07-28",
+   "bbox": [
+    140.32,
+    38.55,
+    140.42,
+    38.63
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 46,
+    "state": "descending",
+    "post": "2020-08-01T20:42:51.180864Z",
+    "pre": "2020-07-20T20:42:50.432839Z"
+   },
+   "orbit": 46
+  },
+  {
+   "id": "oppe-2019",
+   "region": "日本",
+   "name": "令和元年東日本台風（台風第19号）",
+   "place": "越辺川・都幾川（埼玉県川越市・東松山市のあたり）",
+   "date": "2019-10-12",
+   "bbox": [
+    139.4,
+    35.93,
+    139.52,
+    36.02
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 39,
+    "state": "ascending",
+    "post": "2019-10-12T08:41:34.939024Z",
+    "pre": "2019-09-30T08:41:48.762214Z"
+   },
+   "orbit": 39
+  },
+  {
+   "id": "ozu-2018",
+   "region": "日本",
+   "name": "平成30年7月豪雨",
+   "place": "肱川（愛媛県大洲市のあたり）",
+   "date": "2018-07-07",
+   "bbox": [
+    132.5,
+    33.48,
+    132.62,
+    33.56
+   ],
+   "src": "国土地理院の浸水推定図がある水害",
+   "see": "データベースから載せた水害で、結果は確かめていません。範囲は町のあたりの四角です。",
+   "pair": {
+    "orbit": 156,
+    "state": "ascending",
+    "post": "2018-07-09T09:13:43.338931Z",
+    "pre": "2018-06-15T09:13:50.268193Z"
+   },
+   "orbit": 156
+  }
+ ]
+}

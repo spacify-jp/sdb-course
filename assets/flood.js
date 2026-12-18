@@ -90,29 +90,41 @@
 
   // ---- 過去の水害を探して選ぶ（data/flood-events.json） ----
   var region = "";
+  var evMax = 60;
+  function md(d){ return +d.slice(5, 7) + "/" + +d.slice(8, 10); }
   function ymdJ(d){ return +d.slice(0, 4) + "年" + +d.slice(5, 7) + "月" + +d.slice(8) + "日"; }
   function evList(){
     var q = $("fl-q").value.trim().toLowerCase().replace(/[\s　]+/g, " ").split(" ").filter(Boolean);
+    var okOnly = $("fl-okonly").checked;
     var hit = EVENTS.filter(function(e){
       if (region && e.region !== region) return false;
+      if (okOnly && !e.ok) return false;
       var t = (e.name + " " + e.place + " " + e.region + " " + e.date.slice(0, 4) + "年 " + ymdJ(e.date) + " " + e.date).toLowerCase()
         .replace(/第/g, "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
       return q.every(function(w){ return t.indexOf(w.replace(/第/g, "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })) >= 0; });
     });
-    $("fl-evlist").innerHTML = hit.length ? hit.map(function(e){
-      return '<li><button type="button" data-id="' + esc(e.id) + '"' + (pref && pref.id === e.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b>' + esc(e.place) + "</b><span>" + esc(e.name) + "　" + ymdJ(e.date) + (e.region === "海外" ? "　海外" : "") + "</span></button></li>"; }).join("")
+    $("fl-evcount").textContent = "　" + hit.length + "件";
+    var shown = hit.slice(0, evMax);
+    $("fl-evlist").innerHTML = hit.length ? shown.map(function(e){
+      var tags = (e.ok ? '<i class="t-ok">解析できる</i>' : '<i class="t-no">前後の画像なし</i>') + (e.checked ? '<i class="t-chk">確かめた例</i>' : '<i class="t-un">未確認</i>');
+      var shot = e.pre && e.post ? "<span>撮影　前 " + md(e.pre) + "・後 " + md(e.post) + "（災害の日から" + Math.round((new Date(e.post) - new Date(e.date)) / 864e5) + "日後）</span>" : "";
+      return '<li><button type="button" data-id="' + esc(e.id) + '"' + (e.ok ? "" : " disabled") + (pref && pref.id === e.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><em>' + tags + "</em><b>" + esc(e.place) + "</b><span>" + esc(e.name) + "　" + ymdJ(e.date) + (e.region === "海外" ? "　海外" : "") + "</span>" + shot + "</button></li>"; }).join("")
+        + (hit.length > shown.length ? '<li class="more"><button type="button" id="fl-evmore">ほかの' + (hit.length - shown.length) + "件を見る</button></li>" : "")
       : "<li class=\"none\">見つかりませんでした。言葉を変えるか、地図で範囲を囲んで日付を入れてください。</li>";
-    [].forEach.call($("fl-evlist").querySelectorAll("button"), function(bt){ bt.onclick = function(){
+    if ($("fl-evmore")) $("fl-evmore").onclick = function(){ evMax += 60; evList(); };
+    [].forEach.call($("fl-evlist").querySelectorAll("button[data-id]"), function(bt){ bt.onclick = function(){
       pick(EVENTS.filter(function(e){ return e.id === bt.getAttribute("data-id"); })[0]); }; });
   }
   function pick(e){
     if (!e) return;
     pref = e; $("fl-date").value = e.date; openMap(); setBox(e.bbox, true);
-    $("fl-picked").textContent = e.place + "を選びました（" + e.name.replace(/（.*）/, "") + "）。" + e.see;
+    $("fl-picked").innerHTML = esc(e.place + "を選びました（" + e.name.replace(/（.*）/, "") + "）。" + e.see)
+      + (e.link ? '　<a href="' + esc(e.link) + '" target="_blank" rel="noopener">' + esc(e.src) + "の地図</a>" : (e.src ? "　" + esc(e.src) : ""));
     evList(); $("fl-run").scrollIntoView({behavior: "smooth", block: "center"});
   }
   function unpick(){ if (!pref) return; pref = null; $("fl-picked").textContent = ""; evList(); }
-  $("fl-q").addEventListener("input", evList);
+  $("fl-q").addEventListener("input", function(){ evMax = 60; evList(); });
+  $("fl-okonly").addEventListener("change", function(){ evMax = 60; evList(); });
   [].forEach.call(document.querySelectorAll(".fl-evtabs button"), function(bt){ bt.addEventListener("click", function(){
     region = bt.getAttribute("data-r");
     [].forEach.call(document.querySelectorAll(".fl-evtabs button"), function(x){ x.classList.toggle("on", x === bt); });

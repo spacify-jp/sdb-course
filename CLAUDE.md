@@ -366,3 +366,11 @@
 - 一覧は `data/free-reports.json`（status は draft か published）、本文は `data/reports/free/<id>.html`、PDF は `node scripts/free_report_pdf.mjs <id>`（下見は `--out`）。ページ・一覧 `reports/free/`・メニューは `scripts/reports.py` の `build_free_all` と `scripts/build.py` の `_report_menu` が json から作る
 - published にするのは佐藤さんの確認のあとだけ。数字は一次資料を開いて確かめたものだけ。社内の情報は載せない
 
+
+## 浸水域を調べる（学習用の無料ツール・試作。2026-12-18）
+
+- 佐藤さんの依頼「まず、浸水域解析だけで実装して」。地図で範囲（1〜200 km²）を囲み、災害の日を入れると、前後の Sentinel-1 の VV を比べて新しく水に覆われた範囲を推定する。ページは `lab/flood/`（`scripts/flood.py`、`assets/flood.js`・`flood.css`）
+- 計算はすべて見る人のブラウザの中。データは Microsoft Planetary Computer の `sentinel-1-rtc`（アカウント不要。STAC で探し、データ API の bbox の切り出し .npy で受け取る）。当社のサーバー・鍵・費用は使わない。外部送信はプライバシーポリシーの `#pc`
+- 手順は解析エンジニア講座 超入門の第5回と同じ（dB、5×5のメディアン、しきい値の初期値 −16 dB、後で水・前は水でない画素）。阿武隈川の例で第5回のノートブックとほぼ同じ面積（約1,730ha）になる。どちらかを変えたら、もう片方とそろえる
+- 学習用の無料の位置づけ。佐藤さんは衛星解析の事業者に勤めているので、有料の解析サービスとしては出さない。お金を取る形にする前に、必ず佐藤さんに確かめる。「避難や救助の判断に使わない」と「できないこと」を外さない
+- 試作のあいだは noindex でメニューに載せない（`scripts/flood.py` の `READY`）。植生の変化・水域・森林など、ほかのメニューは浸水域を確かめてから足す

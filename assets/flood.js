@@ -8,7 +8,8 @@
   var STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search";
   var DATA = "https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/";
   var MAX_KM2 = 200, MIN_KM2 = 1, MAX_PX = 1200, POST_DAYS = 12, PRE_DAYS = 48, TH0 = -16;
-  var EX = (window.FLOOD || {}).example;
+  var EX = (window.FLOOD || {}).example, EVENTS = (window.FLOOD || {}).events || [];
+  var pref = null;          // 一覧から選んだ災害（既定で比べる軌道 orbit と、見え方 see）
 
   var bbox = null;          // [西, 南, 東, 北]
   var map = null, rect = null, over = null, drawing = false, corner = null, ghost = null;
@@ -49,7 +50,7 @@
     map.on("click", function(e){
       if (!drawing) return;
       if (!corner) { corner = e.latlng; $("fl-tip").textContent = "もう1つの角を押してください。"; return; }
-      var c = corner; stopDraw();
+      var c = corner; stopDraw(); unpick();
       setBox([c.lng, c.lat, e.latlng.lng, e.latlng.lat]);
     });
     map.on("mousemove", function(e){
@@ -70,10 +71,43 @@
     $("fl-tip").textContent = "地図の上で、四角の1つめの角を押してください。"; map.getContainer().style.cursor = "crosshair";
   });
   $("fl-example").addEventListener("click", function(){
+    var ev = EVENTS.filter(function(e){ return e.date === EX.date && String(e.bbox) === String(EX.bbox); })[0];
+    if (ev) { pick(ev); return; }
     if (!EX) return;
     $("fl-date").value = EX.date; openMap(); setBox(EX.bbox, true);
   });
-  $("fl-date").addEventListener("input", ready);
+  $("fl-date").addEventListener("input", function(){ unpick(); ready(); });
+
+  // ---- 過去の水害を探して選ぶ（data/flood-events.json） ----
+  var region = "";
+  function ymdJ(d){ return +d.slice(0, 4) + "年" + +d.slice(5, 7) + "月" + +d.slice(8) + "日"; }
+  function evList(){
+    var q = $("fl-q").value.trim().toLowerCase().replace(/[\s　]+/g, " ").split(" ").filter(Boolean);
+    var hit = EVENTS.filter(function(e){
+      if (region && e.region !== region) return false;
+      var t = (e.name + " " + e.place + " " + e.region + " " + e.date.slice(0, 4) + "年 " + ymdJ(e.date) + " " + e.date).toLowerCase()
+        .replace(/第/g, "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      return q.every(function(w){ return t.indexOf(w.replace(/第/g, "").replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })) >= 0; });
+    });
+    $("fl-evlist").innerHTML = hit.length ? hit.map(function(e){
+      return '<li><button type="button" data-id="' + esc(e.id) + '"' + (pref && pref.id === e.id ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + '><b>' + esc(e.place) + "</b><span>" + esc(e.name) + "　" + ymdJ(e.date) + (e.region === "海外" ? "　海外" : "") + "</span></button></li>"; }).join("")
+      : "<li class=\"none\">見つかりませんでした。言葉を変えるか、地図で範囲を囲んで日付を入れてください。</li>";
+    [].forEach.call($("fl-evlist").querySelectorAll("button"), function(bt){ bt.onclick = function(){
+      pick(EVENTS.filter(function(e){ return e.id === bt.getAttribute("data-id"); })[0]); }; });
+  }
+  function pick(e){
+    if (!e) return;
+    pref = e; $("fl-date").value = e.date; openMap(); setBox(e.bbox, true);
+    $("fl-picked").textContent = e.place + "を選びました（" + e.name.replace(/（.*）/, "") + "）。" + e.see;
+    evList(); $("fl-run").scrollIntoView({behavior: "smooth", block: "center"});
+  }
+  function unpick(){ if (!pref) return; pref = null; $("fl-picked").textContent = ""; evList(); }
+  $("fl-q").addEventListener("input", evList);
+  [].forEach.call(document.querySelectorAll(".fl-evtabs button"), function(bt){ bt.addEventListener("click", function(){
+    region = bt.getAttribute("data-r");
+    [].forEach.call(document.querySelectorAll(".fl-evtabs button"), function(x){ x.classList.toggle("on", x === bt); });
+    evList(); }); });
+  evList();
   $("fl-date").max = new Date().toISOString().slice(0, 10);
 
   // ---- 進み具合 ----
@@ -148,7 +182,9 @@
       posts.forEach(function(p){ var m = pres.filter(function(q){ return q.orbit === p.orbit && q.state === p.state; }); if (m.length) pairs.push({post: p, pre: m[m.length - 1]}); });
       if (!pairs.length) throw new Error("後の画像はありましたが、同じ軌道で災害の日より前の画像が見つかりませんでした。日付を変えてみてください。");
       log("比べられる組が" + pairs.length + "つ見つかりました。");
-      return analyze(b, ev, pairs, 0);
+      var k0 = 0;
+      if (pref && pref.date === ev) pairs.some(function(p, i){ if (p.post.orbit === pref.orbit) { k0 = i; return true; } return false; });
+      return analyze(b, ev, pairs, k0);
     }).catch(function(e){ fail(e.message || "解析できませんでした。通信の状態を確かめて、もう一度お試しください。"); })
       .then(function(){ btn.disabled = false; ready(); });
   });
@@ -237,6 +273,7 @@
     if (c.valid < .95) s.push("<p class=\"warn\">囲んだ範囲の約" + fmt((1 - c.valid) * 100) + "%は、前か後の画像にデータがなく、数えていません。</p>");
     var t15 = count(-15).flood, t18 = count(-18).flood;
     s.push("<p>しきい値は " + dbTxt(R.th) + " です。−15 dB にすると約" + fmt(t15) + " ha、−18 dB にすると約" + fmt(t18) + " ha になり、決め方しだいで面積は大きく変わります。</p>");
+    if (pref && pref.date === R.ev && String(pref.bbox) === String(R.b)) s.unshift('<p class="fl-evnote"><b>' + esc(pref.place) + "（" + esc(pref.name) + "）</b>　" + esc(pref.see) + "</p>");
     $("fl-report").innerHTML = s.join("");
     var rows = [-14, -15, -16, -17, -18, -19, -20].map(function(t){ return "<tr" + (t === R.th ? ' class="on"' : "") + "><th>" + dbTxt(t) + "</th><td>約" + fmt(count(t).flood) + " ha</td></tr>"; });
     $("fl-sens").innerHTML = "<caption>しきい値と、新しく水に覆われた面積</caption>" + rows.join("");

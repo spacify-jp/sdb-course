@@ -11,9 +11,27 @@
 - 結果の説明はページの中で決まった文で出し、「サットAIに聞く」で ai/?q= に結果を渡して読み方を聞ける
 """
 
+import json
+from pathlib import Path
+
 READY = False   # 試作のあいだは False（noindex・メニューに載せない）
 
+MENU = [("flood", "lab/flood/", "浸水域"), ("buildings", "lab/buildings/", "新しい建物・造成地")]
+
+
+def lab_menu(r, on):
+    """解析ツールのメニューの切り替え（lab/ の各ページの上に出す）"""
+    return '<nav class="fl-menu" aria-label="解析のメニュー">' + "".join(
+        f'<a href="{r}{u}"' + (' class="on" aria-current="page"' if k == on else "") + f'>{t}</a>' for k, u, t in MENU) + "</nav>"
+
+
 EXAMPLE = {"name": "2019年 台風19号の阿武隈川（宮城県角田市のあたり）", "bbox": [140.74, 37.92, 140.88, 38.02], "date": "2019-10-12"}
+
+
+def events(root):
+    """過去の水害の一覧（data/flood-events.json）"""
+    f = Path(root) / "data" / "flood-events.json"
+    return json.loads(f.read_text(encoding="utf-8"))["events"] if f.exists() else []
 
 
 def build(b):
@@ -22,10 +40,11 @@ def build(b):
     lead = "地図で範囲を囲み、大雨や台風の日を入れると、その前後のレーダー衛星の画像を比べて、新しく水に覆われた範囲を推定します。登録なし・無料の学習用のツールです。"
     body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "浸水域を調べる")), "学習用の無料ツール（試作）") + f"""
 <div class="wrap fl-wrap">
+{lab_menu(r, "flood")}
 <div class="fl-note"><b>学習用の無料ツール（試作）です。</b>無料で公開されている衛星データ（Sentinel-1）を、公開されている決まった手順で解析します。結果は推定で、精度は確かめていません。<b>避難や救助の判断には使わないでください。</b>災害のときは、自治体と気象庁の情報に従ってください。</div>
 
 <section class="fl-step" id="fl-s1"><h2><span>1</span>調べる範囲を囲む</h2>
-<p class="fl-lead">「地図を開く」を押し、「範囲を描く」のあと、地図の上で四角の2つの角を順に押します。広さは 1〜200 km² まで（市町村の一部くらい）です。</p>
+<p class="fl-lead">「地図を開く」を押し、「範囲を描く」のあと、地図の上で四角の2つの角を順に押します。広さは 1〜200 km² まで（市町村の一部くらい）です。過去の災害を調べるときは、次の2で選ぶと範囲も入ります。</p>
 <div class="fl-row"><button type="button" class="btn line" id="fl-open">地図を開く</button>
 <button type="button" class="btn line" id="fl-example">例を入れる（{b.esc(EXAMPLE["name"])}）</button></div>
 <div class="fl-map-wrap" id="fl-map-wrap" hidden>
@@ -35,9 +54,14 @@ def build(b):
 <p class="fl-aoi" id="fl-aoi" aria-live="polite">まだ範囲がありません。</p>
 </section>
 
-<section class="fl-step" id="fl-s2"><h2><span>2</span>災害の日を入れる</h2>
-<p class="fl-lead">川があふれた日か、大雨・台風がいちばん強かった日を入れます。この日より前の画像と、この日から12日のうちの画像を比べます。</p>
-<div class="fl-row"><label for="fl-date" class="fl-lab">災害の日</label><input type="date" id="fl-date" min="2015-01-01"></div>
+<section class="fl-step" id="fl-s2"><h2><span>2</span>災害を選ぶか、日を入れる</h2>
+<p class="fl-lead">過去の水害から選ぶと、範囲と日付が入ります。言葉（川・県・年・台風など）で探せます。自分で囲んだ範囲を調べるときは、下の「災害の日」に、川があふれた日か、大雨・台風がいちばん強かった日を入れます。この日より前の画像と、この日から12日のうちの画像を比べます。</p>
+<div class="fl-ev">
+  <div class="fl-row"><label for="fl-q" class="fl-lab">災害を探す</label><input type="search" id="fl-q" placeholder="例　台風19号、千曲川、2020、海外" autocomplete="off">
+  <span class="fl-evtabs" role="group" aria-label="地域"><button type="button" class="on" data-r="">すべて</button><button type="button" data-r="日本">日本</button><button type="button" data-r="海外">海外</button></span></div>
+  <ul class="fl-evlist" id="fl-evlist"></ul>
+</div>
+<div class="fl-row"><label for="fl-date" class="fl-lab">災害の日</label><input type="date" id="fl-date" min="2015-01-01"><span class="fl-picked" id="fl-picked"></span></div>
 </section>
 
 <section class="fl-step" id="fl-s3"><h2><span>3</span>解析する</h2>
@@ -91,7 +115,7 @@ def build(b):
 </details>
 </div>
 <noscript><p class="wrap">このツールは JavaScript を使います。</p></noscript>
-<script>window.FLOOD = {{"example": {{"bbox": {EXAMPLE["bbox"]}, "date": "{EXAMPLE["date"]}"}}}};</script>"""
+<script>window.FLOOD = {json.dumps({"example": {"bbox": EXAMPLE["bbox"], "date": EXAMPLE["date"]}, "events": events(b.ROOT)}, ensure_ascii=False)};</script>"""
     extra = (f'<link rel="stylesheet" href="{r}assets/vendor/leaflet-1.9.4/leaflet.css">\n'
              f'<link rel="stylesheet" href="{r}assets/flood.css">\n'
              + ("" if READY else '<meta name="robots" content="noindex">\n'))

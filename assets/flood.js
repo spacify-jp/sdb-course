@@ -46,7 +46,10 @@
     if (!window.L) { $("fl-aoi").textContent = "地図を読み込めませんでした。「例を入れる」は使えます。"; return; }
     $("fl-map-wrap").hidden = false; $("fl-open").hidden = true;
     map = L.map("fl-map", {doubleClickZoom: false}).setView([36.2, 138.3], 5);
-    L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {maxZoom: 18, attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(map);
+    var att = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+    var base = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {maxZoom: 18, attribution: att}).addTo(map);
+    var photo = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", {maxZoom: 18, attribution: att});
+    L.control.layers({"地図": base, "写真（日本）": photo}, null, {position: "topright"}).addTo(map);
     map.on("click", function(e){
       if (!drawing) return;
       if (!corner) { corner = e.latlng; $("fl-tip").textContent = "もう1つの角を押してください。"; return; }
@@ -60,6 +63,13 @@
     });
     if (bbox) setBox(bbox, true);
     if (run) showLayer();
+  }
+  // 結果が出たら、地図を結果の欄に移す（結果と地図を並べて見られるように。2026-12-18 佐藤さん「解析結果を画像で確認できないの？」）
+  function placeMap(inResult){
+    var w = $("fl-map-wrap"), to = inResult ? $("fl-rmap") : $("fl-s1");
+    if (w.parentNode !== to) { if (inResult) to.appendChild(w); else to.insertBefore(w, $("fl-aoi")); }
+    $("fl-maphere").hidden = !inResult;
+    if (map) map.invalidateSize();
   }
   function stopDraw(){ drawing = false; corner = null; if (ghost) { map.removeLayer(ghost); ghost = null; }
     $("fl-draw").classList.remove("on"); $("fl-draw").setAttribute("aria-pressed", "false"); $("fl-tip").textContent = "";
@@ -173,7 +183,7 @@
   // ---- 解析 ----
   $("fl-run").addEventListener("click", function(){
     var b = bbox.slice(), ev = $("fl-date").value, btn = this;
-    btn.disabled = true; $("fl-log").innerHTML = ""; $("fl-err").hidden = true; $("fl-result").hidden = true;
+    btn.disabled = true; $("fl-log").innerHTML = ""; $("fl-err").hidden = true; $("fl-result").hidden = true; placeMap(false);
     log("画像を探しています…");
     Promise.all([search(b, day(ev, 0), day(ev, POST_DAYS + 1)), search(b, day(ev, -PRE_DAYS), day(ev, 0))]).then(function(res){
       var posts = groups(res[0]), pres = groups(res[1]);
@@ -220,8 +230,8 @@
       var a = R.as[i], b = R.bs[i], o = i * 4;
       if (kind === "flood") {
         if (isNaN(a) || isNaN(b) || a >= th) continue;
-        if (b < th) { d[o] = 31; d[o + 1] = 95; d[o + 2] = 153; d[o + 3] = 200; }
-        else { d[o] = 230; d[o + 1] = 57; d[o + 2] = 70; d[o + 3] = 215; }
+        if (b < th) { d[o] = 18; d[o + 1] = 49; d[o + 2] = 79; d[o + 3] = 150; }   // 前から水（紺）
+        else { d[o] = 64; d[o + 1] = 190; d[o + 2] = 255; d[o + 3] = 140; }      // 新しく水（薄い透明な水色。2026-12-18 佐藤さんの依頼）
       } else {
         var v = kind === "after" ? a : b; if (isNaN(v)) continue;
         var g = Math.max(0, Math.min(255, (v + 25) / 25 * 255)); d[o] = d[o + 1] = d[o + 2] = g; d[o + 3] = 255;
@@ -279,7 +289,8 @@
     $("fl-sens").innerHTML = "<caption>しきい値と、新しく水に覆われた面積</caption>" + rows.join("");
     var q = "浸水域を調べるツールで、" + R.ev + " の災害の前後を Sentinel-1 で比べました。北緯" + R.b[1].toFixed(3) + "〜" + R.b[3].toFixed(3) + "、東経" + R.b[0].toFixed(3) + "〜" + R.b[2].toFixed(3) + " の範囲で、しきい値 " + dbTxt(R.th) + " のとき、新しく水に覆われたと推定した範囲は約" + fmt(c.flood) + " ha でした（−15 dB で約" + fmt(t15) + " ha、−18 dB で約" + fmt(t18) + " ha）。前の画像は " + jst(R.pre.date) + "、後の画像は " + jst(R.post.date) + " です。この結果をどう読み、何に気をつけて確かめればよいか教えてください。";
     $("fl-ai").href = ROOT + "ai/?q=" + encodeURIComponent(q);
-    hist(); if (!map) openMap(); else { showLayer(); map.fitBounds([[R.b[1], R.b[0]], [R.b[3], R.b[2]]], {padding: [20, 20]}); }
+    hist(); if (!map) openMap(); placeMap(true);
+    if (map) { showLayer(); map.fitBounds([[R.b[1], R.b[0]], [R.b[3], R.b[2]]], {padding: [20, 20]}); }
     $("fl-result").scrollIntoView({behavior: "smooth", block: "start"});
   }
   var thTimer = null;
@@ -295,7 +306,7 @@
     var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(canvasOf("after"), 0, 0); ctx.globalAlpha = .85; ctx.drawImage(canvasOf("flood"), 0, 0); ctx.globalAlpha = 1;
     var cc = count(R.th); ctx.fillStyle = "#12314f"; ctx.font = "bold 15px sans-serif";
-    ctx.fillText("浸水の推定（赤）　約" + fmt(cc.flood) + " ha　しきい値 " + dbTxt(R.th) + "　前 " + jst(R.pre.date) + "　後 " + jst(R.post.date), 8, R.H + 24);
+    ctx.fillText("浸水の推定（水色）　約" + fmt(cc.flood) + " ha　しきい値 " + dbTxt(R.th) + "　前 " + jst(R.pre.date) + "　後 " + jst(R.post.date), 8, R.H + 24);
     ctx.font = "12px sans-serif"; ctx.fillStyle = "#5b6b7c";
     ctx.fillText("学習用の推定で、精度は確かめていません。Contains modified Copernicus Sentinel data " + $("fl-year").textContent + ". RTC via Microsoft Planetary Computer.", 8, R.H + 48);
     var a = document.createElement("a"); a.download = "flood-" + R.ev + ".png"; a.href = c.toDataURL("image/png"); a.click();

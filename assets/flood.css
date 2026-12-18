@@ -23,7 +23,9 @@
 .fl-layers{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14.5px}
 .fl-legend{font-size:13.5px;color:var(--muted);margin:4px 0 14px}
 .fl-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
-.lg-f{background:#e63946}.lg-w{background:#1f5f99}
+.lg-f{background:rgba(64,190,255,.55);border:1px solid #2aa7e6}.lg-w{background:#12314f}
+#fl-rmap .fl-map-wrap{margin:6px 0 16px}
+.fl-maphere{font-size:14px;color:var(--sub,#5b6b7c)}
 .fl-report{background:var(--soft);border-radius:var(--r2);padding:14px 18px;font-size:15.5px;line-height:1.85}
 .fl-report p{margin:0 0 8px}.fl-report p:last-child{margin:0}
 .fl-report .warn{color:var(--ng)}

@@ -58,6 +58,7 @@ def build(b):
   <div id="fl-map" class="fl-map" role="application" aria-label="範囲を描く地図"></div>
 </div>
 <p class="fl-aoi" id="fl-aoi" aria-live="polite">まだ範囲がありません。</p>
+<p class="fl-maphere" id="fl-maphere" hidden>地図は下の「結果」の欄に移しました。<a href="#fl-result">結果の地図へ</a></p>
 </section>
 
 <section class="fl-step" id="fl-s2"><h2><span>2</span>災害を選ぶか、日を入れる</h2>
@@ -85,7 +86,8 @@ def build(b):
   <label><input type="radio" name="fl-layer" value="before"> 前の画像</label>
   <label><input type="radio" name="fl-layer" value="none"> 地図だけ</label>
 </div>
-<p class="fl-legend"><i class="lg-f"></i>新しく水に覆われたと推定した所　<i class="lg-w"></i>前から水だった所（川・池など。数えない）</p>
+<p class="fl-legend"><i class="lg-f"></i>新しく水に覆われたと推定した所（水色）　<i class="lg-w"></i>前から水だった所（川・池など。数えない）</p>
+<div id="fl-rmap"></div>
 <div class="fl-report" id="fl-report"></div>
 <div class="fl-th">
   <h3>しきい値を変えてみる</h3>

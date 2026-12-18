@@ -68,7 +68,7 @@ def build_free(b, scripts, it):
     links = "".join(f'<a class="btn line" href="{r}{esc(u)}">{esc(t)}</a>' for u, t in nx.get("links", []))
     d = it.get("date", "")
     when = f"{d[:4]}年{int(d[5:7])}月" if len(d) >= 7 else ""
-    body = b.pagehead(title, it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界・市場レポート"), (f"{r}{FREE_LIST}", "無料レポート")), "Report") + f"""
+    body = b.pagehead(title, it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界レポート"), (f"{r}{FREE_LIST}", "無料レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">
 <p class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 22px">{dl}{refs}</p>
 {ai_top}
@@ -91,9 +91,9 @@ def build_free_all(b, scripts):
     if not items:
         return
     path = FREE_LIST + "index.html"; r = b.rel(path)
-    body = b.pagehead("無料レポート", "衛星と宇宙のビジネスを、比較表と出典つきでまとめています。新しいものを順に足していきます。登録なしで読めて、PDFは社内での共有や印刷にもお使いいただけます。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Free reports") + f"""
+    body = b.pagehead("無料レポート", "衛星と宇宙のビジネスを、比較表と出典つきでまとめています。新しいものを順に足していきます。登録なしで読めて、PDFは社内での共有や印刷にもお使いいただけます。", ((r, "トップ"), (f"{r}reports/", "業界レポート")), "Free reports") + f"""
 <div class="wrap" style="padding-top:30px;padding-bottom:60px"><div class="lt-cards">{free_cards(b, r, items)}</div>
-<p class="lt-note">業界ごとの詳しいレポートは<a href="{r}reports/">業界・市場レポート</a>へ。</p></div>"""
+<p class="lt-note">業界ごとの詳しいレポートは<a href="{r}reports/">業界レポート</a>へ。</p></div>"""
     b.pub_page(path, "無料レポート　衛星と宇宙のビジネスを出典つきで", "衛星と宇宙のビジネスを、比較表と出典つきでまとめた無料レポート。登録なしで読めて、PDFをダウンロードできます。", body, "reports/", page="reports", scripts=scripts)
 
 
@@ -102,7 +102,7 @@ def build(b):
     esc, rel, pub_page, pagehead = b.esc, b.rel, b.pub_page, b.pagehead
     scripts = ("assets/store.js", "assets/sync.js", "assets/reports.js")
 
-    # 業界・市場レポートのトップ（2026-12-14 佐藤さんの決定。上は「私たちについて」と同じ帯）
+    # 業界レポートのトップ（2026-12-14 佐藤さんの決定。上は「私たちについて」と同じ帯）
     # 一言 → 市場レポートの一部公開 → 業界マップ（一部モザイク）→ 4分野のタブで業界別レポート → AI に聞く → 無料の要約版 → 見放題のボタン → 法人
     path = "reports/index.html"; r = rel(path)
     items = reps.get("items", [])
@@ -186,7 +186,7 @@ def build(b):
 <p style="font-size:13px;color:var(--muted)">会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。法人版は請求書払いもできます。前に個人版（月額・1業界の買い切り）を申し込んだ方は、今までどおり読めます。</p>
 <p id="rp-msg" role="status" style="font-size:13px"></p></div></div></section>
 {tjs}"""
-    pub_page(path, "業界・市場レポート　衛星データの業界別レポートと業界マップ", "観測・測位・通信・気象の4分野で、業界ごとに衛星データの使い道と市場を出典つきでまとめたレポート。市場レポートの一部と業界マップは無料。会員プラン（月額1,480円）で全文、法人版はお見積もり。", body, "reports/", page="reports", scripts=scripts)
+    pub_page(path, "業界レポート　衛星データの業界別レポートと業界マップ", "観測・測位・通信・気象の4分野で、業界ごとに衛星データの使い道と市場を出典つきでまとめたレポート。市場レポートの一部と業界マップは無料。会員プラン（月額1,480円）で全文、法人版はお見積もり。", body, "reports/", page="reports", scripts=scripts)
 
     build_free_all(b, scripts)
 
@@ -196,7 +196,7 @@ def build(b):
         if not f.exists():
             continue
         path = f"reports/{it['id']}/index.html"; r = rel(path)
-        body = pagehead(f"{it['title']}（無料の要約版）", it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
+        body = pagehead(f"{it['title']}（無料の要約版）", it.get("lead", ""), ((r, "トップ"), (f"{r}reports/", "業界レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px"><p style="margin:0 0 18px"><a class="btn line" href="{r}reports/read/?id={esc(it['id'])}&amp;sample=1">見出しごとに区切った、読みやすい画面で読む</a></p><article class="prose">{f.read_text(encoding="utf-8")}</article>
 {free_box(r, it)}<section class="panel" style="margin-top:24px"><p style="margin:0 0 10px">全文（市況の一覧、価格の目安、導入の進め方、出典の一覧）は会員プラン（月額1,480円）で読めます。社内で共有したいときは法人版をどうぞ。</p>
 <p class="row" style="gap:8px;flex-wrap:wrap;margin:0"><a class="btn gold" href="{r}reports/">会員プラン・法人版を見る</a><a class="btn line" href="{r}feedback/?from=report-{esc(it['id'])}">このレポートへのご意見</a></p></section></div>"""
@@ -231,7 +231,7 @@ def build(b):
     free = {it["id"]: {"title": it["title"], **it["free"]} for it in reps.get("items", []) if it.get("free") and it.get("ready")}
     if free:
         path = "reports/request/index.html"; r = rel(path)
-        body = pagehead("業界の方へ　レポートの全文を受け取る", "その業界で働く方は、無料の登録と会社名で、業界別レポートの全文を読み、PDFで保存できます。", ((r, "トップ"), (f"{r}reports/", "業界・市場レポート")), "Report") + f"""
+        body = pagehead("業界の方へ　レポートの全文を受け取る", "その業界で働く方は、無料の登録と会社名で、業界別レポートの全文を読み、PDFで保存できます。", ((r, "トップ"), (f"{r}reports/", "業界レポート")), "Report") + f"""
 <div class="narrow" style="padding-top:30px;padding-bottom:60px">
 <section class="panel" id="rq-box"><h3 id="rq-title" style="margin:0 0 6px">読み込んでいます…</h3><p id="rq-who" style="margin:0 0 12px;color:var(--muted)"></p>
 <div id="rq-form" hidden>

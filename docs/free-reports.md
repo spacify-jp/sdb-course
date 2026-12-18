@@ -16,8 +16,8 @@
 | `data/free-reports.json` | 一覧。status は draft（作業中。サイトに出さない）か published（公開）。新しいものを上に足す |
 | `data/reports/free/<id>.html` | 本文（見出しは h2、要点は `div.point`、表は table） |
 | `assets/dl/<名前>.pdf` | PDF。`node scripts/free_report_pdf.mjs <id>` で作る |
-| `scripts/reports.py` | `build_free_all`。公開のページ（json の path）と一覧 `reports/free/`、業界・市場レポートのトップの「無料で読めるレポート」 |
-| `scripts/build.py` | `_report_menu`。上のメニュー「業界・市場レポート」の「分野をまたぐ」に、新しい2本と一覧 |
+| `scripts/reports.py` | `build_free_all`。公開のページ（json の path）と一覧 `reports/free/`、業界レポートのトップの「無料で読めるレポート」 |
+| `scripts/build.py` | `_report_menu`。上のメニュー「業界レポート」の「分野をまたぐ」に、新しい2本と一覧 |
 
 ページの場所は `reports/<短い英語>/`（例 `reports/world/`）。サットAIに聞くのボタン・PDF・参考資料へのボタン・ご意見の入口は自動で付く。
 

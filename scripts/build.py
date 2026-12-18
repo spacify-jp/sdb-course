@@ -236,9 +236,12 @@ SCENES = [("新しい分野", "衛星データのことを、社内で聞ける�
           ("業界の事例", "担当業界の最新活用事例が少ない",
            "衛星データの活用事例は増えていますが、自分の担当業界の新しい事例を探すのは手間がかかります。公開資料をもとに、業界ごとの活用事例とニュースを、出典つきで整理しています。",
            [("articles/", "業界から事例を探す"), ("articles/all/", "新しい活用事例とニュース"), ("reports/", "業界別レポート")])]
-# 上のメニュー（2026-12-14 佐藤さんの決定）。私たちについて → AI に聞く → 学ぶ → 業界・市場レポート → 法人の方へ → ニュース（いちばん下）
+# 上のメニュー（2026-12-14 佐藤さんの決定）。私たちについて → AI に聞く → 学ぶ → 業界レポート → 法人の方へ → ニュース（いちばん下）
 # 学ぶ・レポート・ニュースの中は、衛星の4分野（観測・測位・通信・気象）の見出しで分ける。1つのページが複数の分野に出てよい（コピーはしない）
-PUB_NAV = [("about/", "私たちについて"), ("ai/", "サットAIにきく"), ("courses/", "学ぶ"), ("reports/", "業界・市場レポート"), ("business/", "法人の方へ"), ("news/", "ニュース")]
+# 2026-12-19 佐藤さんの指示で、学ぶの次に「衛星データ解析」（lab/。学ぶには含めない）、「業界レポート」は「業界レポート」に。
+# ニュースと言語は、いちばん右の「…」にまとめ、押すと開く（MORE_NAV。nav_links）
+PUB_NAV = [("about/", "私たちについて"), ("ai/", "サットAIにきく"), ("courses/", "学ぶ"), ("lab/", "衛星データ解析"), ("reports/", "業界レポート"), ("business/", "法人の方へ")]
+MORE_NAV = ("news/", "ニュース")
 FIELDS = [("eo", "観測"), ("gnss", "測位"), ("com", "通信"), ("wx", "気象")]
 FIELD_NAME = dict(FIELDS + [("cross", "分野をまたぐ"), ("pol", "政策")])
 _CERTS = {c["id"]: c for c in certs.load(ROOT)["certs"]}
@@ -259,12 +262,12 @@ def _field_row(cid, title):
     return (f"courses/{cid}/", c["title"], "公開中") if c else ("", title, "準備中")
 
 
-LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")] + ([("lab/flood/", "浸水域を調べる（無料ツール）", "無料")] if flood.READY else [])),
+LEARN_MENU = [("eo", [("courses/sdb/", "サテライトデータビジネス検定 対策講座", "公開中"), _cert_row("analysis"), _field_row("eo-basic", "地球観測の基礎講座")]),
               ("gnss", [_field_row("gnss-basic", "衛星測位（GNSS・みちびき）の基礎講座"), _field_row("gnss-biz", "測位ビジネス活用講座")]),
               ("com", [_field_row("satcom-basic", "衛星通信の基礎講座"), _field_row("satcom-biz", "衛星通信ビジネス活用講座")]),
               ("wx", [_field_row("wx-basic", "気象衛星の基礎講座"), _field_row("wx-data", "気象データ活用講座")]),
               ("cross", [_cert_row("marketer"), _field_row("satdev-basic", "衛星開発の基礎講座"), _field_row("space-dc", "データセンター衛星の基礎講座"), _field_row("space-transport", "宇宙輸送の技術とビジネス講座"), ("career/intro/", "宇宙業界の仕事入門", "無料")])]
-# 分野ごとの業界（業界・市場レポートの中）。観測は data/reports.json の公開中のレポートと、業界から事例を探す（articles/）
+# 分野ごとの業界（業界レポートの中）。観測は data/reports.json の公開中のレポートと、業界から事例を探す（articles/）
 REPORT_FIELD_INDUSTRIES = {"gnss": "建設・農機の自動運転・物流・ドローン", "com": "海運・山間地と離島・災害時の通信・IoT", "wx": "エネルギー・農業・小売・航空と海運"}
 
 
@@ -289,8 +292,18 @@ def _report_menu():
 REPORT_MENU = _report_menu()
 NEWS_MENU = [(k, [(f"news/?f={k}", f"{n}のニュース", "")]) for k, n in FIELDS] + [("cross", [("news/?f=pol", "政策の解説", ""), ("agencies/", "宇宙機関の新しい動き", "ESA・NASA・JAXA・ISRO")])]
 # (メニュー, 上に置く「トップへ」の行)。学ぶは「学ぶ」を押せばトップに行くので、トップへの行は置かない（佐藤さんの指示）
-NAV_MENUS = {"courses/": (LEARN_MENU, ""), "reports/": (REPORT_MENU, "業界・市場レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}
-NAV_ALIAS = {"articles/": "reports/"}   # 業界から事例を探す（articles/）は、業界・市場レポートの中
+# 衛星データ解析（lab/。2026-12-19 佐藤さんの指示「衛星データ解析のメニューを追加」「データ解析は、学ぶに含めないで」）。
+# 公開中のツール（flood.LAB_READY）だけをリンクにし、試作のものは出さない。InSAR（地面の動き）は別の作業で準備中
+INSAR_ROW = ("", "地面の動きを調べる（InSAR）", "準備中")
+ANALYSIS_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れると、レーダー衛星の前後の画像から浸水域を推定します。",
+                 "lab/buildings/": "光学衛星の2つの年の画像を比べて、新しい建物や造成地の候補を探します。",
+                 "lab/veg/": "2つの時期の NDVI（植物の多さ）を計算して比べます。",
+                 "lab/burn/": "火事の焼け跡や伐採の跡を、前後の画像の比べ方で探します。",
+                 "lab/water/": "水域と雪の広がりを、光学衛星の画像から数えます。",
+                 "lab/landcover/": "土地被覆の地図から、森・畑・建物などの面積を数えます。"}
+ANALYSIS_MENU = [("eo", [(u, t + "を調べる", "無料") for k, u, t in flood.MENU if flood.LAB_READY.get(k)] + [INSAR_ROW])]
+NAV_MENUS = {"courses/": (LEARN_MENU, ""), "lab/": (ANALYSIS_MENU, "衛星データ解析のトップへ"), "reports/": (REPORT_MENU, "業界レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}
+NAV_ALIAS = {"articles/": "reports/", "news/": "more"}   # 業界から事例を探す（articles/）は、業界レポートの中
 CARET = '<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>'
 
 
@@ -306,7 +319,7 @@ def field_rows(groups, r):
 
 
 def nav_links(r, active=""):
-    """公開側の上部メニュー。学ぶ・業界・市場レポート・ニュースは、カーソルを合わせると4分野ごとの中身が開く。
+    """公開側の上部メニュー。学ぶ・業界レポート・ニュースは、カーソルを合わせると4分野ごとの中身が開く。
     スマホでは右の ∨ を押すと開く（項目の名前を押すと、それぞれのトップへ行く）"""
     active = NAV_ALIAS.get(active, active)
     out = []
@@ -317,13 +330,33 @@ def nav_links(r, active=""):
             continue
         groups, top = NAV_MENUS[u]
         toplink = f'<a class="dd-top" href="{r}{u}">{top} →</a>' if top else ""
-        side = " dd-r" if u in ("reports/", "news/") else ""
+        side = " dd-r" if u in ("reports/", "business/") else ""
         out.append(f'<div class="dd nav-dd{side}"><a href="{r}{u}"{cur} aria-haspopup="true">{t}{CARET}</a>'
                    f'<button type="button" class="dd-tog" aria-expanded="false" aria-label="{t}の中を開く" '
                    f'onclick="var d=this.parentNode;d.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',d.classList.contains(\'open\'))">{CARET}</button>'
-                   f'<div class="dd-menu dd-fields" role="menu">{toplink}<div class="dd-grid">{field_rows(groups, r)}</div></div></div>')
-    out.append(intl.lang_menu(r, "ja", ico))   # 言語の切り替え（右上のメニューのいちばん右）
+                   f'<div class="dd-menu dd-fields" role="menu">{toplink}<div class="dd-grid{" one" if len(groups) == 1 else ""}">{field_rows(groups, r)}</div></div></div>')
+    out.append(more_menu(r, active == "more"))   # ニュースと言語は「…」の中（押すと開く）
     return "".join(out)
+
+
+MORE_JS = ("<script>document.addEventListener('click',function(e){document.querySelectorAll('.more-dd.open').forEach(function(d){"
+           "if(!d.contains(e.target)){d.classList.remove('open');d.querySelector('.more-btn').setAttribute('aria-expanded','false')}})});"
+           "document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.more-dd.open').forEach(function(d){d.classList.remove('open')})});</script>")
+
+
+def more_menu(r, cur=False):
+    """いちばん右の「…」（2026-12-19 佐藤さんの指示「言語とニュースを…みたいに表記して、クリックして開けるように」）。
+    カーソルを合わせても開かず、押したときだけ開く。中はニュース（4分野）と言語の切り替え。スマホのメニューでは「ニュース・言語」と出す"""
+    u, t = MORE_NAV
+    groups, top = NAV_MENUS[u]
+    news = (f'<p class="dd-head">{t}</p><a class="dd-top" href="{r}{u}">{top} →</a>'
+            f'<div class="more-news">{field_rows(groups, r)}</div>')
+    langs = f'<p class="dd-head">言語 / Language</p><div class="more-lang">{intl.lang_items(r, "ja")}</div>'
+    cc = " is-cur" if cur else ""
+    return (f'<div class="dd more-dd{cc}"><button type="button" class="more-btn" aria-haspopup="true" aria-expanded="false" aria-label="ニュースと言語"'
+            f' onclick="var d=this.parentNode;d.classList.toggle(\'open\');this.setAttribute(\'aria-expanded\',d.classList.contains(\'open\'))">'
+            f'<span class="more-dots" aria-hidden="true">…</span><span class="more-lbl">ニュース・言語</span>{CARET}</button>'
+            f'<div class="dd-menu more-menu" role="menu">{news}{langs}</div></div>{MORE_JS}')
 
 
 def pub_page(path, title, desc, body, active="", extra_head="", page="", scripts=()):
@@ -350,7 +383,7 @@ def pub_foot(r):
   <div><a class="logo" href="{r}">{LOGO}<span><b>{SITE_NAME}</b><small>{BRAND_COPY}</small></span></a>
     <p style="margin:14px 0 0;max-width:26em">衛星データのことを社内で聞ける人がいないとき、ひとりで学ぶとき、学んだことを名刺や履歴書に書きたいときに。衛星データの講座と、検定の準備をまとめています。</p></div>
   <div><h4>学ぶ</h4><ul><li><a href="{r}courses/">学ぶ</a></li><li><a href="{r}courses/sdb/">検定対策講座</a></li><li><a href="{r}exam/">試験情報と勉強法</a></li><li><a href="{r}career/">宇宙業界で働きたい方へ</a></li><li><a href="{r}glossary/">用語集</a></li><li><a href="{r}my/">学習ページ</a></li></ul></div>
-  <div><h4>業界・市場レポート</h4><ul><li><a href="{r}reports/">業界・市場レポート</a></li><li><a href="{r}articles/">業界から事例を探す</a></li><li><a href="{r}news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
+  <div><h4>業界レポート</h4><ul><li><a href="{r}reports/">業界レポート</a></li><li><a href="{r}articles/">業界から事例を探す</a></li><li><a href="{r}news/">ニュース</a></li><li><a href="{r}articles/cases/">活用事例</a></li><li><a href="{r}articles/reports/">市場レポート</a></li><li><a href="{r}videos/">動画</a></li></ul></div>
   <div><h4>私たちについて</h4><ul><li><a href="{r}about/">私たちについて</a></li><li><a href="{r}about/#policy">中立性の方針</a></li><li><a href="{r}ai/">サットAIに聞く</a></li><li><a href="{r}business/">法人の方へ</a></li><li><a href="{r}space/">サットSPACE（交流の場）</a></li><li><a href="{r}faq/">よくある質問</a></li><li><a href="{r}partner/">紹介パートナー（アフィリエイト）</a></li><li><a href="{r}contact/">お問い合わせ</a></li></ul></div>
   <p class="fine"><a href="{r}legal/">特定商取引法に基づく表示</a>　<a href="{r}privacy/">プライバシーポリシー</a>　<a href="{r}terms/">利用規約</a>　<a href="{r}feedback/">ご意見を送る</a>　<a href="https://note.com/s_to_decision" target="_blank" rel="noopener">note</a><br>運営会社　Spacify合同会社（{SITE_NAME}）</p>
 </div></footer>"""
@@ -385,7 +418,7 @@ def team_data():
 
 def team_band(r=""):
     """運営・監修メンバーの帯（data/team.json）。紺の見出しの帯の中に置く。show が false なら何も出さない。
-    トップ・学ぶ・各講座・業界・市場レポート・市場を読むに出す（2026-12-16 佐藤さんの依頼。機関の名前は在籍の確認がとれたものだけ）"""
+    トップ・学ぶ・各講座・業界レポート・市場を読むに出す（2026-12-16 佐藤さんの依頼。機関の名前は在籍の確認がとれたものだけ）"""
     p = ROOT / "data" / "team.json"
     t = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     if not (t.get("show") or os.environ.get("TEAM_PREVIEW")) or not t.get("orgs"):
@@ -435,7 +468,7 @@ AB_ORBITS = """<svg class="ab-orbits" viewBox="0 0 800 800" aria-hidden="true" f
 
 
 def ab_hero(r, eyebrow, h1, lead, extra="", team=False):
-    """「私たちについて」と同じ見出しの帯（紺の背景に回る軌道）。学ぶ・業界・市場レポートのトップでも使う（2026-12-14）"""
+    """「私たちについて」と同じ見出しの帯（紺の背景に回る軌道）。学ぶ・業界レポートのトップでも使う（2026-12-14）"""
     return f"""<section class="ab-hero">{AB_ORBITS}
   <div class="wrap"><div class="crumbs"><a href="{r}">トップ</a></div><p class="eyebrow">{eyebrow}</p>
   <h1>{h1}</h1>
@@ -1260,6 +1293,7 @@ def glossary_page(o, n):
 def build_public(o, arts, vids):
     n = counts(o)
     learn_top(o)
+    lab_top()
 
     # 講座紹介（検定対策講座）
     path = "courses/sdb/index.html"; r = rel(path)
@@ -1533,15 +1567,14 @@ def course_cards(r):
 
 
 
-# ---------------------------------------------------------------- 学ぶ・業界・市場レポートのトップ（2026-12-14）
+# ---------------------------------------------------------------- 学ぶ・業界レポートのトップ（2026-12-14）
 FIELD_LEAD = {"eo": "地球を撮る衛星の画像とデータ。光学とSARで何がわかり、何がわからないかから。",
               "gnss": "GNSS・みちびきで、位置と時刻を知る。建設・農機・物流・ドローンの自動化を支える分野です。",
               "com": "宇宙を経由してつなぐ。山間地・離島・海の上や、災害で地上の回線が切れたときに。",
               "wx": "ひまわりなどの気象衛星と、気象データ。エネルギー・小売・農業の判断に使われます。"}
 # 準備中の講座・レポートの予約（data/waitlist.json に同じ id がある）
 FIELD_WAIT = {"eo": "course-eo-basic", "gnss": "course-gnss", "com": "course-satcom", "wx": "course-weather"}
-COURSE_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れると、レーダー衛星の前後の画像から浸水域を推定します。登録なし・無料。",
-               "courses/sdb/": "シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。第1〜2章は無料。",
+COURSE_DESC = {"courses/sdb/": "シラバスの6科目を11章で。章ごとの練習問題と、予想問題（模擬試験2回）つき。第1〜2章は無料。",
                "career/intro/": "業界の地図、仕事の種類、今の経験との対応、学ぶ順番。6ステップ・登録なしで読めます。"} | {f"courses/{k}/": c["card"] for k, c in _FIELD_COURSES.items()}
 
 
@@ -1589,6 +1622,23 @@ def lt_card(r, u, t, st, desc="", wait="", pace=None):
                 f'{f"<p>{esc(desc)}</p>" if desc else ""}{pc}<em>くわしく見る →</em></a>')
     w = f'<a class="lt-wait" href="{r}waitlist/?p={wait}">できたら知らせてもらう →</a>' if wait else ""
     return f'<div class="lt-card soon"><span class="lt-st">{esc(st)}</span><b>{esc(t)}</b>{f"<p>{esc(desc)}</p>" if desc else ""}{w}</div>'
+
+
+def lab_top():
+    """衛星データ解析のトップ（lab/。2026-12-19 佐藤さんの指示。学ぶとは別のメニュー）。公開中のツールと、準備中の InSAR"""
+    path = "lab/index.html"; r = rel(path)
+    rows = ANALYSIS_MENU[0][1]
+    cards = "".join(lt_card(r, u, t, "無料・登録なし" if u else st, ANALYSIS_DESC.get(u, "")) for u, t, st in rows if u)
+    cards += lt_card(r, "", INSAR_ROW[1], "準備中", "2回のレーダーの観測の「ずれ」から、地震や地盤沈下で地面がどれだけ動いたかを調べます。能登半島地震の例から用意しています。")
+    body = ab_hero(r, "Analysis", "衛星データを、<br>自分の手で解析する。",
+                   "地図で範囲を選ぶと、無料で公開されている衛星データをブラウザの中で解析します。登録なし・無料の学習用のツールです。") + f"""
+<section class="ab-sec"><div class="wrap"><p class="eyebrow">Tools</p><h2>解析のツール</h2>
+<p class="ab-sub">結果は決まった手順での推定で、現地で確かめたものではありません。避難や救助の判断には使わず、自治体と気象庁の情報に従ってください。</p>
+<div class="lt-cards">{cards}</div>
+<p class="lt-note">解析のしくみをコードから学ぶときは、<a href="{r}courses/analysis/">衛星データ解析エンジニア講座（超入門）</a>へ。結果の読み方は<a href="{r}ai/">サットAI</a>に聞けます。</p></div></section>"""
+    pub_page(path, "衛星データ解析　浸水域などを無料で解析する学習用のツール",
+             "地図で範囲を選ぶと、Sentinel-1・Sentinel-2 などの無料の衛星データをブラウザの中で解析します。浸水域を調べるツールを公開中、InSAR（地面の動き）は準備中。登録なし・無料。",
+             body, "lab/", page="labtop")
 
 
 def learn_top(o):

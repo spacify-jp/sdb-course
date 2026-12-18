@@ -33,7 +33,7 @@ def build(b):
             "fields": FIELD_NAMES, "items": d["items"]}
     flag = ('<div class="ut-flag"><b>見本</b>　この中身は形を決めるための仮の例で、実証の結果ではありません</div>' if sample else "")
     body = f"""{b.pagehead("衛星データの使いどきカレンダー", "時期と業界を選ぶと、衛星データの使い道が出ます。色は衛星の種類（地球観測・衛星測位・気象衛星・衛星通信）です。",
-                       crumbs=((r, "トップ"), (r + "reports/", "業界・市場レポート"), (r + "articles/", "市場を読む"), ("", "使いどきカレンダー")), eyebrow="Calendar")}
+                       crumbs=((r, "トップ"), (r + "reports/", "業界レポート"), (r + "articles/", "市場を読む"), ("", "使いどきカレンダー")), eyebrow="Calendar")}
 {flag}
 <section class="sec ut-sec"><div class="wrap">
 <div class="ut-tabs"><div class="ut-row ut-months" id="ut-m" role="tablist" aria-label="年と月"></div>

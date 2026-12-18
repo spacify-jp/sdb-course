@@ -1166,7 +1166,7 @@ html:not([lang="ja"]){--font:"Helvetica Neue",Arial,"Hiragino Sans","Hiragino Ka
 .plan-banner li{font-size:12.5px;background:#fff;border:1px solid var(--line);padding:2px 10px;border-radius:99px}
 .plan-banner .pb-go{font-size:14px;font-weight:700;color:var(--main)}
 
-/* ---------- 学ぶ・業界・市場レポートのトップ（courses/・reports/。2026-12-14） ---------- */
+/* ---------- 学ぶ・業界レポートのトップ（courses/・reports/。2026-12-14） ---------- */
 .lt-price{display:inline-block;margin:22px 0 0;padding:10px 20px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);font-size:clamp(17px,2vw,22px);font-weight:800;color:#fff}
 .lt-price b{font-size:1.6em;color:var(--gold);margin:0 2px}.lt-price em{font-style:normal;color:var(--gold)}
 .ab-sec h2+.lt-starts,.ab-sec h2+.lt-cards{margin-top:22px}
@@ -1428,3 +1428,27 @@ a.lt-start:hover,a.lt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28
 .prose table.matrix tbody tr>:nth-child(10){background:#fdf5e1}
 .prose table.matrix thead tr>:nth-child(10){background:#f6e2b0}
 .prose .matrix-hint{font-size:13px;color:var(--muted);margin:0 0 4px}
+
+/* ---- 上のメニューのいちばん右の「…」（ニュースと言語。2026-12-19）。カーソルでは開かず、押すと開く */
+.more-btn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:8px 12px;border-radius:var(--r);cursor:pointer;white-space:nowrap}
+.more-btn:hover,.more-dd.open .more-btn,.more-dd.is-cur .more-btn{color:var(--main);background:var(--main-soft)}
+.more-dots{font-size:18px;line-height:1;letter-spacing:.05em}
+.more-lbl{display:none}
+.more-dd .dd-caret{transform:none !important}
+.more-dd.open .dd-caret{transform:rotate(180deg) !important}
+.more-dd .more-menu,.more-dd:hover .more-menu,.more-dd:focus-within .more-menu{display:none}
+.more-dd.open .more-menu{display:block}
+.more-dd .more-menu{left:auto;right:0;transform:none;width:min(360px,92vw)}
+.more-dd .dd-head{display:block !important}
+.more-dd .more-news .dd-grp{padding:0 0 2px}
+.more-dd .more-lang{border-top:1px solid var(--line2);padding-top:2px}
+@media (max-width:900px){
+  .more-dd{display:block}
+  .more-btn{width:100%;justify-content:space-between;padding:10px 12px;font-size:14px}
+  .more-dots{display:none}
+  .more-lbl{display:inline}
+  .more-dd .dd-caret{display:block;width:14px;height:14px}
+  .more-dd .more-menu,.more-dd:hover .more-menu{display:none;width:auto}
+  .more-dd.open .more-menu{display:block}
+}
+.dd-grid.one{grid-template-columns:minmax(290px,1fr)}

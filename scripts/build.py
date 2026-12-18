@@ -32,6 +32,7 @@ import space  # サットSPACE（事業と人の交流の場）。space/・space
 import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import buildings  # 新しい建物・造成地を調べる（学習用の無料ツール・試作）。lab/buildings/（scripts/buildings.py、assets/buildings.js）
 import answers  # みんなの疑問（answers/。scripts/answers.py、data/answers.json。2026-12-18）
+import maps  # 月ごとの地図（NO2・海の色。学習用の無料ツール・試作）。lab/no2/・lab/ocean/（scripts/maps.py、assets/maps.js、画像は assets/maps/）
 import insar  # 地面の動きを調べる（InSAR の例。学習用の無料ツール・試作）。lab/insar/（scripts/insar.py、assets/insar.js）
 import lab  # 植物・焼け跡・水域と雪・土地の使われ方を調べる（学習用の無料ツール・試作）。lab/veg/ など（scripts/lab.py、assets/lab.js）
 import flood  # 浸水域を調べる（学習用の無料ツール）。lab/flood/（scripts/flood.py、assets/flood.js）
@@ -302,6 +303,8 @@ ANALYSIS_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れ
                  "lab/water/": "水域と雪の広がりを、光学衛星の画像から数えます。",
                  "lab/ash/": "噴火の前後の画像を比べて、火山灰で植物が覆われた所の候補を探します。",
                  "lab/rice/": "レーダー衛星の4〜9月の画像を並べて、水田の候補と田植えのころを推定します。",
+                 "lab/no2/": "Sentinel-5P が測った二酸化窒素の月ごとの平均を、日本のまわりの地図と都市ごとのグラフで見ます。",
+                 "lab/ocean/": "Sentinel-3 が測った海の色から、植物プランクトンの多さの月ごとの移り変わりを見ます。",
                  "lab/landcover/": "土地被覆の地図から、森・畑・建物などの面積を数えます。",
                  "lab/insar/": "2回のレーダーの観測の「ずれ」から、能登半島地震で地面がどれだけ動いたかを地図で見ます。"}
 ANALYSIS_MENU = [("eo", [(u, t + "を調べる", "無料") for k, u, t in flood.MENU if flood.LAB_READY.get(k)])]
@@ -2799,6 +2802,7 @@ def main():
     buildings.build(sys.modules[__name__])
     lab.build(sys.modules[__name__])
     insar.build(sys.modules[__name__])
+    maps.build(sys.modules[__name__])
     space.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")

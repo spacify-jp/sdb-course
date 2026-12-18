@@ -21,9 +21,14 @@ BUILDINGS_READY = True   # 新しい建物・造成地。2026-12-19 佐藤さん
 
 MENU = [("flood", "lab/flood/", "浸水域"), ("buildings", "lab/buildings/", "新しい建物・造成地"),
         ("veg", "lab/veg/", "植物の育ち（NDVI）"), ("burn", "lab/burn/", "焼け跡・伐採"), ("water", "lab/water/", "水域と雪"), ("ash", "lab/ash/", "火山の降灰域"), ("rice", "lab/rice/", "田植えと稲の育ち"),
-        ("landcover", "lab/landcover/", "土地の使われ方"), ("insar", "lab/insar/", "地面の動き（InSAR）")]
+        ("landcover", "lab/landcover/", "土地の使われ方"), ("no2", "lab/no2/", "大気の汚れ（NO2）"), ("ocean", "lab/ocean/", "海の色（植物プランクトン）"), ("insar", "lab/insar/", "地面の動き（InSAR）")]
 # 試作（False）のページは noindex で、公開のページの切り替えにも出さない。植物・焼け跡・水域と雪・土地の使われ方は scripts/lab.py（2026-12-19）
-LAB_READY = {"insar": True, "flood": READY, "buildings": BUILDINGS_READY, "veg": True, "burn": True, "water": True, "ash": True, "rice": True, "landcover": True}
+LAB_READY = {"insar": True, "flood": READY, "buildings": BUILDINGS_READY, "veg": True, "burn": True, "water": True, "ash": True, "rice": True, "landcover": True, "no2": True, "ocean": True}
+# 月ごとの地図は、画像（assets/maps/<no2|chl>/index.json）があるときだけ出す
+from pathlib import Path as _P
+for _k, _d in (("no2", "no2"), ("ocean", "chl")):
+    if not (_P(__file__).resolve().parent.parent / "assets" / "maps" / _d / "index.json").exists():
+        LAB_READY[_k] = False
 
 
 def lab_menu(r, on):

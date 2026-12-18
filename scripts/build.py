@@ -1082,7 +1082,7 @@ HERO_DOORS = [
         ("業界別レポート", "reports/"), ("仕事入門（無料）", "learn/career/")]),
     ("会社・チームで使う", "内容と人数に合わせてお見積もり", "business/", "法人の方へ", [
         ("チームライセンス", "business/#g2"), ("法人研修", "business/#g2"), ("社内勉強会", "business/#g2"),
-        ("説明用スライド", "business/#g1"), ("団体受験", "business/#quote"), ("要件の相談（RFI・RFP）", "business/#rfp")]),
+        ("説明用スライド", "business/#g1"), ("団体受験", "business/?plan=learn&item=exam_marketer#quote"), ("要件の相談（RFI・RFP）", "business/#rfp")]),
     ("サットAIに聞く", "講座と記事をもとに、出典つきで答えます", "ai/", "聞いてみる", [
         ("学習コーチ", "ai/?mode=study"), ("キャリア相談", "ai/?mode=career"), ("衛星・データ選び", "ai/?mode=select"),
         ("活用事例さがし", "ai/?mode=cases"), ("PoC設計", "ai/?mode=poc")]),
@@ -1714,6 +1714,9 @@ def business_body(r):
     plan_js = json.dumps({pid: {"name": name, "items": [s for s, _ in its if s in P], "qty": {s: q for s, q in its}}
                           for pid, _, _, name, *_r, its in PLANS} | {"muni": {"name": "自治体の職員研修", "items": ["municipal_training"], "qty": {}},
                                                                      "none": {"name": "まだ決めていない", "items": [], "qty": {}}}, ensure_ascii=False)
+    # ほかのページのボタン（業界別レポートの法人版・団体受験など）から来たとき、押したものがフォームに選ばれているように（2026-12-18 成長の打ち手）。
+    # business/?plan=<プラン>&item=<品目>&about=<業界など>#quote
+    item_js = json.dumps({s: p["item"] for s, p in P.items() if "停止" not in str(p["price"])}, ensure_ascii=False)
 
     return f"""<div class="pk-band" id="services"><div class="wrap">
 <p class="bz-kicker">Plans</p><h2 class="bz-h">3つの入り方から選ぶ</h2>
@@ -1757,7 +1760,12 @@ def business_body(r):
 (function(){{
   var $ = function(i){{ return document.getElementById(i); }};
   var form = $("qf"), SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8";
-  var PLANS = {plan_js};
+  var PLANS = {plan_js}, ITEMS = {item_js};
+  var pre = new URLSearchParams(location.search), want = pre.get("item") || "", about = (pre.get("about") || "").replace(/[<>"']/g, "").slice(0, 60);
+  var p0 = form.querySelector('input[name="q-plan"][value="' + (pre.get("plan") || "").replace(/[^a-z]/g, "") + '"]');
+  if (p0) p0.checked = true;
+  if (!ITEMS.hasOwnProperty(want)) want = "";
+  if (want) $("q-msg").value = (about ? ITEMS[want].replace(/（[^）]*）$/, "") : ITEMS[want]) + (about ? "（" + about + "）" : "") + "について\\n";
   // プランのボタンを押すと、下のフォームのプランが選ばれる
   document.querySelectorAll("[data-plan]").forEach(function(b){{
     b.addEventListener("click", function(){{ var x = form.querySelector('input[name="q-plan"][value="' + b.getAttribute("data-plan") + '"]'); if (x) x.checked = true; }});
@@ -1776,6 +1784,7 @@ def business_body(r):
     if (bad) {{ var f1 = form.querySelector(".bad input"); if (f1) f1.focus(); return; }}
     var pick = form.querySelector('input[name="q-plan"]:checked'), plan = PLANS[pick ? pick.value : "none"];
     var items = plan.items.map(function(s){{ var it = {{sku: s}}; if (s === "advisory") it.months = 1; else it.qty = plan.qty[s] || 1; return it; }});
+    if (want && plan.items.indexOf(want) < 0) items.unshift({{sku: want, qty: 1}});
     var msg = "プラン　" + plan.name + ($("q-msg").value.trim() ? "\\n" + $("q-msg").value.trim() : "");
     var b = $("q-send"); b.disabled = true; b.textContent = "送信しています…"; $("q-fail").style.display = "none";
     fetch(SB + "/rest/v1/quote_requests", {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}},

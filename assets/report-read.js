@@ -79,7 +79,7 @@ getBody().then(html => {
     disclaimer: (sample ? "<b>無料の要約版です。</b>" : "<b>ご購入者・会員・業界の方として受け取った方の、ご本人の利用に限ります。</b>社内で共有するときは法人版をご利用ください。") +
       "見出しごとに区切って読めます。読んだ所は、このブラウザに記録されます。特定の事業者をすすめるものではありません。" + tools,
     chapters: [{id: "ch01", no: 1, title: meta.title, sections: steps.map(s => s.title)}],
-    footer: `<nav><a href="${ROOT}reports/">業界別レポートの一覧</a><a href="${ROOT}articles/">市場を読む</a><a href="${ROOT}business/#quote">法人版のお見積り</a><a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a><a href="${ROOT}terms/#report">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav><p>運営会社　Spacify合同会社（Satellite to Decision）</p>`,
+    footer: `<nav><a href="${ROOT}reports/">業界別レポートの一覧</a><a href="${ROOT}articles/">市場を読む</a><a href="${ROOT}business/?plan=explain&amp;item=report_corp&amp;about=${encodeURIComponent(meta.ind || "")}#quote">法人版のお見積り</a><a href="${ROOT}feedback/?from=report-${esc(id)}">このレポートへのご意見</a><a href="${ROOT}terms/#report">利用規約</a><a href="${ROOT}privacy/">プライバシーポリシー</a><a href="${ROOT}contact/">お問い合わせ</a></nav><p>運営会社　Spacify合同会社（Satellite to Decision）</p>`,
   };
   window.SDB_PRELOAD = [{id: "ch01", no: 1, title: meta.title, skill: "", storageKey: `sdb-report-${id}${sample ? "-sample" : ""}-v1`, steps, test: [], noSources: true}];
   if (!/^#ch01/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search + "#ch01");

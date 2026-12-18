@@ -7,6 +7,7 @@
 業界ごとのレポートの見どころは data/reports/<id>-teaser.json（{"points": [...], "map": [{"name", "show", "more"}], "pages": 50}）。無ければ出さない。
 """
 import json
+from urllib.parse import quote
 
 REPORT_PAGES = 50
 
@@ -257,7 +258,7 @@ div.ind:hover b{color:var(--main)}
         if rp and rp.get("ready"):
             # 目的ごとにボタンを分ける（1つのボタンに料金を全部書くと、スマホで画面からはみ出していた。2026-12-10）
             acts = (f'<a class="btn gold" href="{r}my/plan/">会員プランで読む（月額1,480円・全講座見放題）</a>'
-                    f'<a class="btn line" href="{r}business/#quote">法人プランの見積もりを依頼する</a>'
+                    f'<a class="btn line" href="{r}business/?plan=explain&amp;item=report_corp&amp;about={quote(i["name"])}#quote">法人プランの見積もりを依頼する</a>'
                     f'<a class="btn line" href="{r}reports/read/?id={esc(iid)}">本文を読む（会員の方）</a>'
                     '<p class="note">料金は税込です。会員プランは公開中のレポートをすべて読めて、全講座・PDF版・サットAIも使えます。いつでも解約できます。法人プランは社内で共有できる版で、お見積もりです。</p>')
             if rp.get("free"):   # その業界で働く人は、名乗って全文を受け取れる（2026-12-16。scripts/reports.py の reports/request/）

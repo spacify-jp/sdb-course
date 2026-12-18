@@ -1,0 +1,44 @@
+/* 浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（scripts/flood.py、assets/flood.js） */
+.fl-wrap{padding-top:26px;padding-bottom:60px;max-width:960px}
+.fl-note{background:#fff8e6;border:1px solid #f0d48a;border-radius:var(--r2);padding:14px 18px;font-size:14.5px;line-height:1.8;margin-bottom:26px}
+.fl-step{margin-bottom:28px}
+.fl-step h2,.fl-result h2{font-size:20px;color:var(--band);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.fl-step h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#fff;font-size:15px;flex:none}
+.fl-lead{color:var(--muted);font-size:14.5px;margin:0 0 12px}
+.fl-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.fl-lab{font-weight:700;font-size:15px}
+.fl-row input[type=date]{padding:9px 12px;border:1px solid #c9d3de;border-radius:var(--r);background:#fff;font:inherit}
+.fl-map-wrap{border:1px solid var(--line);border-radius:var(--r2);padding:10px;background:var(--soft);margin-top:10px}
+.fl-map{height:460px;border-radius:var(--r);z-index:0}
+@media (max-width:640px){.fl-map{height:360px}}
+#fl-draw.on{background:var(--gold);color:#2b1d00}
+.fl-tip{font-size:13.5px;color:var(--main-ink)}
+.fl-aoi{font-size:14px;color:var(--muted);margin:10px 0 0}
+.fl-aoi.ok{color:var(--main-ink);font-weight:700}
+.fl-aoi.bad{color:var(--ng)}
+.fl-log{font-size:14px;color:var(--muted);margin:10px 0 0;padding-left:1.4em}
+.fl-err{color:var(--ng);font-weight:700;margin:10px 0 0}
+.fl-result{border-top:3px solid var(--gold);padding-top:22px;margin:10px 0 30px}
+.fl-pick select{padding:8px 10px;border:1px solid #c9d3de;border-radius:var(--r);font:inherit;max-width:100%}
+.fl-layers{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14.5px}
+.fl-legend{font-size:13.5px;color:var(--muted);margin:4px 0 14px}
+.fl-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.lg-f{background:#e63946}.lg-w{background:#1f5f99}
+.fl-report{background:var(--soft);border-radius:var(--r2);padding:14px 18px;font-size:15.5px;line-height:1.85}
+.fl-report p{margin:0 0 8px}.fl-report p:last-child{margin:0}
+.fl-report .warn{color:var(--ng)}
+.fl-th{margin:24px 0}
+.fl-th h3,.fl-cant h3{font-size:17px;color:var(--band);margin:0 0 6px}
+#fl-hist{width:100%;max-width:640px;height:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+#fl-th{flex:1 1 220px;max-width:360px;accent-color:#e63946}
+#fl-th-v{font-weight:700;min-width:5em}
+.fl-sens{border-collapse:collapse;font-size:14px;margin-top:8px}
+.fl-sens caption{white-space:nowrap;text-align:left;font-size:13px;color:var(--muted);padding-bottom:4px}
+.fl-sens th,.fl-sens td{border:1px solid var(--line);padding:5px 14px;text-align:right}
+.fl-sens tr.on{background:#fdecee;font-weight:700}
+.fl-acts{margin:20px 0}
+.fl-cant{border:1px solid var(--line);border-radius:var(--r2);padding:14px 18px;font-size:14.5px}
+.fl-cant ul{margin:0;padding-left:1.3em;line-height:1.8}
+.fl-credit{font-size:12.5px;color:var(--faint);margin-top:12px}
+.fl-how{margin-top:20px;font-size:14.5px;line-height:1.8}
+.fl-how summary{cursor:pointer;font-weight:700;color:var(--main)}

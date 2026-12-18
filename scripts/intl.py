@@ -99,6 +99,26 @@ def head(code, title, desc, r, extra=""):
 """
 
 
+def members_box(M):
+    """営業の最初の連絡（英語）で招いた会社の人への説明。?from=mail-sales… か #members のときだけ見せる（ふだんは hidden）。
+    運営・監修の機関名は data/team.json から（show が false なら出さない）。2026-12-18 成長の打ち手"""
+    if not M:
+        return ""
+    team = ""
+    try:
+        T = json.loads((ROOT / "data" / "team.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        T = {}
+    if T.get("show") and T.get("orgs"):
+        names = [M.get("orgs_en", {}).get(o, o) for o in T["orgs"]]
+        orgs = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+        team = f'<h3>{esc(M["team_h"])}</h3><p>{esc(M["team"].format(orgs=orgs))}</p>'
+    offer = "".join(f"<li>{esc(x)}</li>" for x in M["offer"])
+    return (f'<section class="panel" id="members" hidden style="border:2px solid #e0a21b"><h2>{esc(M["h"])}</h2><p>{esc(M["lead"])}</p>'
+            f'<h3>{esc(M["ask_h"])}</h3><p>{esc(M["ask"])}</p><h3>{esc(M["offer_h"])}</h3><ul>{offer}</ul>'
+            f'<p class="note">{esc(M["fine"])}</p><h3>{esc(M["reply_h"])}</h3><p>{M["reply"]}</p>{team}</section>\n')
+
+
 def build_landing(B, code, S, course):
     """言語のトップ（講座の紹介・無料の範囲への入口・待機リスト・ご意見・プライバシー）"""
     path = f"{code}/index.html"
@@ -111,6 +131,7 @@ def build_landing(B, code, S, course):
     cards = "".join(f'<a class="i-card" href="{u}"><b>{esc(t)}</b><span>{esc(d)}</span><em>{esc(l)} →</em></a>' for u, t, d, l in S["cards"])
     nav = (f'<a href="learn/">{esc(S["nav_course"])}</a><a href="learn/#glossary">{esc(S["nav_glossary"])}</a>'
            f'<a href="learn/#quiz">{esc(S["nav_quiz"])}</a>{lang_menu(r, code, ico)}<a class="btn gold" href="learn/">{esc(S["nav_start"])}</a>')
+    members = members_box(S.get("members"))
     body = f"""<body class="pub intl" data-root="{r}">
 <header class="pub-head"><div class="in">
   <a class="logo" href="./">{B.LOGO}<span><b>{B.SITE_NAME}</b><small>{esc(S["brand"])}</small></span></a>
@@ -123,7 +144,7 @@ def build_landing(B, code, S, course):
   <p class="i-cta"><a class="btn gold" href="learn/">{esc(S["cta_start"])}</a><a class="btn line" href="learn/#quiz">{esc(S["cta_quiz"])}</a></p>
 </div></div>
 <div class="narrow i-body">
-<section><h2>{esc(S["h_free"])}</h2><div class="i-cards">{cards}</div></section>
+{members}<section><h2>{esc(S["h_free"])}</h2><div class="i-cards">{cards}</div></section>
 <section><h2>{esc(S["h_outline"])}</h2><p>{esc(S["outline_lead"])}</p><ol class="i-chapters">{chs}</ol></section>
 <section class="panel" id="waitlist"><h2>{esc(S["h_wait"])}</h2><p>{esc(S["wait_lead"])}</p>
   <div id="wl-box"><div class="field"><span>{esc(S["wait_email"])}</span><input id="wl-mail" type="email" autocomplete="email" maxlength="200" style="width:100%"></div>
@@ -143,6 +164,9 @@ def build_landing(B, code, S, course):
   const SB = "https://zwzmcagvyjtxgtvegcxn.supabase.co", KEY = "sb_publishable_AUMFuwOpyAwijRt2yg69fQ_KbHxvdd8", M = {json.dumps({k: S[k] for k in ("wait_bad", "wait_done", "wait_fail", "fb_empty", "fb_done", "fb_fail")}, ensure_ascii=False)};
   const post = (table, body) => fetch(SB + "/rest/v1/" + table, {{method: "POST", headers: {{apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal"}}, body: JSON.stringify(body)}});
   const $ = id => document.getElementById(id);
+  // 営業の最初の連絡から来た会社の人にだけ、招待の説明を出す（members_box）
+  const src = new URLSearchParams(location.search).get("from") || "";
+  if ($("members") && (/^mail-sales/.test(src) || location.hash === "#members")) {{ $("members").hidden = false; }}
   // 待機リスト（商品 {code}-course。人数は非公開のリポジトリが数える。できたら1回だけ知らせる）
   $("wl-send").onclick = () => {{
     const mail = $("wl-mail").value.trim(), note = $("wl-note").value.trim();

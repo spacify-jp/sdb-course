@@ -36,6 +36,10 @@ MAPS = {
         "ai": "Sentinel-5P の NO2 の月ごとの平均",
         "course": ("courses/wx-basic/", "大気を見る衛星を講座で学ぶ（気象衛星の基礎講座）"),
         "default": ["tokyo", "osaka", "shiretoko"],
+        # 色から値を読み戻すための決まり（非公開のリポジトリの ops/maps/monthly.py の NO2_RAMP と、値→色の式 sqrt(v/10) とそろえる）
+        "ramp": [[0.0, [255, 255, 204]], [0.25, [254, 217, 118]], [0.5, [253, 141, 60]], [0.75, [227, 26, 28]], [1.0, [128, 0, 38]]],
+        "scale": "sqrt10",
+        "town": "ほかの町は、上の地図でその場所を押すと、約12km 四方（0.125度）の1マスの移り変わりがグラフに加わります（地図の色から読み戻した目安で、上の都市の数字より粗くなります。地図の画像は色の数を減らしてあり、濃い所はまとめて同じ色になるので、その月のいちばん濃い色の所は「約○以上」と出て、点線は頭打ちになります）。",
     },
     "ocean": {
         "data": "chl",
@@ -61,6 +65,10 @@ MAPS = {
         "ai": "Sentinel-3 OLCI のクロロフィルa（海の色）の月ごとの平均",
         "course": ("courses/eo-basic/", "地球観測の衛星を講座で学ぶ（地球観測の基礎講座）"),
         "default": ["tokyo-bay", "sanriku", "kuroshio"],
+        # monthly.py の CHL_RAMP と、値→色の式（0.03〜30 の対数）とそろえる
+        "ramp": [[0.0, [49, 54, 149]], [0.2, [69, 117, 180]], [0.4, [116, 173, 209]], [0.55, [171, 221, 164]], [0.7, [254, 224, 139]], [0.85, [244, 109, 67]], [1.0, [165, 0, 38]]],
+        "scale": "log",
+        "town": "ほかの海は、上の地図でその場所を押すと、約4km 四方の1マスの移り変わりがグラフに加わります（地図の色から読み戻した目安で、上の海の数字より粗くなります。地図の画像は色の数を減らしてあり、その月のいちばん濃い色・薄い色の所は「約○以上」「約○以下」と出て、点線は頭打ちになります）。",
     },
 }
 
@@ -77,7 +85,8 @@ def _page(b, key, t, root):
     first, last = ks[0], ks[-1]
     span = f"{int(first[:4])}年{int(first[4:])}月から{int(last[:4])}年{int(last[4:])}月まで"
     cfg = {"data": t["data"], "box": idx["box"], "months": idx["months"], "places": idx["places"], "unit": t["unit"],
-           "default": t["default"], "ai": t["ai"], "sat": idx.get("sat", {}), "log": t["data"] == "chl"}
+           "default": t["default"], "ai": t["ai"], "sat": idx.get("sat", {}), "log": t["data"] == "chl",
+           "ramp": t["ramp"], "scale": t["scale"]}
     body = b.pagehead(t["title"], t["lead"], ((r, "トップ"), (r + "lab/", "衛星データ解析"), ("", t["title"])), "学習用の無料ツール（試作）") + f"""
 <div class="wrap fl-wrap">
 {lab_menu(r, key)}
@@ -95,7 +104,7 @@ def _page(b, key, t, root):
 </section>
 
 <section class="fl-step"><h2><span>2</span>場所ごとの移り変わりを見る</h2>
-<p class="fl-lead">{t["place_lead"]}名前を押すと、グラフに出し入れできます。</p>
+<p class="fl-lead">{t["place_lead"]}名前を押すと、グラフに出し入れできます。{t["town"]}</p>
 <div class="mp-places" id="mp-places"></div>
 <div id="mp-chart"></div>
 <div class="fl-row fl-acts">

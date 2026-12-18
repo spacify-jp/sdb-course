@@ -96,3 +96,10 @@
 .in-rdbu{background:linear-gradient(90deg,#053061,#4393c3,#f7f7f7,#d6604d,#67001f)}
 .lb-chart{width:100%;max-width:640px;height:auto;display:block;margin:4px 0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
 .lb-cap{font-size:13.5px;color:var(--muted);margin:10px 0 2px}
+/* 月ごとの地図（lab/no2/・lab/ocean/） */
+.mp-ctl select{min-width:9em}
+.mp-no2{background:linear-gradient(90deg,#ffffcc,#fed976,#fd8d3c,#e31a1c,#800026)}
+.mp-chl{background:linear-gradient(90deg,#313695,#4575b4,#74add1,#abdda4,#fee08b,#f46d43,#a50026)}
+.mp-places{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 8px;font-size:14.5px}
+.mp-pl{border-left:4px solid var(--c);padding-left:6px}
+.mp-chart{max-width:720px}

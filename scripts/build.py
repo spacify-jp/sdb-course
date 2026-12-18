@@ -1770,6 +1770,7 @@ def business_body(r):
   if (p0) p0.checked = true;
   if (!ITEMS.hasOwnProperty(want)) want = "";
   if (want) $("q-msg").value = (about ? ITEMS[want].replace(/（[^）]*）$/, "") : ITEMS[want]) + (about ? "（" + about + "）" : "") + "について\\n";
+  else if (about) $("q-msg").value = about + "について\\n";  // 品目の無い入口（要件の相談の鍵の画面など）
   // プランのボタンを押すと、下のフォームのプランが選ばれる
   document.querySelectorAll("[data-plan]").forEach(function(b){{
     b.addEventListener("click", function(){{ var x = form.querySelector('input[name="q-plan"][value="' + b.getAttribute("data-plan") + '"]'); if (x) x.checked = true; }});

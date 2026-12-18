@@ -134,6 +134,7 @@ def build(b):
 <li>前の画像のときにすでに水があった所（大雨の続いた日など）は、新しい浸水として数えません</li>
 <li>結果は推定です。実際の浸水の範囲は、国土地理院の浸水推定図や自治体の発表で確かめてください</li>
 </ul></div>
+<p class="fl-lead fl-work">仕事で浸水域を使いたいとき（決まった範囲を災害のたびに見る、街なかも含めて精度を確かめる、報告書に使うなど）は、会員プランの<a href="{r}business/rfp/?from=lab-flood">要件の相談（RFI・RFP）</a>で、見たいもの・範囲・時期・予算感を整理して相談できます。会社・団体での使い方は<a href="{r}business/?from=lab-flood#rfp">法人の方へ</a>にまとめています。</p>
 <p class="fl-credit">Contains modified Copernicus Sentinel data <span id="fl-year"></span>. Sentinel-1 RTC は Microsoft Planetary Computer から読み込み、このブラウザの中で計算しています。</p>
 </section>
 

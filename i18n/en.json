@@ -206,6 +206,28 @@
   "streak": "Study streak",
   "about_short": "About",
   "progress": "Progress",
-  "steps": "Steps"
+  "steps": "Steps",
+  "members": {
+   "_": "営業の最初の連絡（英語。非公開のリポジトリの ops/sales/template_en.md、佐藤さんが 2026-12-18 に承認）のリンク en/?from=mail-sales-en で来た会社の人にだけ、ページのいちばん上に出す。中身はメールの文と同じことだけ。メールの型を変えたら合わせる（2026-12-18 成長の打ち手）",
+   "h": "For the companies we invited: Premium Members",
+   "lead": "You may have come here from our email inviting your company to become a Satellite to Decision Premium Member. This is what the invitation means.",
+   "ask_h": "What we ask",
+   "ask": "Use our courses free of charge for your team, for example staff who work with Japanese customers or partners. There is no fee, no payment details are needed, and nothing renews automatically. Chapters 1 and 2 and the glossary are in English, below on this page; the full course is in Japanese.",
+   "offer_h": "What we offer in return, also free",
+   "offer": [
+    "A featured profile of your company on our Japanese site, written in Japanese and approved by you before it goes live",
+    "A listing on SatSPACE (in Japanese), where Japanese companies and professionals look for space and satellite-data partners",
+    "When a Japanese company asks us for the kind of data or service you provide, we pass your name and contact route to them"
+   ],
+   "fine": "The featured profile is clearly labelled as a Premium Member profile. It is not a ranking or an endorsement, and we cannot promise a number of enquiries.",
+   "reply_h": "How to reply",
+   "reply": "A short reply to our email with the right contact person is enough. You can also write to <a href=\"mailto:customer.hub@satellite-to-decision.com\">customer.hub@satellite-to-decision.com</a>. If you are not interested, no reply is needed and we will not follow up.",
+   "team_h": "Who we are",
+   "team": "Satellite to Decision is a Japanese service operated by Spacify LLC (Tokyo). Our team includes former and current members of {orgs}. None of these organizations runs or certifies Satellite to Decision. We operate in Germany, Canada, Japan and Taiwan.",
+   "orgs_en": {
+    "ゴールドマン・サックス": "Goldman Sachs",
+    "ブラックロック": "BlackRock"
+   }
+  }
  }
 }

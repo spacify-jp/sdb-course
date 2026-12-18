@@ -1635,7 +1635,8 @@ def lab_top():
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Tools</p><h2>解析のツール</h2>
 <p class="ab-sub">結果は決まった手順での推定で、現地で確かめたものではありません。避難や救助の判断には使わず、自治体と気象庁の情報に従ってください。</p>
 <div class="lt-cards">{cards}</div>
-<p class="lt-note">解析のしくみをコードから学ぶときは、<a href="{r}courses/analysis/">衛星データ解析エンジニア講座（超入門）</a>へ。結果の読み方は<a href="{r}ai/">サットAI</a>に聞けます。</p></div></section>"""
+<p class="lt-note">解析のしくみをコードから学ぶときは、<a href="{r}courses/analysis/">衛星データ解析エンジニア講座（超入門）</a>へ。結果の読み方は<a href="{r}ai/">サットAI</a>に聞けます。</p>
+<p class="lt-note">ツールは学習用です。仕事で使うとき（決まった範囲を続けて見る、精度を確かめる、報告書に使うなど）は、会員プランの<a href="{r}business/rfp/?from=lab-top">要件の相談（RFI・RFP）</a>で、見たいもの・範囲・時期を整理して相談できます。</p></div></section>"""
     pub_page(path, "衛星データ解析　浸水域などを無料で解析する学習用のツール",
              "地図で範囲を選ぶと、Sentinel-1・Sentinel-2 などの無料の衛星データをブラウザの中で解析します。浸水域を調べるツールを公開中、InSAR（地面の動き）は準備中。登録なし・無料。",
              body, "lab/", page="labtop")

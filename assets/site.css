@@ -58,6 +58,10 @@ button{cursor:pointer}
 .pub-nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border-radius:var(--r)}
 .pub-nav a:hover,.pub-nav a[aria-current]{color:var(--main);background:var(--main-soft)}
 .pub-nav .btn{margin-left:8px;color:#2b1d00}
+/* メニューの言葉を1行に保つ（パソコンの幅で「学/ぶ」「ニュー/ス」のように1字ずつ折り返していた。2026-12-18） */
+.pub-nav a{white-space:nowrap}
+@media (max-width:1120px){.pub-head .in{gap:12px}.pub-nav{gap:0}.pub-nav a{padding:8px 7px;font-size:13px}.pub-nav .btn{margin-left:4px;padding-left:10px;padding-right:10px}}
+@media (max-width:1040px){.pub-head .logo small{display:none}.pub-head .logo b{font-size:15px}.pub-nav a{padding:8px 5px;font-size:12.5px}}
 .menu-btn{display:none;margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:var(--r);height:40px;padding:0 12px;align-items:center;gap:6px;font-size:13px;font-weight:700}
 @media (max-width:900px){
   .pub-nav{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:8px 16px 16px;gap:2px}

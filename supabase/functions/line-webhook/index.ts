@@ -109,9 +109,13 @@ export function prefsText(st: State) {
 }
 
 // 送られた言葉から、することを決める（6桁のコード・学習案内と記事の配信の停止と再開・設定の確認）。関係ない言葉は null（サットAIへ）
-type Intent = { kind: "link"; code: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
+type Intent = { kind: "link"; code: string } | { kind: "fb"; text: string } | { kind: "on" | "off" | "art-on" | "art-off" | "all-off" | "prefs" };
 export function intent(text: string): Intent | null {
   const t = text.normalize("NFKC").trim();
+  // 「ご意見」で始まる言葉は、サイトのご意見の窓口（feedback/）と同じ survey 表に入れる（2026-12-18 成長の打ち手。
+  // サイトに「LINE でも受け付けています」と書いているのに、サットAIが答えて無料の回数を使い、運営に届いていなかった）
+  const f = t.match(/^[「『]?ご意見(?:です)?[」』]?[\s:、。,.\-ー]*([\s\S]*)$/);
+  if (f) return { kind: "fb", text: (f[1] || "").trim() };
   const m = t.match(/^(?:連携コード|コード)?\s*(\d{6})$/);   // サイトのボタンで開くと「連携コード 123456」が入っている
   if (m) return { kind: "link", code: m[1] };
   if (/^(記事停止|記事の?(配信)?を?(止める|停止)|ニュースを?(止める|停止))$/.test(t)) return { kind: "art-off" };
@@ -141,6 +145,21 @@ async function allOff(line: string, token: string) {
   const st = await state(line);
   await send(token, [{ type: "text", quickReply: quick(st),
     text: "火曜と金曜の記事の配信" + (st.daily === "none" ? "" : "と、毎朝の学習案内") + "を止めました。サットAIへの質問は、今までどおりこのトークで使えます。\nまた受け取るときは、下のボタンを押してください。" }]);
+}
+// ご意見（名前も LINE の id も残さない。サイトの feedback/ と同じ形。page は LINE）
+export const FB_URL = SITE + "feedback/?from=LINE";
+async function feedback(text: string, token: string) {
+  if (text.replace(/\s/g, "").length < 2) return send(token, [{ type: "text",
+    text: "「ご意見」に続けて、感想・要望・使いにくい所・本文や問題の誤りを書いて、1通で送ってください。\n例　ご意見　第2章の図の文字が小さくて読みにくい\n\nサイトからも送れます。\n" + FB_URL }]);
+  const SB = Deno.env.get("SUPABASE_URL")!, SR = keyOf("SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_SECRET_KEYS");
+  const r = await fetch(SB + "/rest/v1/survey", { method: "POST",
+    headers: { apikey: SR, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ kind: "fb", score: null, comment: Array.from("［LINE］" + text).slice(0, 500).join(""), page: "LINE" }) });
+  if (!r.ok) {
+    console.error("survey", r.status, await r.text());
+    return send(token, [{ type: "text", text: "いまご意見を受け取れませんでした。お手数ですが、サイトの窓口から送ってください。\n" + FB_URL }]);
+  }
+  await send(token, [{ type: "text", text: "ご意見を受け取りました。ありがとうございます。週2回の教材の見直しと、画面の改善に使います。\n（ご意見は、お名前や LINE のアカウントと結びつけずに保存しています。お返事が必要なときは、サイトのお問い合わせからお送りください）\n" + SITE + "contact/?from=LINE" }]);
 }
 async function prefs(line: string, token: string) {
   const st = await state(line);
@@ -241,6 +260,7 @@ async function handle(e: Ev) {
       ? "サイトの学習ページとつながりました。\n" + ON_TEXT
       : "コードが違うか、期限（30分）が切れています。サイトの「記録と設定」で「LINE とつなぐ」をもう一度押し、新しいコードを送ってください。\n" + SETTINGS }]);
   }
+  if (it.kind === "fb") return feedback(it.text, token);
   if (it.kind === "art-on" || it.kind === "art-off") return articles(line, it.kind === "art-on", token);
   if (it.kind === "all-off") return allOff(line, token);
   if (it.kind === "prefs") return prefs(line, token);

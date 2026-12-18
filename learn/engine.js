@@ -609,9 +609,11 @@ function fbLine(where){
 }
 // 分からない所を質問する・誤りを知らせる（質問のページに、章とステップの番号を入れて開く）
 // 社内に聞ける人がいない人（場面1）が、学んでいる最中に聞ける場所があると分かるように、質問できることを先に書く（2026-12-14）
+// 検定対策講座のほかは、講座の名前を頭に付ける（「第1章 s4」だけでは、答える側にどの講座か分からない。2026-12-18）
+const where = () => COURSE.single ? ch.title : `${CID === "sdb" || INTL ? "" : COURSE.title + " "}${chName(ch.no)}`;
 function reportLink(i){
   const s = ch.steps[i];
-  const ref = encodeURIComponent(`${COURSE.single ? ch.title : chName(ch.no)} ${s.id}`);
+  const ref = encodeURIComponent(`${where()} ${s.id}`);
   if (INTL) return `<p class="note" style="margin-top:14px"><a href="${LROOT}?from=${ref}#feedback">${tr("この内容の誤り・分かりにくい所を知らせる")}</a></p>`;
   return `<p class="note ask-line" style="margin-top:14px">分からない所があれば、<a href="${ROOT}ask/?topic=study&ref=${ref}">このステップについて質問する</a>（無料。AI が講座の本文と公開の資料をもとに根拠を付けて、通常1日以内にメールでお答えします。AI で答えられない内容は運営者がお返事します）。誤りや分かりにくい所のお知らせも同じ所からどうぞ。</p>`;
 }
@@ -692,7 +694,7 @@ function render(){
   // 解き直し：画面の上の選択と正誤だけを消す。ステップの完了と進み具合はそのまま（1回目の学習は済んでいるため）
   const anyAns = cks.some((_, k) => st.ans[checkId(s, k)] !== undefined) || (s.kind === "tf" && Object.keys(st.tf).length > 0);
   if (anyAns) html += redoBtn("redo", cks.length + (s.kind === "tf" ? s.tf.length : 0) > 1 ? tr("答えを消して、問題を解き直す") : tr("答えを消して、解き直す"));
-  html += askAI(s).replace('class="ask-ai"', 'class="ask-ai end"') + nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${COURSE.single ? ch.title : chName(ch.no)}の最後`) : "");
+  html += askAI(s).replace('class="ask-ai"', 'class="ask-ai end"') + nav2(i, canNext) + reportLink(i) + (i === ch.steps.length - 1 ? fbLine(`${where()}の最後`) : "");
   if (i === 0) html = `<div class="notice">${COURSE.disclaimer}</div>` + html;
   if (i === NS - 1) html += srcHTML();
   $("#view").innerHTML = html;

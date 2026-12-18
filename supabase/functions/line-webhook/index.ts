@@ -196,8 +196,8 @@ export function lineText(d: { text: string; sources?: { n: number; title: string
 export const PROMO = "SATAI6";
 const PROMO_URL = SITE + "my/plan/?code=" + PROMO + "&from=line-ai-quota";
 const PROMO_TEXT = `▼ 使い切った方への特典\n会員プランに初めて申し込む方は、特典コード「${PROMO}」で最初の6か月が半額（月額740円・税込）になります。下のリンクから開くと、コードが入った状態で申し込めます。\n${PROMO_URL}`;
-// 2026-12-18：サットAIの答えは、送り主をサットAIと S2D の印にする（非公開のリポジトリの ops/persona/README.md）
-const SATAI = { name: "サットAI", iconUrl: SITE.replace(/\/?$/, "/") + "assets/brand/satai-icon.png" };
+// 2026-12-19：送り主（sender）の上書きはやめた。名前を付けると LINE が「サットAI from 'サットAI【衛星FAQ対応】'」と出すため。
+// 公式アカウント自体の名前とアイコンが、サットAIと S2D の印になっている
 export function aiError(d: any, q: string): string {
   if (d.error === "quota") return (d.linked === false || d.linked === undefined
     ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。検定対策講座の第3〜11章と模擬試験、ほかの講座、業界別レポートも見放題です。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。`
@@ -235,7 +235,7 @@ async function askAI(token: string, line: string, text: string) {
       ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員プランの方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
       : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ）\n\n${PROMO_TEXT}`;
   }
-  const messages = [{ type: "text", text: out.slice(0, 4900), sender: SATAI }];
+  const messages = [{ type: "text", text: out.slice(0, 4900) }];
   // 答えに時間がかかって返信の期限が切れたときだけ、プッシュで送る
   const r = await lineApi("message/reply", { replyToken: token, messages });
   if (!r.ok) {

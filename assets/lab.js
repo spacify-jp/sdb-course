@@ -1,4 +1,4 @@
-/* 解析のツール（学習用の無料ツール・試作）の共通の画面。lab/veg/・lab/burn/・lab/water/・lab/landcover/（scripts/lab.py。2026-12-19）
+/* 解析のツール（学習用の無料ツール・試作）の共通の画面。lab/veg/・lab/burn/・lab/water/・lab/ash/・lab/landcover/（scripts/lab.py。2026-12-19）
    範囲を囲み、前と後の時期を選ぶと、Microsoft Planetary Computer（アカウント不要）の画像を範囲だけ受け取り、このブラウザの中で計算する。
    - Sentinel-2 L2A の道具（veg・burn・water）は、選んだ月の雲の少ない日を3日まで重ね、SCL で雲・影を除いた画素から指数を計算する
    - 土地の使われ方（landcover）は、Impact Observatory・Esri の年ごとの土地被覆の地図（io-lulc-annual-v02、CC BY 4.0）を切り出して面積を数える
@@ -100,6 +100,31 @@
           table: "<caption>水と雪の面積（雲などで見えない所は数えない）</caption><tr><th></th><th>前の時期</th><th>後の時期</th></tr><tr><th>水</th><td>約" + fmt(c.A[0] * ha, 1) + " ha</td><td>約" + fmt(c.B[0] * ha, 1) + " ha</td></tr><tr><th>雪</th><td>約" + fmt(c.A[1] * ha, 1) + " ha</td><td>約" + fmt(c.B[1] * ha, 1) + " ha</td></tr>",
           ai: "水は約" + fmt(c.A[0] * ha, 1) + " ha から約" + fmt(c.B[0] * ha, 1) + " ha に、雪は約" + fmt(c.A[1] * ha, 1) + " ha から約" + fmt(c.B[1] * ha, 1) + " ha になりました。",
           png: "水 " + fmt(c.A[0] * ha, 1) + " → " + fmt(c.B[0] * ha, 1) + " ha　雪 " + fmt(c.A[1] * ha, 1) + " → " + fmt(c.B[1] * ha, 1) + " ha"
+        };
+      }
+    },
+    ash: {
+      // 降灰の候補は、前の NDVI が 0.3 以上（植物があった）で、後に 0.2 以上下がり、後の NDVI が 0.3 未満の所。下がり方で3つに分ける
+      bands: ["B04", "B08"], clear: {4: 1, 5: 1, 6: 1, 7: 1},
+      index: function(g, i){ return nd(g.B08[i], g.B04[i]); },
+      layers: [["diff", "降灰の候補（NDVI の下がり方）"], ["after", "後の時期の NDVI"], ["before", "前の時期の NDVI"]],
+      cls: [[0.2, "少し下がった（0.2〜0.35）", [250, 210, 120]], [0.35, "大きく下がった（0.35〜0.5）", [190, 150, 110]], [0.5, "とても大きく下がった（0.5以上）", [110, 90, 80]]],
+      hit: function(R, i){ var a = R.A.idx[i], b = R.B.idx[i]; if (isNaN(a) || isNaN(b) || a < 0.3 || b >= 0.3) return -1; var d = a - b, k = -1;
+        this.cls.forEach(function(c, j){ if (d >= c[0]) k = j; }); return k; },
+      color: function(R, kind, i){
+        if (kind === "diff") { var k = this.hit(R, i); if (k < 0) return null; var c = this.cls[k][2]; return [c[0], c[1], c[2], 225]; }
+        var v = (kind === "after" ? R.B : R.A).idx[i]; if (isNaN(v)) return null; var c2 = ramp(NDVI_RAMP, v); return [c2[0], c2[1], c2[2], 210];
+      },
+      legend: '<i style="background:#fad278"></i>少し下がった　<i style="background:#be966e"></i>大きく下がった　<i style="background:#6e5a50"></i>とても大きく下がった（前は植物があり、後に緑が見えなくなった所）',
+      stats: function(R){
+        var n = R.W * R.H, cnt = [0, 0, 0], ha = R.pxArea / 1e4, t = this.cls;
+        for (var i = 0; i < n; i++) { var k = this.hit(R, i); if (k >= 0) cnt[k]++; }
+        var all = (cnt[0] + cnt[1] + cnt[2]) * ha, big = (cnt[1] + cnt[2]) * ha;
+        return {
+          lead: "<p><b>降灰で植物が覆われた可能性がある所（前は植物があり、後に NDVI が0.2以上下がった所）は、約" + fmt(all, 1) + " ha（約" + fmt(all / 100, 2) + " km²）</b>でした。そのうち大きく下がった（0.35以上の）所は約" + fmt(big, 1) + " ha です。</p>",
+          table: "<caption>NDVI の下がり方ごとの面積</caption><tr><th>下がり方</th><th>面積</th></tr>" + t.map(function(k, j){ return "<tr><th>" + k[1] + "</th><td>約" + fmt(cnt[j] * ha, 1) + " ha</td></tr>"; }).join(""),
+          ai: "前は植物があり、後に NDVI が0.2以上下がった所は約" + fmt(all, 1) + " ha、0.35以上下がった所は約" + fmt(big, 1) + " ha でした。",
+          png: "降灰の候補（NDVI が0.2以上低下）約" + fmt(all, 1) + " ha"
         };
       }
     },

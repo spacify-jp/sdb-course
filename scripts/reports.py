@@ -181,7 +181,7 @@ def build(b):
 <div class="prose"><table><thead><tr><th>版</th><th>料金（税込）</th><th>中身</th></tr></thead><tbody>
 <tr><td>無料の要約版</td><td>無料</td><td>各業界の要点（8ページほど）</td></tr>
 <tr><td>個人で読む</td><td><a href="{r}my/plan/">会員プラン</a>（月額1,480円）に含む</td><td>公開中のレポートをすべて読めます。全講座・PDF版・サットAIも見放題で、いつでも解約できます</td></tr>
-<tr><td>法人版（社内公開可）</td><td>お見積もり</td><td>社内で共有してよい版です。<a href="{r}business/#quote">お見積もりの依頼</a>から</td></tr>
+<tr><td>法人版（社内公開可）</td><td>お見積もり</td><td>社内で共有してよい版です。<a href="{r}business/?plan=explain&amp;item=report_corp#quote">お見積もりの依頼</a>から</td></tr>
 </tbody></table>
 <p style="font-size:13px;color:var(--muted)">会社の経費で申し込む方へ。見積書・請求書・領収書の発行が可能です（<a href="{r}contact/?kind=paperwork">お問い合わせ</a>から）。法人版は請求書払いもできます。前に個人版（月額・1業界の買い切り）を申し込んだ方は、今までどおり読めます。</p>
 <p id="rp-msg" role="status" style="font-size:13px"></p></div></div></section>
@@ -206,7 +206,7 @@ def build(b):
     # 本文を読む（2026-12-10 から、検定対策講座と同じ学習画面の形。本文を見出し（h2）ごとのステップに分ける。assets/report-read.js）
     # 白の背景で出し、連続学習日数は出さない。?sample=1 なら、無料の要約版（reports/<id>/body.html）を同じ画面で読む
     import json as _json
-    meta = {it["id"]: {"title": it["title"], "summary": (b.ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists(), "free": (it.get("free") or {}).get("who") if it.get("ready") else None} for it in reps.get("items", [])}
+    meta = {it["id"]: {"title": it["title"], "ind": it.get("industry", "").replace("（", "・").replace("）", ""), "summary": (b.ROOT / "data" / "reports" / f"{it['id']}-summary.html").exists(), "free": (it.get("free") or {}).get("who") if it.get("ready") else None} for it in reps.get("items", [])}
     b.write("reports/read/reports.js", "// 自動で作る（scripts/reports.py）\nwindow.REPORTS = " + _json.dumps(meta, ensure_ascii=False) + ";\n")
     b.learn_shell("reports/read/index.html", "レポートを読む", "report", "reports/read/reports.js",
                   tail=["assets/report-read.js"], streak=False, theme="light")

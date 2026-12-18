@@ -24,7 +24,7 @@ export const WELCOME = [
   "",
   "衛星のこと、このサービスのこと、なんでも気軽に聞いてください。このトークに質問を送ると、AI の案内役「サットAI」がその場でお答えします。",
   "たとえば「SAR と光学衛星の違いは？」「検定は何から勉強すればいい？」「会員プランで何が見られる？」のように送ってください。",
-  "（無料で3回。会員の方は LINE とつなぐと1日60回）",
+  "（無料で3回。会員プラン〔月額1,480円〕の方は、LINE とつなぐと1日60回）",
   "",
   "火曜と金曜の朝に、衛星データの新しいニュースや活用事例を1本ずつお届けします（無料）。止めるときは「記事停止」と送ってください。",
   "",
@@ -43,13 +43,16 @@ export const WELCOME = [
   SITE + "my/settings/" + FROM + "#line",
 ].join("\n");
 
-const BUTTONS = {
+// 2026-12-19 佐藤さんの依頼で「サットAIに聞いてみる」を足した。押すと例の質問がそのまま送られ、サットAIが答える（無料の3回のうちの1回）
+export const TRY_Q = "SAR衛星と光学衛星の違いは？";
+export const BUTTONS = {
   type: "template",
-  altText: "無料で会員登録する／まず10問力試し／宇宙業界の仕事入門",
+  altText: "サットAIに聞いてみる／無料で会員登録する／まず10問力試し／宇宙業界の仕事入門",
   template: {
     type: "buttons",
     text: "どこから始めますか？（どれも無料）",
     actions: [
+      { type: "message", label: "サットAIに聞いてみる", text: TRY_Q },
       { type: "uri", label: "無料で会員登録する", uri: SITE + "login/" + FROM },
       { type: "uri", label: "まず10問力試し", uri: SITE + "learn/" + FROM + "#quiz" },
       { type: "uri", label: "宇宙業界の仕事入門", uri: SITE + "career/intro/" + FROM },
@@ -189,13 +192,16 @@ export function lineText(d: { text: string; sources?: { n: number; title: string
   if (src.length) t += "\n\n出典\n" + src.map((s) => `[${s.n}] ${s.title}\n${SITE}${s.url}`).join("\n");
   return t;
 }
-const PLAN_URL = SITE + "my/plan/?from=line-ai";
+// 無料の3回を使い切ったときに出す特典（2026-12-19 佐藤さんの決定。stripe-checkout の PROMO_CODES、利用規約 第14条の11）
+export const PROMO = "SATAI6";
+const PROMO_URL = SITE + "my/plan/?code=" + PROMO + "&from=line-ai-quota";
+const PROMO_TEXT = `▼ 使い切った方への特典\n会員プランに初めて申し込む方は、特典コード「${PROMO}」で最初の6か月が半額（月額740円・税込）になります。下のリンクから開くと、コードが入った状態で申し込めます。\n${PROMO_URL}`;
 // 2026-12-18：サットAIの答えは、送り主をサットAIと S2D の印にする（非公開のリポジトリの ops/persona/README.md）
 const SATAI = { name: "サットAI", iconUrl: SITE.replace(/\/?$/, "/") + "assets/brand/satai-icon.png" };
 export function aiError(d: any, q: string): string {
-  if (d.error === "quota") return d.linked === false || d.linked === undefined
-    ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。\n${PLAN_URL}`
-    : `無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。\n${PLAN_URL}`;
+  if (d.error === "quota") return (d.linked === false || d.linked === undefined
+    ? `LINE での無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。検定対策講座の第3〜11章と模擬試験、ほかの講座、業界別レポートも見放題です。会員になったら、学習ページの「記録と設定」で LINE とつなぐと、ここでそのまま使えます。`
+    : `無料の質問（${d.free_limit || 3}回）を使い切りました。\n会員プラン（月額1,480円・税込）なら、サットAIに1日60回まで聞けます。検定対策講座の第3〜11章と模擬試験、ほかの講座、業界別レポートも見放題です。`) + "\n\n" + PROMO_TEXT;
   if (d.error === "daily") return "今日の質問の回数（60回）を使い切りました。明日またお送りください。";
   if (d.error === "busy") return "前の質問に答えているところです。答えが届いてから、次の質問を送ってください。";
   if (d.error === "length") return "質問は2000文字までで送ってください。";
@@ -226,8 +232,8 @@ async function askAI(token: string, line: string, text: string) {
   let out = d.error ? aiError(d, q) : lineText(d);
   if (!d.error && d.linked === false && typeof d.free_left === "number") {
     out += d.free_left > 0
-      ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員の方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
-      : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ ${PLAN_URL} ）`;
+      ? `\n\n（LINE での無料の質問は、あと${d.free_left}回です。会員プランの方は、学習ページの「記録と設定」で LINE とつなぐと1日60回まで聞けます）`
+      : `\n\n（LINE での無料の質問は、これで終わりです。続けて聞くには会員プランへ）\n\n${PROMO_TEXT}`;
   }
   const messages = [{ type: "text", text: out.slice(0, 4900), sender: SATAI }];
   // 答えに時間がかかって返信の期限が切れたときだけ、プッシュで送る

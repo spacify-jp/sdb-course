@@ -1555,9 +1555,9 @@ box.addEventListener('click',function(e){var b=e.target.closest('[role=tab]');if
 
 
 def ai_buy(r, what="講座の中身"):
-    """「月額1,480円で、AIに答えを聞く」＝会員の登録へ（佐藤さんの指示。見放題のボタンとは別の場所に置く）"""
-    return (f'<a class="ai-buy" href="{r}my/plan/"><span class="ai-buy-ico" aria-hidden="true">{ico("help")}</span>'
-            f'<span><b>月額{PLAN_PRICE:,}円で、AIに答えを聞く</b><small>わからないことは、{what}をもとに AI がその場で出典つきで答えます</small></span><em>会員になる →</em></a>')
+    """「月額1,480円で、AIに答えを聞く」＝サットAIのページへ（2026-12-18 佐藤さんの指示。前は会員の登録へ。見放題のボタンとは別の場所に置く）"""
+    return (f'<a class="ai-buy" href="{r}ai/"><span class="ai-buy-ico" aria-hidden="true">{ico("help")}</span>'
+            f'<span><b>月額{PLAN_PRICE:,}円で、AIに答えを聞く</b><small>わからないことは、{what}をもとにサットAIがその場で出典つきで答えます</small></span><em>サットAIに聞く →</em></a>')
 
 
 def plan_cta(r, label):

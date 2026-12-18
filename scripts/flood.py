@@ -67,7 +67,7 @@ def build(b):
     path = "lab/flood/index.html"
     r = b.rel(path)
     lead = "地図で範囲を囲み、大雨や台風の日を入れると、その前後のレーダー衛星の画像を比べて、新しく水に覆われた範囲を推定します。登録なし・無料の学習用のツールです。"
-    body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "浸水域を調べる")), "学習用の無料ツール") + f"""
+    body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "lab/", "衛星データ解析"), ("", "浸水域を調べる")), "学習用の無料ツール") + f"""
 <div class="wrap fl-wrap">
 {lab_menu(r, "flood")}
 <div class="fl-note"><b>学習用の無料ツールです。</b>無料で公開されている衛星データ（Sentinel-1）を、公開されている決まった手順で解析します。結果は推定で、精度は確かめていません。<b>避難や救助の判断には使わないでください。</b>災害のときは、自治体と気象庁の情報に従ってください。</div>
@@ -154,4 +154,4 @@ def build(b):
              + ("" if READY else '<meta name="robots" content="noindex">\n'))
     b.pub_page(path, "浸水域を調べる（学習用の無料ツール）　レーダー衛星 Sentinel-1 の前後比較",
                "地図で範囲を囲み、大雨や台風の日を入れると、Sentinel-1 のレーダー画像の前後を比べて、新しく水に覆われた範囲を推定します。登録なし・無料。しきい値を変えて、面積の変わり方も確かめられます。",
-               body, "courses/", extra_head=extra, page="flood", scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/flood.js"))
+               body, "lab/", extra_head=extra, page="flood", scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/flood.js"))

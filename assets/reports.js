@@ -39,7 +39,7 @@
     const F = window.REPORT_FREE || {}, id = (q.get("id") || "").toLowerCase(), it = F[id];
     const msg = (t, bad) => { const p = $("#rq-msg"); p.textContent = t; p.style.color = bad ? "var(--ng)" : ""; };
     const readUrl = ROOT + "reports/read/?id=" + encodeURIComponent(id);
-    if (!it) { $("#rq-title").textContent = "受け取れるレポートが見つかりません"; $("#rq-who").innerHTML = `<a href="${ROOT}reports/">業界・市場レポートの一覧へ</a>`; return; }
+    if (!it) { $("#rq-title").textContent = "受け取れるレポートが見つかりません"; $("#rq-who").innerHTML = `<a href="${ROOT}reports/">業界レポートの一覧へ</a>`; return; }
     $("#rq-title").textContent = it.title;
     $("#rq-who").textContent = it.who + "は、無料の登録（メールアドレスだけ）と会社名で、全文を読み、PDFで保存できます。";
     $("#rq-check").textContent = it.check;

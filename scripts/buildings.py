@@ -17,7 +17,7 @@ def build(b):
     path = "lab/buildings/index.html"
     r = b.rel(path)
     lead = "地図で範囲を囲み、2つの年を選ぶと、光学衛星の画像を比べて、草地や畑・林が建物や造成地に変わった場所の候補を出します。登録なし・無料の学習用のツールです。"
-    body = b.pagehead("新しい建物・造成地を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "新しい建物・造成地を調べる")), "学習用の無料ツール（試作）") + f"""
+    body = b.pagehead("新しい建物・造成地を調べる", lead, ((r, "トップ"), (r + "lab/", "衛星データ解析"), ("", "新しい建物・造成地を調べる")), "学習用の無料ツール（試作）") + f"""
 <div class="wrap fl-wrap">
 {lab_menu(r, "buildings")}
 <div class="fl-note"><b>学習用の無料ツール（試作）です。</b>無料で公開されている衛星データ（Sentinel-2）を、公開されている決まった手順で解析します。出すのは変化の<b>候補</b>で、建物かどうかは確かめていません。精度も確かめていません。</div>
@@ -93,4 +93,4 @@ def build(b):
              + ("" if READY else '<meta name="robots" content="noindex">\n'))
     b.pub_page(path, "新しい建物・造成地を調べる（学習用の無料ツール）　光学衛星 Sentinel-2 の2年比較",
                "地図で範囲を囲み、2つの年を選ぶと、Sentinel-2 の画像を1年分ずつ比べて、草地・畑・林が建物や造成地に変わった場所の候補を出します。登録なし・無料。",
-               body, "courses/", extra_head=extra, page="buildings", scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/buildings.js"))
+               body, "lab/", extra_head=extra, page="buildings", scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/buildings.js"))

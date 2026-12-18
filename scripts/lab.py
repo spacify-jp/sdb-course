@@ -129,7 +129,7 @@ def _page(b, key, t):
     if lc:
         cfg.update({"lcFrom": t["lc"][0], "lcTo": t["lc"][1]})
     li = lambda xs: "".join(f"<li>{x}</li>" for x in xs)
-    body = b.pagehead(t["title"], t["lead"], ((r, "トップ"), (r + "courses/", "学ぶ"), ("", t["title"])), t["eyebrow"]) + f"""
+    body = b.pagehead(t["title"], t["lead"], ((r, "トップ"), (r + "lab/", "衛星データ解析"), ("", t["title"])), t["eyebrow"]) + f"""
 <div class="wrap fl-wrap">
 {lab_menu(r, key)}
 <div class="fl-note"><b>学習用の無料ツール（試作）です。</b>無料で公開されている衛星データを、公開されている決まった手順で解析します。精度は確かめていません。結果は「目安」として受け止め、判断に使うときは地図や現地で確かめてください。</div>
@@ -188,7 +188,7 @@ def _page(b, key, t):
     extra = (f'<link rel="stylesheet" href="{r}assets/vendor/leaflet-1.9.4/leaflet.css">\n'
              f'<link rel="stylesheet" href="{r}assets/flood.css">\n'
              + ("" if LAB_READY[key] else '<meta name="robots" content="noindex">\n'))
-    b.pub_page(path, t["title"] + "（学習用の無料ツール）", t["desc"], body, "courses/", extra_head=extra, page="lab",
+    b.pub_page(path, t["title"] + "（学習用の無料ツール）", t["desc"], body, "lab/", extra_head=extra, page="lab",
                scripts=("assets/vendor/leaflet-1.9.4/leaflet.js", "assets/lab.js"))
 
 

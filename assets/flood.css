@@ -1,4 +1,4 @@
-/* 浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（scripts/flood.py、assets/flood.js） */
+/* 浸水域を調べる（学習用の無料ツール）。lab/flood/（scripts/flood.py、assets/flood.js） */
 .fl-wrap{padding-top:26px;padding-bottom:60px;max-width:960px}
 .fl-note{background:#fff8e6;border:1px solid #f0d48a;border-radius:var(--r2);padding:14px 18px;font-size:14.5px;line-height:1.8;margin-bottom:26px}
 .fl-step{margin-bottom:28px}

@@ -1,4 +1,4 @@
-"""浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（2026-12-18 佐藤さんの依頼「まず、浸水域解析だけで実装して」）。
+"""浸水域を調べる（学習用の無料ツール）。lab/flood/（2026-12-18 佐藤さんの依頼「まず、浸水域解析だけで実装して」）。
 
 地図で範囲を囲み、災害の日を入れると、その前後の Sentinel-1（レーダー）の画像を比べて、新しく水に覆われた範囲を推定する。
 - 計算はすべて見る人のブラウザの中（assets/flood.js）。当社のサーバーも鍵も使わない。費用は0円
@@ -7,22 +7,28 @@
   （5×5のメディアンでならし、後で水・前は水でない画素を数える。しきい値の初期値は −16 dB）
 - 学習用の無料ツール。佐藤さんは衛星解析の事業者に勤めているので、有料の解析サービスとしては出さない。
   お金を取る形にする前に、必ず佐藤さんに確かめる
-- 試作のあいだは検索に出さず（noindex）、メニューにも載せない（READY を True にすると両方外れる）
+- 2026-12-18 佐藤さん「実装していい。ウェブサイトに。」で正式に公開（READY = True。検索に出し、学ぶのメニューの観測に載せる）。
+  新しい建物・造成地（scripts/buildings.py）は試作のまま（BUILDINGS_READY）
 - 結果の説明はページの中で決まった文で出し、「サットAIに聞く」で ai/?q= に結果を渡して読み方を聞ける
 """
 
 import json
 from pathlib import Path
 
-READY = False   # 試作のあいだは False（noindex・メニューに載せない）
+READY = True   # 浸水域。False にすると noindex・メニューから外れる
+BUILDINGS_READY = False   # 新しい建物・造成地。試作のあいだは False（noindex。公開のページの切り替えにも出さない）
 
 MENU = [("flood", "lab/flood/", "浸水域"), ("buildings", "lab/buildings/", "新しい建物・造成地")]
 
 
 def lab_menu(r, on):
-    """解析ツールのメニューの切り替え（lab/ の各ページの上に出す）"""
+    """解析ツールのメニューの切り替え（lab/ の各ページの上に出す）。試作のページは、そのページの上でだけ出す"""
+    ready = {"flood": READY, "buildings": BUILDINGS_READY}
+    items = [m for m in MENU if ready[m[0]] or m[0] == on or not ready[on]]
+    if len(items) < 2:
+        return ""
     return '<nav class="fl-menu" aria-label="解析のメニュー">' + "".join(
-        f'<a href="{r}{u}"' + (' class="on" aria-current="page"' if k == on else "") + f'>{t}</a>' for k, u, t in MENU) + "</nav>"
+        f'<a href="{r}{u}"' + (' class="on" aria-current="page"' if k == on else "") + f'>{t}</a>' for k, u, t in items) + "</nav>"
 
 
 EXAMPLE = {"name": "2019年 台風19号の阿武隈川（宮城県角田市のあたり）", "bbox": [140.74, 37.92, 140.88, 38.02], "date": "2019-10-12"}
@@ -38,10 +44,10 @@ def build(b):
     path = "lab/flood/index.html"
     r = b.rel(path)
     lead = "地図で範囲を囲み、大雨や台風の日を入れると、その前後のレーダー衛星の画像を比べて、新しく水に覆われた範囲を推定します。登録なし・無料の学習用のツールです。"
-    body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "浸水域を調べる")), "学習用の無料ツール（試作）") + f"""
+    body = b.pagehead("浸水域を調べる", lead, ((r, "トップ"), (r + "courses/", "学ぶ"), ("", "浸水域を調べる")), "学習用の無料ツール") + f"""
 <div class="wrap fl-wrap">
 {lab_menu(r, "flood")}
-<div class="fl-note"><b>学習用の無料ツール（試作）です。</b>無料で公開されている衛星データ（Sentinel-1）を、公開されている決まった手順で解析します。結果は推定で、精度は確かめていません。<b>避難や救助の判断には使わないでください。</b>災害のときは、自治体と気象庁の情報に従ってください。</div>
+<div class="fl-note"><b>学習用の無料ツールです。</b>無料で公開されている衛星データ（Sentinel-1）を、公開されている決まった手順で解析します。結果は推定で、精度は確かめていません。<b>避難や救助の判断には使わないでください。</b>災害のときは、自治体と気象庁の情報に従ってください。</div>
 
 <section class="fl-step" id="fl-s1"><h2><span>1</span>調べる範囲を囲む</h2>
 <p class="fl-lead">「地図を開く」を押し、「範囲を描く」のあと、地図の上で四角の2つの角を順に押します。広さは 1〜200 km² まで（市町村の一部くらい）です。過去の災害を調べるときは、次の2で選ぶと範囲も入ります。</p>

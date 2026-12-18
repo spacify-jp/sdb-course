@@ -1,4 +1,4 @@
-/* 浸水域を調べる（学習用の無料ツール・試作）。lab/flood/（scripts/flood.py。2026-12-18）
+/* 浸水域を調べる（学習用の無料ツール）。lab/flood/（scripts/flood.py。2026-12-18）
    Sentinel-1 RTC（Microsoft Planetary Computer。アカウント不要）の前後の VV を、このブラウザの中で比べる。
    手順は解析エンジニア講座 超入門の第5回と同じ（dB に直す → 5×5 のメディアン → 後で水・前は水でない画素を数える）。 */
 (function(){

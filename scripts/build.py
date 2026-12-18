@@ -300,6 +300,7 @@ ANALYSIS_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れ
                  "lab/veg/": "2つの時期の NDVI（植物の多さ）を計算して比べます。",
                  "lab/burn/": "火事の焼け跡や伐採の跡を、前後の画像の比べ方で探します。",
                  "lab/water/": "水域と雪の広がりを、光学衛星の画像から数えます。",
+                 "lab/ash/": "噴火の前後の画像を比べて、火山灰で植物が覆われた所の候補を探します。",
                  "lab/landcover/": "土地被覆の地図から、森・畑・建物などの面積を数えます。"}
 ANALYSIS_MENU = [("eo", [(u, t + "を調べる", "無料") for k, u, t in flood.MENU if flood.LAB_READY.get(k)] + [INSAR_ROW])]
 NAV_MENUS = {"courses/": (LEARN_MENU, ""), "lab/": (ANALYSIS_MENU, "衛星データ解析のトップへ"), "reports/": (REPORT_MENU, "業界レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}

@@ -32,6 +32,7 @@ import space  # サットSPACE（事業と人の交流の場）。space/・space
 import rfp  # 衛星データの要件の相談（RFI・RFP）。business/rfp/（scripts/rfp.py、assets/rfp.js、supabase/rfp.sql）
 import buildings  # 新しい建物・造成地を調べる（学習用の無料ツール・試作）。lab/buildings/（scripts/buildings.py、assets/buildings.js）
 import answers  # みんなの疑問（answers/。scripts/answers.py、data/answers.json。2026-12-18）
+import insar  # 地面の動きを調べる（InSAR の例。学習用の無料ツール・試作）。lab/insar/（scripts/insar.py、assets/insar.js）
 import lab  # 植物・焼け跡・水域と雪・土地の使われ方を調べる（学習用の無料ツール・試作）。lab/veg/ など（scripts/lab.py、assets/lab.js）
 import flood  # 浸水域を調べる（学習用の無料ツール）。lab/flood/（scripts/flood.py、assets/flood.js）
 import usetime  # 衛星データの使いどきカレンダー（articles/calendar/。scripts/usetime.py、data/usage-calendar.json）
@@ -293,16 +294,17 @@ REPORT_MENU = _report_menu()
 NEWS_MENU = [(k, [(f"news/?f={k}", f"{n}のニュース", "")]) for k, n in FIELDS] + [("cross", [("news/?f=pol", "政策の解説", ""), ("agencies/", "宇宙機関の新しい動き", "ESA・NASA・JAXA・ISRO")])]
 # (メニュー, 上に置く「トップへ」の行)。学ぶは「学ぶ」を押せばトップに行くので、トップへの行は置かない（佐藤さんの指示）
 # 衛星データ解析（lab/。2026-12-19 佐藤さんの指示「衛星データ解析のメニューを追加」「データ解析は、学ぶに含めないで」）。
-# 公開中のツール（flood.LAB_READY）だけをリンクにし、試作のものは出さない。InSAR（地面の動き）は別の作業で準備中
-INSAR_ROW = ("", "地面の動きを調べる（InSAR）", "準備中")
+# 公開中のツール（flood.LAB_READY）だけをリンクにし、試作のものは出さない。InSAR（地面の動き）は 2026-12-19 に能登半島地震の例で公開（scripts/insar.py）
 ANALYSIS_DESC = {"lab/flood/": "地図で範囲を囲み、大雨の日を入れると、レーダー衛星の前後の画像から浸水域を推定します。",
                  "lab/buildings/": "光学衛星の2つの年の画像を比べて、新しい建物や造成地の候補を探します。",
                  "lab/veg/": "2つの時期の NDVI（植物の多さ）を計算して比べます。",
                  "lab/burn/": "火事の焼け跡や伐採の跡を、前後の画像の比べ方で探します。",
                  "lab/water/": "水域と雪の広がりを、光学衛星の画像から数えます。",
                  "lab/ash/": "噴火の前後の画像を比べて、火山灰で植物が覆われた所の候補を探します。",
-                 "lab/landcover/": "土地被覆の地図から、森・畑・建物などの面積を数えます。"}
-ANALYSIS_MENU = [("eo", [(u, t + "を調べる", "無料") for k, u, t in flood.MENU if flood.LAB_READY.get(k)] + [INSAR_ROW])]
+                 "lab/rice/": "レーダー衛星の4〜9月の画像を並べて、水田の候補と田植えのころを推定します。",
+                 "lab/landcover/": "土地被覆の地図から、森・畑・建物などの面積を数えます。",
+                 "lab/insar/": "2回のレーダーの観測の「ずれ」から、能登半島地震で地面がどれだけ動いたかを地図で見ます。"}
+ANALYSIS_MENU = [("eo", [(u, t + "を調べる", "無料") for k, u, t in flood.MENU if flood.LAB_READY.get(k)])]
 NAV_MENUS = {"courses/": (LEARN_MENU, ""), "lab/": (ANALYSIS_MENU, "衛星データ解析のトップへ"), "reports/": (REPORT_MENU, "業界レポートのトップへ"), "news/": (NEWS_MENU, "ニュースのトップへ")}
 NAV_ALIAS = {"articles/": "reports/", "news/": "more"}   # 業界から事例を探す（articles/）は、業界レポートの中
 CARET = '<svg class="dd-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>'
@@ -1501,7 +1503,7 @@ def build_public(o, arts, vids):
 <table><tbody><tr><th>送信先</th><td>Supabase, Inc.（米国の会社。データは東京の設備に保存する設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインの画面でメールを送るとき、ログインしている間に学習したとき、法人のお見積りを依頼したとき、無料の質問を送ったとき、1問アンケートに答えたとき、力試し・テスト・模擬試験を解き終わったとき、はじめてこのサイトを開いたとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、学習の記録、通信に含まれる情報（IPアドレス、ブラウザの種類など）</td></tr><tr><th>目的</th><td>ログインと、学習の記録の保存のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Resend（Plus Five Five, Inc.。米国の会社。送信は東京の設備から行う設定にしています）</td></tr><tr><th>送られるとき</th><td>ログインのメールと、法人のお見積書・お返事、無料の質問への回答を送るとき</td></tr><tr><th>送られる情報</th><td>宛先のメールアドレスと、メールの本文（ログイン用のリンクと番号）</td></tr><tr><th>目的</th><td>ログインのメールを届けるため</td></tr><tr><th>送信先での扱い</th><td><a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener">Resend のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>国土交通省 国土地理院（地理院タイル）</td></tr><tr><th>送られるとき</th><td>要件の相談（<a href="{r}business/rfp/">business/rfp/</a>）で「地図を開いて描く」を押したとき、解析のツール（<a href="{r}lab/flood/">lab/flood/</a> など、lab/ のページ）で「地図を開く」を押したときだけ</td></tr><tr><th>送られる情報</th><td>表示する地図の場所と縮尺、通信に含まれる情報（IPアドレスなど）。描いた範囲や入力した内容は送られません</td></tr><tr><th>目的</th><td>対象の範囲を地図に描けるようにするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイルについて（国土地理院）</a></td></tr></tbody></table>
-<table id="pc"><tbody><tr><th>送信先</th><td>Microsoft Corporation（Microsoft Planetary Computer）</td></tr><tr><th>送られるとき</th><td>解析のツール（<a href="{r}lab/flood/">浸水域</a>・<a href="{r}lab/buildings/">新しい建物・造成地</a>・<a href="{r}lab/veg/">植物の育ち</a>・<a href="{r}lab/burn/">焼け跡・伐採</a>・<a href="{r}lab/water/">水域と雪</a>・<a href="{r}lab/ash/">火山の降灰域</a>・<a href="{r}lab/landcover/">土地の使われ方</a>）で解析のボタンを押したときだけ</td></tr><tr><th>送られる情報</th><td>描いた範囲（緯度と経度の四角）、入れた日付や年、通信に含まれる情報（IPアドレスなど）。お名前やメールアドレスは送られません</td></tr><tr><th>目的</th><td>その範囲と日付の衛星画像（Sentinel-1・Sentinel-2）と、土地被覆の地図（Impact Observatory・Esri）を探して受け取るため。解析の計算はお使いのブラウザの中だけで行います</td></tr><tr><th>送信先での扱い</th><td><a href="https://planetarycomputer.microsoft.com/terms-of-use" target="_blank" rel="noopener">Planetary Computer の利用規約（Microsoft）</a>、<a href="https://privacy.microsoft.com/ja-jp/privacystatement" target="_blank" rel="noopener">Microsoft のプライバシーに関する声明</a></td></tr></tbody></table>
+<table id="pc"><tbody><tr><th>送信先</th><td>Microsoft Corporation（Microsoft Planetary Computer）</td></tr><tr><th>送られるとき</th><td>解析のツール（<a href="{r}lab/flood/">浸水域</a>・<a href="{r}lab/buildings/">新しい建物・造成地</a>・<a href="{r}lab/veg/">植物の育ち</a>・<a href="{r}lab/burn/">焼け跡・伐採</a>・<a href="{r}lab/water/">水域と雪</a>・<a href="{r}lab/ash/">火山の降灰域</a>・<a href="{r}lab/rice/">田植えと稲の育ち</a>・<a href="{r}lab/landcover/">土地の使われ方</a>）で解析のボタンを押したときだけ</td></tr><tr><th>送られる情報</th><td>描いた範囲（緯度と経度の四角）、入れた日付や年、通信に含まれる情報（IPアドレスなど）。お名前やメールアドレスは送られません</td></tr><tr><th>目的</th><td>その範囲と日付の衛星画像（Sentinel-1・Sentinel-2）と、土地被覆の地図（Impact Observatory・Esri）を探して受け取るため。解析の計算はお使いのブラウザの中だけで行います</td></tr><tr><th>送信先での扱い</th><td><a href="https://planetarycomputer.microsoft.com/terms-of-use" target="_blank" rel="noopener">Planetary Computer の利用規約（Microsoft）</a>、<a href="https://privacy.microsoft.com/ja-jp/privacystatement" target="_blank" rel="noopener">Microsoft のプライバシーに関する声明</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
 <table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「サットAI」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「サットAI」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
@@ -1626,11 +1628,10 @@ def lt_card(r, u, t, st, desc="", wait="", pace=None):
 
 
 def lab_top():
-    """衛星データ解析のトップ（lab/。2026-12-19 佐藤さんの指示。学ぶとは別のメニュー）。公開中のツールと、準備中の InSAR"""
+    """衛星データ解析のトップ（lab/。2026-12-19 佐藤さんの指示。学ぶとは別のメニュー）。公開中のツール"""
     path = "lab/index.html"; r = rel(path)
     rows = ANALYSIS_MENU[0][1]
     cards = "".join(lt_card(r, u, t, "無料・登録なし" if u else st, ANALYSIS_DESC.get(u, "")) for u, t, st in rows if u)
-    cards += lt_card(r, "", INSAR_ROW[1], "準備中", "2回のレーダーの観測の「ずれ」から、地震や地盤沈下で地面がどれだけ動いたかを調べます。能登半島地震の例から用意しています。")
     body = ab_hero(r, "Analysis", "衛星データを、<br>自分の手で解析する。",
                    "地図で範囲を選ぶと、無料で公開されている衛星データをブラウザの中で解析します。登録なし・無料の学習用のツールです。") + f"""
 <section class="ab-sec"><div class="wrap"><p class="eyebrow">Tools</p><h2>解析のツール</h2>
@@ -1638,7 +1639,7 @@ def lab_top():
 <div class="lt-cards">{cards}</div>
 <p class="lt-note">解析のしくみをコードから学ぶときは、<a href="{r}courses/analysis/">衛星データ解析エンジニア講座（超入門）</a>へ。結果の読み方は<a href="{r}ai/">サットAI</a>に聞けます。</p></div></section>"""
     pub_page(path, "衛星データ解析　浸水域などを無料で解析する学習用のツール",
-             "地図で範囲を選ぶと、Sentinel-1・Sentinel-2 などの無料の衛星データをブラウザの中で解析します。浸水域を調べるツールを公開中、InSAR（地面の動き）は準備中。登録なし・無料。",
+             "地図で範囲を選ぶと、Sentinel-1・Sentinel-2 などの無料の衛星データをブラウザの中で解析します。浸水域・新しい建物・植物・焼け跡・水域と雪・降灰域・田植えと稲・土地の使われ方・地面の動き（InSAR）。登録なし・無料。",
              body, "lab/", page="labtop")
 
 
@@ -2797,6 +2798,7 @@ def main():
     answers.build(sys.modules[__name__])
     buildings.build(sys.modules[__name__])
     lab.build(sys.modules[__name__])
+    insar.build(sys.modules[__name__])
     space.build(sys.modules[__name__])
     intl.build(sys.modules[__name__])
     (OUT / ".nojekyll").write_text("", encoding="utf-8")

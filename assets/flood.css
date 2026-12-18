@@ -84,3 +84,15 @@
 .fl-table th:first-child{text-align:left;font-weight:600}
 .fl-table tr:first-child th{background:#f3f6f9}
 .lc-dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* 地面の動き（InSAR。lab/insar/） */
+.in-exs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.in-ex{display:block;border:1px solid var(--line);border-radius:var(--r2);padding:12px 14px 12px 38px;position:relative;cursor:pointer;background:#fff}
+.in-ex input{position:absolute;left:14px;top:16px}
+.in-ex b{display:block;font-size:15px}.in-ex span{display:block;font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+.in-ex:has(input:checked){border-color:#1f5f99;box-shadow:0 0 0 2px rgba(31,95,153,.15)}
+.in-map{height:560px}@media (max-width:640px){.in-map{height:420px}}
+.in-op{display:inline-flex;align-items:center;gap:6px}
+.in-hsv{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+.in-rdbu{background:linear-gradient(90deg,#053061,#4393c3,#f7f7f7,#d6604d,#67001f)}
+.lb-chart{width:100%;max-width:640px;height:auto;display:block;margin:4px 0 14px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.lb-cap{font-size:13.5px;color:var(--muted);margin:10px 0 2px}

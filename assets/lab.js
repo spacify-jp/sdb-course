@@ -128,6 +128,64 @@
         };
       }
     },
+    rice: {
+      // 水田の候補は、春（4〜6月）に VH がとても低く（水を張った田は電波が鏡のように反射して返らない）、
+      // 夏（7月中旬〜9月中旬）に稲が育って大きく上がった所。田植えのころは、春に VH がいちばん低かった日とする
+      series: true,
+      layers: [["paddy", "水田の候補（田植えのころ）"], ["summer", "夏の VH（稲の育ち）"], ["early", "春の VH のいちばん低い値（水を張った田）"]],
+      cls: [[0, "4月後半まで", [255, 237, 160]], [1, "5月前半", [254, 178, 76]], [2, "5月後半", [240, 59, 32]], [3, "6月前半", [158, 1, 66]], [4, "6月後半", [84, 39, 143]]],
+      prep: function(R){
+        var S = R.A, n = R.W * R.H, nd2 = S.dates.length, early = [], late = [];
+        S.dates.forEach(function(d, k){ var m = +d.slice(5, 7), dd = +d.slice(8, 10), v = m * 100 + dd; if (v <= 630) early.push(k); if (v >= 715 && v <= 915) late.push(k); });
+        var minE = new Float32Array(n).fill(NaN), maxL = new Float32Array(n).fill(NaN), when = new Int8Array(n).fill(-1), paddy = new Uint8Array(n);
+        for (var i = 0; i < n; i++) {
+          var mn = Infinity, kk = -1, mx = -Infinity;
+          early.forEach(function(k){ var v = S.stack[k][i]; if (v < mn) { mn = v; kk = k; } });
+          late.forEach(function(k){ var v = S.stack[k][i]; if (v > mx) mx = v; });
+          if (kk < 0 || mx === -Infinity) continue;
+          minE[i] = mn; maxL[i] = mx;
+          if (mn <= -20 && mx >= -19 && mx - mn >= 5) {
+            paddy[i] = 1; var d = S.dates[kk], m = +d.slice(5, 7), dd = +d.slice(8, 10);
+            when[i] = m <= 4 ? 0 : m === 5 ? (dd <= 15 ? 1 : 2) : (dd <= 15 ? 3 : 4);
+          }
+        }
+        R.rice = {minE: minE, maxL: maxL, when: when, paddy: paddy, early: early, late: late};
+      },
+      color: function(R, kind, i){
+        var Q = R.rice;
+        if (kind === "paddy") { var w = Q.when[i]; if (w < 0) return null; var c = this.cls[w][2]; return [c[0], c[1], c[2], 225]; }
+        var v = kind === "summer" ? Q.maxL[i] : Q.minE[i]; if (isNaN(v)) return null;
+        var c2 = ramp([[-28, [8, 29, 88]], [-22, [65, 182, 196]], [-17, [199, 233, 180]], [-12, [255, 255, 217]]], v); return [c2[0], c2[1], c2[2], 210];
+      },
+      legend: '<i style="background:#ffeda0"></i>4月後半まで　<i style="background:#feb24c"></i>5月前半　<i style="background:#f03b20"></i>5月後半　<i style="background:#9e0142"></i>6月前半　<i style="background:#54278f"></i>6月後半（水田の候補を、田植えのころ〔春に VH がいちばん低かった日〕で色分け）。VH の地図は、青いほど低い（水面）、黄色いほど高い（植物が茂る）',
+      stats: function(R){
+        var Q = R.rice, S = R.A, n = R.W * R.H, ha = R.pxArea / 1e4, cnt = [0, 0, 0, 0, 0], tot = 0, land = 0;
+        var mp = S.dates.map(function(){ return [0, 0]; }), mo = S.dates.map(function(){ return [0, 0]; });
+        for (var i = 0; i < n; i++) {
+          if (isNaN(Q.minE[i])) continue; land++;
+          var P = Q.paddy[i]; if (P) { cnt[Q.when[i]]++; tot++; }
+          for (var k = 0; k < S.dates.length; k++) { var v = S.stack[k][i]; if (isNaN(v)) continue; var t = P ? mp[k] : mo[k]; t[0] += v; t[1]++; }
+        }
+        var top = cnt.indexOf(Math.max.apply(null, cnt)), cls = this.cls;
+        // 水田の候補とそれ以外の、日ごとの VH の平均のグラフ（SVG）
+        var Wg = 640, Hg = 220, pl = 44, pb = 28, y0 = -28, y1 = -10;
+        function X(k){ var d = S.dates[k], t = (Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(+d.slice(0, 4), 3, 1)) / 864e5; return pl + t / 183 * (Wg - pl - 8); }
+        function Y(v){ return 8 + (y1 - Math.max(y0, Math.min(y1, v))) / (y1 - y0) * (Hg - pb - 8); }
+        function line(a, col){ var pts = []; a.forEach(function(t, k){ if (t[1]) pts.push(X(k).toFixed(1) + "," + Y(t[0] / t[1]).toFixed(1)); });
+          return '<polyline fill="none" stroke="' + col + '" stroke-width="2.5" points="' + pts.join(" ") + '"/>' + pts.map(function(p){ var q = p.split(","); return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3" fill="' + col + '"/>'; }).join(""); }
+        var g = '<svg class="lb-chart" viewBox="0 0 ' + Wg + " " + Hg + '" role="img" aria-label="水田の候補とそれ以外の、VH の平均の移り変わり">';
+        for (var v = y0; v <= y1; v += 3) g += '<line x1="' + pl + '" x2="' + (Wg - 8) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#e3e8ee"/><text x="' + (pl - 6) + '" y="' + (Y(v) + 4) + '" font-size="11" text-anchor="end" fill="#5b6b7c">' + v + "</text>";
+        ["4月", "5月", "6月", "7月", "8月", "9月"].forEach(function(t, m){ var x = pl + (Date.UTC(2001, 3 + m, 1) - Date.UTC(2001, 3, 1)) / 864e5 / 183 * (Wg - pl - 8); g += '<text x="' + (x + 2) + '" y="' + (Hg - 8) + '" font-size="11" fill="#5b6b7c">' + t + "</text>"; });
+        g += line(mo, "#9aa7b4") + line(mp, "#1f5f99") + '<text x="' + (pl + 6) + '" y="20" font-size="12" fill="#1f5f99">水田の候補</text><text x="' + (pl + 90) + '" y="20" font-size="12" fill="#7d8a97">それ以外</text><text x="4" y="12" font-size="11" fill="#5b6b7c">dB</text></svg>';
+        return {
+          lead: "<p><b>水田の候補（春に水を張り、夏に稲が育ったように見える所）は、約" + fmt(tot * ha, 1) + " ha（見えた範囲の約" + fmt(land ? tot / land * 100 : 0) + "%）</b>でした。" + (tot ? "田植えのころは「" + cls[top][1] + "」がいちばん多く見えます。" : "") + "</p>"
+            + '<p class="lb-cap">VH の平均の移り変わり（dB。水を張ると下がり、稲が育つと上がる）</p>' + g,
+          table: "<caption>田植えのころ（春に VH がいちばん低かった日）ごとの面積</caption><tr><th>田植えのころ</th><th>面積</th></tr>" + cls.map(function(c, j){ return "<tr><th>" + c[1] + "</th><td>約" + fmt(cnt[j] * ha, 1) + " ha</td></tr>"; }).join(""),
+          ai: "水田の候補は約" + fmt(tot * ha, 1) + " ha で、田植えのころは" + (tot ? "「" + cls[top][1] + "」" : "（候補なし）") + "がいちばん多く見えました。",
+          png: "水田の候補 約" + fmt(tot * ha, 1) + " ha（色は田植えのころ）"
+        };
+      }
+    },
     landcover: {
       lc: true,
       layers: [["after", "後の年の土地被覆"], ["diff", "変わった所（後の年の区分の色）"], ["before", "前の年の土地被覆"]],
@@ -162,10 +220,11 @@
   var now = new Date(), lastY = now.getUTCFullYear();
   function fillSel(id, from, to, val, suffix){ var s = $(id); if (!s) return; var h = "";
     for (var v = from; v <= to; v++) h += '<option value="' + v + '">' + v + suffix + "</option>"; s.innerHTML = h; s.value = val; s.addEventListener("change", ready); }
-  if (T.lc) { fillSel("lb-y0", CFG.lcFrom, CFG.lcTo, CFG.lcTo - 5, "年"); fillSel("lb-y1", CFG.lcFrom, CFG.lcTo, CFG.lcTo, "年"); }
+  if (T.series) fillSel("lb-y0", 2017, now.getUTCMonth() >= 9 ? lastY : lastY - 1, now.getUTCMonth() >= 9 ? lastY : lastY - 1, "年");
+  else if (T.lc) { fillSel("lb-y0", CFG.lcFrom, CFG.lcTo, CFG.lcTo - 5, "年"); fillSel("lb-y1", CFG.lcFrom, CFG.lcTo, CFG.lcTo, "年"); }
   else { fillSel("lb-y0", 2017, lastY, lastY - 1, "年"); fillSel("lb-y1", 2017, lastY, lastY, "年"); fillSel("lb-m0", 1, 12, 5, "月"); fillSel("lb-m1", 1, 12, 8, "月"); }
-  function period(k){ return T.lc ? {y: +$("lb-y" + k).value} : {y: +$("lb-y" + k).value, m: +$("lb-m" + k).value}; }
-  function order(){ var a = period(0), b = period(1); return T.lc ? a.y < b.y : (a.y * 12 + a.m < b.y * 12 + b.m); }
+  function period(k){ if (T.series) return {y: +$("lb-y0").value}; return T.lc ? {y: +$("lb-y" + k).value} : {y: +$("lb-y" + k).value, m: +$("lb-m" + k).value}; }
+  function order(){ if (T.series) return true; var a = period(0), b = period(1); return T.lc ? a.y < b.y : (a.y * 12 + a.m < b.y * 12 + b.m); }
   function future(p){ return !T.lc && (p.y > lastY || (p.y === lastY && p.m > now.getUTCMonth() + 1)); }
 
   // ---- 範囲と地図 ----
@@ -226,8 +285,8 @@
   });
   $("fl-example").addEventListener("click", function(){
     if (!EX) return;
-    $("lb-y0").value = EX.p0[0]; $("lb-y1").value = EX.p1[0];
-    if (!T.lc) { $("lb-m0").value = EX.p0[1]; $("lb-m1").value = EX.p1[1]; }
+    $("lb-y0").value = EX.p0[0]; if (!T.series) $("lb-y1").value = EX.p1[0];
+    if (!T.lc && !T.series) { $("lb-m0").value = EX.p0[1]; $("lb-m1").value = EX.p1[1]; }
     openMap(); setBox(EX.bbox, true);
   });
 
@@ -306,7 +365,45 @@
     });
   }
 
+  // Sentinel-1（稲）：その年の4〜9月の画像を、いちばん多く撮っている軌道で全部受け取り、VH を dB にする（3×3 でならす）
+  function s1Series(y, b, W, H, li){
+    return search({collections: ["sentinel-1-rtc"], bbox: b, datetime: y + "-04-01T00:00:00Z/" + y + "-09-30T23:59:59Z", limit: 400}).then(function(fs){
+      var g = {}, per = {};
+      fs.forEach(function(f){ var p = f.properties, k = p.datetime.slice(0, 10) + "|" + p["sat:relative_orbit"];
+        (g[k] = g[k] || {date: p.datetime.slice(0, 10), orbit: p["sat:relative_orbit"], items: []}).items.push(f); });
+      Object.keys(g).forEach(function(k){ per[g[k].orbit] = (per[g[k].orbit] || 0) + 1; });
+      var orb = Object.keys(per).sort(function(a, c){ return per[c] - per[a]; })[0];
+      var gs = Object.keys(g).map(function(k){ return g[k]; }).filter(function(x){ return String(x.orbit) === orb; }).sort(function(a, c){ return a.date < c.date ? -1 : 1; });
+      if (gs.length < 6) throw new Error(y + "年の4〜9月は、この範囲を同じ軌道から撮った画像が足りませんでした（" + gs.length + "日分）。ほかの年を選んでください。");
+      li.textContent = y + "年4〜9月の画像を、軌道" + orb + "番から" + gs.length + "日分受け取っています…";
+      var tasks = [];
+      gs.forEach(function(x){ x.items.forEach(function(f){ tasks.push(function(){ return crop("sentinel-1-rtc", f.id, ["vh"], b, W, H).then(function(a){ return {d: x.date, a: a}; }, function(){ return {d: x.date, a: null}; }); }); }); });
+      var done = 0;
+      tasks = tasks.map(function(t){ return function(){ return t().then(function(v){ done++; li.textContent = y + "年4〜9月の画像を、軌道" + orb + "番から" + gs.length + "日分受け取っています…（" + done + "/" + tasks.length + "）"; return v; }); }; });
+      return pool(tasks, 4).then(function(rs){
+        var n = W * H, stack = [], dates = [], seen = new Uint8Array(n);
+        gs.forEach(function(x){
+          var lin = new Float32Array(n).fill(NaN), any = false;
+          rs.forEach(function(r){ if (r.d !== x.date || !r.a) return; for (var i = 0; i < n; i++) { var v = r.a[i]; if (v > 0 && isNaN(lin[i])) { lin[i] = v; any = true; } } });
+          if (!any) return;
+          var out = new Float32Array(n);
+          for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
+            var i = yy * W + xx; if (isNaN(lin[i])) { out[i] = NaN; continue; }
+            var sm = 0, c = 0;
+            for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var y2 = yy + dy, x2 = xx + dx; if (y2 < 0 || y2 >= H || x2 < 0 || x2 >= W) continue; var v2 = lin[y2 * W + x2]; if (!isNaN(v2)) { sm += v2; c++; } }
+            out[i] = 10 * Math.log10(sm / c); seen[i] = 1;
+          }
+          stack.push(out); dates.push(x.date);
+        });
+        var cov = 0; for (var i = 0; i < n; i++) cov += seen[i];
+        li.textContent = y + "年4〜9月の画像を、軌道" + orb + "番から" + dates.length + "日分受け取りました。";
+        return {stack: stack, dates: dates, orbit: orb, cov: cov / n};
+      });
+    });
+  }
+
   $("fl-run").addEventListener("click", function(){
+    if (T.series) { runSeries.call(this); return; }
     var b = bbox.slice(), btn = this, p0 = period(0), p1 = period(1);
     var lat = (b[1] + b[3]) / 2, wm = (b[2] - b[0]) * 111320 * Math.cos(lat * Math.PI / 180), hm = (b[3] - b[1]) * 110574;
     var sc = Math.max(1, Math.max(wm, hm) / 10 / MAX_PX), W = Math.round(wm / 10 / sc), H = Math.round(hm / 10 / sc);
@@ -319,6 +416,19 @@
     }).catch(function(e){ fail(e.message || "解析できませんでした。通信の状態を確かめて、もう一度お試しください。"); })
       .then(function(){ ready(); });
   });
+
+  function runSeries(){
+    var b = bbox.slice(), btn = this, p = period(0), RES = 20, MAXS = 600;
+    var lat = (b[1] + b[3]) / 2, wm = (b[2] - b[0]) * 111320 * Math.cos(lat * Math.PI / 180), hm = (b[3] - b[1]) * 110574;
+    var sc = Math.max(1, Math.max(wm, hm) / RES / MAXS), W = Math.round(wm / RES / sc), H = Math.round(hm / RES / sc);
+    btn.disabled = true; $("fl-log").innerHTML = ""; $("fl-err").hidden = true; $("fl-result").hidden = true; placeMap(false);
+    s1Series(p.y, b, W, H, log("画像を探しています…")).then(function(S){
+      var pxArea = (b[2] - b[0]) / W * 111320 * Math.cos(lat * Math.PI / 180) * (b[3] - b[1]) / H * 110574;
+      run = {b: b, W: W, H: H, p: [p], y: [p.y], A: S, B: S, pxArea: pxArea, res: Math.sqrt(pxArea)};
+      T.prep(run); log("計算しました。"); show();
+    }).catch(function(e){ fail(e.message || "解析できませんでした。通信の状態を確かめて、もう一度お試しください。"); })
+      .then(function(){ ready(); });
+  }
 
   // ---- 結果 ----
   function canvasOf(kind){
@@ -340,19 +450,20 @@
   [].forEach.call(document.querySelectorAll('input[name="fl-layer"]'), function(r){ r.addEventListener("change", showLayer); });
   $("fl-legend").innerHTML = T.legend;
 
-  function pName(k){ var p = run.p[k]; return T.lc ? p.y + "年" : p.y + "年" + p.m + "月"; }
+  function pName(k){ var p = run.p[k] || run.p[0]; return T.lc || T.series ? p.y + "年" : p.y + "年" + p.m + "月"; }
   function show(){
     var R = run, st = T.stats(R);
     $("fl-result").hidden = false;
-    $("fl-year").textContent = (T.lc ? "" : R.y.filter(function(v, i, a){ return a.indexOf(v) === i; }).join(", "));
+    $("fl-year").textContent = (T.lc ? "" : T.series ? String(R.y[0]) : R.y.filter(function(v, i, a){ return a.indexOf(v) === i; }).join(", "));
     var s = [st.lead];
-    if (!T.lc) s.push("<p>前の時期は " + R.A.dates.map(ymd).join("・") + "、後の時期は " + R.B.dates.map(ymd).join("・") + " の画像を使いました（雲や影の画素を除き、晴れた日から順に埋めています）。画素の大きさは約" + fmt(R.res) + " m 四方です。</p>");
+    if (T.series) s.push("<p>" + R.y[0] + "年4〜9月に、軌道" + R.A.orbit + "番から撮った " + R.A.dates.length + "日分（" + R.A.dates.map(md).join("・") + "）の Sentinel-1 の VH を使いました。画素の大きさは約" + fmt(R.res) + " m 四方です。</p>");
+    else if (!T.lc) s.push("<p>前の時期は " + R.A.dates.map(ymd).join("・") + "、後の時期は " + R.B.dates.map(ymd).join("・") + " の画像を使いました（雲や影の画素を除き、晴れた日から順に埋めています）。画素の大きさは約" + fmt(R.res) + " m 四方です。</p>");
     else s.push("<p>" + R.y[0] + "年と" + R.y[1] + "年の地図を比べました。画素の大きさは約" + fmt(R.res) + " m 四方です。</p>");
     var cv = Math.min(R.A.cov, R.B.cov);
     if (cv < .9) s.push('<p class="warn">囲んだ範囲の約' + fmt((1 - cv) * 100) + "%は、雲などで見えず、数えていません（前と後の見えない所の多いほう）。</p>");
     $("fl-report").innerHTML = s.join("");
     $("lb-table").innerHTML = st.table;
-    var q = CFG.aiHead + "北緯" + R.b[1].toFixed(3) + "〜" + R.b[3].toFixed(3) + "、東経" + R.b[0].toFixed(3) + "〜" + R.b[2].toFixed(3) + " の範囲で、" + pName(0) + "と" + pName(1) + "を比べました。" + st.ai + CFG.aiTail;
+    var q = CFG.aiHead + "北緯" + R.b[1].toFixed(3) + "〜" + R.b[3].toFixed(3) + "、東経" + R.b[0].toFixed(3) + "〜" + R.b[2].toFixed(3) + " の範囲で、" + (T.series ? pName(0) + "の4〜9月を見ました。" : pName(0) + "と" + pName(1) + "を比べました。") + st.ai + CFG.aiTail;
     $("fl-ai").href = ROOT + "ai/?q=" + encodeURIComponent(q);
     if (!map) openMap(); placeMap(true);
     if (map) { showLayer(); map.fitBounds([[R.b[1], R.b[0]], [R.b[3], R.b[2]]], {padding: [20, 20]}); }
@@ -365,10 +476,10 @@
     var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
     ctx.fillStyle = "#eef1f4"; ctx.fillRect(0, 0, R.W, R.H); ctx.drawImage(canvasOf(layerKind() === "none" ? T.layers[0][0] : layerKind()), 0, 0);
     ctx.fillStyle = "#12314f"; ctx.font = "bold 15px sans-serif";
-    ctx.fillText(T.stats(R).png + "　" + pName(0) + "と" + pName(1), 8, R.H + 24);
+    ctx.fillText(T.stats(R).png + "　" + (T.series ? pName(0) + "4〜9月" : pName(0) + "と" + pName(1)), 8, R.H + 24);
     ctx.font = "12px sans-serif"; ctx.fillStyle = "#5b6b7c";
     ctx.fillText("学習用の推定で、精度は確かめていません。" + CFG.credit.replace("{y}", R.y.join(", ")), 8, R.H + 48);
-    var a = document.createElement("a"); a.download = CFG.tool + "-" + pName(0) + "-" + pName(1) + ".png"; a.href = c.toDataURL("image/png"); a.click();
+    var a = document.createElement("a"); a.download = CFG.tool + "-" + pName(0) + (T.series ? "" : "-" + pName(1)) + ".png"; a.href = c.toDataURL("image/png"); a.click();
   });
   ready();
 })();

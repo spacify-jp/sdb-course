@@ -108,6 +108,32 @@ TOOLS = {
         ],
         "course": ("learn/analysis/#ch01", "NDVI のしくみを講座で学ぶ（解析エンジニア講座 第1回は無料）"),
     },
+    "rice": {
+        "title": "田植えと稲の育ちを調べる",
+        "eyebrow": "学習用の無料ツール（試作）",
+        "lead": "地図で範囲を囲み、年を選ぶと、レーダー衛星の4〜9月の画像を並べて、水を張った田と稲の育ちを追い、水田の候補と田植えのころを出します。雲の多い梅雨でも撮れるレーダーならではの見方です。登録なし・無料です。",
+        "desc": "地図で範囲を囲み、年を選ぶと、Sentinel-1 の4〜9月の画像（VH）から、水田の候補と田植えのころ、稲の育ちの移り変わりを出します。登録なし・無料。",
+        "example": {"name": "秋田県 大潟村（2024年）", "bbox": [139.93, 39.97, 140.03, 40.04], "p0": [2024, 0], "p1": [2024, 0]},
+        "series": True,
+        "run": "水田と田植えのころを調べる",
+        "result": "田植えのころごとの面積",
+        "ai": ("衛星データの学習用ツールで、Sentinel-1 の VH の4〜9月の移り変わりから、水田の候補と田植えのころを推定しました。", "この結果から読み取れること、水田の判定を取り違えやすい場面、農業の現場で確かめるときに見るべき点を教えてください。"),
+        "cant": [
+            "作物が稲かどうかは決められません。「春に水を張ったように見え、夏に植物が茂った所」を水田の候補にしています。ハス田・水を張った畑・湿地も入ることがあります",
+            "田植えの日そのものは分かりません。撮影は6〜12日おきなので、分かるのは「春に VH がいちばん低かった撮影の日」のあたりです",
+            "収穫の量や、稲の品質は分かりません",
+            "田1枚より小さい違いは見分けにくいです。画素は20m四方（広い範囲では、もっと粗くなります）で、ならしてから使っています",
+            "山の斜面・建物のそばは、レーダーの影や強い反射で取り違えやすいです",
+        ],
+        "how": [
+            "選んだ年の4〜9月に、Microsoft Planetary Computer で Sentinel-1 の画像（地形の補正つきの sentinel-1-rtc）を探し、いちばん多く撮っている軌道の画像をすべて使います（同じ向きから撮ったものどうしで比べるため）",
+            "範囲だけを切り出して、VH（縦に出して横で受けた電波）の強さを受け取り、3×3の画素でならしてから dB にします",
+            "水を張った田は、電波が鏡のように前へ反射して衛星に返らないので、VH がとても低く（およそ−20 dB 以下）なります。稲が育つと、葉や茎で電波が散って VH が上がります",
+            "春（4〜6月）のいちばん低い値が−20 dB 以下で、夏（7月中旬〜9月中旬）のいちばん高い値が−19 dB 以上、その差が5 dB 以上の所を水田の候補にし、春にいちばん低かった日を田植えのころとしています",
+        ],
+        "course": ("learn/analysis/#ch05", "レーダーの画像の扱い方を講座で学ぶ（解析エンジニア講座 第5回）"),
+        "credit": "Contains modified Copernicus Sentinel data {y}. Sentinel-1 RTC は Microsoft Planetary Computer から読み込み、このブラウザの中で計算しています。",
+    },
     "landcover": {
         "title": "土地の使われ方を調べる",
         "eyebrow": "学習用の無料ツール（試作）",
@@ -138,9 +164,13 @@ def _page(b, key, t):
     path = f"lab/{key}/index.html"
     r = b.rel(path)
     lc = "lc" in t
+    ser = t.get("series")
     ex = t["example"]
-    unit = "年" if lc else "時期"
-    if lc:
+    unit = "年" if lc or ser else "時期"
+    if ser:
+        pick = """<div class="fl-row"><label for="lb-y0" class="fl-lab">調べる年</label><select id="lb-y0"></select></div>"""
+        plead = "調べる年を選びます。その年の4〜9月の画像を、すべて使います。"
+    elif lc:
         pick = f"""<div class="fl-row"><label for="lb-y0" class="fl-lab">前の年</label><select id="lb-y0"></select>
 <label for="lb-y1" class="fl-lab">後の年</label><select id="lb-y1"></select></div>"""
         plead = f"比べる2つの年を選びます。地図があるのは{t['lc'][0]}年から{t['lc'][1]}年までです。"
@@ -170,7 +200,7 @@ def _page(b, key, t):
 <p class="fl-maphere" id="fl-maphere" hidden>地図は下の結果の欄に移りました。</p>
 </section>
 
-<section class="fl-step"><h2><span>2</span>比べる{unit}を選ぶ</h2>
+<section class="fl-step"><h2><span>2</span>{"調べる" if ser else "比べる"}{unit}を選ぶ</h2>
 <p class="fl-lead">{plead}</p>
 {pick}
 <p class="fl-err" id="lb-perr" hidden></p>
@@ -196,7 +226,7 @@ def _page(b, key, t):
   <a class="btn line" href="{r}{t["course"][0]}">{t["course"][1]}</a>
 </div>
 <div class="fl-cant"><h3>このツールでできないこと</h3><ul>{li(t["cant"])}</ul></div>
-<p class="fl-credit">{(LC_CREDIT if lc else S2_CREDIT).replace("{y}", '<span id="fl-year"></span>')}</p>
+<p class="fl-credit">{(t.get("credit") or (LC_CREDIT if lc else S2_CREDIT)).replace("{y}", '<span id="fl-year"></span>')}</p>
 </section>
 
 <details class="fl-how"><summary>しくみ（どう計算しているか）</summary>

@@ -31,6 +31,32 @@ for _k, _d in (("no2", "no2"), ("ocean", "chl")):
         LAB_READY[_k] = False
 
 
+# ツールと同じ使い道の、現場の活用事例（2026-12-19 成長の打ち手）。ツールで試した人が「仕事ではどう使われているか」を
+# 読めるように、ツールの下に出す。記事の場所（articles/cases/<slug>/）だけを書き、題名と日付は記事から取る（build.py の ALL_ARTS）。
+# 手順（衛星・見方）がツールに近い記事だけを選ぶ（別の衛星・見方の記事を並べると、ツールでできると読まれるため）。記事が無ければ出さない。水域と雪・降灰域・月ごとの地図は、手順の近い事例がまだ無いので出さない
+CASES = {
+    "flood": ["flood-analysis-service", "flood-depth-roads", "portfolio-flood-loss-estimate"],
+    "buildings": ["embankment-change-screening-saga", "city-planning-landuse-survey"],
+    "veg": ["oak-wilt-ndvi-screening", "wheat-harvest-order-ndvi", "yukyu-nochi-screening"],
+    "burn": ["mudan-bassai-check", "gfw-integrated-forest-alerts"],
+    "rice": ["nakaboshi-flooding-check", "sakutsuke-check"],
+    "landcover": ["landcover-natural-capital", "city-planning-landuse-survey"],
+    "insar": ["liquefaction-sar-coherence-noto", "road-slope-insar-screening", "subsidence-wide-area"],
+}
+
+
+def cases_html(b, r, key):
+    """ツールの下の「この使い道の、現場の事例」。記事の取り込み元が無いときや、記事が無いときは空"""
+    arts = {a["url"]: a for a in getattr(b, "ALL_ARTS", []) if a.get("kind") == "cases"}
+    hit = [arts[u] for u in (f"articles/cases/{s}/" for s in CASES.get(key, [])) if u in arts]
+    if not hit:
+        return ""
+    items = "".join(f'<li><a href="{r}{a["url"]}">{b.esc(a["title"].replace("：", "　"))}</a></li>' for a in hit)
+    return (f'<section class="fl-cases"><h2>この使い道の、現場の事例</h2>'
+            f'<p class="fl-lead">試した手順に近いことが、仕事の場面でどう使われ、どこまで試されているか。国・自治体・会社・研究機関などの公表をもとに、本格運用・実証・研究のどの段階かと、分かっている限界を出典つきでまとめた記事です（無料）。</p>'
+            f'<ul>{items}</ul></section>')
+
+
 def lab_menu(r, on):
     """解析ツールのメニューの切り替え（lab/ の各ページの上に出す）。試作のページは、そのページの上でだけ出す"""
     ready = LAB_READY
@@ -151,6 +177,7 @@ def build(b):
 </ol>
 <p>計算はすべてこのブラウザの中で行い、当社のサーバーには何も送りません。描いた範囲と日付は、画像を探して受け取るために Microsoft Planetary Computer に送られます（<a href="{r}privacy/#external">プライバシーポリシー</a>）。</p>
 </details>
+{cases_html(b, r, "flood")}
 </div>
 <noscript><p class="wrap">このツールは JavaScript を使います。</p></noscript>
 <script>window.FLOOD = {json.dumps({"example": {"bbox": EXAMPLE["bbox"], "date": EXAMPLE["date"]}, "events": events(b.ROOT)}, ensure_ascii=False)};</script>"""

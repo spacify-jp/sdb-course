@@ -9,7 +9,7 @@
 """
 import json
 
-from flood import LAB_READY, lab_menu
+from flood import LAB_READY, cases_html, lab_menu
 
 S2_CREDIT = "Contains modified Copernicus Sentinel data {y}. Sentinel-2 L2A は Microsoft Planetary Computer から読み込み、このブラウザの中で計算しています。"
 LC_CREDIT = "土地被覆の地図は Impact Observatory, Microsoft, Esri（10m Annual Land Use Land Cover, CC BY 4.0）。Microsoft Planetary Computer から読み込み、このブラウザの中で数えています。"
@@ -233,6 +233,7 @@ def _page(b, key, t):
 <ol>{li(t["how"])}</ol>
 <p>計算はすべてこのブラウザの中で行い、当社のサーバーには何も送りません。描いた範囲と選んだ{unit}は、画像を探して受け取るために Microsoft Planetary Computer に送られます（<a href="{r}privacy/#pc">プライバシーポリシー</a>）。</p>
 </details>
+{cases_html(b, r, key)}
 </div>
 <noscript><p class="wrap">このツールは JavaScript を使います。</p></noscript>
 <script>window.LAB = {json.dumps(cfg, ensure_ascii=False)};</script>"""

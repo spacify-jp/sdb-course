@@ -392,6 +392,7 @@
 - 2026-12-19 佐藤さん「さっきの検知対象のやつ全部試作して、ウェブ本番に公開して」で、新しい建物・植物・焼け跡・水域と雪・降灰域・土地の使われ方を公開した（`BUILDINGS_READY`・`LAB_READY` を True。検索に出し、衛星データ解析のメニュー `ANALYSIS_MENU` と `lab/` に載る）。ページの「試作」と「できないこと」はそのまま残す
 - 2026-12-19 同じ依頼の続きで、田植えと稲の育ち（`lab/rice/`。Sentinel-1 RTC の VH を4〜9月にいちばん多く撮る軌道で全部受け取り、春の最小が−20 dB 以下・夏の最大が−19 dB 以上・差5 dB 以上を水田の候補、春に最小の日を田植えのころ。`assets/lab.js` の `rice`〔series〕、`scripts/lab.py`）と、地面の動き（InSAR。`lab/insar/`。`scripts/insar.py`、`assets/insar.js`）を公開した。InSAR はブラウザで計算できないので、非公開のリポジトリの `ops/insar/`（ASF HyP3、秘密の値 EARTHDATA_TOKEN）で作った能登半島地震の例（`assets/insar/<名前>/`。色の数を減らした PNG と meta.json）を地図に重ねるだけ。変位の0は南の陸にそろえている。北の大きく動いた所は値が当てにならないことを外さない
 - 2026-12-19 同じ依頼の続きで、月ごとの地図2つを公開した。大気の汚れ（NO2。`lab/no2/`。KNMI / TEMIS の TROPOMI 月平均 v1.0、0.125度、2019年1月から）と、海の色（植物プランクトン。`lab/ocean/`。NASA OB.DAAC の Sentinel-3 OLCI 月平均のクロロフィルa、4km、2023年1月から。グラフは対数）。ページは `scripts/maps.py`、画面は `assets/maps.js`、画像と場所ごとの平均は `assets/maps/<no2|chl>/`（日本のまわりを Web メルカトルの行に並べ直した PNG と index.json）。作るのは非公開のリポジトリの `ops/maps/monthly.py`（`.github/workflows/maps-monthly.yml`。海の色は秘密の値 EARTHDATA_TOKEN）で、新しい月を足すときはその成果物で `assets/maps/` を置き換える。index.json が無いと、そのツールはメニューに出ない（`flood.LAB_READY`）。水温は見られない（「できないこと」に書いた）
+- 解析のツールのいちばん下に「この使い道の、現場の事例」（2026-12-19 成長の打ち手。`scripts/flood.py` の `CASES`・`cases_html`、記事は build.py の `ALL_ARTS`）。選ぶのは、衛星と手順がツールに近い活用事例だけ（別の衛星・見方の記事を並べると、ツールでできると読まれる）。ツールや事例を足したら見直す
 - 船・油の流出は作らない（2026-12-19 佐藤さん「解析しない」。勤め先の解析サービスと重なりやすいため）。InSAR はブラウザでは計算できないので、まず当社が HyP3 で作った例を見せる形から（Earthdata のアカウントが要る）。NO2（Sentinel-5P）と海の色（Sentinel-3）は、上のとおり月ごとの地図にした
 
 ## みんなの疑問（2026-12-18）

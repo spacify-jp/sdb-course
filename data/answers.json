@@ -44,11 +44,11 @@
    "sources": [],
    "next": [
     {"label": "いまの理解を10問で確かめる（約5分・登録なし）", "href": "learn/?from=answers#quiz"},
-    {"label": "用語集で、分解能・回帰日数などの言葉を引く", "href": "glossary/"},
-    {"label": "検定対策講座の無料の第1〜2章を読む", "href": "courses/sdb/"}
+    {"label": "検定対策講座の無料の第1〜2章で、言葉と全体像をつかむ（言葉は用語集でも引けます）", "href": "courses/sdb/"},
+    {"label": "解析エンジニア講座 超入門 第1回（無料）で、Sentinel-2 を自分で読んでみる", "href": "learn/analysis/#ch01"}
    ],
    "from": "x",
-   "updated": "2026-12-18"
+   "updated": "2026-12-19"
   }
  ]
 }

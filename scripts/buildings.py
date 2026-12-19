@@ -8,7 +8,7 @@
 - 10m の画素なので、家1軒は見分けられない。耕しただけの畑・工事中の裸地・太陽光発電所も候補に入る。ページには「候補」と書く
 - 学習用の無料の位置づけ。有料の解析サービスとしては出さない（scripts/flood.py と同じ）。試作のあいだは noindex
 """
-from flood import BUILDINGS_READY as READY, lab_menu
+from flood import BUILDINGS_READY as READY, cases_html, lab_menu
 
 EXAMPLE = {"name": "熊本県菊陽町のあたり（2020年と2024年）", "bbox": [130.77, 32.86, 130.84, 32.91], "y0": 2020, "y1": 2024}
 
@@ -85,6 +85,7 @@ def build(b):
 </ol>
 <p>計算はすべてこのブラウザの中で行い、当社のサーバーには何も送りません。描いた範囲と年は、画像を探して受け取るために Microsoft Planetary Computer に送られます（<a href="{r}privacy/#pc">プライバシーポリシー</a>）。</p>
 </details>
+{cases_html(b, r, "buildings")}
 </div>
 <noscript><p class="wrap">このツールは JavaScript を使います。</p></noscript>
 <script>window.BUILDINGS = {{"example": {{"bbox": {EXAMPLE["bbox"]}, "y0": {EXAMPLE["y0"]}, "y1": {EXAMPLE["y1"]}}}}};</script>"""

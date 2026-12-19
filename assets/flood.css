@@ -103,3 +103,8 @@
 .mp-places{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 8px;font-size:14.5px}
 .mp-pl{border-left:4px solid var(--c);padding-left:6px}
 .mp-chart{max-width:720px}
+/* この使い道の、現場の事例（scripts/flood.py の cases_html。2026-12-19） */
+.fl-cases{margin-top:24px;padding:16px 18px;border:1px solid #e3e8ef;border-radius:10px;background:#fff}
+.fl-cases h2{font-size:18px;color:var(--band);margin:0 0 6px}
+.fl-cases ul{list-style:none;margin:8px 0 0;padding:0}
+.fl-cases li{padding:9px 0;border-top:1px solid #e3e8ef;font-size:15px;line-height:1.6}

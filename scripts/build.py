@@ -2298,6 +2298,7 @@ NEWS_CATS = [("site", "講座・サイトの更新"), ("cases", "活用事例"),
 NEWS_CAT_NAME = dict(NEWS_CATS)
 NEWS_PER_KIND = 10
 NEWS_EXTRA = []  # news/ にだけ出す記事（main() が入れる）
+ALL_ARTS = []  # すべての記事。main() が入れ、解析のツールの「この使い道の、現場の事例」（scripts/flood.py の cases_html）が使う
 FIELD_ARTS = {}  # 分野 → 記事（ニュース・活用事例。新しい順）。main() が入れ、scripts/fields.py が講座の紹介に出す
 
 
@@ -2759,6 +2760,7 @@ def main():
         case_vids = {v["name"][8:]: v for v in vids if v["name"].startswith("usecase-") and v["lang"] == "ja"}
         arts = collect_articles(case_vids)
         build_articles(arts, vids)
+        ALL_ARTS[:] = arts
         # 分野の講座の紹介に出す「この分野の新しいニュース・活用事例」（scripts/fields.py。2026-12-17 成長の打ち手）
         for a in arts:
             if a["kind"] in ("cases", "news"):

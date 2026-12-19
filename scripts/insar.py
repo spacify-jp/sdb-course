@@ -11,7 +11,7 @@
 import json
 from pathlib import Path
 
-from flood import LAB_READY, lab_menu
+from flood import LAB_READY, cases_html, lab_menu
 
 # 例。順に表示。meta.json の title・bounds・layers を使う
 EXAMPLES = [
@@ -89,6 +89,7 @@ def build(b):
 <ol>{li(HOW)}</ol>
 <p>このページは、当社のサーバーに何も送りません。背景の地図は国土地理院の地理院タイルを読み込みます。</p>
 </details>
+{cases_html(b, r, "insar")}
 </div>
 <noscript><p class="wrap">このツールは JavaScript を使います。</p></noscript>
 <script>window.INSAR = {json.dumps({"examples": exs}, ensure_ascii=False)};</script>"""

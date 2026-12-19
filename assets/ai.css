@@ -169,3 +169,18 @@ body.ai-app { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; backgr
   .ai-about { order: -1; flex-basis: 100%; font-size: 12.5px; border-radius: 12px; padding: 4px 3px 4px 10px; }
   .ai-about .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
+
+/* 資料の添付（2026-12-19。assets/ai.js の doc）。入力欄の左のクリップ、入力欄の上の札「資料『…』について質問する ×」 */
+.ai-attach { flex: none; width: 38px; height: 38px; margin-left: -10px; border-radius: 50%; border: 0; background: none; color: #4b5d71; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ai-attach:hover { background: #eef3f9; color: #12314f; }
+.ai-attach.on { color: #b07a00; }
+.ai-attach:disabled { opacity: .4; cursor: default; }
+.ai-attach svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ai-doc { background: #eaf2fb; border-color: #1f5f99; color: #12314f; }
+.ai-doc svg.doc { stroke: #1f5f99; }
+.ai-doc .ai-about-x { color: #1f5f99; }
+.ai-doc .ai-about-x:hover { background: rgba(31, 95, 153, .12); }
+.ai-doc.warn { background: #fdecea; border-color: #c0392b; color: #7a1f14; }
+.ai-doc.warn svg.doc, .ai-doc.warn .ai-about-x { stroke: #c0392b; color: #c0392b; }
+.ai-doc.warn .t { white-space: normal; }
+.ai-foot.ai-drop .ai-form { border-color: #1f5f99; border-style: dashed; background: #f4f8fd; }

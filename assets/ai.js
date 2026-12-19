@@ -72,12 +72,121 @@
       `<a class="t" href="${ROOT}${esc(about.url)}" title="${esc(about.kind)}「${esc(about.title)}」を開く">${esc(about.kind)}「<b>${esc(about.title)}</b>」について質問する</a>` +
       `<button type="button" class="ai-about-x" aria-label="${esc(about.kind)}の指定を外す" title="${esc(about.kind)}の指定を外して、ほかのことも聞く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
     aboutEl.querySelector(".ai-about-x").onclick = () => {
-      about = null; paintAbout(); input.placeholder = curMode().ph;
+      about = null; paintAbout(); paintModes();
       history.replaceState(null, "", location.pathname + location.hash);
       if (document.body.classList.contains("ai-empty")) empty();
       input.focus();
     };
   }
+  // ---- 資料の添付（2026-12-19 佐藤さんの依頼「文書を取り込める機能」）。PDF・Word（.docx）・テキストを1つ添付して、その資料について質問できる。
+  // PDF はそのまま送り（Claude が図や表も読む）、Word とテキストはブラウザの中で文字に直して送る。添付は、× で外すか新しいチャットにするまで、毎回の質問に付く。
+  // 保存はしない（会話の履歴には質問の文だけが残る）。上限は ai-chat の DOC_PDF_MAX・DOC_TEXT_MAX・DOC_PAGES_MAX と同じ
+  const DOC_MAX = {pdf: 5 * 1024 * 1024, text: 80000, pages: 50, file: 20 * 1024 * 1024};
+  const docEl = $("#ai-doc"), fileIn = $("#ai-file"), attachBtn = $("#ai-attach");
+  let doc = null;   // {name, pdf?: base64, text?: 文字}
+  const DOC_ICON = `<svg class="doc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>`;
+  function paintDoc(msg){
+    if (!doc && !msg) { docEl.hidden = true; docEl.innerHTML = ""; attachBtn.classList.remove("on"); return; }
+    docEl.hidden = false; attachBtn.classList.toggle("on", !!doc);
+    docEl.classList.toggle("warn", !doc);
+    docEl.innerHTML = DOC_ICON + (doc
+      ? `<span class="t" title="${esc(doc.name)}">資料「<b>${esc(doc.name)}</b>」について質問する</span>`
+      : `<span class="t">${esc(msg)}</span>`) +
+      `<button type="button" class="ai-about-x" aria-label="${doc ? "資料の添付を外す" : "閉じる"}" title="${doc ? "資料の添付を外す" : "閉じる"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+    docEl.querySelector(".ai-about-x").onclick = () => { clearDoc(); input.focus(); };
+  }
+  function clearDoc(){
+    doc = null; fileIn.value = ""; paintDoc(); paintModes(); grow();
+    if (document.body.classList.contains("ai-empty")) empty();
+  }
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  // Word（.docx）は zip の中の word/document.xml から文字を取り出す（外のプログラムは使わない。ブラウザの DecompressionStream）
+  async function docxText(buf){
+    const v = new DataView(buf), u = new Uint8Array(buf);
+    let e = -1;
+    for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error("zip");
+    let p = v.getUint32(e + 16, true);
+    const n = v.getUint16(e + 10, true), dec = new TextDecoder();
+    for (let k = 0; k < n; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+      const name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (name !== "word/document.xml") continue;
+      const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = u.subarray(start, start + csize);
+      let xml;
+      if (method === 0) xml = dec.decode(raw);
+      else if (method === 8) xml = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+      else throw new Error("zip");
+      const d = new DOMParser().parseFromString(xml, "application/xml"), W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", out = [];
+      const walk = el => {
+        for (const c of el.children) {
+          if (c.namespaceURI !== W) { walk(c); continue; }
+          const t = c.localName;
+          if (t === "t") out.push(c.textContent);
+          else if (t === "tab") out.push("\t");
+          else if (t === "br" || t === "cr") out.push("\n");
+          else if (t === "p") { walk(c); out.push("\n"); }
+          else if (t === "tc") { const k = out.length; walk(c); out.splice(k, out.length - k, out.slice(k).join("").replace(/\s*\n\s*/g, " ").trim()); out.push(" | "); }
+          else if (t === "tr") { out.push("| "); walk(c); out.push("\n"); }
+          else if (t !== "instrText" && t !== "delText") walk(c);
+        }
+      };
+      walk(d.documentElement);
+      return out.join("").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    throw new Error("zip");
+  }
+  async function readDoc(f){
+    const name = f.name.slice(0, 120), ext = (name.match(/\.([A-Za-z0-9]+)$/) || [, ""])[1].toLowerCase();
+    if (f.size > DOC_MAX.file) throw "big";
+    if (ext === "pdf" || f.type === "application/pdf") {
+      if (f.size > DOC_MAX.pdf) throw "big";
+      const buf = await f.arrayBuffer(), head = new TextDecoder("latin1").decode(new Uint8Array(buf));
+      if (!head.startsWith("%PDF")) throw "kind";
+      if (/\/Encrypt\b/.test(head)) throw "lock";
+      if ((head.match(/\/Type\s*\/Page(?![s\w])/g) || []).length > DOC_MAX.pages) throw "pages";
+      return {name, pdf: b64(buf)};
+    }
+    if (ext === "doc") throw "olddoc";
+    let text;
+    if (ext === "docx") text = await docxText(await f.arrayBuffer()).catch(() => { throw "kind"; });
+    else if (["txt", "md", "csv", "tsv", "json"].includes(ext) || /^text\//.test(f.type)) text = await f.text();
+    else throw "kind";
+    text = text.replace(/\r\n?/g, "\n").trim();
+    if (text.length < 20) throw "empty";
+    if (text.length > DOC_MAX.text) throw "long";
+    return {name, text};
+  }
+  const DOC_ERR = {
+    big: "ファイルが大きすぎます。PDF は5MBまでです。",
+    pages: "ページが多すぎます。PDF は50ページまでです。要るページだけにしてから添付してください。",
+    long: "文字が多すぎます。8万字までです。要るところだけにしてから添付してください。",
+    empty: "資料から文字を読み取れませんでした。",
+    lock: "パスワードや保護のかかった PDF は読めません。保護を外してから添付してください。",
+    olddoc: "古い Word の形式（.doc）は読めません。.docx か PDF で保存し直してから添付してください。",
+    kind: "読めない形式です。PDF・Word（.docx）・テキスト（.txt・.md・.csv）を添付してください。",
+  };
+  async function pickDoc(f){
+    if (!f || busy) return;
+    docEl.hidden = false; docEl.classList.remove("warn"); docEl.innerHTML = DOC_ICON + `<span class="t">「${esc(f.name)}」を読み込んでいます</span>`;
+    try { doc = await readDoc(f); paintDoc(); }
+    catch(e) { doc = null; paintDoc(DOC_ERR[e] || DOC_ERR.kind); }
+    fileIn.value = ""; paintModes(); grow();
+    if (document.body.classList.contains("ai-empty")) empty();
+    input.focus();
+  }
+  attachBtn.onclick = () => { if (!busy) fileIn.click(); };
+  fileIn.addEventListener("change", () => pickDoc(fileIn.files && fileIn.files[0]));
+  // 入力欄のあたりにファイルを落としても添付できる
+  const foot = document.querySelector(".ai-foot");
+  foot.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { e.preventDefault(); foot.classList.add("ai-drop"); } });
+  foot.addEventListener("dragleave", e => { if (!foot.contains(e.relatedTarget)) foot.classList.remove("ai-drop"); });
+  foot.addEventListener("drop", e => { foot.classList.remove("ai-drop"); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); pickDoc(f); } });
+  // 「レビューして」は、ai-chat の REVIEW_RULES（現場の知見から作った資料の種類ごとの観点）で読む
+  const DOC_SUGG = ["この資料をレビューして", "この資料の要点を3つにまとめて", "衛星データを使う側の視点で、確かめるべき点は？"], DOC_DEFAULT = DOC_SUGG[1];
+
   const NOUN = {"講座": "ステップ", "レポート": "見出し"};   // 「この〇〇について」の言い方
   const noun = () => NOUN[about.kind] || about.kind;
   const SUGG = {
@@ -125,6 +234,15 @@
   }
   function empty(){
     document.body.classList.add("ai-empty");
+    if (doc) {
+      log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
+        <h1>この資料について、何でも聞いてください</h1>
+        <p>「${esc(doc.name)}」の中身をもとに、衛星データを使う側の視点も添えて答えます。実証計画・提案書・見積もりなどは、導入の現場でよくつまずく点からレビューできます。資料は保存しません。</p>
+        <div class="ai-sugg">${DOC_SUGG.map(x => `<button type="button" data-q="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+        </div>`;
+      log.querySelectorAll(".ai-sugg button").forEach(b => b.onclick = () => { if (!busy) ask(b.dataset.q); });
+      return;
+    }
     if (about) {
       const sg = SUGG[about.kind] || SUGG[""];
       log.innerHTML = `<div class="ai-hello"><div class="ai-mark" aria-hidden="true">${$(".ai-brand svg").outerHTML}</div>
@@ -140,11 +258,11 @@
       <p>${esc(curMode().lead)}</p>
       </div>`;
   }
-  function addUser(text, on){
+  function addUser(text, on, dn){
     document.body.classList.remove("ai-empty");
     if (log.querySelector(".ai-hello")) log.innerHTML = "";
-    const d = document.createElement("div"); d.className = "ai-msg me" + (on ? " with-on" : "");
-    d.innerHTML = (on ? `<span class="ai-on">${esc(on.kind)}「${esc(on.title)}」について</span>` : "") + `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
+    const d = document.createElement("div"); d.className = "ai-msg me" + (on || dn ? " with-on" : "");
+    d.innerHTML = (dn ? `<span class="ai-on">資料「${esc(dn)}」について</span>` : "") + (on ? `<span class="ai-on">${esc(on.kind)}「${esc(on.title)}」について</span>` : "") + `<div class="ai-bubble">${esc(text).replace(/\n/g, "<br>")}</div>`;
     log.appendChild(d); scrollDown(true);
   }
   function addBot(){
@@ -182,6 +300,8 @@
     if (code === "crowded") return notice(`<b>いま、無料の質問がとても混み合っています。</b><p>時間をおいてお試しください。会員の方は、いつでも質問できます。</p>${PLAN_NOTE}`, "quota");
     if (code === "busy") return notice(`<b>前の質問に答えている途中です。</b><p>答えが出てから、もう一度送ってください。</p>`);
     if (code === "off") return notice(`<b>ただいま AI の回答を止めています。</b><p><a href="${ROOT}ask/">メールで答える質問の受け口</a>か、<a href="${ROOT}contact/">お問い合わせ</a>をお使いください。</p>`);
+    if (code === "doc") return notice(`<b>添付の資料を読めませんでした。</b><p>壊れたファイルや、保護のかかった PDF は読めません。別の形式（PDF・Word・テキスト）で保存し直すか、要るページだけにしてお試しください。回数には数えていません。</p>`);
+    if (/^doc_/.test(code)) return notice(`<b>添付の資料を送れませんでした。</b><p>${esc(DOC_ERR[{doc_big: "big", doc_pages: "pages", doc_empty: "empty"}[code]] || DOC_ERR.kind)}回数には数えていません。</p>`);
     if (code === "refusal") return notice(`<b>この質問には、お答えできませんでした。</b><p>聞き方を変えてお試しください。</p>`);
     return notice(`<b>回答を作れませんでした。</b><p>通信を確かめて、もう一度お試しください。回数には数えていません。</p>`);
   }
@@ -235,6 +355,7 @@
       const {data} = await (await a.client()).from("ai_messages").select("role,content,sources,locked,status").eq("thread_id", id).order("id");
       if (!data || !data.length) { newChat(); return; }
       thread = id; log.innerHTML = ""; document.body.classList.remove("ai-empty");
+      if (doc) { doc = null; fileIn.value = ""; paintDoc(); paintModes(); }   // 添付は前の会話には付けない
       for (const m of data) {
         if (m.role === "user") { addUser(m.content); continue; }
         if (m.status !== "ok") continue;
@@ -248,6 +369,7 @@
   function newChat(){
     if (ctl) { try { ctl.abort(); } catch(e) {} }
     thread = null; busy = false; setBusy(false);
+    if (doc) { doc = null; fileIn.value = ""; paintDoc(); paintModes(); }
     if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     empty(); list.querySelectorAll(".ai-th").forEach(x => x.classList.remove("cur"));
     document.body.classList.remove("ai-side-open"); input.focus();
@@ -257,13 +379,14 @@
   function setBusy(b){
     busy = b; document.body.classList.toggle("ai-busy", b);
     send.setAttribute("aria-label", b ? "回答を止める" : "送る"); send.title = b ? "回答を止める" : "送る";
-    send.disabled = !b && !input.value.trim();
+    send.disabled = !b && !input.value.trim() && !doc;
+    attachBtn.disabled = b;
   }
   async function ask(q){
     const a = auth();
     if (a && a.ready) await a.ready;
-    const on = about ? {...about} : null;
-    addUser(q, on);
+    const on = about ? {...about} : null, dc = doc;
+    addUser(q, on, dc && dc.name);
     if (!a || !a.user) { loginCard(q); return; }
     if (status && !status.member && status.free_left <= 0) { errorCard("quota"); return; }
     const {data: sess} = await (await a.client()).auth.getSession();
@@ -277,7 +400,8 @@
     try {
       const res = await fetch(FN, {method: "POST", signal: ctl.signal,
         headers: {Authorization: "Bearer " + token, apikey: KEY, "Content-Type": "application/json"},
-        body: JSON.stringify({q, thread_id: thread, mode, about: on ? {url: on.url, title: on.title, kind: on.kind} : null})});
+        body: JSON.stringify({q, thread_id: thread, mode, about: on ? {url: on.url, title: on.title, kind: on.kind} : null,
+          doc: dc ? (dc.pdf ? {name: dc.name, pdf: dc.pdf} : {name: dc.name, text: dc.text}) : null})});
       if (!res.ok || !res.body) {
         const j = await res.json().catch(() => ({}));
         d.remove();
@@ -313,7 +437,7 @@
     setBusy(false); loadThreads();
   }
 
-  function grow(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; send.disabled = !busy && !input.value.trim(); }
+  function grow(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; send.disabled = !busy && !input.value.trim() && !doc; }
   input.addEventListener("input", grow);
   input.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && matchMedia("(pointer:fine)").matches) { e.preventDefault(); form.requestSubmit(); }
@@ -321,7 +445,7 @@
   form.addEventListener("submit", e => {
     e.preventDefault();
     if (busy) { if (ctl) ctl.abort(); return; }
-    const q = input.value.trim();
+    const q = input.value.trim() || (doc ? DOC_DEFAULT : "");   // 資料だけ添付して送ったときは、要点を聞く
     if (q.length < 2) return;
     input.value = ""; grow();
     ask(q.slice(0, 2000));
@@ -337,7 +461,7 @@
   function paintModes(){
     $("#ai-agent-name").textContent = curMode().tab;
     modesEl.innerHTML = MODES.map(m => `<button type="button" role="menuitemradio" class="ai-mode" data-mode="${m.id}" aria-checked="${m.id === mode}"><b>${esc(m.tab)}</b><span>${esc(m.h)}</span></button>`).join("");
-    input.placeholder = about ? `この${noun()}について質問する` : curMode().ph;
+    input.placeholder = doc ? "この資料について質問する（空のまま送ると要点をまとめます）" : about ? `この${noun()}について質問する` : curMode().ph;
   }
   function menu(open){
     modesEl.hidden = !open; agentBtn.setAttribute("aria-expanded", String(open));

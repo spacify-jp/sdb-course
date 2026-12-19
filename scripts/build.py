@@ -1509,7 +1509,7 @@ def build_public(o, arts, vids):
 <table id="pc"><tbody><tr><th>送信先</th><td>Microsoft Corporation（Microsoft Planetary Computer）</td></tr><tr><th>送られるとき</th><td>解析のツール（<a href="{r}lab/flood/">浸水域</a>・<a href="{r}lab/buildings/">新しい建物・造成地</a>・<a href="{r}lab/veg/">植物の育ち</a>・<a href="{r}lab/burn/">焼け跡・伐採</a>・<a href="{r}lab/water/">水域と雪</a>・<a href="{r}lab/ash/">火山の降灰域</a>・<a href="{r}lab/rice/">田植えと稲の育ち</a>・<a href="{r}lab/landcover/">土地の使われ方</a>）で解析のボタンを押したときだけ</td></tr><tr><th>送られる情報</th><td>描いた範囲（緯度と経度の四角）、入れた日付や年、通信に含まれる情報（IPアドレスなど）。お名前やメールアドレスは送られません</td></tr><tr><th>目的</th><td>その範囲と日付の衛星画像（Sentinel-1・Sentinel-2）と、土地被覆の地図（Impact Observatory・Esri）を探して受け取るため。解析の計算はお使いのブラウザの中だけで行います</td></tr><tr><th>送信先での扱い</th><td><a href="https://planetarycomputer.microsoft.com/terms-of-use" target="_blank" rel="noopener">Planetary Computer の利用規約（Microsoft）</a>、<a href="https://privacy.microsoft.com/ja-jp/privacystatement" target="_blank" rel="noopener">Microsoft のプライバシーに関する声明</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Cloudflare, Inc.（Cloudflare Web Analytics）</td></tr><tr><th>送られるとき</th><td>このサイトのページを開いたとき</td></tr><tr><th>送られる情報</th><td>開いたページのアドレス、参照元、ブラウザと端末の種類、表示の速さ、通信に含まれる情報（IPアドレスなど）。Cookie は使わず、個人を見分ける情報は作りません</td></tr><tr><th>目的</th><td>どのページがどれだけ読まれているかを数え、サイトを良くするため</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.cloudflare.com/ja-jp/privacypolicy/" target="_blank" rel="noopener">Cloudflare のプライバシーポリシー</a></td></tr></tbody></table>
 <table><tbody><tr><th>送信先</th><td>Stripe, Inc.（Stripe）</td></tr><tr><th>送られるとき</th><td>会員プランに申し込むとき、支払い方法を変えるとき、解約するとき</td></tr><tr><th>送られる情報</th><td>メールアドレス、カードの情報（カードの番号は Stripe の画面に入力し、当社は受け取りません）、通信に含まれる情報</td></tr><tr><th>目的</th><td>会員プランの決済と、契約の管理のため</td></tr><tr><th>送信先での扱い</th><td><a href="https://stripe.com/jp/privacy" target="_blank" rel="noopener">Stripe のプライバシーポリシー</a></td></tr></tbody></table>
-<table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「サットAI」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「サットAI」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
+<table id="ai"><tbody><tr><th>送信先</th><td>Anthropic, PBC（米国の会社。AI の Claude）</td></tr><tr><th>送られるとき</th><td>「サットAI」（チャット）で質問を送ったとき、「AI に質問する」のフォームや有料顧問チャットで質問を送ったとき（回答や下書きを作るときに送ります）</td></tr><tr><th>送られる情報</th><td>質問の種類と本文、同じ会話の前のやりとり、回答の根拠にするこのサイトの文章。「サットAI」に資料（PDF・Word・テキスト）を添付したときは、その資料の中身。メールアドレスは送りません</td></tr><tr><th>目的</th><td>質問への回答を作り、点検するため。「サットAI」の会話は、ご本人が履歴を見られるよう Supabase に保存し、履歴の画面から消せます。添付した資料は回答を作るために送るだけで、当社では保存しません（Word とテキストは、お使いのブラウザの中で文字に直してから送ります）</td></tr><tr><th>送信先での扱い</th><td><a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic のプライバシーポリシー</a></td></tr></tbody></table>
 <p>動画は YouTube のリンクです。押すと YouTube のページが開き、そこから先は YouTube の扱いになります。</p>
 <h2>6. 学習の記録を消すには</h2><p>学習ページの<a href="{r}my/settings/">記録と設定</a>から消せます。ログインしているときは、保存先の記録も同じように消えます。ログインしていないときは、ブラウザの設定から、このサイトのデータを削除しても消えます。メールアドレスを含めて会員の情報をすべて消したいときは、<a href="{r}contact/">お問い合わせ</a>からご連絡ください。</p>
 <h2>7. お問い合わせ</h2><p>開示・訂正・削除などのご請求と、このポリシーへのご質問は<a href="{r}contact/">お問い合わせ</a>、または customer.hub@satellite-to-decision.com までご連絡ください。</p>
@@ -1940,13 +1940,16 @@ def build_ai():
       <div class="ai-agent-menu" id="ai-modes" role="menu" aria-label="相談の種類" hidden></div>
     </div>
     <div class="ai-about" id="ai-about" hidden></div>
+    <div class="ai-about ai-doc" id="ai-doc" hidden></div>
     </div>
     <form class="ai-form" id="ai-form">
+      <button type="button" class="ai-attach" id="ai-attach" aria-label="資料を添付する" title="資料を添付する（PDF・Word・テキスト）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.4 8.4a5 5 0 0 1-7.1-7.1l8.8-8.8a3.3 3.3 0 0 1 4.7 4.7l-8.8 8.8a1.7 1.7 0 0 1-2.4-2.4l8.1-8.1"/></svg></button>
+      <input type="file" id="ai-file" accept=".pdf,.docx,.txt,.md,.csv,.tsv,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv" hidden>
       <label for="ai-input" class="sr-only" style="position:absolute;left:-9999px">質問</label>
       <textarea id="ai-input" rows="1" maxlength="2000" placeholder="衛星データや検定のことを質問する" enterkeyhint="send"></textarea>
       <button type="submit" class="ai-send" id="ai-send" aria-label="送る" title="送る" disabled><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
     </form>
-    <p class="ai-fine"><span id="ai-quota"></span><span>AI の回答は誤ることがあります。出典で確かめてください。<a href="{r}privacy/#ai">送る情報</a></span></p>
+    <p class="ai-fine"><span id="ai-quota"></span><span>AI の回答は誤ることがあります。出典で確かめてください。添付の資料は保存しません。<a href="{r}privacy/#ai">送る情報</a></span></p>
   </div>
 </main>
 </div>

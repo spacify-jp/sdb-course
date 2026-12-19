@@ -185,6 +185,18 @@ def seo_tags(path, text):
     return url, tags
 
 
+# ホーム画面のアイコンと manifest（2026-12-19 成長の打ち手）。display は browser にする。standalone にすると、
+# iPhone ではホーム画面から開いたページの記録（localStorage）とログインが Safari と別になり、続きから学べなくなるため
+HOME_ICON = (f'<link rel="apple-touch-icon" href="{BASE}assets/icons/apple-touch-icon.png">'
+             f'<link rel="manifest" href="{BASE}manifest.webmanifest">'
+             '<meta name="apple-mobile-web-app-title" content="S2D"><meta name="theme-color" content="#12314f">\n')
+MANIFEST = {"name": "Satellite to Decision", "short_name": "S2D", "lang": "ja",
+            "start_url": f"{BASE}my/?from=home-icon", "scope": BASE, "display": "browser",
+            "background_color": "#12314f", "theme_color": "#12314f",
+            "icons": [{"src": f"{BASE}assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+                      {"src": f"{BASE}assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+
+
 def write(path, text):
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -197,6 +209,9 @@ def write(path, text):
     if str(path).endswith(".html") and "</body>" in text and "cloudflareinsights" not in text:
         i = text.rfind("</body>")
         text = text[:i] + CF_BEACON + text[i:]
+    # スマホのホーム画面に置いたときのアイコン（2026-12-19 成長の打ち手。SVG の icon だけだと iPhone は画面の縮小が並ぶ）
+    if str(path).endswith(".html") and "</head>" in text and "apple-touch-icon" not in text:
+        text = text.replace("</head>", HOME_ICON + "</head>", 1)
     # 友だちの紹介のリンクを覚えるため、どのページにも store.js を入れる（入っていないページだけ）
     if str(path).endswith(".html") and "</body>" in text and "assets/store.js" not in text:
         i = text.rfind("</body>")
@@ -2759,6 +2774,7 @@ def main():
         shutil.copytree(ROOT / d, OUT / d, dirs_exist_ok=True)
     write_readings()
     (OUT / "learn" / "videos.js").write_text("window.SDB_VIDEOS = {};\n", encoding="utf-8")   # 旧サイトが無いときの空。あれば write_step_videos が上書き
+    (OUT / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "assets" / "icon.svg").write_text(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'), encoding="utf-8")
     notices = json.loads((ROOT / "data" / "notices.json").read_text(encoding="utf-8"))
     o = build_outline()
